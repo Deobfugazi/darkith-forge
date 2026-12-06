@@ -10,6 +10,14 @@ on:
       - docs/set-tolerance-window.svg
       - tools/build_launchpad.py
       - .github/workflows/pages.yml
+  pull_request:
+    paths:
+      - README.md
+      - docs/index.html
+      - docs/sw.js
+      - docs/set-tolerance-window.svg
+      - tools/build_launchpad.py
+      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
@@ -83,10 +91,11 @@ jobs:
       - name: Verify GitHub Pages is initialized
         id: pages
         uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
         continue-on-error: true
 
       - name: Explain required one-time Pages setup
-        if: steps.pages.outcome == 'failure'
+        if: github.event_name != 'pull_request' && steps.pages.outcome == 'failure'
         shell: bash
         run: |
           echo "::error title=GitHub Pages is not initialized::Open https://github.com/Deobfugazi/darkith-forge/settings/pages, set Build and deployment Source to GitHub Actions, and save. Then rerun this workflow."
@@ -99,4 +108,5 @@ jobs:
 
       - name: Deploy Pages
         id: deployment
+        if: github.event_name != 'pull_request'
         uses: actions/deploy-pages@v4
