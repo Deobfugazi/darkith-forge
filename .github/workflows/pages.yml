@@ -8,6 +8,15 @@ on:
       - docs/index.html
       - docs/sw.js
       - docs/set-tolerance-window.svg
+      - tools/build_launchpad.py
+      - .github/workflows/pages.yml
+  pull_request:
+    paths:
+      - README.md
+      - docs/index.html
+      - docs/sw.js
+      - docs/set-tolerance-window.svg
+      - tools/build_launchpad.py
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -24,52 +33,80 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     environment:
-      name: github-pages
+      name: ${{ github.event_name == 'pull_request' && 'launchpad-validation' || 'github-pages' }}
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out canonical source
         uses: actions/checkout@v4
 
-      - name: Validate required reader inputs and JavaScript
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pinned publication renderer
+        run: python -m pip install --disable-pip-version-check 'mistune==3.2.1'
+
+      - name: Build complete launchpad from canonical README
+        run: python tools/build_launchpad.py
+
+      - name: Verify deterministic publication and first-response completeness
         shell: bash
         run: |
           set -euo pipefail
-          test -s README.md
-          test -s docs/index.html
+          python tools/build_launchpad.py --check
+          test -s docs/_site/index.html
           test -s docs/sw.js
-          node <<'NODE'
-          const fs = require('node:fs');
-          const html = fs.readFileSync('docs/index.html', 'utf8');
-          const match = html.match(/<script>([\s\S]*?)<\/script>/);
-          if (!match) throw new Error('Reader script missing');
-          new Function(match[1]);
-          if (!html.includes("fetch('README.md')")) {
-            throw new Error('Reader must load the deployed canonical README.md');
-          }
-          NODE
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, re
+          source = Path('README.md').read_bytes()
+          page = Path('docs/_site/index.html').read_text(encoding='utf-8')
+          expected = hashlib.sha256(source).hexdigest()
+          assert f'name="darkith-readme-sha256" content="{expected}"' in page
+          assert '<article id="doc">' in page
+          assert '{{DARKITH_README_HTML}}' not in page
+          assert "fetch('README.md')" not in page and 'fetch("README.md")' not in page
+          assert 'Loading canonical README' not in page and 'Loading source…' not in page
+          assert len(re.findall(r'<h[1-6](?:\s|>)', page)) == len(re.findall(r'^#{1,6}\s', source.decode(), re.M))
+          assert len(re.findall(r'<details(?:\s|>)', page)) == len(re.findall(r'^<details>\s*$', source.decode(), re.M))
+          print(f'PASS: first-response document embeds README sha256={expected}, bytes={len(source)}')
+          PY
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path('docs/_site/index.html').read_text()
+          m=re.search(r'<script>([\s\S]*?)</script>',s)
+          assert m, 'reader script missing'
+          Path('/tmp/darkith-reader-check.js').write_text(m.group(1))
+          PY
+          node --check /tmp/darkith-reader-check.js
+          cp README.md docs/_site/README.md
+          cp docs/sw.js docs/_site/sw.js
+          cp docs/set-tolerance-window.svg docs/_site/set-tolerance-window.svg
+          mkdir -p docs/_site/docs
+          cp docs/set-tolerance-window.svg docs/_site/docs/set-tolerance-window.svg
+          touch docs/_site/.nojekyll
 
       - name: Verify GitHub Pages is initialized
         id: pages
         uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
         continue-on-error: true
 
       - name: Explain required one-time Pages setup
-        if: steps.pages.outcome == 'failure'
+        if: github.event_name != 'pull_request' && steps.pages.outcome == 'failure'
         shell: bash
         run: |
-          echo "::error title=GitHub Pages is not initialized::Open https://github.com/Deobfugazi/darkith-forge/settings/pages, set Build and deployment Source to GitHub Actions, and save. The workflow token cannot create or enable the Pages site because that requires repository administration permission. Then rerun this workflow."
+          echo "::error title=GitHub Pages is not initialized::Open https://github.com/Deobfugazi/darkith-forge/settings/pages, set Build and deployment Source to GitHub Actions, and save. Then rerun this workflow."
           exit 1
-
-      - name: Assemble site from canonical README
-        run: |
-          cp README.md docs/README.md
-          touch docs/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: docs/_site
 
       - name: Deploy Pages
         id: deployment
+        if: github.event_name != 'pull_request'
         uses: actions/deploy-pages@v4
