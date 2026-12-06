@@ -41,8 +41,13 @@ jobs:
   build-and-verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out canonical source
+      - name: Check out canonical source and main for admission comparison
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Admission preflight (NEVER #23)
+        run: python3 tools/admission.py
 
       - uses: actions/setup-node@v4
         with:
