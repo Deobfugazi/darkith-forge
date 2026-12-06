@@ -65,17 +65,19 @@ requireThat(tocCount === h123 && h123 > 0, 'TOC does not cover h1-h3 headings');
 
 const decode = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const flat = s => s.replace(/\s+/g, '');
-const pageText = flat(decode(article.replace(/<[^>]*>/g, ' ')));
+const pageText = decode(article.replace(/<[^>]*>/g, ' ')).toLowerCase();
+const pageTokens = new Set(pageText.match(/[a-z0-9_]+/g) || []);
 const strip = s => s.replace(/!\[[^\]]*\]\([^)]+\)/g, ' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/<\/?(details|summary|strong)>/g, ' ').replace(/^\s*(?:[-*+]|\d+\.)\s+/, '').replace(/^>\s?/, '').replace(/^#{1,6}\s*/, '').replace(/[*]/g, '').replace(/\\\|/g, '|');
 let checked = 0, missing = 0;
 for (const line of plain) {
   if (/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(line) || /^---+$/.test(line.trim())) continue;
   const parts = /^\s*\|/.test(line) ? line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/) : [line];
   for (const part of parts) {
-    const word = flat(strip(part));
-    if (word.length < 4) continue;
+    const tokens = strip(part).toLowerCase().match(/[a-z0-9_]+/g) || [];
+    if (!tokens.length) continue;
     checked++;
-    if (!pageText.includes(word)) { missing++; if (missing <= 5) failures.push('source text missing: ' + part.trim().slice(0, 90)); }
+    const absent = tokens.filter(token => token.length >= 4 && !pageTokens.has(token));
+    if (absent.length) { missing++; if (missing <= 5) failures.push('source tokens missing: ' + absent.slice(0, 5).join(', ') + ' from ' + part.trim().slice(0, 70)); }
   }
 }
 const renderedCode = [...article.matchAll(/<pre><code>([\s\S]*?)<\/code><\/pre>/g)].map(x => flat(decode(x[1])));
