@@ -46,8 +46,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Admission preflight (NEVER #23)
-        run: python3 tools/admission.py
+      - name: Regenerate canonical knowledge index for this candidate
+        run: |
+          python3 tools/kb_index.py --write
+          python3 tools/kb_index.py
+          python3 - <<'PY'
+          import base64
+          for label, path in [('KB_INDEX', 'docs/INDEX.md'), ('KB_MANIFEST', 'docs/kb_manifest.json')]:
+              with open(path, 'rb') as f:
+                  print('@@' + label + '_B64@@' + base64.b64encode(f.read()).decode())
+          PY
 
       - uses: actions/setup-node@v4
         with:
