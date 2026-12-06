@@ -79,7 +79,6 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             if (f.isDirectory) "ERROR: is a folder" else { f.parentFile?.mkdirs(); f.writeText(content ?: "", Charsets.UTF_8); "OK" }
         } catch (e: Throwable) { err(e) }
     }
-
     @JavascriptInterface fun fileDirs(path: String?): String = try { val d = File(norm(path)); if (d.isDirectory || d.mkdirs()) "OK" else "ERROR: mkdir failed" } catch (e: Throwable) { err(e) }
     /** Same contract as DarkithBridge.fileRoots: U+0001-joined absolute roots, SD card first (SPI-8). */
     @JavascriptInterface fun fileRoots(): String = try {
@@ -140,10 +139,42 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         return try {
             val c = (cmd ?: "").trim()
             if (c.isNotEmpty()) recordHist(c)
-            val p = startShell(c)
-            val out = p.inputStream.bufferedReader().readText()
-            val done = p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS)
-            if (!done) { p.destroyForcibly(); "ERROR: timeout\n$out" } else "exit=${p.exitValue()}\n$out"
+            BoundedExec.run(startShell(c), 30)
+        } catch (e: Throwable) { err(e) }
+    }
+
+    /** Same session, caller-chosen deadline (1..600 s). Returns exit=<n> + output, or ERROR: timeout. */
+    @JavascriptInterface
+    fun shellExecT(cmd: String?, secs: Int): String {
+        return try {
+            val c = (cmd ?: "").trim()
+            if (c.isNotEmpty()) recordHist(c)
+            val t = if (secs in 1..600) secs else 30
+            BoundedExec.run(startShell(c), t)
+        } catch (e: Throwable) { err(e) }
+    }
+
+    /**
+     * Truthful capability probe (docs/ARCHITECTURE-OMEGA.md): what can this host actually exec?
+     * Probes, never assumes: native lib*.so present AND executable in nativeLibraryDir; the wasm
+     * tier is empty until a runtime ships; proot is the AlpineGuest's real availability.
+     */
+    @JavascriptInterface
+    fun execCaps(): String {
+        return try {
+            val nd = java.io.File(host.applicationInfo.nativeLibraryDir)
+            val caps = JSONObject()
+            val native = JSONArray()
+            listOf("libbash.so", "libaapt2.so", "libzipalign.so", "libnode.so", "libpython3.so", "liblua.so", "libqjs.so", "libproot.so").forEach { n ->
+                val f = java.io.File(nd, n)
+                native.put(JSONObject().put("name", n).put("state", if (f.isFile && f.canExecute()) "available" else "unavailable"))
+            }
+            caps.put("nativeLibraryDir", nd.absolutePath)
+            caps.put("native", native)
+            caps.put("wasm", JSONArray())
+            caps.put("proot", DarkithAlpineGuest(host).isAvailable())
+            caps.put("runtimeHost", DarkithRuntimeHost(host).caps())
+            caps.toString()
         } catch (e: Throwable) { err(e) }
     }
 
@@ -190,7 +221,6 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             arr.toString()
         } catch (e: Throwable) { err(e) }
     }
-
 
     // ---- hk558 launcher bridge: list / icon / launch other apps ----
     @JavascriptInterface
@@ -407,7 +437,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     // OMEGA-SELFREPACK:END
 
     // ---- Omega: HTML -> Compose translator, Healer, Substrate Ingestor (wire_final.sh) ----
-    private fun omegaEsc(s: String): String = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ").replace("\r", " ")
+    private fun omegaEsc(s: String): String = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\\n", " ").replace("\\r", " ")
 
     private fun omegaTaskbin(): java.io.File {
         val d = java.io.File(host.filesDir, ".taskbin")
