@@ -764,6 +764,20 @@ if have python3 && [ -f tools/forge_child_gate.py ]; then
   run "forge child gate (C2)" python3 tools/forge_child_gate.py
 fi
 
+printf '\n=== Pages publication (canonical README -> static HTML -> verification) ===\n'
+if have node; then
+  run "Pages build" node tools/build_pages.mjs /tmp/darkith_pages_site
+  run "Pages parity and structure" node tools/verify_pages.mjs /tmp/darkith_pages_site
+else
+  printf -- '--- Pages build/verify: SKIP (node missing; skip is not a pass)\n'
+  FAILED=1
+fi
+if have node && have python3 && python3 -c 'import playwright' >/dev/null 2>&1; then
+  run "Pages browser (JavaScript off/on)" python3 tools/pages_browser_test.py /tmp/darkith_pages_site
+else
+  printf -- '--- Pages browser: SKIP (Playwright unavailable; workflow installs it)\n'
+fi
+
 printf '\n=== runtime render gate (the UI the OS hands to Zygote) ===\n'
 # Loads the real launcher asset at 360x800 with and without the native bridge and fails on
 # any console/page error, blank body, empty DOM, or overflow. Self-skips (exit 0) when
