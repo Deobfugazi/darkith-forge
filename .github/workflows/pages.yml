@@ -1,5 +1,11 @@
 name: Publish interactive README
 
+# README.md is the single canonical source. The site is GENERATED from it on every
+# run (tools/build_pages.mjs) — nobody edits or syncs a published copy by hand.
+# The whole README is rendered into the HTML itself, so readers and fetchers that do
+# not run JavaScript still get the complete document. Any verification failure stops
+# the run BEFORE deploy; the previously published site stays untouched.
+
 on:
   push:
     branches: [main]
@@ -8,46 +14,69 @@ on:
       - docs/index.html
       - docs/sw.js
       - docs/set-tolerance-window.svg
+      - tools/build_pages.mjs
+      - tools/verify_pages.mjs
+      - tools/pages_browser_test.py
+      - .github/workflows/pages.yml
+  pull_request:
+    paths:
+      - README.md
+      - docs/index.html
+      - docs/sw.js
+      - docs/set-tolerance-window.svg
+      - tools/build_pages.mjs
+      - tools/verify_pages.mjs
+      - tools/pages_browser_test.py
       - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  publish:
+  build-and-verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out canonical source
         uses: actions/checkout@v4
 
-      - name: Validate required reader inputs and JavaScript
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -s README.md
-          test -s docs/index.html
-          test -s docs/sw.js
-          node <<'NODE'
-          const fs = require('node:fs');
-          const html = fs.readFileSync('docs/index.html', 'utf8');
-          const match = html.match(/<script>([\s\S]*?)<\/script>/);
-          if (!match) throw new Error('Reader script missing');
-          new Function(match[1]);
-          if (!html.includes("fetch('README.md')")) {
-            throw new Error('Reader must load the deployed canonical README.md');
-          }
-          NODE
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
+      - name: Build site from README.md
+        run: node tools/build_pages.mjs _site
+
+      - name: Verify static output against README.md (parity, structure, no placeholders)
+        run: node tools/verify_pages.mjs _site
+
+      - name: Verify in a real browser (JavaScript off, then on)
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+          python tools/pages_browser_test.py _site
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build-and-verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Verify GitHub Pages is initialized
         id: pages
         uses: actions/configure-pages@v5
@@ -55,20 +84,9 @@ jobs:
 
       - name: Explain required one-time Pages setup
         if: steps.pages.outcome == 'failure'
-        shell: bash
         run: |
-          echo "::error title=GitHub Pages is not initialized::Open https://github.com/Deobfugazi/darkith-forge/settings/pages, set Build and deployment Source to GitHub Actions, and save. The workflow token cannot create or enable the Pages site because that requires repository administration permission. Then rerun this workflow."
+          echo "::error title=GitHub Pages is not initialized::Open https://github.com/Deobfugazi/darkith-forge/settings/pages, set Build and deployment Source to GitHub Actions, and save. The workflow token cannot enable Pages (needs repository administration permission). Then rerun this workflow."
           exit 1
-
-      - name: Assemble site from canonical README
-        run: |
-          cp README.md docs/README.md
-          touch docs/.nojekyll
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
 
       - name: Deploy Pages
         id: deployment
