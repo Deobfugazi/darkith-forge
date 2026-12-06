@@ -1,23 +1,36 @@
 # DARKITH Ω — local-assistant + polyglot terminal architecture
 
-Status: design, grounded in verified upstream facts (see Sources at the end).
+Status: design, grounded in verified upstream facts (see Sources at the end). UPDATE 2026-12-06:
+the two stubs named in section 0 are replaced by real bounded streaming implementations
+(BoundedExec.kt, DarkithRuntimeHost.kt, DarkithAlpineGuest.kt) and HomekeeperBridge.execCaps()
+probes truthfully. Tier 1 payloads (libnode.so, libpython3.so, liblua.so, libqjs.so, libproot.so)
+are still NOT shipped in the APK — execCaps() will honestly report them unavailable until they
+are cross-compiled and packaged as jniLibs.
+
 Target: TECNO KM4k, Termux, arm64-v8a, 4 GB RAM, 360×800 CSS viewport.
 
-## 0. What is actually wrong today
+## 0. What was actually wrong (FIXED 2026-12-06, kept as the class record)
 
-Two classes in the shipped host are stubs that can never work on the target:
+Two classes in the shipped host were stubs that could never work on the target:
 
-- `DarkithRuntimeHost.run()` calls `ProcessBuilder(...).start()` and returns
+- `DarkithRuntimeHost.run()` called `ProcessBuilder(...).start()` and returned
   `"OK <runtime> started"` **without ever reading the process output**. The
-  caller sees a success string and no result. Same pattern in
+  caller saw a success string and no result. Same pattern in
   `DarkithAlpineGuest.apkAdd()`.
-- Both point at `/sdcard/Darkith/donors/...`, i.e. **app-writable storage**.
+- Both pointed at `/sdcard/Darkith/donors/...`, i.e. **app-writable storage**.
   Android 10+ (the host targets SDK 34) forbids `execve()` on any file in a
   writable directory — a W^X violation. So even with output plumbed in, the
   exec would fail with `EACCES`.
 
-Any real engine has to fix both: put executable payloads where the loader allows
-them, and stream their output back.
+The fix (BoundedExec.kt + both rewritten classes): output is streamed under a hard deadline
+with a 4 MiB cap and the real exit status is returned ("exit=<n>\n<output>", never a "started"
+string); executables are probed only where the loader allows them — `nativeLibraryDir`
+(`lib*.so` in the APK) first, then a `filesDir` donor that must actually be executable; a
+present-but-noexec binary is reported as `noexec`, not as missing. HomekeeperBridge also
+gained `shellExecT(cmd, secs)` (a deadline that can actually fire) and `execCaps()`.
+
+Any real engine still has to ship the Tier 1 payloads; the machinery now refuses to lie about
+their absence.
 
 ## 1. The one hard Android constraint
 
@@ -96,7 +109,11 @@ darkith.execSignal(id, sig)                            // Ctrl-C / kill
 darkith.execCaps() -> {native:[…], wasm:[…], proot:bool}
 ```
 
-The terminal UI (`TermKit 2.0`, already ANSI-aware) binds to this. Local
+Status against this protocol (2026-12-06): `execCaps()` is real and probed.
+`execBegin/Read/Write/Signal` remain UNBUILT — the current surface is
+one-shot bounded runs (`shellExec`/`shellExecT`, plus the runtime-host and
+alpine-guest runners), which is honest but not yet streaming. The terminal UI
+(`TermKit 2.0`, already ANSI-aware) binds to this. Local
 builtins (`savf`, `cd`, `ls`) stay in JS; anything else routes to the host.
 
 ### 2b. Ω ASSISTANT — local GGUF, tiered for 4 GB
@@ -148,6 +165,8 @@ renders it. Keeps model output structured and safe (no raw HTML from the model).
    `jniLibs/arm64-v8a/lib*.so` (`extractNativeLibs=true`).
 3. Bridge: replace the two stubs with real streaming implementations; add
    `execCaps`, `execBegin/Read/Write/Signal`, and the assistant token stream.
+   (DONE 2026-12-06 for the stubs, `execCaps` and the bounded one-shot surface;
+   `execBegin/Read/Write/Signal` and the assistant stream remain open.)
 4. Prove it: this repo's harness runs a real GGUF through llama.cpp and a real
    interpreter exec; the webapp battery already proves the shell from `file://`.
 

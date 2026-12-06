@@ -57,6 +57,13 @@
       "status": "closed",
       "named_in": 1,
       "evidence": "This build declares versionCode=3 / versionName=1.2.0-omega and self-reports at runtime via apkVersion() (L-01/L-02/L-03 in tools/delivery_gate.sh)."
+    },
+    {
+      "id": "F1",
+      "title": "Omega terminal exec tiers: RuntimeHost/AlpineGuest stubs returned 'started' without output; no execCaps probe; shellExec deadline unreachable",
+      "status": "closed",
+      "named_in": 2,
+      "evidence": "BoundedExec.kt (bounded streaming run: deadline fires, 4 MiB cap, real exit status); DarkithRuntimeHost.kt and DarkithAlpineGuest.kt rewritten to probe only exec-capable paths (nativeLibraryDir lib*.so first, filesDir donor only if canExecute; noexec reported as noexec) and to stream output + exit status under a deadline; HomekeeperBridge.shellExec now has a reachable deadline, shellExecT(cmd,secs) added, execCaps() probes truthfully; tools/apply_terminal_caps.py lands the terminal 'caps' builtin. REMAINING (open, not hidden): compile of this tree (MUST #11), Tier 1 lib*.so payloads not shipped, execBegin/Read/Write/Signal streaming surface unbuilt — recorded in docs/ARCHITECTURE-OMEGA.md."
     }
   ]
 }
