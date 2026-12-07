@@ -1,0 +1,41 @@
+DARKITH KEYBOARD - ONE SHOT RUN (from this branch)
+===================================================
+
+You are on the phone, in the Homekeeper terminal. Your clone of
+darkith-forge already exists (per the 2026-12-04 hand-off). Do exactly this:
+
+1. Get this branch and enter the keyboard bundle:
+
+   cd /sdcard/Darkith/darkith-forge        # or wherever your clone lives
+   git fetch origin
+   git checkout darkith-keyboard-mvp
+   cd keyboard
+
+2. Point the script at the Forge toolchain (it is already in this repo's
+   build environment; if your build.sh exports tool paths, source it first):
+
+   source ../tools/toolenv.sh 2>/dev/null   # if you have one; otherwise:
+
+   find .. -name aapt2 -o -name d8 -o -name kotlinc -o -name zipalign -o -name apksigner 2>/dev/null | head -20
+   find .. -name android.jar -path '*android-34*' 2>/dev/null | head -3
+
+   export PATH=$PATH:<directory of each binary found above>
+   export ANDROID_JAR=<the android.jar path>
+
+3. Build, install, set default. ONE command:
+
+   ON_DEVICE=1 sh build_keyboard_oneshot.sh
+
+   Any line starting with DEFICIT names the exact missing thing. Fix it,
+   rerun. No DEFICIT and no BUILD OK is impossible: the script fails closed.
+
+4. If `pm install` is refused (unprivileged shell), open
+   out/darkith-keyboard.apk in your Files app and install through the
+   package installer. Then:
+
+   Settings > System > On-screen keyboard > enable Darkith Keyboard
+   then switch to it from the input-method picker (or rerun `ime set`).
+
+5. Evidence: BUILD OK earns SOURCE + COMPILED for that APK only.
+   The keyboard appearing in the picker is your first G1 receipt.
+   Keep out/ logs; keep darkith-keyboard.keystore or upgrades break.
