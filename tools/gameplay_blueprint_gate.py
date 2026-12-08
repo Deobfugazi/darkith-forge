@@ -57,7 +57,7 @@ def check_text(text):
         failures.append("current-main gameplay status must remain explicitly UNVERIFIED")
     if "recursive gameplay path inventory" not in text:
         failures.append("current-main inventory limitation is not stated")
-    if "no app/src/main/assets/games/ directory" not in text:
+    if "app/src/main/assets/games/" not in text or "or gameplay core was present" not in text:
         failures.append("archive-specific missing-gameplay finding is absent")
     if "MISSING in reviewed archive" not in text:
         failures.append("gameplay implementation status was promoted without evidence")
