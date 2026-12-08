@@ -2,7 +2,7 @@
 # Scheduled updates are tested on a disposable branch and opened as a PR.
 # This workflow never pushes to main and never merges a PR.
 
-name: dependency auto-merge
+name: Darkith unified CI/CD
 
 on:
   pull_request:
