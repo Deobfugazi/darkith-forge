@@ -45,10 +45,10 @@ def event_binding() -> tuple[str, str, str, str]:
 
 
 def selftest() -> int:
-    sample = "--- one: PASS\\n--- two: SKIP (exit 3)\\n--- three: FAIL (exit 1)\\n"
+    sample = "--- one: PASS\n--- two: SKIP (exit 3)\n--- three: FAIL (exit 1)\n"
     p, s, f = classify(sample)
     checks = [len(p) == 1, len(s) == 1, len(f) == 1,
-              bool(s) or bool(f), not classify("ordinary output\\n")[0]]
+              bool(s) or bool(f), not classify("ordinary output\n")[0]]
     for label, ok in zip(("PASS is counted", "SKIP is counted separately",
                           "FAIL is counted separately", "SKIP/FAIL blocks admission",
                           "empty verdict set cannot pass"), checks):
@@ -91,7 +91,7 @@ def main() -> int:
         ci_summary = next((x for x in reversed(log.splitlines()) if x.startswith("CI: ")), "")
         blockers = []
         post_run_changes = [line for line in git("status", "--porcelain").splitlines()
-                            if not line[3:].replace("\\\\", "/").startswith(
+                            if not line[3:].replace("\\", "/").startswith(
                                 ("proof/ci_last.log", "admission-evidence/"))]
         if post_run_changes:
             blockers.append("CI mutated candidate source outside its declared log: " +
@@ -132,8 +132,8 @@ def main() -> int:
             "blockers": blockers,
         }
         (EVIDENCE / "receipt.json").write_text(
-            json.dumps(receipt, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
-        print(json.dumps(receipt, indent=2, sort_keys=True))
+            json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         if blockers:
             for line in skipped + failed:
                 print(line, file=sys.stderr)
