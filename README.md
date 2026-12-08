@@ -132,6 +132,7 @@ The invitation is not to accept the doctrine. Inspect the source, run the checks
 | Understand SAVF | [SAVF](#6-savf--the-correction-and-verification-engine) |
 | Explore the app and studio surfaces | [Surface catalogue](#7-the-offline-studio-and-tools) |
 | Read the technical law corpus | [Noveltreatise index](#11-the-noveltreatise-law-corpus) |
+| Read the canonical gameplay blueprint | [DK-DHIG-005](.github/blueprints/DK-DHIG-005-CANONICAL.md) |
 | Know what exists vs. what remains | [Capability truth table](#12-what-exists-and-what-does-not) |
 | Find a source or tool | [Repository map](#14-repository-map) |
 | Get answers without a follow-up | [Nested FAQ](#16-the-nested-faq) |
