@@ -569,6 +569,12 @@ if have python3 && [ -f tools/blueprint_gate.py ]; then
   run "blueprint gate (no injection)" python3 tools/blueprint_gate.py
 fi
 
+if have python3 && [ -f tools/gameplay_blueprint_gate.py ]; then
+  run "gameplay blueprint admission" python3 tools/gameplay_blueprint_gate.py
+  run "gameplay blueprint admission selftest" python3 tools/gameplay_blueprint_gate.py --selftest
+  run "gameplay blueprint hostile-data gate" python3 tools/blueprint_gate.py .github/blueprints/DK-DHIG-005-CANONICAL.md
+fi
+
 if have python3 && [ -f tools/autophagy.py ]; then
   # The defect-class registry. Every class found by hand must land as detector + repair +
   # prevention gate; this runs the detectors so a repaired class cannot silently return.
