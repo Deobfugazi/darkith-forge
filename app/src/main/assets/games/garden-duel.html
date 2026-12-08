@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1)</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; font:14px/1.4 monospace; background:#0b0e12; color:#d8dee6; }
+  #hud { padding:6px 10px; }
+  #board { display:grid; gap:2px; padding:10px; touch-action:manipulation; }
+  .cell { background:#161c24; border:1px solid #2a3441; min-height:44px; display:flex;
+          align-items:center; justify-content:center; font-size:18px; user-select:none; }
+  .cell.sel { border-color:#7ab7ff; }
+  #acts { display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px; }
+  button { font:14px monospace; background:#1d2630; color:#d8dee6; border:1px solid #3a4757;
+           padding:10px 14px; border-radius:4px; }
+  #log { padding:4px 10px; max-height:9em; overflow-y:auto; color:#9fb0c3; font-size:12px; white-space:pre-wrap; }
+  .halt { background:#3a0d12 !important; color:#ffb4b4; padding:12px; }
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<div id="board"></div>
+<div id="acts"></div>
+<div id="log"></div>
+<script>
+"use strict";
+/* DK-DHIG-005 Phase 1 — Single-Device Genesis (Garden + Duel)
+   One simulation core. Pure TRANSITION. Integer state. Seeded PRNG only.
+   Status: authored 2026-12-08. UNVERIFIED in a live browser/WebView until
+   executed on the device (works-on-device needs DEVICE_RAN+DEVICE_RECORDED).
+   Declared limitations, not hidden:
+   - signature = HMAC-SHA256 with session key derived from the seed.
+     Integrity, NOT participant identity (Load-Bearing Correction 2).
+   - adapter marginal policy is BLOCKED (stricter than savf.py REVIEW). */
+
+/* ---- 0. Console-tamper halt ---- */
+function consoleIntact() {
+  try { return typeof console.log === "function" && typeof console.error === "function"; }
+  catch (e) { return false; }
+}
+function HALT(reason) {
+  document.body.innerHTML = "";
+  var d = document.createElement("div");
+  d.className = "halt";
+  d.textContent = "HALTED: " + reason + " — simulation frozen. Export nothing.";
+  document.body.appendChild(d);
+  throw new Error("HALT:" + reason);
+}
+
+/* ---- 1. Canonical bytes + SHA-256 (Web Crypto only) ---- */
+function canon(v) {
+  if (v === null) return "null";
+  var t = typeof v;
+  if (t === "number") {
+    if (!Number.isSafeInteger(v)) throw new Error("canon: non-integer number");
+    return String(v);
+  }
+  if (t === "string") return JSON.stringify(v);
+  if (t === "boolean") return v ? "true" : "false";
+  if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+  if (t === "object") {
+    var ks = Object.keys(v).sort();
+    return "{" + ks.map(function (k) { return JSON.stringify(k) + ":" + canon(v[k]); }).join(",") + "}";
+  }
+  throw new Error("canon: unsupported type " + t);
+}
+function sha256Hex(str) {
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function (buf) {
+    var a = new Uint8Array(buf), s = "";
+    for (var i = 0; i < a.length; i++) s += ("0" + a[i].toString(16)).slice(-2);
+    return s;
+  });
+}
+
+/* ---- 2. Seeded PRNG: xoshiro128** (integer, sync) ---- */
+function fnv1a(str) {
+  var h = 0x811c9dc5;
+  for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+function makeRng(seed) {
+  var s0 = fnv1a(seed + "|0"), s1 = fnv1a(seed + "|1"),
+      s2 = fnv1a(seed + "|2"), s3 = fnv1a(seed + "|3");
+  if ((s0 | s1 | s2 | s3) === 0) { s0 = s1 = s2 = 1; }
+  function rotl(x, k) { return ((x << k) | (x >>> (32 - k))) >>> 0; }
+  return {
+    next: function () {
+      var r = ((rotl((s1 * 5) >>> 0, 7) * 9) >>> 0) >>> 0;
+      var t = (s1 << 9) >>> 0;
+      s2 = (s2 ^ s0) >>> 0; s3 = (s3 ^ s1) >>> 0; s1 = (s1 ^ s2) >>> 0;
+      s0 = (s0 ^ s3) >>> 0; s2 = (s2 ^ t) >>> 0;
+      s3 = rotl(s3, 11);
+      return r;
+    },
+    below: function (n) { return this.next() % n; },
+    state: function () { return [s0, s1, s2, s3]; }
+  };
+}
+
+/* ---- 3. SAVF gate adapter — real registry from savf.py ---- */
+var GATES = ["phi0","phi1","phi2","phi3","phi4","phi5","phi6","phi7","phi8","phi9","phi10"];
+var HARD  = { phi0:1, phi1:1, phi2:1, phi3:1, phi8:1, phi9:1, phi10:1 };
+function verdictFromGates(states, claimCount) {
+  if (claimCount === 0) return "REVIEW";
+  var anyFail = false, anyMarginal = false, hardFail = false;
+  GATES.forEach(function (g) {
+    var v = states[g];
+    if (v === "fail") { anyFail = true; if (HARD[g]) hardFail = true; }
+    else if (v === "marginal") anyMarginal = true;
+  });
+  if (hardFail) return "LIED";
+  if (anyFail || anyMarginal) return "BLOCKED";
+  return "PASS";
+}
+function adapterSelfTest() {
+  var n = GATES.length, total = Math.pow(3, n), states, i, r, seen = {};
+  var combo = new Array(n).fill(0);
+  for (var c = 0; c < total; c++) {
+    var x = c;
+    for (i = 0; i < n; i++) { combo[i] = x % 3; x = (x - combo[i]) / 3; }
+    states = {};
+    for (i = 0; i < n; i++) states[GATES[i]] = ["pass", "marginal", "fail"][combo[i]];
+    r = verdictFromGates(states, 1);
+    if (r !== "PASS" && r !== "BLOCKED" && r !== "LIED") return false;
+    seen[r] = true;
+  }
+  return !!(seen.PASS && seen.BLOCKED && seen.LIED);
+}
+
+/* ---- 4. Rulesets (the only place rules live) ---- */
+var RULESETS = {
+  "garden.v1": { name: "Garden", gridW: 3, gridH: 3, basalEvery: 12 },
+  "duel.v1":   { name: "Duel",   gridW: 5, gridH: 5, basalEvery: 16 }
+};
+
+/* ---- 5. TRANSITION: pure, integer, total ---- */
+function initialState(rulesetId, seed) {
+  var rs = RULESETS[rulesetId];
+  if (!rs) throw new Error("unknown ruleset " + rulesetId);
+  var S = { ruleset: rulesetId, seed: seed, tick: 0, turn: 0,
+            actions_since_rest: 0, resting: false, over: 0 };
+  if (rulesetId === "garden.v1") {
+    S.plots = [];
+    for (var i = 0; i < rs.gridW * rs.gridH; i++) S.plots.push({ state: 0, water: 0 });
+  } else {
+    S.players = [
+      { x: 0, y: 0, hp: 20, st: 10, def: 0 },
+      { x: rs.gridW - 1, y: rs.gridH - 1, hp: 20, st: 10, def: 0 }
+    ];
+  }
+  return S;
+}
+function TRANSITION(S, A, rng) {
+  if (consoleIntact() === false) throw new Error("console tampered");
+  if (S.over) return { S: S, ev: "ignored", cost: 0 };
+  if (S.resting && A.type !== "rest") return { S: S, ev: "must_rest", cost: 0 };
+  var rs = RULESETS[S.ruleset], ev = A.type, cost = 0;
+  if (S.ruleset === "garden.v1") {
+    var p = (A.idx >= 0 && A.idx < S.plots.length) ? S.plots[A.idx] : null;
+    if (A.type === "plant") { if (!p || p.state !== 0) return { S: S, ev: "invalid", cost: 0 };
+      p.state = 1; cost = 1; }
+    else if (A.type === "water") { if (!p || p.state === 0) return { S: S, ev: "invalid", cost: 0 };
+      p.water = p.water + 1; cost = 1; }
+    else if (A.type === "tick") { var n = A.n | 0; if (n < 1 || n > 50) return { S: S, ev: "invalid", cost: 0 };
+      for (var i = 0; i < S.plots.length; i++) {
+        if (S.plots[i].state === 1 && S.plots[i].water > 0) {
+          S.plots[i].water = S.plots[i].water - 1;
+          if (rng.next() % 3 !== 0) S.plots[i].state = 2;
+        }
+      }
+      S.tick = S.tick + n; cost = 0; }
+    else if (A.type === "harvest") { if (!p || p.state !== 2) return { S: S, ev: "invalid", cost: 0 };
+      p.state = 0; cost = 2; }
+    else if (A.type === "rest") { S.resting = false; S.actions_since_rest = 0; ev = "rest_done"; cost = 0; }
+    else return { S: S, ev: "invalid", cost: 0 };
+    if (A.type !== "rest") S.actions_since_rest = S.actions_since_rest + 1;
+    if (S.actions_since_rest >= rs.basalEvery) S.resting = true;
+  } else {
+    var me = S.players[S.turn], op = S.players[1 - S.turn];
+    if (A.type === "move") {
+      var dx = A.dx | 0, dy = A.dy | 0;
+      if (me.st < 1) return { S: S, ev: "no_stamina", cost: 0 };
+      var nx = me.x + dx, ny = me.y + dy;
+      if (dx * dx + dy * dy !== 1 || nx < 0 || ny < 0 || nx >= rs.gridW || ny >= rs.gridH)
+        return { S: S, ev: "invalid", cost: 0 };
+      me.x = nx; me.y = ny; me.st = me.st - 1; cost = 1;
+    } else if (A.type === "attack") {
+      if (me.st < 2) return { S: S, ev: "no_stamina", cost: 0 };
+      var dist = Math.abs(me.x - op.x) + Math.abs(me.y - op.y);
+      if (dist > 1) return { S: S, ev: "out_of_range", cost: 0 };
+      me.st = me.st - 2; me.def = 0;
+      var dmg = 4 + (rng.next() % 3) - (op.def > 0 ? 2 : 0);
+      if (dmg < 1) dmg = 1;
+      op.hp = op.hp - dmg; cost = 2;
+      if (op.hp <= 0) { op.hp = 0; S.over = 1; }
+    } else if (A.type === "defend") {
+      if (me.st < 1) return { S: S, ev: "no_stamina", cost: 0 };
+      me.st = me.st - 1; me.def = 1; cost = 1;
+    } else if (A.type === "rest") {
+      S.resting = false; S.actions_since_rest = 0; ev = "rest_done"; cost = 0;
+      var q; for (q = 0; q < 2; q++) { if (S.players[q].st < 10) S.players[q].st = S.players[q].st + 1; }
+    } else return { S: S, ev: "invalid", cost: 0 };
+    if (A.type !== "rest") {
+      S.actions_since_rest = S.actions_since_rest + 1;
+      if (S.turn === 1) S.turn = 0; else S.turn = 1;
+    }
+    if (S.actions_since_rest >= rs.basalEvery) S.resting = true;
+  }
+  return { S: S, ev: ev, cost: cost };
+}
+
+/* ---- 6. Receipt chain ---- */
+function Chain(seed, rulesetId) {
+  this.seq = 0; this.prev = "GENESIS"; this.keyObj = null;
+  this.ruleset = rulesetId; this.seed = seed;
+}
+Chain.prototype.init = function () {
+  var self = this;
+  return crypto.subtle.importKey("raw", new TextEncoder().encode("dk-session|" + self.seed),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]).then(function (k) {
+      self.keyObj = k; return self;
+    });
+};
+Chain.prototype.append = function (S, A, ev, cost, preHash) {
+  var self = this;
+  var body = {
+    protocol: "darkith-game-event", protocol_version: 1,
+    game_id: "genesis-" + self.seed, ruleset_id: self.ruleset, ruleset_version: 1,
+    event_sequence: self.seq + 1, participant_id: "local-player",
+    action_type: A.type, input: { idx: A.idx | 0, dx: A.dx | 0, dy: A.dy | 0, n: A.n | 0 },
+    pre_state_hash: preHash, post_state_hash: "PENDING", previous_event_hash: self.prev,
+    result: { event: ev, cost: cost, tick: S.tick }
+  };
+  return sha256Hex(canon(S) + "|" + self.seq).then(function (ph) {
+    body.post_state_hash = ph;
+    return crypto.subtle.sign("HMAC", self.keyObj, new TextEncoder().encode(canon(body)));
+  }).then(function (sig) {
+    var a = new Uint8Array(sig), s = "";
+    for (var i = 0; i < a.length; i++) s += ("0" + a[i].toString(16)).slice(-2);
+    body.signature = "hmac:" + s;
+    return sha256Hex(canon(body));
+  }).then(function (h) {
+    self.seq = self.seq + 1; self.prev = h;
+    return { receipt: body, hash: h };
+  });
+};
+
+/* ---- 7. App shell ---- */
+var qs = new URLSearchParams(location.search);
+var seedEl = qs.get("seed") || "genesis-1";
+var MODE = qs.get("mode") || "garden.v1";
+if (!RULESETS[MODE]) MODE = "garden.v1";
+var RS = RULESETS[MODE];
+var S = initialState(MODE, seedEl);
+var rng = makeRng(seedEl);
+var chain = new Chain(seedEl, MODE);
+var sel = -1, running = true;
+var chainLog = [];
+
+function log(m) { var e = document.getElementById("log");
+  e.textContent = m + "\n" + e.textContent; if (e.textContent.length > 4000) e.textContent = e.textContent.slice(0, 4000); }
+function hud() {
+  var h = MODE + " | tick " + S.tick + " | seed " + seedEl + " | actions " + S.actions_since_rest + "/" + RS.basalEvery;
+  if (S.resting) h += " | BASAL REST REQUIRED (P13) — press Rest";
+  if (S.over) h += " | MATCH OVER";
+  document.getElementById("hud").textContent = h;
+}
+function draw() {
+  var b = document.getElementById("board");
+  b.style.gridTemplateColumns = "repeat(" + RS.gridW + ",1fr)";
+  b.innerHTML = "";
+  var i, c;
+  if (MODE === "garden.v1") {
+    for (i = 0; i < S.plots.length; i++) {
+      c = document.createElement("div");
+      c.className = "cell" + (sel === i ? " sel" : "");
+      c.textContent = S.plots[i].state === 2 ? "G" : S.plots[i].state === 1 ? "y" : ".";
+      (function (idx) { c.addEventListener("click", function () { sel = idx; draw(); }); })(i);
+      b.appendChild(c);
+    }
+  } else {
+    for (i = 0; i < RS.gridW * RS.gridH; i++) {
+      c = document.createElement("div");
+      c.className = "cell";
+      c.textContent = (S.players[0].x + S.players[0].y * RS.gridW === i) ? "A"
+                    : (S.players[1].x + S.players[1].y * RS.gridW === i) ? "B" : ".";
+      b.appendChild(c);
+    }
+  }
+  hud();
+}
+function act(A) {
+  if (!running) return;
+  if (consoleIntact() === false) { running = false; HALT("console tampered mid-run"); }
+  chainLog.push({ A: { type: A.type, idx: A.idx | 0, dx: A.dx | 0, dy: A.dy | 0, n: A.n | 0 } });
+  var pre = sha256Hex(canon(S) + "|" + chain.seq);
+  var out;
+  try { out = TRANSITION(S, A, rng); }
+  catch (e) { running = false; HALT("transition fault: " + e.message); return; }
+  if (out.ev === "invalid" || out.ev === "no_stamina" || out.ev === "out_of_range" || out.ev === "must_rest") {
+    chainLog.pop(); // rejected actions never enter the evidence chain
+    log("rejected: " + out.ev); draw(); return;
+  }
+  S = out.S;
+  pre.then(function (ph) {
+    return chain.append(S, A, out.ev, out.cost, ph);
+  }).then(function (r) {
+    log("seq " + chain.seq + " " + out.ev + (out.cost ? " (cost " + out.cost + ")" : ""));
+    if (S.resting && out.ev !== "rest_done") log("P13: the game halts. Rest is mandatory. No payment skips it.");
+    draw();
+  }).catch(function (e) { running = false; HALT("crypto failure: " + e.message); });
+}
+function buildActs() {
+  var box = document.getElementById("acts"); box.innerHTML = "";
+  function btn(label, A) {
+    var b = document.createElement("button"); b.textContent = label;
+    b.addEventListener("click", function () { act(A); }); box.appendChild(b);
+  }
+  if (MODE === "garden.v1") {
+    btn("Plant", { type: "plant", idx: sel });
+    btn("Water", { type: "water", idx: sel });
+    btn("Tick x10", { type: "tick", n: 10 });
+    btn("Tick x50", { type: "tick", n: 50 });
+    btn("Harvest", { type: "harvest", idx: sel });
+  } else {
+    btn("Left",  { type: "move", dx: -1, dy: 0 });
+    btn("Right", { type: "move", dx: 1, dy: 0 });
+    btn("Up",    { type: "move", dx: 0, dy: -1 });
+    btn("Down",  { type: "move", dx: 0, dy: 1 });
+    btn("Attack", { type: "attack" });
+    btn("Defend", { type: "defend" });
+  }
+  btn("Rest (P13)", { type: "rest" });
+  var ex = document.createElement("button"); ex.textContent = "Export";
+  ex.addEventListener("click", exportState); box.appendChild(ex);
+}
+function exportState() {
+  var payload = { format: "darkith-genesis-export-1", seed: seedEl, ruleset: MODE,
+                  chain_len: chain.seq, events: chainLog };
+  var s = canon(payload);
+  sha256Hex(s).then(function (h) {
+    payload.integrity = h;
+    var blob = new Blob([canon(payload)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "darkith-genesis-" + seedEl + ".json";
+    a.click();
+    log("exported, integrity " + h.slice(0, 16) + "...");
+  });
+}
+function importState(text) {
+  try {
+    var p = JSON.parse(text);
+    if (p.format !== "darkith-genesis-export-1") throw new Error("bad format");
+    var S2 = initialState(p.ruleset, p.seed), r2 = makeRng(p.seed), bad = 0;
+    for (var i = 0; i < p.events.length; i++) {
+      var o = TRANSITION(S2, p.events[i].A, r2);
+      if (o.ev !== p.events[i].ev) bad = bad + 1;
+      S2 = o.S;
+    }
+    log(bad === 0 ? "import VERIFIED: " + p.events.length + " events replay clean"
+                  : "import FAILED: " + bad + " divergent events — rejected");
+    return bad === 0;
+  } catch (e) { log("import rejected: " + e.message); return false; }
+}
+document.addEventListener("dragover", function (e) { e.preventDefault(); });
+document.addEventListener("drop", function (e) {
+  e.preventDefault();
+  var f = e.dataTransfer.files[0]; if (!f) return;
+  var r = new FileReader(); r.onload = function () { importState(String(r.result)); }; r.readAsText(f);
+});
+
+/* ---- 8. Boot: self-tests before the first frame ---- */
+chain.init().then(function () {
+  if (!adapterSelfTest()) HALT("SAVF adapter self-test failed (totality/3-state coverage)");
+  log("adapter self-test: 177,147 states covered, LIED/BLOCKED/PASS reachable");
+  draw(); buildActs();
+  log("genesis ready. mode " + MODE + ", seed " + seedEl);
+}).catch(function (e) { HALT("boot: " + e.message); });
+</script>
+</body>
+</html>
