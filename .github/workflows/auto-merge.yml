@@ -46,6 +46,27 @@ jobs:
       - name: Run repository CI
         run: bash tools/ci.sh
 
+
+  gameplay_blueprint_delivery:
+    name: gameplay blueprint validation + artifact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.x"
+
+      - name: Validate canonical gameplay blueprint
+        run: |
+          set -euo pipefail
+          python3 tools/gameplay_blueprint_gate.py --selftest
+          python3 tools/gameplay_blueprint_gate.py
+          python3 tools/blueprint_gate.py .github/blueprints/DK-DHIG-005-CANONICAL.md
+
       - name: Publish canonical gameplay blueprint artifact
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
