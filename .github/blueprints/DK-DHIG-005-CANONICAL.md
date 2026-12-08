@@ -1183,7 +1183,7 @@ Implement the pure core and the first two modes in controlled increments:
 
 ## 23. Canonical capability status ledger
 
-The following is the status supported by the uploaded source archive and the available evidence at this revision. It is not a statement about an inaccessible later `main` head.
+The following is the status supported by the uploaded source archive and the targeted live-main source spot-check in Section 21.2. It is not a complete current-main status statement: recursive gameplay inventory, full CI, and device execution remain UNVERIFIED.
 
 | Capability | Lifecycle status | Evidence / boundary |
 |---|---|---|
