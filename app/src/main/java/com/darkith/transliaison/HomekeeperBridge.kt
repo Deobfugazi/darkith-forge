@@ -24,6 +24,23 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         private val shellHist = java.util.Collections.synchronizedList(ArrayList<String>())
     }
 
+    private val gitSync by lazy { GitSync(host) }
+
+    @JavascriptInterface
+    fun gitSyncConfigure(token: String?): String = gitSync.configureToken(token)
+
+    @JavascriptInterface
+    fun gitSyncStatus(): String = gitSync.status()
+
+    @JavascriptInterface
+    fun gitSyncSnapshot(owner: String?, repo: String?, branch: String?, root: String?): String =
+        gitSync.syncSnapshot(owner, repo, branch, root)
+
+    /** Authenticated GitHub API transport; GitSync fixes the origin to api.github.com. */
+    @JavascriptInterface
+    fun netRun(method: String?, path: String?, body: String?): String =
+        gitSync.netRun(method, path, body)
+
     private fun norm(p: String?): String {
         var s = (p ?: "").trim()
         if (s.startsWith("aegis://fs")) s = "/sdcard/" + s.removePrefix("aegis://fs").trimStart('/')
