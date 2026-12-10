@@ -3359,11 +3359,11 @@ const PermKit=(()=>{
       out(result); return 0;
     });
     def("git-sync", "git-sync OWNER REPO [BRANCH] [ROOT] — three-way GitHub snapshot sync; conflicts stop safely", function (a) {
-      if (a.length < 2) return err("usage: git-sync OWNER REPO [BRANCH] [ROOT]", 2);
+      if (a.length < 4) return err("usage: git-sync OWNER REPO BRANCH ROOT (ROOT must be a Git working tree)", 2);
       if (!B_ || typeof B_.gitSyncSnapshot !== "function") return err("native GitSync bridge unavailable", 1);
-      var root = a[3] || sh.fs.pathOf(sh.cwd);
+      var root = a[3];
       var result;
-      try { result = String(B_.gitSyncSnapshot(a[0], a[1], a[2] || "main", root)); }
+      try { result = String(B_.gitSyncSnapshot(a[0], a[1], a[2], root)); }
       catch (e) { return err("git-sync: " + String(e && e.message || e), 1); }
       try {
         var parsed = JSON.parse(result);
