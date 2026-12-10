@@ -483,6 +483,9 @@ if [ -d app/src/main/java ] && [ -f tools/fork_integrity_gate.sh ]; then
       echo "SKIP: no built APK on disk — dex link gate not run (build.sh produces one)"
     fi
   fi
+  if [ -f "$ROOT/tools/runner/runner_safety_test.sh" ]; then
+    run "delivery runner safety (offline + checkout preservation)" bash tools/runner/runner_safety_test.sh
+  fi
   # The terminal must never lie about its version (darkterm/darktools/termkit/savf
   # each carried their own hardcoded string). This fails the moment one drifts.
   if [ -f "$ROOT/tools/stamp_versions.py" ]; then
