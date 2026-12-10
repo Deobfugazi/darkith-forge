@@ -186,7 +186,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
      */
     /** Start a bounded host process and return a session id for incremental reads. */
     @JavascriptInterface
-    fun execBegin(cmd: String?, secs: Int): String = try {
+    fun execBegin(cmd: String?, secs: Int): String {\n        return try {
         val c = (cmd ?: "").trim()
         if (c.isEmpty()) return "ERROR: empty command"
         if (c.length > 32768) return "ERROR: command exceeds 32 KiB"
@@ -245,7 +245,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
 
     /** Read only output not previously returned for this session. */
     @JavascriptInterface
-    fun execRead(id: String?): String = try {
+    fun execRead(id: String?): String {\n        return try {
         val key = (id ?: "").trim()
         val session = execSessions[key] ?: return "ERROR: unknown exec session"
         val chunk: String
