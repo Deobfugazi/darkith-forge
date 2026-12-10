@@ -11,6 +11,12 @@ die(){ printf '[darkith-delivery] NOT DELIVERED: %s\n' "$*" >&2; exit 1; }
 URL="${OMEGA_URL:-https://github.com/Deobfugazi/darkith-forge.git}"
 OLD="${OMEGA_REPO:-$HOME/darkith-forge}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+BUNDLE="${OMEGA_BUNDLE:-}"
+if [ -z "$BUNDLE" ]; then
+  for p in "$HERE/omega-device-fixes.bundle" /sdcard/Download/omega-device-fixes.bundle; do
+    [ -r "$p" ] && { BUNDLE="$p"; break; }
+  done
+fi
 REPO=""
 for p in "$OLD" "${OLD}-git" "$HOME/darkith-forge-git" /sdcard/Darkith/repos/darkith-forge; do
   if [ -d "$p/.git" ]; then REPO="$p"; break; fi
@@ -20,7 +26,11 @@ if [ -z "$REPO" ]; then
   [ ! -e "$TARGET" ] || [ -d "$TARGET/.git" ] || die "$TARGET exists but is not a Git checkout; left untouched"
   command -v git >/dev/null 2>&1 || die "git is not installed"
   say "no local checkout; attempting a separate clone at $TARGET"
-  git clone --filter=blob:none "$URL" "$TARGET" || die "no checkout and remote clone failed; offline mode requires an existing checkout or verified bundle"
+  if [ -n "$BUNDLE" ]; then
+    git clone "$BUNDLE" "$TARGET" || die "offline bundle is not self-contained; an existing base checkout is required"
+  else
+    git clone --filter=blob:none "$URL" "$TARGET" || die "no checkout and remote clone failed; offline mode requires an existing checkout or verified bundle"
+  fi
   REPO="$TARGET"
 fi
 
@@ -34,15 +44,9 @@ else
   say "OFFLINE/REMOTE-UNREACHABLE: using local committed HEAD $(git -C "$REPO" rev-parse --short "$BASE"); no remote sync claimed"
 fi
 
-BUNDLE="${OMEGA_BUNDLE:-}"
-if [ -z "$BUNDLE" ]; then
-  for p in "$HERE/omega-device-fixes.bundle" /sdcard/Download/omega-device-fixes.bundle; do
-    [ -r "$p" ] && { BUNDLE="$p"; break; }
-  done
-fi
 if [ -n "$BUNDLE" ]; then
   git -C "$REPO" bundle verify "$BUNDLE" >/dev/null 2>&1 || die "bundle invalid, incomplete, or missing prerequisites"
-  BREF="$(git bundle list-heads "$BUNDLE" | awk '$2 ~ /omega-device-fixes|delivery/ {print $1; exit}')"
+  BREF="$(git bundle list-heads "$BUNDLE" | awk '$2 ~ /omega-device-fixes|delivery/ {print $2; exit}')"
   [ -n "$BREF" ] || die "bundle has no named delivery ref"
   git -C "$REPO" fetch --quiet "$BUNDLE" "$BREF:refs/darkith/delivery" || die "bundle fetch failed"
   git -C "$REPO" merge-base --is-ancestor "$REF" refs/darkith/delivery || die "bundle is stale against selected main/local base"
@@ -79,8 +83,20 @@ APK="$WORK/app-signed.apk"
 [ -s "$APK" ] || die "build produced no app-signed.apk"
 unzip -p "$APK" classes.dex | grep -aq 'Lkotlin/jvm/internal/Intrinsics;' || die "Kotlin runtime absent from classes.dex"
 if unzip -l "$APK" | grep -Eiq 'assets/engine/(release_key|release_cert)$'; then die "APK contains signing secret material"; fi
-command -v zipalign >/dev/null 2>&1 && zipalign -c -p 4 "$APK" || true
-command -v apksigner >/dev/null 2>&1 && apksigner verify --verbose "$APK" || true
+PATH="$WORK/.tools:$PATH"; export PATH
+if command -v zipalign >/dev/null 2>&1; then
+  zipalign -c -p 4 "$APK" || die "zipalign verification failed"
+elif [ -r "$WORK/zipalign.py" ] && command -v python3 >/dev/null 2>&1; then
+  python3 "$WORK/zipalign.py" -c 4 "$APK" || die "Python zipalign verification failed"
+else
+  die "no zipalign verifier available"
+fi
+APKSIGNER="$(command -v apksigner || true)"
+if [ -z "$APKSIGNER" ] && [ -d "$WORK/.tools" ]; then
+  APKSIGNER="$(find "$WORK/.tools" -type f -name apksigner -perm -u+x 2>/dev/null | head -n1)"
+fi
+[ -n "$APKSIGNER" ] || die "apksigner verifier unavailable after build"
+"$APKSIGNER" verify --verbose "$APK" || die "APK signature verification failed"
 
 OUT=/sdcard/Download/Homekeeper_OMEGA_repo.apk
 mkdir -p /sdcard/Download /sdcard/Darkith/results
