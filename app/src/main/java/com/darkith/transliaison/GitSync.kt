@@ -209,7 +209,7 @@ class GitSync(private val context: Context) {
         require(root.isDirectory) { "repository root is not a directory" }
         require(File(root, ".git").exists()) { "root must be a Git working tree (.git metadata missing)" }
         val baseFile = stateFile(owner, repo, branch, root)
-        try {
+        return try {
             val local = scan(root)
             val ref = api("GET", "/repos/$owner/$repo/git/ref/heads/" + URLEncoder.encode(branch, "UTF-8").replace("+", "%20"))
             val head = ref.getJSONObject("object").getString("sha")
