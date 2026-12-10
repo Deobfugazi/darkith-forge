@@ -55,6 +55,8 @@ WORK="$TMP/tree"
 cleanup(){ git -C "$REPO" worktree remove --force "$WORK" >/dev/null 2>&1 || true; rm -rf "$TMP"; }
 trap cleanup EXIT INT TERM
 git -C "$REPO" worktree add --detach "$WORK" "$REF" >/dev/null
+# Reuse only the checkout's ignored toolchain cache; source remains isolated.
+if [ -d "$REPO/.tools" ] && [ ! -e "$WORK/.tools" ]; then ln -s "$REPO/.tools" "$WORK/.tools"; fi
 cd "$WORK"
 COMMIT="$(git rev-parse HEAD)"
 say "isolated source commit=$COMMIT"
