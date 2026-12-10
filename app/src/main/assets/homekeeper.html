@@ -3305,15 +3305,15 @@ const PermKit=(()=>{
       secs = secs || 20;
       var cwdP = sh.fs.pathOf(sh.cwd), real = (sh.sd && sh.sd.mounted && (cwdP === "/sdcard" || cwdP.indexOf("/sdcard/") === 0)) ? cwdP : (cwdP.indexOf("/storage/emulated/0") === 0 ? cwdP : null);
       var pre = real ? "cd " + shq(real) + " && " : "";
-      /* bridge.shell() is synchronous on the Java side with no timeout of its own:
-         the host `timeout` (toybox) bounds it so a runaway command cannot freeze the UI forever */
+      /* The native bridge owns the deadline and returns the real process status. */
       var body = pre + cmd;
-      var line = "if command -v timeout >/dev/null 2>&1; then timeout -k 2 " + secs + " sh -c " + shq(body) + "; else sh -c " + shq(body) + "; fi";
       var o;
-      try { o = String(B_.shell(line)); } catch (e) { return { ok: false, text: String(e && e.message || e) }; }
-      if (o.slice(0, 6) === "ERROR:") return { ok: false, text: o.slice(6).trim() };
+      try { o = String(B_.shellExecT(body, secs)); } catch (e) { return { ok: false, text: String(e && e.message || e) }; }
+      if (o.slice(0, 6) === "ERROR:") return { ok: false, text: o.slice(6).trim(), status: 1 };
+      var m = /^exit=(-?\\d+)\\n?/.exec(o), status = m ? parseInt(m[1], 10) : 0;
+      if (m) o = o.slice(m[0].length);
       if (o === "(no output)") o = "";
-      return { ok: true, text: o };
+      return { ok: status === 0, text: o, status: status };
     };
     def("sh", "sh [-t SECONDS] <command> — run on the Android host (libbash.so, app PATH); also: !<command>", function (a) {
       var secs = 20;
@@ -3325,7 +3325,28 @@ const PermKit=(()=>{
       return 0;
     });
 
+
     builtins["native"] = builtins["sh"]; HELP["native"] = HELP["sh"];
+    def("sh-stream", "sh-stream [-t SECONDS] <command> — begin bounded native execution; use sh-read ID", function (a) {
+      var secs = 30;
+      if (a[0] === "-t" && /^\\d+$/.test(a[1] || "")) { secs = parseInt(a[1], 10); a = a.slice(2); }
+      if (!a.length) return err("usage: sh-stream [-t SECONDS] <command>", 2);
+      if (!B_ || typeof B_.execBegin !== "function") return err("native streaming execution unavailable", 1);
+      var r;
+      try { r = JSON.parse(String(B_.execBegin(a.join(" "), secs))); } catch (e) { return err(String(e), 1); }
+      if (!r.id) return err(r.error || "exec session did not start", 1);
+      out("session=" + r.id); return 0;
+    });
+    def("sh-read", "sh-read SESSION_ID — read new output from a native execution session", function (a) {
+      if (a.length !== 1) return err("usage: sh-read SESSION_ID", 2);
+      if (!B_ || typeof B_.execRead !== "function") return err("native streaming read unavailable", 1);
+      var r;
+      try { r = JSON.parse(String(B_.execRead(a[0]))); } catch (e) { return err(String(e), 1); }
+      if (r.output) H.emitRaw(r.output.replace(/\\r\\n/g, "\\n"));
+      if (r.done) { out("[process exited " + r.exit + "]"); return Number(r.exit) || 0; }
+      out("[running]"); return 0;
+    });
+
 
     /* Native GitHub repository snapshot sync. Credentials are entered through a
        separate prompt, never as shell arguments or terminal history. */
