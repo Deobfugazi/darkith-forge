@@ -207,6 +207,7 @@ class GitSync(private val context: Context) {
         require(!rootRaw.isNullOrBlank()) { "repository root is required" }
         val root = File(rootRaw).canonicalFile
         require(root.isDirectory) { "repository root is not a directory" }
+        require(File(root, ".git").exists()) { "root must be a Git working tree (.git metadata missing)" }
         val baseFile = stateFile(owner, repo, branch, root)
         try {
             val local = scan(root)
