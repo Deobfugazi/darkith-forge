@@ -20,9 +20,11 @@ Status: STAGED ON BRANCH, NOT MERGED TO main. Merge requires explicit Operator a
   - Repo adapter: `tools/darkith_repo_adapter.py` filling the `base_impl()` slots — binding 0/12 -> 12/12.
   - V15b: execution test in the real target WebView/browser (static HTML parse only).
   - V19b: human attestation that the product registry matches the real business.
-  - `tools/ci.sh` wiring: NOT done on this branch. The remote ci.sh is ~55KB and API file updates
-    replace the whole file; re-emitting it blind was judged unsafe. The runner above is the
-    integration point. Wiring is an explicit follow-up.
+  - `tools/ci.sh` wiring: now invokes `tools/run_conformance.sh` as a named CI gate. The
+    runner writes transient evidence outside the repository and removes it on exit, so the
+    conformance run does not create untracked tree drift.
+  - The gate is explicitly named REFERENCE MODEL ONLY. It does not satisfy the repo-adapter,
+    real-WebView, or human-registry residuals below.
   - The other 13 artifacts in the unintegrated handoff manifest were never delivered as bytes to
     any session and are not fabricated here.
 - Device verification of this branch on the 4GB operator phone has not been run.
