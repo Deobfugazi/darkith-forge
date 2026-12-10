@@ -927,8 +927,13 @@ def main():
           "env": {"python": sys.version.split()[0], "sqlite": sqlite3.sqlite_version, "platform": platform.platform()},
           "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "summary": summary, "residuals": residuals, "vectors": results,
           "mutation_check": mut, "harness_selftests": st}
-    outp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "conformance-evidence.json")
-    json.dump(ev, open(outp, "w"), indent=1)
+    outp = os.environ.get(
+        "DARKITH_CONFORMANCE_EVIDENCE_OUT",
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "conformance-evidence.json"),
+    )
+    os.makedirs(os.path.dirname(os.path.abspath(outp)), exist_ok=True)
+    with open(outp, "w", encoding="utf-8") as evidence_file:
+        json.dump(ev, evidence_file, indent=1)
     print("source sha256:", src[:16], "| python", ev["env"]["python"])
     for r, m in zip(results, mut):
         print("%s  model:%-14s cases:%-3d | mutant:%-6s %s" % (r["vector"], r["status"], r["cases"], "CAUGHT" if m["detected"] else "MISSED(%s)" % m["mutant_status"], "" if r["status"] == "PASS" else str(r["failed_cases"][:2])))
