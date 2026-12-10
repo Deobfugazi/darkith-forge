@@ -2,7 +2,7 @@
 
 ## 0b. 2026-12-10 — current Homekeeper delivery boundary
 
-Current `main` head at handoff: `fc7bb4ee0da5e5810c1d4926e18e532f93b51d4b`.
+Current `main` head at handoff: `15772de0e4b98debace1b46e07cfcc183001aef3`.
 
 The Operator's standing build-delivery prime directive is now in the AGENTS first-screen boot
 (step 8) and in TASKS.md under **STANDING BUILD-DELIVERY PRIME DIRECTIVE**. It binds connector,
