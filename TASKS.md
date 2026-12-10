@@ -88,6 +88,60 @@ a yes is a stall, and a stall is the failure mode this law exists to forbid.
 Scope: every board, every parallel agent, every session carrying this directive.
 Budget: 0 seconds. There is no waiting window to spend.
 
+## STANDING BUILD-DELIVERY PRIME DIRECTIVE — all agents, all connectors, all sessions
+
+**Authority:** Operator order, 2026-12-10. This is the default execution and delivery contract for every
+connector agent, exec agent, chat agent, and parallel worker touching Darkith. It is not optional
+and does not depend on conversational memory. A later explicit Operator instruction may narrow
+or replace a named part; silence never does.
+
+1. **Restore and preserve.** Read the complete agent boot corpus and durable board. Start from the
+   latest verified remote head when reachable. Never run destructive reset/clean operations on an
+   Operator-owned checkout. Use an isolated worktree or separate delivery clone. Preserve dirty
+   work and report its exact boundary.
+2. **One canonical build path.** The only user-facing device build entrypoint is
+   `bash /sdcard/Download/build_from_repo.sh`. Its tracked source of truth must live in the
+   repository under `tools/runner/build_from_repo.sh`. The runner must be idempotent, fail closed,
+   print the exact source commit and patch/bundle tip, and never overwrite a non-Git directory.
+3. **Online/offline contract.** Local terminal, filesystem, tests, and build preparation must remain
+   usable without connectivity. Remote fetch/pull/push cannot occur without a network path; never
+   simulate or claim otherwise. When offline, retain local edits and a durable pending-sync record;
+   when online, retry only idempotent operations, re-check the remote head, and update refs with an
+   expected-head lease. Conflicts must be surfaced, never silently overwritten.
+4. **Credential boundary.** Never put a PAT, OAuth token, private signing key, or certificate secret
+   in command history, logs, source control, a bundle, or APK assets. Credentials belong in an
+   app-private/OS-keystore-backed store with explicit revocation. A build that embeds
+   `release_key` or equivalent private signing material in the APK is refused.
+5. **Remote sync is a tested native capability.** A terminal label or JavaScript mock is not enough.
+   The shipping bridge must expose the real network/repository operations; the terminal must call
+   them; tests must cover auth scoping, token redaction, retry/idempotency, stale-head rejection,
+   conflict preservation, offline persistence, and reconnect replay. Until the source marker and
+   these gates exist on the current branch, GitHub sync is NOT IMPLEMENTED for delivery purposes.
+6. **One complete handoff, not fragments.** Deliver together: `build_from_repo.sh`, the exact-base
+   `omega-device-fixes.bundle` when the commit is not already on main, `darkith_adversarial.sh`,
+   `darkith_flex.sh`, and the current `HANDOFF-AND-PRONOUNCEMENT-*.md`. All five must identify
+   the same source commit/base. If main already contains the complete source marker, state that
+   explicitly and do not ship a stale bundle.
+7. **Evidence before claims.** Run the repository CI and all directly relevant harnesses; inspect
+   the complete on-disk logs. Report PASS, FAIL, and SKIP separately. SKIP is never PASS. An APK
+   must pass source compile, dex/runtime dependency, manifest, alignment, signature, asset-parity,
+   and install gates before delivery. Device behavior is DEVICE-RUN only when a receipt from the
+   target device is present under `/sdcard/Darkith/results/`.
+8. **Publish without stalling.** Use the connected GitHub write path when authorized and available;
+   push the verified commit to the authorized branch under MUST #35. If a write path is unavailable,
+   say exactly which credential/permission boundary blocked it and deliver the reproducible bundle.
+   Never ask the Operator to repeat standing publication authority.
+9. **Close the loop.** End each handoff with the installed artifact path (or plainly state that no
+   installable artifact exists), source commit, bundle base/tip, test evidence, device evidence,
+   remaining open gates, and disabled rails. Never call a source patch, compile, or local APK a
+   device installation.
+
+**Current admission boundary (2026-12-10):** the uploaded device patch does not apply to the
+uploaded 2026-11-25 archive; the current main branch does not yet contain the proposed
+`GitSync.kt` native connector; and the current APK signing architecture embeds a private child-app
+signing key in host assets. These are open blockers, not completed capabilities. Do not ship a
+Homekeeper APK as satisfying this directive until they are resolved and gated.
+
 ## H. NT XI - THE OMEGA PROGRESS-DEFICIT INDICATOR
 
 NT XI (Autophagic Sovereign Economy) carries the retention law `W_in - E = S != 0`, with
