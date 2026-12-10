@@ -99,7 +99,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     } catch (e: Throwable) { err(e) }
 
     // ---- persistent shell session: one session, one surface (omega principle) ----
-    private fun startShell(cmd: String): Process {
+    private fun startShell(cmd: String): ProcessBuilder {
         val nativeDir = java.io.File(host.applicationInfo.nativeLibraryDir)
         val bash = java.io.File(nativeDir, "libbash.so")
         val execPath = if (bash.exists() && bash.canExecute()) bash.absolutePath else "/system/bin/sh"
@@ -114,7 +114,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         shellEnvExtra.forEach { (k, v) -> env[k] = v }
         if (cwd.isDirectory) pb.directory(cwd)
         pb.redirectErrorStream(true)
-        return pb.start()
+        return pb
     }
 
     private fun recordHist(cmd: String) {
@@ -129,7 +129,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         return try {
             val c = (cmd ?: "").trim()
             if (c.isNotEmpty()) recordHist(c)
-            val out = startShell(c).inputStream.bufferedReader().readText()
+            val out = startShell(c).start().inputStream.bufferedReader().readText()
             if (out.isEmpty()) "(no output)" else out
         } catch (e: Throwable) { err(e) }
     }
