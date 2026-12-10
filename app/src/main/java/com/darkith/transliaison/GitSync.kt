@@ -204,7 +204,8 @@ class GitSync(private val context: Context) {
             "invalid owner/repository"
         }
         require(branch.matches(Regex("[A-Za-z0-9._/-]{1,200}")) && !branch.contains("..")) { "invalid branch" }
-        val root = File(rootRaw ?: "").canonicalFile
+        require(!rootRaw.isNullOrBlank()) { "repository root is required" }
+        val root = File(rootRaw).canonicalFile
         require(root.isDirectory) { "repository root is not a directory" }
         val baseFile = stateFile(owner, repo, branch, root)
         try {
@@ -213,7 +214,9 @@ class GitSync(private val context: Context) {
             val head = ref.getJSONObject("object").getString("sha")
             val commit = api("GET", "/repos/$owner/$repo/git/commits/$head")
             val treeSha = commit.getJSONObject("tree").getString("sha")
-            val remoteTree = api("GET", "/repos/$owner/$repo/git/trees/$treeSha?recursive=1").getJSONArray("tree")
+            val remoteTreeResponse = api("GET", "/repos/$owner/$repo/git/trees/$treeSha?recursive=1")
+            require(!remoteTreeResponse.optBoolean("truncated", false)) { "remote tree is truncated; refusing partial reconciliation" }
+            val remoteTree = remoteTreeResponse.getJSONArray("tree")
             val remote = LinkedHashMap<String, String>()
             for (i in 0 until remoteTree.length()) {
                 val e = remoteTree.getJSONObject(i)
@@ -246,7 +249,7 @@ class GitSync(private val context: Context) {
                     !localChanged && remoteChanged -> {
                         if (rSha.isEmpty()) deleteLocal.add(path) else download.add(path)
                     }
-                    lSha.isNotEmpty() && lSha == rSha -> Unit
+                    lSha == rSha -> Unit
                     else -> conflicts.put(path)
                 }
             }
@@ -298,7 +301,9 @@ class GitSync(private val context: Context) {
             val finalRef = api("GET", "/repos/$owner/$repo/git/ref/heads/" + URLEncoder.encode(branch, "UTF-8").replace("+", "%20"))
             val finalHead = finalRef.getJSONObject("object").getString("sha")
             val finalCommit = api("GET", "/repos/$owner/$repo/git/commits/$finalHead")
-            val finalTree = api("GET", "/repos/$owner/$repo/git/trees/${finalCommit.getJSONObject("tree").getString("sha")}?recursive=1").getJSONArray("tree")
+            val finalTreeResponse = api("GET", "/repos/$owner/$repo/git/trees/${finalCommit.getJSONObject("tree").getString("sha")}?recursive=1")
+            require(!finalTreeResponse.optBoolean("truncated", false)) { "final remote tree is truncated" }
+            val finalTree = finalTreeResponse.getJSONArray("tree")
             val remoteFinal = JSONObject()
             for (i in 0 until finalTree.length()) {
                 val e = finalTree.getJSONObject(i)
