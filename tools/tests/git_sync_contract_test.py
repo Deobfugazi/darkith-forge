@@ -26,7 +26,7 @@ runner = read("tools/runner/build_from_repo.sh")
 checks = {
     "GitSync uses AndroidKeyStore-encrypted credentials": "AndroidKeyStore" in git_sync and "AES/GCM/NoPadding" in git_sync,
     "GitSync uses GitHub Git Database blobs/trees/commits": all(x in git_sync for x in ("/git/blobs", "/git/trees", "/git/commits", "/git/refs/heads/")),
-    "GitSync refuses force-push": '.put("force", false)' in git_sync and "force", true" not in git_sync,
+    "GitSync refuses force-push": '.put("force", false)' in git_sync and '.put(\"force\", true)' not in git_sync,
     "GitSync detects overlap and persists retry intent": '"CONFLICT"' in git_sync and "REPOSITORY_SNAPSHOT_RETRY" in git_sync,
     "GitSync bounds files, bytes and tree truncation": all(x in git_sync for x in ("MAX_FILE", "MAX_TOTAL", "MAX_FILES", 'optBoolean("truncated"')),
     "Homekeeper exposes native GitSync methods": all(x in bridge for x in ("gitSyncConfigure", "gitSyncSnapshot", "gitSyncStatus", "fun netRun")),
