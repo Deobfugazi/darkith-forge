@@ -19,8 +19,11 @@ object BoundedExec {
     const val DEFAULT_TIMEOUT_SECS: Int = 30
     const val MAX_OUTPUT_BYTES: Int = 4 shl 20
 
-    fun run(pb: ProcessBuilder, timeoutSecs: Int = DEFAULT_TIMEOUT_SECS, maxBytes: Int = MAX_OUTPUT_BYTES): String {
-        val p = pb.start()
+    fun run(pb: ProcessBuilder, timeoutSecs: Int = DEFAULT_TIMEOUT_SECS, maxBytes: Int = MAX_OUTPUT_BYTES): String =
+        run(pb.start(), timeoutSecs, maxBytes)
+
+    /** Consume an already-started process under the same bounded-output/deadline contract. */
+    fun run(p: Process, timeoutSecs: Int = DEFAULT_TIMEOUT_SECS, maxBytes: Int = MAX_OUTPUT_BYTES): String {
         val out = ByteArrayOutputStream()
         val drain = Thread {
             try {

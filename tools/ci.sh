@@ -961,6 +961,10 @@ fi
     run "autophagy (defect classes are impossible, not absent)" python3 tools/autophagy.py --check
   fi
 
+# DK-DP-007 / DK-CLD-007 reference-model conformance. This does NOT certify the repo adapter
+# or product release predicate; those remain explicitly open in the claims record.
+run "conformance reference model (V01-V19; reference model only)" bash tools/run_conformance.sh
+
 # Bind this run to the hash-chained ledger. The terminal forgets; the ledger does not.
 # Each receipt attests "this named program, over these bytes, returned this verdict", so a
 # later claim of green can be checked against evidence instead of trusted. Emitting must
