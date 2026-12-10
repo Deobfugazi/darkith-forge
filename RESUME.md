@@ -1,5 +1,41 @@
 # RESUME — read this first in any new session
 
+## 0b. 2026-12-10 — current Homekeeper delivery boundary
+
+Current `main` head at handoff: `fc7bb4ee0da5e5810c1d4926e18e532f93b51d4b`.
+
+The Operator's standing build-delivery prime directive is now in the AGENTS first-screen boot
+(step 8) and in TASKS.md under **STANDING BUILD-DELIVERY PRIME DIRECTIVE**. It binds connector,
+exec, chat, and parallel agents. Read that section before repository/device work.
+
+Canonical runner: `tools/runner/build_from_repo.sh`; runner safety gate:
+`tools/runner/runner_safety_test.sh`, called from `tools/ci.sh`. The runner preserves the
+Operator checkout, uses an isolated worktree, supports local committed builds when the remote
+is unreachable, and refuses to claim remote synchronization while offline.
+
+Important: the runner intentionally refuses the current source. The shipping tree still lacks
+`app/src/main/java/com/darkith/transliaison/GitSync.kt` and its terminal bridge integration.
+The current `ApkSignerRunner.kt` still loads `engine/release_key` from APK assets; that is a
+private key shipped in the APK. The runner refuses this until the key is moved to Android
+Keystore and the source/staging/APK gates are updated. Do not weaken either refusal.
+
+The uploaded `omega-device-fixes.patch` does not apply to the uploaded 2026-11-25 archive.
+Do not apply it with fuzz or partial rejects. The uploaded keyboard invariant document says
+implementation admission remains open; do not upgrade the keyboard to admitted without its
+functional/privacy/resource gates and target-device receipts.
+
+Source work promoted in this cut:
+- `c37d39b6f5fb5dd8146becb78bdf03db2fc22479`: fixes the HomekeeperBridge ProcessBuilder /
+  BoundedExec type mismatch that broke Kotlin compilation.
+- Agent boot, durable board, fail-closed runner, handoff record, and runner safety test were
+  promoted to main in the same cut; inspect `docs/HANDOFF-AND-PRONOUNCEMENT-20261210.md`.
+
+GitHub Actions run 534 was in progress for the current main head when this resume note was
+written. Read its final result and the complete logs before claiming CI success. No Homekeeper
+APK was built, copied to Download, installed, or device-verified in this cut. The next agent
+must implement and test native GitHub sync plus protected child signing before the runner can
+admit a device build.
+
 ## 0a. STANDING-AUTHORITY (NEVER #21) — never wait for approval that already exists
 
 **If this repo automates a decision, that automation is the approval. Execute it.** In
