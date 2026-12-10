@@ -5,12 +5,9 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 /**
- * Darkith local clipboard history — a separate store from the Android primary clipboard
- * (DK-SIC-001 §5.8). It records only what the IME observed while authorised; it never claims to
- * reconstruct clips it did not see, and it never becomes the system clipboard.
- *
- * Payloads are stored because paste requires them. The evidence stream (AuditWriter) records only
- * admission decisions and identifiers, never the payload text (§8).
+ * Darkith local clipboard history — separate from Android's primary clipboard.
+ * Only text explicitly admitted by the IME is stored. Sensitive material is rejected,
+ * not merely marked, because a flag cannot make a retained password safe.
  */
 class ClipHistory(context: Context) : SQLiteOpenHelper(context, "darkith_clip.db", null, 1) {
 
@@ -28,32 +25,33 @@ class ClipHistory(context: Context) : SQLiteOpenHelper(context, "darkith_clip.db
     }
 
     override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
-        db.execSQL("DROP TABLE IF EXISTS clip")
-        onCreate(db)
+        // Preserve user data. Version 1 has no schema migration requirement.
+        if (old < 1) onCreate(db)
     }
 
-    /** Admit one observed clip. Deduplicates against the newest entry only, so distinct older
-     *  user-intended duplicates survive (§5.8 "without destroying distinct items"). */
+    /** Admit only non-sensitive text. Retention is bounded to 1..365 days. */
     fun admit(text: String, sensitive: Boolean, retentionDays: Int) {
-        val t = text.trim()
-        if (t.isEmpty()) return
+        if (sensitive) return
+        val value = text.trim()
+        if (value.isEmpty()) return
+        val retention = retentionDays.coerceIn(1, 365)
         val db = writableDatabase
-        db.rawQuery("SELECT id, text FROM clip ORDER BY created DESC LIMIT 1", null).use { c ->
-            if (c.moveToFirst() && c.getString(1) == t) return
+        db.rawQuery("SELECT text FROM clip ORDER BY created DESC LIMIT 1", null).use { c ->
+            if (c.moveToFirst() && c.getString(0) == value) return
         }
         db.execSQL(
-            "INSERT INTO clip(text, created, pinned, sensitive) VALUES(?,?,?,?)",
-            arrayOf(t, System.currentTimeMillis(), if (sensitive) 1 else 0, if (sensitive) 1 else 0)
+            "INSERT INTO clip(text, created, pinned, sensitive) VALUES(?,?,0,0)",
+            arrayOf(value, System.currentTimeMillis())
         )
-        val cutoff = System.currentTimeMillis() - retentionDays.toLong() * 86_400_000L
+        val cutoff = System.currentTimeMillis() - retention.toLong() * 86_400_000L
         db.execSQL("DELETE FROM clip WHERE pinned=0 AND created < ?", arrayOf(cutoff))
     }
 
     fun recent(limit: Int = 25): List<Pair<Long, String>> {
         val out = ArrayList<Pair<Long, String>>()
         readableDatabase.rawQuery(
-            "SELECT id, text FROM clip ORDER BY pinned DESC, created DESC LIMIT ?",
-            arrayOf(limit.toString())
+            "SELECT id, text FROM clip WHERE sensitive=0 ORDER BY pinned DESC, created DESC LIMIT ?",
+            arrayOf(limit.coerceIn(1, 200).toString())
         ).use { c ->
             while (c.moveToNext()) out.add(c.getLong(0) to c.getString(1))
         }
@@ -61,7 +59,7 @@ class ClipHistory(context: Context) : SQLiteOpenHelper(context, "darkith_clip.db
     }
 
     fun pin(id: Long) {
-        writableDatabase.execSQL("UPDATE clip SET pinned=1 WHERE id=?", arrayOf(id))
+        writableDatabase.execSQL("UPDATE clip SET pinned=1 WHERE id=? AND sensitive=0", arrayOf(id))
     }
 
     fun delete(id: Long) {
@@ -73,7 +71,7 @@ class ClipHistory(context: Context) : SQLiteOpenHelper(context, "darkith_clip.db
     }
 
     fun count(): Int {
-        readableDatabase.rawQuery("SELECT COUNT(*) FROM clip", null).use { c ->
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM clip WHERE sensitive=0", null).use { c ->
             return if (c.moveToFirst()) c.getInt(0) else 0
         }
     }

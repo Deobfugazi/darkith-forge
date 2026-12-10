@@ -9,7 +9,7 @@ OUT="${OUT:-$ROOT/app-signed.apk}"
 # Optional space-separated asset paths to exclude (relative to assets/ or bare
 # filenames). Empty by default: the host app reads assets/engine/* at runtime
 # to build APKs on-device, so those MUST ship.
-SKIP_ASSETS="${SKIP_ASSETS:-}"
+SKIP_ASSETS="${SKIP_ASSETS:-engine/release_key engine/release_cert release_key release_cert}"
 
 say(){ printf '%s\n' "$*"; }
 die(){ printf 'ANCHOR: %s\n' "$*" >&2; exit 1; }
