@@ -8,12 +8,12 @@ This handoff records the cut-off delivery without converting partial work into a
 
 ## Landed source work
 
-The following changes are now promoted to `main` (current head `a1c1acccfde05dac98d95b9fdda5fef7c83bf1d5`):
+The following changes are now promoted to `main` (current head `031717dc07fb74c87ed9842cd454c321e569bf7b`):
 
 - `c37d39b6f5fb5dd8146becb78bdf03db2fc22479` — corrects the Homekeeper shell process contract. `BoundedExec.run` accepts a `ProcessBuilder`; the bridge now returns the builder and starts it only for the unbounded legacy shell call. This resolves the two Kotlin type errors recorded by CI on the previous main head.
 - `f7022327c020ca2ac1697bc703953de4d7e3fd3a` — adds the standing delivery prime directive to the first-screen agent boot block.
 - `1b63600a6b3f8a0311790698f843789052ef5777` — records the same standing directive on the durable task board.
-- `3f0c19fae707a0ff2d43a77de317e449316592b2` — adds `tools/runner/build_from_repo.sh`, a fail-closed, offline-tolerant runner.
+- `3f0c19fae707a0ff2d43a77de317e449316592b2` — adds `tools/runner/build_from_repo.sh`, a fail-closed, offline-tolerant runner.\n- `bb953cd584868b5a41c26b953d93e9c2fb6ff7b0` — adds the offline/dirty-checkout safety rehearsal.\n- `fc7bb4ee0da5e5810c1d4926e18e532f93b51d4b` — wires the runner safety rehearsal into `tools/ci.sh`.\n- `031717dc07fb74c87ed9842cd454c321e569bf7b` — records the current boundary in `RESUME.md`.
 
 The compile-fix commit was promoted first, then the agent boot, task-board, runner, and handoff commits were fast-forwarded to `main` using an expected-head check. No force update was used.
 
@@ -32,7 +32,7 @@ The compile-fix commit was promoted first, then the agent boot, task-board, runn
 - Runner shell syntax: PASS (`bash -n`).
 - Offline preservation rehearsal: PASS — against a temporary Git checkout with no `origin`, the runner selected local HEAD, created an isolated worktree, stopped at the missing `GitSync.kt` admission marker, and left the source checkout unchanged.
 - Uploaded patch compatibility: FAIL — `git apply --check` fails against the uploaded repository archive at `homekeeper.html`, `ClipHistory.kt`, and multiple index/proof files.
-- CI for compile-fix commit `c37d39b6` (run 531) was still in progress when the later board/runner commits were promoted. The final `main` head has not yet received a completed CI verdict.
+- CI run 534 was started for commit `fc7bb4ee` (runner safety gate included) and was still in progress when this handoff was refreshed. The latest `RESUME.md`-only commit is `031717dc`; read run 534's complete result before claiming the source cut green.
 - Device build/install/runtime: NOT RUN. No APK or TECNO device receipt was produced.
 
 ## Open blockers
