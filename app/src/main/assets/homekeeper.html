@@ -3324,7 +3324,43 @@ const PermKit=(()=>{
       if (r.text) H.emitRaw(r.text.replace(/\r\n/g, "\n"));
       return 0;
     });
+
     builtins["native"] = builtins["sh"]; HELP["native"] = HELP["sh"];
+
+    /* Native GitHub repository snapshot sync. Credentials are entered through a
+       separate prompt, never as shell arguments or terminal history. */
+    def("git-auth", "git-auth — securely store a GitHub token in AndroidKeyStore-backed encrypted storage", function () {
+      if (!B_ || typeof B_.gitSyncConfigure !== "function") return err("native GitSync bridge unavailable", 1);
+      var secret = window.prompt("GitHub fine-grained token (repo Contents + Git database read/write):");
+      if (secret == null) return err("cancelled", 1);
+      var result = String(B_.gitSyncConfigure(secret));
+      if (result.slice(0, 3) !== "OK:") return err(result, 1);
+      out(result); return 0;
+    });
+    def("git-sync", "git-sync OWNER REPO [BRANCH] [ROOT] — three-way GitHub snapshot sync; conflicts stop safely", function (a) {
+      if (a.length < 2) return err("usage: git-sync OWNER REPO [BRANCH] [ROOT]", 2);
+      if (!B_ || typeof B_.gitSyncSnapshot !== "function") return err("native GitSync bridge unavailable", 1);
+      var root = a[3] || sh.fs.pathOf(sh.cwd);
+      var result;
+      try { result = String(B_.gitSyncSnapshot(a[0], a[1], a[2] || "main", root)); }
+      catch (e) { return err("git-sync: " + String(e && e.message || e), 1); }
+      try {
+        var parsed = JSON.parse(result);
+        out(JSON.stringify(parsed, null, 2));
+        return parsed.status === "SYNCED" ? 0 : 1;
+      } catch (_) { out(result); return result.slice(0, 6) === "ERROR:" ? 1 : 0; }
+    });
+    def("git-sync-status", "git-sync-status — show encrypted credential and durable retry-queue state", function () {
+      if (!B_ || typeof B_.gitSyncStatus !== "function") return err("native GitSync bridge unavailable", 1);
+      out(String(B_.gitSyncStatus())); return 0;
+    });
+    def("github-api", "github-api GET /repos/OWNER/REPO/PATH — authenticated GitHub API read", function (a) {
+      if (a.length !== 2 || a[0].toUpperCase() !== "GET") return err("usage: github-api GET /repos/OWNER/REPO/PATH", 2);
+      if (!B_ || typeof B_.netRun !== "function") return err("native network bridge unavailable", 1);
+      var result = String(B_.netRun("GET", a[1], ""));
+      out(result); return result.slice(0, 6) === "ERROR:" ? 1 : 0;
+    });
+
 
     /* ---------------- system info ---------------- */
     def("uname", "uname [-a|-s|-n|-r|-m]", function (a) {
