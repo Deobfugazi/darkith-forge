@@ -14,7 +14,15 @@ import org.json.JSONObject
 import java.io.File
 
 class HomekeeperBridge(private val host: HomekeeperActivity) {
+    private class ExecSession(val process: Process) {
+        val output = StringBuilder()
+        var cursor = 0
+        @Volatile var done = false
+        @Volatile var exitCode: Int? = null
+    }
+
     companion object {
+        private val execSessions = java.util.concurrent.ConcurrentHashMap<String, ExecSession>()
         const val MAX_TEXT: Long = 3L * 1024L * 1024L
         const val VERSION = "hk-bridge-52"
         private const val HIST_MAX = 200
@@ -176,6 +184,79 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
      * Probes, never assumes: native lib*.so present AND executable in nativeLibraryDir; the wasm
      * tier is empty until a runtime ships; proot is the AlpineGuest's real availability.
      */
+    /** Start a bounded host process and return a session id for incremental reads. */
+    @JavascriptInterface
+    fun execBegin(cmd: String?, secs: Int): String = try {
+        val c = (cmd ?: "").trim()
+        if (c.isEmpty()) return "ERROR: empty command"
+        if (c.length > 32768) return "ERROR: command exceeds 32 KiB"
+        val timeout = if (secs in 1..600) secs else 30
+        if (execSessions.size >= 8) {
+            execSessions.entries.filter { it.value.done }.forEach { execSessions.remove(it.key, it.value) }
+        }
+        if (execSessions.size >= 8) return "ERROR: too many active exec sessions"
+        val process = startShell(c).start()
+        val id = java.util.UUID.randomUUID().toString()
+        val session = ExecSession(process)
+        execSessions[id] = session
+        Thread({
+            val reader = Thread({
+                try {
+                    process.inputStream.bufferedReader().use { input ->
+                        val buf = CharArray(4096)
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            synchronized(session.output) {
+                                val room = 4 * 1024 * 1024 - session.output.length
+                                if (room > 0) session.output.append(buf, 0, minOf(n, room))
+                            }
+                        }
+                    }
+                } catch (e: Throwable) {
+                    synchronized(session.output) {
+                        if (session.output.length < 4 * 1024 * 1024) session.output.append("\\n[read error: ${e.message}]")
+                    }
+                }
+            }, "darkith-exec-reader")
+            reader.start()
+            try {
+                if (!process.waitFor(timeout.toLong(), java.util.concurrent.TimeUnit.SECONDS)) {
+                    process.destroyForcibly()
+                    process.waitFor()
+                    synchronized(session.output) {
+                        if (session.output.length < 4 * 1024 * 1024) session.output.append("\\n[Darkith exec timeout after ${timeout}s]")
+                    }
+                }
+                reader.join(3000)
+                session.exitCode = process.exitValue()
+            } catch (e: Throwable) {
+                runCatching { process.destroyForcibly() }
+                session.exitCode = -1
+                synchronized(session.output) {
+                    if (session.output.length < 4 * 1024 * 1024) session.output.append("\\n[exec failure: ${e.message}]")
+                }
+            } finally {
+                session.done = true
+            }
+        }, "darkith-exec-session").start()
+        JSONObject().put("id", id).put("state", "RUNNING").toString()
+    } catch (e: Throwable) { err(e) }
+
+    /** Read only output not previously returned for this session. */
+    @JavascriptInterface
+    fun execRead(id: String?): String = try {
+        val key = (id ?: "").trim()
+        val session = execSessions[key] ?: return "ERROR: unknown exec session"
+        val chunk: String
+        synchronized(session.output) {
+            chunk = session.output.substring(session.cursor)
+            session.cursor = session.output.length
+        }
+        JSONObject().put("id", key).put("output", chunk).put("done", session.done)
+            .put("exit", session.exitCode ?: JSONObject.NULL).toString()
+    } catch (e: Throwable) { err(e) }
+
     @JavascriptInterface
     fun execCaps(): String {
         return try {
