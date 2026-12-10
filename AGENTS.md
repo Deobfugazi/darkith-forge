@@ -21,6 +21,10 @@ not compliance. Do not diagnose, edit, generate, or report before completing eve
    standing publication authority. Never claim completion from a local-only result.
 7. Preserve the distinctions: detection != repair; repair != verification; verification
    != closure. Never infer PASS from missing evidence, a partial log, or stale receipts.
+8. Apply the STANDING BUILD-DELIVERY PRIME DIRECTIVE in `TASKS.md` before any
+   repository, connector, exec, or device-build task. It is binding across agents and
+   sessions; do not substitute a private handoff convention or claim a capability that
+   the current source and evidence do not establish.
 
 If any required file or command is absent, STOP task mutation. Repair this boot surface
 and its enforcement first; do not continue with partial context.
