@@ -31,7 +31,7 @@ git-sync-status
 
 `git-auth` opens a separate token prompt. The token is not a shell argument and is not written to terminal history. Use a fine-grained GitHub token limited to the target repository with Contents read/write and Metadata read access. Never paste a token into a normal terminal command.
 
-The root argument must be an existing directory containing the source tree. Use the same root on later syncs so the private baseline remains associated with that directory.
+The root argument must be an existing Git working tree containing a `.git` entry. It is mandatory; the terminal refuses to default to `/sdcard` or another broad directory. Use the same root on later syncs so the private baseline remains associated with that directory.
 
 ## Conflict and recovery behavior
 
