@@ -7,6 +7,15 @@ probes truthfully. Tier 1 payloads (libnode.so, libpython3.so, liblua.so, libqjs
 are still NOT shipped in the APK — execCaps() will honestly report them unavailable until they
 are cross-compiled and packaged as jniLibs.
 
+> **Status 2026-12-04 — Tier 1/2 launchers.** `libgoja.so` (JS, goja ES2020), `liblua.so` (gopher-lua 5.1) and `libwazero.so`
+> (wazero WASI preview1, interpreter engine) ship as static linux/arm64 executables built by `tools/tier/build_tier.sh`
+> (reproducible; `tools/tier/MANIFEST.json`, `tools/tier_gate.py`). Tier 2 is a **native launcher**, not the in-JVM Chicory
+> design; that design is not built. Proven in the sandbox: they compile and the x86-64 twins pass functional tests.
+> NOT proven: execution on a phone, CPython/Node/PHP, Tier 3 (no `libproot.so`, no rootfs).
+>
+> **Status 2026-12-07 — streaming exec.** `HomekeeperBridge` carries `execBegin/execRead/execWrite/execSignal/execList`
+> (engine: `ExecCore.kt`) beside main's `BoundedExec` one-shot path (`shell`, `shellExec`, `shellExecT`); `execCaps()` is `ExecCore.caps`.
+
 Target: TECNO KM4k, Termux, arm64-v8a, 4 GB RAM, 360×800 CSS viewport.
 
 ## 0. What was actually wrong (FIXED 2026-12-06, kept as the class record)

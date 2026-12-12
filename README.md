@@ -776,6 +776,7 @@ Major documents:
 
 - docs/ARCHITECTURE-OMEGA.md — local assistant/polyglot terminal design, current stubs, and constraints.
 - docs/BLACK-AND-WHITEPAPER-2026-11-23.md — three-register contribution/minting thesis.
+- docs/WHY-YOUR-PHONE-FIGHTS-YOU.md — frozen public doctrine (I1–I8, C1–C12, Forge Receipts); its dated Verification Appendix is docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md.
 - docs/FAILURE-MODE-LEDGER.md — failure, cause, guard, and proof.
 - docs/GITHUB-STUDIO-MANUAL.md — GitHub app/web action map and operator workflow.
 - docs/SECURITY_REMEDIATION.md — credential leak class, guard, and remediation boundary.

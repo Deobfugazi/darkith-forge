@@ -1,0 +1,11 @@
+{
+ "note": "ratchet: properties present in homekeeper.html; may only grow",
+ "present": [
+  "UI-FORCED-COLORS",
+  "UI-MIN-TARGET",
+  "UI-NO-BARE-VH",
+  "UI-REDUCED-MOTION",
+  "UI-SAFE-AREA",
+  "UI-VISUAL-VIEWPORT"
+ ]
+}

@@ -23,7 +23,9 @@ import re
 import subprocess
 import sys
 
-DEFAULT_DOCS = ["README.md", "AGENTS.md", "DARKITH.md", "RESUME.md"]
+DEFAULT_DOCS = ["README.md", "AGENTS.md", "DARKITH.md", "RESUME.md", "docs/darkith-skillset.md",
+                "docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md", "docs/UI-INVARIANT-HOMEKEEPER-APPENDIX.md",
+                "docs/OMEGA-CONVERGE-APPENDIX.md", "docs/KEYBOARD-DK-SIC-001.md", "docs/ONLINE-SYNC-DK-OMEGA-009.md"]
 
 # Cited names that are legitimately NOT tracked: external jars fetched at build time,
 # generated delivery output, and doc names DARKITH.md explicitly records as consolidated

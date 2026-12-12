@@ -387,6 +387,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .win-gripl{position:absolute;left:0;bottom:0;width:26px;height:26px;touch-action:none;cursor:nesw-resize;z-index:3}
 .task-tab.wtab{border-style:dashed}
 .cb-trash{width:34px;height:34px;border-radius:11px;background:var(--line);border:1px solid var(--line-bright);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;margin-right:6px}
+/* UI invariant VII.4 / III: forced colors and reduced motion (docs/UI-INVARIANT-HOMEKEEPER.md) */
+@media (forced-colors:active){:focus-visible{outline:2px solid Highlight;outline-offset:2px}button,input,textarea,select,.win-url{border:1px solid CanvasText}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 <style>
 /* v5.4.3 permission sheet - full access, nothing locked */
@@ -453,6 +456,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 #tc-sheet .pk-f{padding:10px 18px calc(14px + env(safe-area-inset-bottom,0px))}
 #tc-sheet .pk-go{width:100%;min-height:54px;font-weight:800;background:var(--accent,#5ac8fa)!important;color:#000!important;border-radius:100px!important}
 </style>
+<!-- OMEGA-ERGO: phone-size ergonomics (dock never covers content, badges off the dock, floating controls in the dock row, compact bars, editor strip) -->
+<style id="omega-ergo">:root{--ergo-dock:44px}#view-stack{bottom:var(--ergo-dock)!important;height:auto!important}#task-strip{height:var(--ergo-dock)!important;min-height:0!important;padding-top:2px!important;padding-bottom:2px!important}#task-strip button{min-height:34px!important;height:34px!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important}#omega-clock,#dku-watch{top:1px!important;bottom:auto!important;font-size:9px!important;padding:0 5px!important;opacity:.7!important;pointer-events:none!important;line-height:14px!important;height:14px!important}#ergo-back{width:40px!important;height:40px!important;right:8px!important;left:auto!important;top:auto!important;bottom:2px!important;opacity:.9!important}#sphere-wrap{transform:scale(.6)!important;transform-origin:100% 100%!important;right:44px!important;left:auto!important;top:auto!important;bottom:0!important;opacity:.85!important}.view-header{padding-top:16px!important;padding-bottom:2px!important;min-height:0!important}.view-title{font-size:18px!important;line-height:24px!important;margin:0!important}.view-sub{display:none!important}.view-body{padding-top:2px!important}.fm-header{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}.fm-header button{padding:3px 10px!important;font-size:12px!important;min-height:26px!important;height:28px!important}.fm-actions{padding:3px 6px!important;gap:4px!important;min-height:0!important}.fm-actions button{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important}#tc-bar{padding:0!important}#tc-bar .tc-row{padding:2px 6px!important;gap:4px!important;min-height:0!important}#tc-bar .tc-b{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important}.cbhint,.cb-studio-note{display:none!important}#cb-studio-wrap{height:76vh!important;min-height:420px!important}#cb-chrome .chip,#cb-actions .chip,.cb-studio-bar .chip{min-height:28px!important;height:30px!important;padding:2px 10px!important;font-size:12px!important}#cb-actions{gap:6px!important;padding:2px 0!important}#cb-chrome .chips{gap:6px!important;margin:2px 0!important}</style><script id="omega-ergo-js">(function(){var C='#fabs{position:absolute!important;left:6px!important;right:6px!important;top:auto!important;bottom:68px!important;width:auto!important;height:52px!important;display:flex!important;flex-direction:row!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;background:rgba(14,15,18,.92)!important;padding:3px 4px!important;border-radius:10px!important;z-index:5!important;transform:none!important}#fabs>*{flex:0 0 auto!important;position:static!important;width:auto!important;min-width:50px!important;height:46px!important;margin:0!important;border-radius:10px!important;font-size:10px!important;line-height:1.1!important}#tip{display:none!important}';setInterval(function(){try{var f=document.getElementById('studio-frame'),d=f&&f.contentDocument;if(d&&d.head&&!d.getElementById('omega-ergo-in')){var s=d.createElement('style');s.id='omega-ergo-in';s.textContent=C;d.head.appendChild(s)}}catch(e){}},600)})();</script>
 </head>
 <body class="nav-dock">
 <div id="wp-base"></div><div id="wp-anim-layer"></div>
@@ -1193,7 +1198,7 @@ const App={
     set('w-bm',this.bookmarks.length);
     const vr=$('#vault-ram');if(vr)vr.textContent=this.heapMB()?'heap '+this.heapMB():'';
     const rows=document.getElementById('bridge-rows');
-    if(rows){const ms=['fileList','fileRead','fileWrite','fileMove','fileCopy','fileDelete','fileDirs','fileStat','shell','shellExec','shellSetCwd','shellSetEnv','shellEnv','shellHistory','browserOpen','forgeChimera','installApkNative','translateHtml','healSource','ingestSubstrate','openOmegaScreen','forgeRenderNative','selfRepack'];
+    if(rows){const ms=['fileList','fileRead','fileWrite','fileMove','fileCopy','fileDelete','fileDirs','fileStat','shell','shellExec','shellExecT','execCaps','execBegin','execRead','execWrite','execSignal','shellSetCwd','shellSetEnv','shellEnv','shellHistory','browserOpen','forgeChimera','installApkNative','translateHtml','healSource','ingestSubstrate','openOmegaScreen','forgeRenderNative','selfRepack'];
       const html=ms.map(m=>{const ok=window.darkith&&typeof window.darkith[m]==='function';return`<div class="brow"><span>${m}</span><span class="dotx ${ok?'ok':'no'}"></span></div>`}).join('')+(bridge()?'':`<div class="brow" style="display:block;white-space:normal;font-size:12px;line-height:1.4;opacity:.85;padding-top:10px">${bridgeWhy().replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`);
       if(rows.dataset.h!==html){rows.innerHTML=html;rows.dataset.h=html}}
     if(this.selftestRes)set('w-test',this.selftestRes.pass+'/'+this.selftestRes.total);
@@ -2715,8 +2720,36 @@ if(m==='forgetest'){
       TermKit.run('history');const hasHist=/history/.test(out.textContent);
       out.innerHTML=keep;return hasHelp&&hasHist;
     });
-    t('hk57 terminal cwd+env persist (emulated)',()=>{
-      if(window.darkith&&typeof window.darkith.shellExec==='function')return true; // native session owns state
+    t('hk58 exec protocol: honest caps + a streamed command really runs',()=>{
+      const B=window.darkith;
+      if(!(B&&typeof B.execBegin==='function'))return true;        // older bridge: nothing to prove
+      try{
+        const caps=JSON.parse(String(B.execCaps()));
+        const capsOk=Array.isArray(caps.native)&&Array.isArray(caps.wasm)&&caps.tiers&&caps.tiers.native.state==='available'
+          &&caps.tiers.wasm.state==='unavailable'&&caps.pty===false;            // nothing hoped-for is reported
+        const r=JSON.parse(String(B.execBegin("echo a; echo b; exit 3","{}")));
+        let out='',st=null,t0=Date.now();
+        while(Date.now()-t0<4000){const x=JSON.parse(String(B.execRead(r.id)));out+=x.out;if(x.done){st=x.status;break}
+          const t1=Date.now();while(Date.now()-t1<20){}}
+        const badId=String(B.execRead('nope')).indexOf('ERROR')===0;
+        return capsOk&&out==='a\nb\n'&&st===3&&badId;
+      }catch(_){return false}
+    });
+    t('hk57 terminal native session persists cwd+env+exit',()=>{
+      const B=window.darkith;
+      if(B&&typeof B.shellExec==='function'){ // the real wired path: spawn real commands, prove state crosses calls
+        const E=c=>TermKit.exec(c);let prev='';try{prev=JSON.parse(String(B.shellEnv())).cwd||''}catch(_){}
+        let ok=false;
+        try{
+          E('export DK_T57=$((57*7))');
+          const envOk=E("sh 'echo v=$DK_T57'").text==='v=399\n';   // single quotes: only the NATIVE shell can expand it
+          E("sh 'd=/pro; cd ${d}c'");const cwdOk=E('sh pwd').text==='/proc\n'; // split name: only the NATIVE shell can join it (no glob: Android denies listing /)
+          const rcOk=E('sh false').status===1&&E("sh 'exit 7'").status===7;
+          ok=envOk&&cwdOk&&rcOk;
+        }catch(_){ok=false}
+        try{E('unset DK_T57');E('sh true');if(prev)B.shellSetCwd(prev);if(TermKit.shell&&TermKit.shell.nativeResync)TermKit.shell.nativeResync()}catch(_){}
+        return ok;
+      }
       const out=document.getElementById('term-out');if(!out)return false;
       const keep=out.innerHTML,keepCwd=document.getElementById('term-cwd').textContent;
       TermKit.run('cd /sdcard/Darkith');TermKit.run('export DARKITH_TEST=1');
@@ -3300,31 +3333,313 @@ const PermKit=(()=>{
 
     /* ---------------- native shell (Android host) ---------------- */
     function shq(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
+
+    /* ---- native session wiring (omega: one terminal, one persistent host session) ----------------
+       The bridge owns cwd / env / history (shellExec, shellExecT, shellSetCwd, shellSetEnv, shellEnv,
+       shellHistory). Each `sh` call:
+         1. pushes TermKit's cwd when it is under /sdcard and CHANGED since the last call,
+         2. pushes exported TermKit variables that changed (and clears ones that were unset),
+         3. runs the command with a marker trailer so the page learns the real exit status and the
+            final cwd, so a `cd` inside `sh` survives into the next `sh`.
+       Without shellExec (older bridge) it degrades to the stateless shell() path, same markers. */
+    var NS = { tkCwd: undefined, env: Object.create(null) };
+    var MK_CWD = "\n@@DKCWD@@", MK_RC = "\n@@DKRC@@";
+    function hasSession() { return !!(B_ && typeof B_.shellExec === "function" && typeof B_.shellSetCwd === "function"); }
+    function realCwd() {
+      var p = sh.fs.pathOf(sh.cwd);
+      if (sh.sd && sh.sd.mounted && (p === "/sdcard" || p.indexOf("/sdcard/") === 0)) return p;
+      if (p.indexOf("/storage/emulated/0") === 0) return p;
+      return null;
+    }
+    function syncSession() {
+      var rc = realCwd();
+      if (rc !== NS.tkCwd) { NS.tkCwd = rc; if (rc) B_.shellSetCwd(rc); }
+      if (typeof B_.shellSetEnv !== "function") return;
+      var ex = sh.exported || {}, k, v;
+      for (k in ex) {
+        v = sh.vars[k];
+        if (v !== undefined && v !== "" && NS.env[k] !== String(v) && /^[A-Za-z_][A-Za-z0-9_]*$/.test(k)) { B_.shellSetEnv(k, String(v)); NS.env[k] = String(v); }
+      }
+      for (k in NS.env) if (!(k in ex) || sh.vars[k] === undefined || sh.vars[k] === "") { B_.shellSetEnv(k, ""); delete NS.env[k]; }
+    }
+    function trailer(runPwd) {
+      return "\n}; __dk_rc=$?; printf '" + MK_CWD.replace("\n", "\\n") + "%s" + MK_RC.replace("\n", "\\n") + "%s\\n' \"$PWD\" \"$__dk_rc\"";
+    }
+    /* -> { ok, status, text, cwd, err } ; ok means the command ran and exited 0 */
     sh.native = function (cmd, secs) {
-      if (!B_ || typeof B_.shell !== "function") return { ok: false, text: "no native shell here — open this page inside the DARKITH APK" };
+      if (!B_ || typeof B_.shell !== "function") return { ok: false, status: 127, text: "", err: "no native shell here — open this page inside the DARKITH APK" };
       secs = secs || 20;
-      var cwdP = sh.fs.pathOf(sh.cwd), real = (sh.sd && sh.sd.mounted && (cwdP === "/sdcard" || cwdP.indexOf("/sdcard/") === 0)) ? cwdP : (cwdP.indexOf("/storage/emulated/0") === 0 ? cwdP : null);
-      var pre = real ? "cd " + shq(real) + " && " : "";
-      /* bridge.shell() is synchronous on the Java side with no timeout of its own:
-         the host `timeout` (toybox) bounds it so a runaway command cannot freeze the UI forever */
-      var body = pre + cmd;
-      var line = "if command -v timeout >/dev/null 2>&1; then timeout -k 2 " + secs + " sh -c " + shq(body) + "; else sh -c " + shq(body) + "; fi";
+      if (!String(cmd).trim()) return { ok: true, status: 0, text: "", cwd: null };
       var o;
-      try { o = String(B_.shell(line)); } catch (e) { return { ok: false, text: String(e && e.message || e) }; }
-      if (o.slice(0, 6) === "ERROR:") return { ok: false, text: o.slice(6).trim() };
+      try {
+        if (hasSession()) {
+          syncSession();
+          var wrapped = "{ " + cmd + trailer();
+          o = String(typeof B_.shellExecT === "function" ? B_.shellExecT(wrapped, secs) : B_.shellExec(wrapped));
+        } else {
+          var cwdP = realCwd(), pre = cwdP ? "cd " + shq(cwdP) + " && " : "";
+          /* stateless bridge has no deadline of its own: the host `timeout` bounds it */
+          var line = "if command -v timeout >/dev/null 2>&1; then timeout -k 2 " + secs + " sh -c " + shq(pre + cmd) + "; else sh -c " + shq(pre + cmd) + "; fi";
+          o = String(B_.shell("{ " + line + trailer()));
+        }
+      } catch (e) { return { ok: false, status: 126, text: "", err: String(e && e.message || e) }; }
+      if (o.slice(0, 6) === "ERROR:") return { ok: false, status: 126, text: "", err: o.slice(6).trim() };
+      var status = null, m = /^exit=(-?\d+)\n/.exec(o);
+      if (m) { status = parseInt(m[1], 10); o = o.slice(m[0].length); }
+      var cwd = null, i = o.lastIndexOf(MK_CWD);
+      if (i >= 0) {
+        var tail = o.slice(i), mt = /^\n@@DKCWD@@([^\n]*)\n@@DKRC@@(-?\d+)\n?/.exec(tail);
+        if (mt) { cwd = mt[1]; status = parseInt(mt[2], 10); o = o.slice(0, i) + tail.slice(mt[0].length); }
+      }
       if (o === "(no output)") o = "";
-      return { ok: true, text: o };
+      if (cwd && hasSession()) { try { B_.shellSetCwd(cwd); } catch (e) {} }
+      if (status === null) status = 0;
+      /* a native command may have created, changed or removed anything under /sdcard: drop the cached listings and reads */
+      if (sh.sd && sh.sd.mounted) sh.sd.newEpoch();
+      return { ok: status === 0, status: status, text: o, cwd: cwd };
     };
-    def("sh", "sh [-t SECONDS] <command> — run on the Android host (libbash.so, app PATH); also: !<command>", function (a) {
+    /* forget what was last pushed, so the next `sh` re-applies TermKit's cwd and exported vars
+       (used after something else — e.g. the self-test — moved the native session behind our back) */
+    sh.nativeResync = function () { NS.tkCwd = undefined; };
+    function sessionInfo() {
+      if (!hasSession() || typeof B_.shellEnv !== "function") return null;
+      try { var j = JSON.parse(String(B_.shellEnv())); return j && j.env ? j : null; } catch (e) { return null; }
+    }
+    /* ---- Ω exec protocol: streaming sessions (execBegin/Read/Write/Signal/List/Caps). Sessions live in the
+       host and outlive a single command; stdout+stderr arrive as ONE ordered stream (no pty). ---- */
+    function hasExec() { return !!(B_ && typeof B_.execBegin === "function" && typeof B_.execRead === "function"); }
+    function xj(raw) {
+      raw = String(raw);
+      if (raw.slice(0, 6) === "ERROR:") throw new Error(raw.slice(6).trim());
+      return JSON.parse(raw);
+    }
+    function xprint(r, id) {
+      if (r.out) H.emitRaw(r.out.replace(/\r\n/g, "\n"));
+      if (r.dropped) err("[" + id + "] " + r.dropped + " chars dropped (unread output exceeded the session buffer)", 0);
+    }
+    var EXEC = {
+      "--caps": function () {
+        var c = xj(B_.execCaps());
+        out("abi        " + c.abi + "   shell: " + c.shell + "   pty: " + c.pty + "   streams: " + c.streams);
+        out("nativedir  " + c.nativeDir);
+        out("native     " + (c.native.join(" ") || "(none)"));
+        out("wasm       " + ((c.wasm || []).join(" ") || "(none)"));
+        out("interp     " + (c.interpreters.join(" ") || "(none)"));
+        ["native", "wasm", "proot"].forEach(function (t) { out(("tier " + t).padEnd(12) + c.tiers[t].state + " — " + c.tiers[t].reason); });
+        return 0;
+      },
+      "--bg": function (a) {
+        if (!a.length) return err("usage: sh --bg <command>", 2);
+        var o = { }, cw = realCwd(); if (cw) o.cwd = cw;
+        var r = xj(B_.execBegin(a.join(" "), JSON.stringify(o)));
+        out(r.id); return 0;
+      },
+      "--read": function (a) {
+        if (!a[0]) return err("usage: sh --read <id>", 2);
+        var r = xj(B_.execRead(a[0])); xprint(r, a[0]);
+        if (r.done) { err("[" + a[0] + " done exit=" + r.status + "]", r.status); return r.status; }
+        return 0;
+      },
+      "--wait": function (a) {
+        if (!a[0]) return err("usage: sh --wait <id> [seconds]  (blocks this tab while it waits)", 2);
+        var secs = /^\d+$/.test(a[1] || "") ? parseInt(a[1], 10) : 20, t0 = performance.now(), r;
+        for (;;) {
+          r = xj(B_.execRead(a[0])); xprint(r, a[0]);
+          if (r.done) { err("[" + a[0] + " done exit=" + r.status + "]", r.status); return r.status; }
+          if (performance.now() - t0 > secs * 1000) return err("[" + a[0] + " still running after " + secs + "s — sh --read " + a[0] + " to continue, sh --kill " + a[0] + " to stop]", 124);
+          var t1 = performance.now(); while (performance.now() - t1 < 25) { }
+        }
+      },
+      "--write": function (a) {
+        if (a.length < 2) return err("usage: sh --write <id> <text…>   (newline appended; -n to omit)", 2);
+        var nl = true, id = a[0]; var rest = a.slice(1); if (rest[0] === "-n") { nl = false; rest = rest.slice(1); }
+        var r = String(B_.execWrite(id, rest.join(" ") + (nl ? "\n" : "")));
+        return r === "OK" ? 0 : err("sh: " + r.replace(/^ERROR:\s*/, ""), 1);
+      },
+      "--kill": function (a) {
+        if (!a[0]) return err("usage: sh --kill <id> [TERM|KILL|INT|HUP|QUIT|STOP|CONT|USR1|USR2|EOF]", 2);
+        var r = String(B_.execSignal(a[0], a[1] || "TERM"));
+        return r === "OK" ? 0 : err("sh: " + r.replace(/^ERROR:\s*/, ""), 1);
+      },
+      "--jobs": function () {
+        var l = xj(B_.execList());
+        if (!l.length) { out("(no live sessions)"); return 0; }
+        l.forEach(function (j) { out(j.id.padEnd(5) + (j.running ? "running " : "done    ") + String(Math.round(j.ageMs / 1000)).padStart(5) + "s  " + j.cmd); });
+        return 0;
+      }
+    };
+    def("sh", "sh [-t SECONDS] <command> — run on the Android host in ONE persistent session (cwd, env, exit status survive between calls; libbash.so/app PATH); also !<command>. sh --cwd | --env | --history shows the session. Streaming sessions: sh --bg <cmd> (-> id), --read|--wait <id>, --write <id> <text>, --kill <id> [SIG], --jobs, --caps.", function (a) {
+      if (a[0] && EXEC[a[0]]) {
+        if (!hasExec()) return err("sh: " + a[0] + ": needs the APK bridge exec protocol (execBegin/execRead)", 127);
+        try { return EXEC[a[0]](a.slice(1)); } catch (e) { return err("sh: " + (e && e.message || e), 1); }
+      }
+      if (a[0] === "--cwd" || a[0] === "--env" || a[0] === "--history") {
+        if (!hasSession()) return err("sh: " + a[0] + ": needs the APK bridge session (shellExec)", 127);
+        if (a[0] === "--history") {
+          var h = []; try { h = JSON.parse(String(B_.shellHistory())); } catch (e) {}
+          /* the bridge records what it was asked to run: strip our `{ … }; marker` envelope back to the user's command */
+          for (var hi = 0; hi < h.length; hi++) out(String(hi + 1).padStart(5) + "  " + String(h[hi]).replace(/^\{ /, "").replace(/\n\}; __dk_rc=\$\?; printf [\s\S]*$/, ""));
+          return 0;
+        }
+        var si = sessionInfo(); if (!si) return err("sh: session state unavailable", 1);
+        if (a[0] === "--cwd") { out(si.cwd); return 0; }
+        out("cwd=" + si.cwd); Object.keys(si.env).sort().forEach(function (k) { out(k + "=" + si.env[k]); });
+        return 0;
+      }
       var secs = 20;
       if (a[0] === "-t" && /^\d+$/.test(a[1] || "")) { secs = parseInt(a[1], 10); a = a.slice(2); }
       if (!a.length) return err("usage: sh [-t SECONDS] <command>", 2);
       var r = sh.native(a.join(" "), secs);
-      if (!r.ok) return err("sh: " + r.text, 1);
+      if (r.err) return err("sh: " + r.err, r.status);
       if (r.text) H.emitRaw(r.text.replace(/\r\n/g, "\n"));
-      return 0;
+      return r.status;
     });
     builtins["native"] = builtins["sh"]; HELP["native"] = HELP["sh"];
+
+    /* ================== ONLINE: curl / wget / git over the APK bridge (netRun) ==================
+       Real HTTPS from the device (the pure-JS shell has no sockets). git here is a GitHub REST sync, not
+       the git binary: clone (tarball), status, pull (conflicts keep your file + <name>.theirs), push
+       (blobs/tree/commit/ref, never forced), sync, log. The token lives in app-private storage and is
+       only ever sent to GitHub hosts; it is never printed. Repos live under /sdcard so Termux sees them. */
+    function netCall(o) {
+      if (!B_ || typeof B_.netRun !== "function") return { ok: false, err: "needs the APK bridge (netRun) — this page is not running inside the app" };
+      var r; try { r = JSON.parse(String(B_.netRun(JSON.stringify(o)))); } catch (e) { return { ok: false, err: "bridge: " + (e && e.message || e) }; }
+      return r;
+    }
+    function realPathOf(p) {
+      var base = realCwd(), parts = [];
+      if (p.charAt(0) !== "/") { if (!base) return null; p = base + "/" + p; }
+      p.split("/").forEach(function (seg) { if (seg === "" || seg === ".") return; if (seg === "..") parts.pop(); else parts.push(seg); });
+      var abs = "/" + parts.join("/");
+      return /^\/(sdcard|storage\/emulated\/0)(\/|$)/.test(abs) ? abs : null;
+    }
+    function netDone() { if (sh.sd && sh.sd.mounted) sh.sd.newEpoch(); }
+    def("curl", "curl [-X METHOD] [-H 'K: V']… [-d DATA] [-o FILE|-O] [-i] [-I] [-f] [-s] <https-url> — real HTTPS from the device (redirects followed, https only; a saved GitHub token is attached only to GitHub hosts). -o/-O write real bytes under /sdcard.", function (a) {
+      var o = { op: "curl", method: "GET", headers: {}, url: "" }, i, save = null, inc = false, fail = false, head = false;
+      for (i = 0; i < a.length; i++) {
+        var t = a[i];
+        if (t === "-X") o.method = String(a[++i] || "GET").toUpperCase();
+        else if (t === "-H") { var h = String(a[++i] || ""), k = h.indexOf(":"); if (k > 0) o.headers[h.slice(0, k).trim()] = h.slice(k + 1).trim(); }
+        else if (t === "-d" || t === "--data") { o.data = String(a[++i] || ""); if (o.method === "GET") o.method = "POST"; }
+        else if (t === "-o") save = a[++i];
+        else if (t === "-O") save = "";
+        else if (t === "-i") inc = true;
+        else if (t === "-I") { head = true; o.method = "HEAD"; }
+        else if (t === "-f") fail = true;
+        else if (t === "-s" || t === "-S" || t === "-L" || t === "-k") { if (t === "-k") return err("curl: -k (skip TLS verification) is refused by design", 2); }
+        else if (t.charAt(0) !== "-") o.url = t;
+        else return err("curl: unsupported option " + t, 2);
+      }
+      if (!o.url) return err("usage: curl [options] <https-url>", 2);
+      if (save !== null) {
+        if (save === "") { var m = o.url.replace(/[?#].*$/, "").match(/\/([^\/]+)$/); save = m ? m[1] : "index.html"; }
+        var rp = realPathOf(save); if (!rp) return err("curl: -o " + save + ": must be under /sdcard (cd /sdcard/Darkith first)", 2);
+        o.saveTo = rp;
+      }
+      var r = netCall(o);
+      if (!r.ok) return err("curl: " + r.err, 7);
+      if (inc || head) { out("HTTP " + r.status); Object.keys(r.headers || {}).sort().forEach(function (k2) { out(k2 + ": " + r.headers[k2]); }); out(""); }
+      if (r.saved) { out("saved " + r.bytes + " bytes -> " + r.saved); netDone(); }
+      else if (!head && r.text) H.emitRaw(r.text);
+      return fail && r.status >= 400 ? 22 : 0;
+    });
+    def("wget", "wget [-O FILE] <https-url> — download to the current /sdcard folder (real bytes, https only).", function (a) {
+      var url = "", name = null;
+      for (var i = 0; i < a.length; i++) { if (a[i] === "-O") name = a[++i]; else if (a[i].charAt(0) !== "-") url = a[i]; }
+      if (!url) return err("usage: wget [-O FILE] <https-url>", 2);
+      if (!name) { var m = url.replace(/[?#].*$/, "").match(/\/([^\/]+)$/); name = m ? m[1] : "index.html"; }
+      var rp = realPathOf(name); if (!rp) return err("wget: " + name + ": must be under /sdcard (cd /sdcard/Darkith first)", 2);
+      var r = netCall({ op: "curl", method: "GET", headers: {}, url: url, saveTo: rp });
+      if (!r.ok) return err("wget: " + r.err, 4);
+      if (r.status >= 400) return err("wget: server returned " + r.status, 8);
+      out("saved " + r.bytes + " bytes -> " + r.saved); netDone(); return 0;
+    });
+    def("playkit", "playkit [status|home|recover|owner] — Homekeeper self-install playkit for THIS app (com.darkith.transliaison). status: who is the Home app; home: open the Home-app chooser; recover: how to get your stock launcher back; owner: Device-Owner commands (NOT wired into this build, read the warning).", function (a) {
+      var PKG = "com.darkith.transliaison", sub = a[0] || "status";
+      if (sub === "status") {
+        out("package: " + PKG + "   (selectable as Home app: yes — HOME/DEFAULT intent-filter is in the manifest)");
+        out("downloads: blob:/data: exports are saved to Downloads by the in-app bridge (one-time nonce per download).");
+        var r = sh.native("cmd role get-role-holders android.app.role.HOME 2>&1 | head -3; pm list packages " + PKG + " 2>&1 | head -2", 8);
+        if (r.err) return err("playkit: " + r.err, 1);
+        out("--- device says ---"); H.emitRaw((r.text || "").replace(/\r\n/g, "\n"));
+        out("note: if the line above is empty/denied, Android hides role queries from apps; Settings > Apps > Default apps > Home app shows the truth.");
+        return 0;
+      }
+      if (sub === "home") {
+        var r2 = sh.native("am start -a android.settings.HOME_SETTINGS 2>&1 | head -3", 8);
+        out(r2.err ? "playkit: " + r2.err : "opened the Home-app chooser; pick Darkith to use it as your launcher (nothing is changed for you).");
+        return 0;
+      }
+      if (sub === "recover") {
+        out("If Homekeeper ever blocks you from Settings:");
+        out("  1. Power > long-press Restart > Safe mode: third-party launchers are disabled; Settings > Apps > Default apps > Home app > pick your stock launcher.");
+        out("  2. With a PC (adb): adb shell cmd role remove-role-holder android.app.role.HOME " + PKG);
+        out("  3. Or open the chooser directly: adb shell am start -a android.settings.HOME_SETTINGS");
+        return 0;
+      }
+      if (sub === "owner") {
+        out("DEVICE OWNER is NOT implemented in this build (no DeviceAdminReceiver, no testOnly flag) on purpose:");
+        out("  - setting a device owner needs a device with no accounts/users, and removing it later needs the app to be testOnly or a factory reset;");
+        out("  - a testOnly APK cannot be installed normally (INSTALL_FAILED_TEST_ONLY), which would break your update flow;");
+        out("  - the playkit's policy list includes wipe-data, which this build must never hold.");
+        out("If you still want it, it needs its own reviewed change (receiver + device_admin.xml for package " + PKG + ") and your explicit go-ahead.");
+        return 0;
+      }
+      return err("usage: playkit [status|home|recover|owner]", 2);
+    });
+    def("git", "git token set <PAT>|clear|status · git clone owner/repo[@branch] [dir] · git doctor (works offline) · git status|pull|push [-m msg]|sync [-m msg]|log [-n N] (run inside a cloned folder). GitHub REST sync; default folder /sdcard/Darkith/repos/<repo>. Use a fine-grained token limited to the one repo (Contents: read/write).", function (a) {
+      var sub = a[0];
+      if (!sub) return err("usage: git token|clone|status|pull|push|sync|log  (git --help via: help git)", 2);
+      if (sub === "token") {
+        var act = a[1];
+        if (act === "set" && a[2]) { var r0 = netCall({ op: "token", action: "set", value: a[2] }); if (!r0.ok) return err("git: " + r0.err, 1); out("token saved (app-private, sent only to GitHub hosts). Clear shell history of this line if you share your screen."); return 0; }
+        if (act === "clear") { var r1 = netCall({ op: "token", action: "clear" }); out(r1.ok ? "token cleared" : "git: " + r1.err); return r1.ok ? 0 : 1; }
+        if (act === "status") { var r2 = netCall({ op: "token", action: "status" }); if (!r2.ok) return err("git: " + r2.err, 1); out(r2.out); return 0; }
+        return err("usage: git token set <PAT> | clear | status", 2);
+      }
+      var o = { op: "git", sub: sub };
+      if (sub === "clone") {
+        var spec = a[1]; if (!spec) return err("usage: git clone owner/repo[@branch] [dir]", 2);
+        spec = spec.replace(/^https:\/\/github\.com\//, "");
+        var br = null, at = spec.indexOf("@"); if (at > 0) { br = spec.slice(at + 1); spec = spec.slice(0, at); }
+        spec = spec.replace(/\/$/, "").replace(/\.git$/, "");
+        o.repo = spec; if (br) o.branch = br;
+        var d = a[2] || ("/sdcard/Darkith/repos/" + spec.split("/").pop());
+        var rp = realPathOf(d); if (!rp) return err("git: " + d + ": must be under /sdcard", 2);
+        o.dir = rp;
+      } else if (sub === "status" || sub === "pull" || sub === "push" || sub === "sync" || sub === "log" || sub === "doctor") {
+        var cwd = realCwd(); if (!cwd) return err("git: cd into a cloned folder under /sdcard first (git doctor works anywhere under /sdcard)", 2);
+        o.dir = cwd;
+        for (var i = 1; i < a.length; i++) { if (a[i] === "-m") o.message = a[++i]; else if (a[i] === "-n") o.n = parseInt(a[++i], 10) || 5; else return err("git " + sub + ": unsupported option " + a[i], 2); }
+      } else return err("git: '" + sub + "' is not supported here (token, clone, status, pull, push, sync, log, doctor)", 1);
+      out("[git " + sub + " — talking to GitHub; this tab waits until it finishes]");
+      var r = netCall(o); netDone();
+      if (!r.ok) return err("git: " + r.err, 1);
+      out(r.out);
+      return /CONFLICTS/.test(r.out) ? 1 : 0;
+    });
+
+    /* ---- REAL time for benchmarks. date/ls/stat use TermKit's deterministic VIRTUAL clock (it ticks
+       1 s per file write, by design: C1/C4). These two read the device clock and never touch it. ---- */
+    function realMs() { return (typeof performance !== "undefined" && performance.timeOrigin) ? performance.timeOrigin + performance.now() : Date.now(); }
+    def("now", "now [-ms|-s|-us|-mono|--iso] — REAL wall clock (default epoch ms). -mono = monotonic ms with µs fraction, best for intervals. Resolution is the WebView's (~0.1 ms). date uses the virtual clock.", function (a) {
+      var f = a[0] || "-ms", ms = realMs();
+      if (f === "-ms") out(String(Math.floor(ms)));
+      else if (f === "-s") out(String(Math.floor(ms / 1000)));
+      else if (f === "-us") out(String(Math.floor(ms * 1000)));
+      else if (f === "-mono") out(performance.now().toFixed(3));
+      else if (f === "--iso") out(new Date(ms).toISOString());
+      else return err("usage: now [-ms|-s|-us|-mono|--iso]", 2);
+      return 0;
+    });
+    def("time", "time <command…> | time -c '<script>' — run it, then print REAL elapsed time on stderr (bash style) and pass its exit status through. Wraps one simple command; use -c or `source file` for pipelines/scripts.", function (a) {
+      if (!a.length) return err("usage: time <command…> | time -c '<script>'", 2);
+      var line = a[0] === "-c" ? a.slice(1).join(" ") : a.map(shq).join(" ");
+      var t0 = performance.now(), st;
+      try { st = sh.runSource(line) ? 0 : sh.lastStatus; } catch (e) { st = 1; err("time: " + (e && e.message || e), 1); }
+      var d = performance.now() - t0, m = Math.floor(d / 60000), sec = (d - m * 60000) / 1000;
+      return err("\nreal\t" + m + "m" + sec.toFixed(3) + "s  (" + d.toFixed(2) + " ms)", st);
+    });
 
     /* ---------------- system info ---------------- */
     def("uname", "uname [-a|-s|-n|-r|-m]", function (a) {
@@ -4182,7 +4497,41 @@ const PermKit=(()=>{
   /* ==================================================================
      2. TOKENIZER
      ================================================================== */
-  var OPERATORS = ["||", "&&", ";;", ">>", "|", ";", "<", ">", "(", ")", "&"];
+  var OPERATORS = ["||", "&&", ";;", "&>>", "&>", ">>", ">&", "<&", "|", ";", "<", ">", "(", ")", "&"];
+
+  /* index just past the ")" that closes the "(" at openIdx; quotes and nested parens inside are respected */
+  /* index just past the ")" that closes the "(" at openIdx; -1 when it never closes */
+  function matchBrace(raw, open) { /* raw[open] === "{" ; returns index of its "}" or -1 */
+    var depth = 0, q = "";
+    for (var k = open; k < raw.length; k++) {
+      var ch = raw.charAt(k);
+      if (ch === "\\") { k++; continue; }
+      if (q) { if (ch === q) q = ""; continue; }
+      if (ch === "'" || ch === '"') { q = ch; continue; }
+      if (ch === "{") depth++;
+      else if (ch === "}") { depth--; if (depth === 0) return k; }
+    }
+    return -1;
+  }
+  function skipSubstEx(line, openIdx) {
+    var depth = 0, q = null, n = line.length;
+    for (var j = openIdx; j < n; j++) {
+      var ch = line.charAt(j);
+      if (q) {
+        if (ch === "\\" && q === '"') { j++; continue; }
+        if (q === '"' && ch === "$" && line.charAt(j + 1) === "(") { var e0 = skipSubstEx(line, j + 1); if (e0 < 0) return -1; j = e0 - 1; continue; }
+        if (ch === q) q = null;
+        continue;
+      }
+      if (ch === "'" || ch === '"') { q = ch; continue; }
+      if (ch === "\\") { j++; continue; }
+      if (ch === "$" && line.charAt(j + 1) === "(" && j + 1 > openIdx) { var e1 = skipSubstEx(line, j + 1); if (e1 < 0) return -1; j = e1 - 1; continue; }
+      if (ch === "(") depth++;
+      else if (ch === ")") { depth--; if (depth === 0) return j + 1; }
+    }
+    return -1;
+  }
+  function skipSubst(line, openIdx) { var r = skipSubstEx(line, openIdx); return r < 0 ? line.length : r; }
 
   function tokenize(line) {
     var toks = [], i = 0, n = line.length;
@@ -4206,6 +4555,11 @@ const PermKit=(()=>{
       if (c === '"') {
         i++;
         while (i < n && line.charAt(i) !== '"') {
+          /* "…$( … "nested quotes" … )…": the substitution is one unit, quotes inside it do not close this string */
+          if (line.charAt(i) === "$" && line.charAt(i + 1) === "(") {
+            var pe = skipSubst(line, i + 1);
+            word += line.slice(i, pe); i = pe; continue;
+          }
           if (line.charAt(i) === "\\" && i + 1 < n) {
             var nx = line.charAt(i + 1);
             /* sentinels keep the escaped char from being re-interpreted as syntax */
@@ -4225,13 +4579,13 @@ const PermKit=(()=>{
       if (c === " " || c === "\t") { flush(); i++; continue; }
       /* $((...)) and $(...) must survive tokenization: parens inside are not operators */
       if (c === "$" && line.charAt(i + 1) === "(") {
-        var depth = 0, j2 = i + 1;
-        for (; j2 < n; j2++) {
-          var ch2 = line.charAt(j2);
-          if (ch2 === "(") depth++;
-          else if (ch2 === ")") { depth--; if (depth === 0) { j2++; break; } }
-        }
+        var j2 = skipSubst(line, i + 1);
         word += line.slice(i, j2); hasWord = true; i = j2; continue;
+      }
+      /* ${...} is one unit even when it contains spaces: ${p// /-}, ${s: -2} */
+      if (c === "$" && line.charAt(i + 1) === "{") {
+        var be = matchBrace(line, i + 1);
+        if (be >= 0) { word += line.slice(i, be + 1); hasWord = true; i = be + 1; continue; }
       }
       /* backtick command substitution: consume to the closing backtick */
       if (c === "`") {
@@ -4244,7 +4598,17 @@ const PermKit=(()=>{
         var op = OPERATORS[k];
         if (line.substr(i, op.length) === op) { matched = op; break; }
       }
-      if (matched) { flush(); toks.push({ t: "op", v: matched }); i += matched.length; continue; }
+      if (matched) {
+        /* `2>file`, `2>&1`, `1>&2`: a bare digit string glued to a redirection is a file descriptor, not an argument */
+        var fdPrefix = undefined;
+        if (hasWord && !quoted && /^[0-9]+$/.test(word) && (matched === ">" || matched === ">>" || matched === ">&" || matched === "<" || matched === "<&")) {
+          fdPrefix = parseInt(word, 10); word = ""; hasWord = false;
+        }
+        flush();
+        var optok = { t: "op", v: matched };
+        if (fdPrefix !== undefined) optok.fd = fdPrefix;
+        toks.push(optok); i += matched.length; continue;
+      }
       word += c; hasWord = true; i++;
     }
     flush();
@@ -4264,14 +4628,17 @@ const PermKit=(()=>{
     function isOp(v) { var t = peek(); return t && t.t === "op" && t.v === v; }
     function isWord(v) { var t = peek(); return t && t.t === "word" && t.v === v; }
     function isKw(v) { var t = peek(); return t && t.t === "word" && t.v === v; }
+    function isRedirOp() { var t = peek(); return !!t && t.t === "op" && (t.v === "<" || t.v === ">" || t.v === ">>" || t.v === ">&" || t.v === "<&" || t.v === "&>" || t.v === "&>>"); }
 
     /* collect tokens until a stop keyword (nesting-aware) */
     function block(stopWords) {
-      var depth = 0, out = [];
+      var depth = 0, bdepth = 0, out = [];
       while (pos < tokens.length) {
         var t = peek();
         if (t.t === "word") {
-          if (depth === 0 && stopWords.indexOf(t.v) >= 0) break;
+          if (depth === 0 && bdepth === 0 && stopWords.indexOf(t.v) >= 0) break;
+          if (!t.quoted && t.v === "{") bdepth++;
+          else if (!t.quoted && t.v === "}" && bdepth > 0) { bdepth--; out.push(next()); continue; }
           if (["if", "for", "while", "until", "case"].indexOf(t.v) >= 0) depth++;
           else if (["fi", "done", "esac"].indexOf(t.v) >= 0) depth--;
         }
@@ -4300,6 +4667,12 @@ const PermKit=(()=>{
     }
 
     function parsePipeline() {
+      var t0 = peek();
+      if (t0 && t0.t === "word" && !t0.quoted && t0.v === "!") {      /* `! cmd` inverts the pipeline's status */
+        next();
+        var inner = parsePipeline();
+        return inner ? { k: "not", body: inner } : null;
+      }
       var first = parseCommand();
       if (!first) return null;
       var cmds = [first];
@@ -4314,11 +4687,11 @@ const PermKit=(()=>{
       /* redirections may follow any command, not just a simple one:
          `while read L; do ...; done < file`, `if ...; fi > out` */
       var redirs = [], bad = false;
-      while (isOp("<") || isOp(">") || isOp(">>")) {
-        var op = next().v, tgt = peek();
+      while (isRedirOp()) {
+        var opt = next(), tgt = peek();
         if (!tgt || tgt.t !== "word") { bad = true; break; }
         next();
-        redirs.push({ op: op, target: tgt.v });
+        redirs.push({ op: opt.v, target: tgt.v, fd: opt.fd, quoted: !!tgt.quoted });
       }
       if (redirs.length) node.redirs = (node.redirs || []).concat(redirs);
       if (bad) return { k: "err", msg: "syntax error near redirection" };
@@ -4342,6 +4715,13 @@ const PermKit=(()=>{
           }
           return { k: "err", msg: "function: expected {" };
         }
+        if (t.v === "{" && !t.quoted) {
+          next();
+          var gbody = block(["}"]);
+          if (!isKw("}")) return { k: "err", msg: "{: expected }" };
+          next();
+          return { k: "group", body: parse(gbody) };
+        }
         if (t.v === "if") return parseIf();
         if (t.v === "for") return parseFor();
         if (t.v === "while") return parseWhile();
@@ -4359,12 +4739,12 @@ const PermKit=(()=>{
         if (!t) break;
         if (t.t === "op") {
           if (t.v === "|" || t.v === ";" || t.v === "&&" || t.v === "||" || t.v === ")" || t.v === ";;" || t.v === "&") break;
-          if (t.v === ">" || t.v === ">>" || t.v === "<") {
-            next();
+          if (isRedirOp()) {
+            var rt = next();
             var tgt = peek();
             if (!tgt || tgt.t !== "word") return { k: "simple", words: words, redirs: redirs, err: "syntax error near redirection" };
             next();
-            redirs.push({ op: t.v, target: tgt.v });
+            redirs.push({ op: rt.v, target: tgt.v, fd: rt.fd, quoted: !!tgt.quoted });
             continue;
           }
           next(); continue;
@@ -4480,7 +4860,7 @@ const PermKit=(()=>{
     return parseList();
   }
 
-  global.__TermKitPartA = { VFS: VFS, VNode: VNode, tokenize: tokenize, parse: parse,
+  global.__TermKitPartA = { matchBrace: matchBrace, VFS: VFS, VNode: VNode, tokenize: tokenize, skipSubst: skipSubst, skipSubstEx: skipSubstEx, parse: parse,
                             MAX_LINES: MAX_LINES, MAX_BYTES: MAX_BYTES, VERSION: VERSION,
                             OmegaSD: OmegaSD, OmegaCmds: OmegaCmds };
 })(typeof window !== "undefined" ? window : globalThis);
@@ -4492,7 +4872,7 @@ const PermKit=(()=>{
   "use strict";
   var A = global.__TermKitPartA;
   if (!A) throw new Error("TermKit Part A not loaded");
-  var VFS = A.VFS, tokenize = A.tokenize, parse = A.parse;
+  var matchBrace = A.matchBrace, VFS = A.VFS, tokenize = A.tokenize, skipSubst = A.skipSubst, skipSubstEx = A.skipSubstEx, parse = A.parse;
   var MAX_LINES = A.MAX_LINES, MAX_BYTES = A.MAX_BYTES;
   var VERSION = A.VERSION;
   var OmegaSD = A.OmegaSD, OmegaCmds = A.OmegaCmds;
@@ -4556,15 +4936,26 @@ const PermKit=(()=>{
     };
     /* diagnostics go to a separate stream so they never contaminate stdout */
     sh.emitErr = function (text) {
-      if (sh.err.length < 5000) sh.err.push(text);
+      var m = sh.errMode;                         /* set while a command runs under a 2> / 2>&1 redirection */
+      if (m === "out") { sh.emit(String(text) + "\n"); return; }
+      if (m === "null") return;
+      if (m && m.buf) { m.buf.push(String(text)); return; }
+      if (sh.err.length < 5000) { sh.err.push(text); sh.errAt.push(sh.errBase != null ? sh.errBase : sh.out.length); }   /* errAt: how much stdout existed when this was written, so the terminal can print both in the order they happened */
     };
 
     /* ---------------- variable expansion ---------------- */
+    function positionals() { var n = parseInt(sh.vars["#"] || "0", 10) || 0, r = []; for (var q = 1; q <= n; q++) r.push(sh.vars[String(q)] === undefined ? "" : sh.vars[String(q)]); return r; }
+    function setPositionals(list) {
+      Object.keys(sh.vars).forEach(function (k0) { if (/^[0-9]+$/.test(k0) && k0 !== "0") delete sh.vars[k0]; });
+      for (var q = 0; q < list.length; q++) sh.vars[String(q + 1)] = list[q];
+      sh.vars["#"] = String(list.length);
+    }
     function getVar(name) {
+      if (name === "@" || name === "*") return positionals().join(" ");
       if (name === "?") return String(sh.lastStatus);
       if (name === "$") return String(1);
       if (name === "0") return "dksh";
-      if (name === "#") return "0";
+      if (name === "#") return sh.vars["#"] !== undefined ? String(sh.vars["#"]) : "0";
       if (name === "PWD") return sh.fs.pathOf(sh.cwd);
       if (name === "OLDPWD") return sh.vars.OLDPWD || sh.home;
       if (name === "RANDOM") return String(Math.floor(Math.random() * 32768));
@@ -4599,8 +4990,77 @@ const PermKit=(()=>{
       return out;
     }
 
+    /* ---- ${...} parameter expansion: matching brace, #/##/%/%%, //, substring, case, :-:=:+:? ---- */
+    function pmRegex(pat) { /* shell glob -> JS regex source, "*" crosses "/" here (unlike pathname globbing) */
+      var re = "", k = 0;
+      while (k < pat.length) {
+        var ch = pat.charAt(k);
+        if (ch === "*") re += "[\\s\\S]*";
+        else if (ch === "?") re += "[\\s\\S]";
+        else if (ch === "\\" && k + 1 < pat.length) { k++; re += pat.charAt(k).replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&"); }
+        else if (ch === "[") {
+          var close = pat.indexOf("]", k + 2);
+          if (close < 0) re += "\\[";
+          else { var cls = pat.slice(k + 1, close); if (cls.charAt(0) === "!") cls = "^" + cls.slice(1); re += "[" + cls.replace(/\\/g, "\\\\") + "]"; k = close; }
+        } else re += ch.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&");
+        k++;
+      }
+      return re;
+    }
+    function pmWord(w) { return expandWord(w, true, true)[0]; }
+    function paramExpand(spec) {
+      var m = spec.match(/^(?:([#])(?=[A-Za-z_0-9?$*@!]))?([A-Za-z_][A-Za-z0-9_]*|[0-9]+|[?#$*@!])(.*)$/);
+      if (!m) return "";
+      var name = m[2], rest = m[3], val = getVar(name);
+      if (m[1] === "#" && rest === "") return String(Array.from(val).length);
+      if (rest === "") return val;
+      var c0 = rest.charAt(0), mm;
+      if ((mm = rest.match(/^(:?)([-=+?])([\s\S]*)$/))) {
+        var unset = mm[1] ? (val === "") : (sh.vars[name] === undefined && val === ""), w = mm[3];
+        if (mm[2] === "-") return unset ? pmWord(w) : val;
+        if (mm[2] === "=") { if (unset) { val = pmWord(w); sh.vars[name] = val; } return val; }
+        if (mm[2] === "+") return unset ? "" : pmWord(w);
+        if (unset) throw new Error("sh: " + name + ": " + (pmWord(w) || "parameter null or not set"));
+        return val;
+      }
+      if (c0 === "#" || c0 === "%") {
+        var longest = rest.charAt(1) === c0, pat = pmWord(rest.slice(longest ? 2 : 1)), re;
+        try { re = new RegExp("^(?:" + pmRegex(pat) + ")$"); } catch (er) { return val; }
+        var L = val.length, k;
+        if (c0 === "#") { if (longest) { for (k = L; k >= 0; k--) if (re.test(val.slice(0, k))) return val.slice(k); } else { for (k = 0; k <= L; k++) if (re.test(val.slice(0, k))) return val.slice(k); } }
+        else { if (longest) { for (k = 0; k <= L; k++) if (re.test(val.slice(k))) return val.slice(0, k); } else { for (k = L; k >= 0; k--) if (re.test(val.slice(k))) return val.slice(0, k); } }
+        return val;
+      }
+      if (c0 === "/") {
+        var all = rest.charAt(1) === "/", anchor = !all && (rest.charAt(1) === "#" || rest.charAt(1) === "%") ? rest.charAt(1) : "";
+        var body = rest.slice(all || anchor ? 2 : 1), sl = -1, bq = 0;
+        for (var z = 0; z < body.length; z++) { if (body.charAt(z) === "\\") { z++; continue; } if (body.charAt(z) === "/") { sl = z; break; } }
+        var pp = pmWord(sl < 0 ? body : body.slice(0, sl)), rep = sl < 0 ? "" : pmWord(body.slice(sl + 1));
+        if (pp === "") return val;
+        var src = pmRegex(pp), rx2;
+        try { rx2 = new RegExp(anchor === "#" ? "^(?:" + src + ")" : anchor === "%" ? "(?:" + src + ")$" : src, all ? "g" : ""); } catch (er2) { return val; }
+        return val.replace(rx2, function () { return rep; });
+      }
+      if (c0 === ":" && (mm = rest.match(/^:\s*(-?\d+|\([^)]*\))?(?::\s*(-?\d+))?$/)) !== null) {
+        var chars = Array.from(val), off = parseInt(mm[1] || "0", 10), len = mm[2] === undefined ? undefined : parseInt(mm[2], 10);
+        if (off < 0) off = Math.max(0, chars.length + off);
+        if (len === undefined) return chars.slice(off).join("");
+        if (len < 0) return chars.slice(off, chars.length + len).join("");
+        return chars.slice(off, off + len).join("");
+      }
+      if (c0 === "^" || c0 === ",") {
+        var all2 = rest.charAt(1) === c0, pat2 = rest.slice(all2 ? 2 : 1);
+        function cv(ch) { return c0 === "^" ? ch.toUpperCase() : ch.toLowerCase(); }
+        if (pat2 === "" ) return all2 ? cv(val) : cv(val.charAt(0)) + val.slice(1);
+        var rp = new RegExp("^(?:" + pmRegex(pat2) + ")$");
+        return Array.from(val).map(function (ch, ix) { return (all2 || ix === 0) && rp.test(ch) ? cv(ch) : ch; }).join("");
+      }
+      return val;
+    }
+
     /* expand $VAR, ${VAR}, ${VAR:-def}, ${VAR:=def}, ${#VAR}, $(cmd), `cmd`, $((expr)) */
-    function expandWord(raw, quoted, noGlob) {
+    function expandWord(raw, quoted, noGlob, dropEmpty) {
+      if (quoted && raw === "$@") return positionals();
       var out = [], i = 0, n = raw.length, cur = "", anyUnquoted = false;
       function push(s) { cur += s; }
       while (i < n) {
@@ -4619,34 +5079,16 @@ const PermKit=(()=>{
             i = j3 + 1; continue;
           }
           if (nc === "(") {
-            var d = i + 2, depth = 1, body = "";
-            while (d < n) {
-              if (raw.charAt(d) === "(") depth++;
-              else if (raw.charAt(d) === ")") { depth--; if (depth === 0) break; }
-              body += raw.charAt(d); d++;
-            }
+            var dEnd = skipSubst(raw, i + 1);
+            var body = raw.slice(i + 2, raw.charAt(dEnd - 1) === ")" ? dEnd - 1 : dEnd);
             var sub = runCapture(body);
             push(sub.replace(/\n+$/, ""));
-            i = d + 1; continue;
+            i = dEnd; continue;
           }
           if (nc === "{") {
-            var e = raw.indexOf("}", i + 2);
+            var e = matchBrace(raw, i + 1);
             if (e < 0) { push(c); i++; continue; }
-            var spec = raw.slice(i + 2, e);
-            var val;
-            if (spec.charAt(0) === "#") { val = String(getVar(spec.slice(1)).length); }
-            else {
-              var mm = spec.match(/^([A-Za-z_][A-Za-z0-9_]*)(:?[-=+])(.*)$/);
-              if (mm) {
-                var base = getVar(mm[1]);
-                var useDef = mm[2].charAt(0) === ":" ? (base === "") : (sh.vars[mm[1]] === undefined);
-                if (mm[2].indexOf("-") >= 0) val = useDef ? mm[3] : base;
-                else if (mm[2].indexOf("=") >= 0) {
-                  if (useDef) { sh.vars[mm[1]] = mm[3]; val = mm[3]; } else val = base;
-                } else { val = useDef ? "" : mm[3]; }
-              } else { val = getVar(spec); }
-            }
-            push(val); anyUnquoted = true; i = e + 1; continue;
+            push(paramExpand(raw.slice(i + 2, e))); anyUnquoted = true; i = e + 1; continue;
           }
           if (/[A-Za-z_]/.test(nc || "")) {
             var m2 = raw.slice(i + 1).match(/^[A-Za-z_][A-Za-z0-9_]*/);
@@ -4675,7 +5117,7 @@ const PermKit=(()=>{
       else {
         /* expand sentinels only for escaped chars so they survive splitting */
         fields = cur.split(/[ \t\n]+/).filter(function (s) { return s !== ""; });
-        if (fields.length === 0) fields = [""];
+        if (fields.length === 0) fields = dropEmpty && cur.replace(/[ \t\n]+/g, "") === "" ? [] : [""];
       }
       if (noGlob || quoted) return fields;
       var expanded = [];
@@ -4712,85 +5154,190 @@ const PermKit=(()=>{
       return new RegExp(re + "$");
     }
 
+    /* component-wise expansion: every path component may carry wildcards, not only the last;
+       a component without wildcards must exist; hidden names need an explicit leading dot */
     function glob(pat) {
       if (!globHasMeta(pat)) return [];
-      var base = sh.cwd, rest = pat;
-      if (pat.charAt(0) === "/") { base = sh.fs.root; rest = pat.slice(1); }
-      else if (pat.indexOf("/") >= 0) {
-        var firstSlash = pat.indexOf("/");
-        var head = pat.slice(0, firstSlash);
-        var headExp = glob(head);
-        if (!headExp.length) return [];
-        var all = [];
-        for (var h = 0; h < headExp.length; h++) {
-          var sub = glob(headExp[h] + pat.slice(firstSlash));
-          all = all.concat(sub);
+      var abs = pat.charAt(0) === "/";
+      var comps = pat.split("/");
+      if (abs) comps.shift();
+      var trailing = comps.length && comps[comps.length - 1] === "";
+      if (trailing) comps.pop();
+      var cur = [{ prefix: abs ? "/" : "", node: abs ? sh.fs.root : sh.cwd }];
+      for (var ci = 0; ci < comps.length; ci++) {
+        var comp = comps[ci], nxt = [], last = ci === comps.length - 1;
+        if (comp === "") continue;
+        var meta = globHasMeta(comp), rx = meta ? globPatternToRegex(comp) : null;
+        for (var h = 0; h < cur.length; h++) {
+          var base = cur[h].node;
+          if (!base || base.type !== "dir") continue;
+          if (!meta) {
+            var ch = comp === "." ? base : comp === ".." ? (base.parent || base) : base.children[comp];
+            if (ch) nxt.push({ prefix: cur[h].prefix + comp + (last ? "" : "/"), node: ch });
+            continue;
+          }
+          var names = Object.keys(base.children).sort();
+          for (var i = 0; i < names.length; i++) {
+            var nm = names[i];
+            if (nm.charAt(0) === "." && comp.charAt(0) !== ".") continue;
+            if (rx.test(nm)) {
+              var child = base.children[nm];
+              if (!last && (!child || child.type !== "dir")) continue;
+              nxt.push({ prefix: cur[h].prefix + nm + (last ? "" : "/"), node: child });
+            }
+          }
         }
-        return all.sort();
+        cur = nxt;
+        if (!cur.length) return [];
       }
-      var rx = globPatternToRegex(rest);
-      var names = base.type === "dir" ? Object.keys(base.children).sort() : [];
-      var hits = [];
-      for (var i = 0; i < names.length; i++) {
-        var nm = names[i];
-        if (nm.charAt(0) === "." && rest.charAt(0) !== ".") continue;
-        if (rx.test(nm)) {
-          var abs = sh.fs.pathOf(base.children[nm]);
-          hits.push(pat.charAt(0) === "/" ? abs : (pat.indexOf("/") >= 0 ? pat.replace(head, head) : nm));
-        }
-      }
-      return hits;
+      var hits = cur.map(function (c) { return c.prefix + (trailing ? "/" : ""); });
+      if (trailing) hits = hits.filter(function (_h, ix) { return cur[ix].node && cur[ix].node.type === "dir"; });
+      return hits.sort();
     }
 
     /* ---------------- arithmetic ---------------- */
+    /* $(cmd) and ${var} inside $(( )) are expanded first, as every POSIX shell does (an empty result is 0) */
+    function arithSubst(t) {
+      t = String(t);
+      if (t.indexOf("$") < 0) return t;
+      var o = "", i = 0, n = t.length;
+      while (i < n) {
+        var c = t.charAt(i);
+        if (c === "$" && t.charAt(i + 1) === "(" && t.charAt(i + 2) !== "(") {
+          var d = skipSubst(t, i + 1);
+          var r = runCapture(t.slice(i + 2, t.charAt(d - 1) === ")" ? d - 1 : d)).replace(/\n+$/, "").trim();
+          o += r === "" ? "0" : r; i = d; continue;
+        }
+        if (c === "$" && /[0-9#?]/.test(t.charAt(i + 1) || "")) {            /* $1 $2 … $# $? */
+          var m = /^\$([0-9]+|#|\?)/.exec(t.slice(i));
+          var pv = sh.vars[m[1]]; o += (pv === undefined || pv === "") ? "0" : pv; i += m[0].length; continue;
+        }
+        if (c === "$" && t.charAt(i + 1) === "{") {
+          var e = t.indexOf("}", i + 2);
+          if (e > 0) { var v = sh.vars[t.slice(i + 2, e)]; o += (v === undefined || v === "") ? "0" : v; i = e + 1; continue; }
+        }
+        o += c; i++;
+      }
+      return o;
+    }
     function evalArith(expr) {
-      var s = String(expr).replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g, function (_m, v) {
+      var s = arithSubst(expr).replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g, function (_m, v) {
         var x = sh.vars[v]; return (x === undefined || x === "") ? "0" : x;
       }).replace(/\b([A-Za-z_][A-Za-z0-9_]*)\b/g, function (_m, v) {
         var x = sh.vars[v]; return (x === undefined || x === "") ? "0" : "(" + x + ")";
       });
-      if (!/^[0-9+\-*/%()<>=!&|^~\s.]+$/.test(s)) throw new Error("arith: bad expression: " + expr);
+      if (!/^[0-9+\-*/%()<>=!&|^~?:\s.]+$/.test(s)) throw new Error("arith: bad expression: " + expr);
       /* integer + bitwise + comparison via a tiny evaluator */
       return arithEval(s);
     }
 
     function arithEval(src) {
-      var toks = src.match(/\d+|\*\*|<<|>>|<=|>=|==|!=|&&|\|\||[+\-*/%()<>&|^~!]/g) || [];
+      /* 64-bit signed integer semantics, like bash: BigInt, wrapped with asIntN(64). Returns a BigInt
+         (every caller stringifies it). Division or modulus by zero throws, as bash does. */
+      var toks = src.match(/\d+|\*\*|<<|>>|<=|>=|==|!=|&&|\|\||[+\-*/%()<>&|^~!?:]/g) || [];
       var p = 0;
+      function W(v) { return BigInt.asIntN(64, v); }
       function peek() { return toks[p]; }
       function eat() { return toks[p++]; }
       function primary() {
         var t = eat();
-        if (t === "(") { var v = expr(); if (peek() === ")") eat(); return v; }
-        if (t === "-") return -primary();
+        if (t === undefined) throw new Error("arith: unexpected end of expression");
+        if (t === "(") { var v = expr(); if (peek() === ")") eat(); else throw new Error("arith: missing )"); return v; }
+        if (t === "-") return W(-primary());
         if (t === "+") return primary();
-        if (t === "!") return primary() ? 0 : 1;
-        if (t === "~") return ~primary();
-        return parseInt(t, 10) || 0;
+        if (t === "!") return primary() === 0n ? 1n : 0n;
+        if (t === "~") return W(~primary());
+        if (!/^\d+$/.test(t)) throw new Error("arith: bad token " + t);
+        return W(BigInt(t));
       }
-      function pow() { var a = primary(); if (peek() === "**") { eat(); return Math.pow(a, pow()); } return a; }
-      function mul() { var a = pow(); while (peek() === "*" || peek() === "/" || peek() === "%") { var o = eat(), b = pow(); a = o === "*" ? a * b : o === "/" ? (b === 0 ? 0 : Math.trunc(a / b)) : (b === 0 ? 0 : a % b); } return a; }
-      function add() { var a = mul(); while (peek() === "+" || peek() === "-") { var o = eat(), b = mul(); a = o === "+" ? a + b : a - b; } return a; }
-      function shl() { var a = add(); while (peek() === "<<" || peek() === ">>") { var o = eat(), b = add(); a = o === "<<" ? a << b : a >> b; } return a; }
-      function cmp() { var a = shl(); while (["<", ">", "<=", ">="].indexOf(peek()) >= 0) { var o = eat(), b = shl(); a = o === "<" ? (a < b ? 1 : 0) : o === ">" ? (a > b ? 1 : 0) : o === "<=" ? (a <= b ? 1 : 0) : (a >= b ? 1 : 0); } return a; }
-      function eq() { var a = cmp(); while (peek() === "==" || peek() === "!=") { var o = eat(), b = cmp(); a = o === "==" ? (a === b ? 1 : 0) : (a !== b ? 1 : 0); } return a; }
+      function pow() {
+        var a = primary();
+        if (peek() === "**") {
+          eat(); var e = pow();
+          if (e < 0n) throw new Error("arith: exponent less than 0");
+          var r = 1n, base = a;
+          while (e > 0n) { if (e & 1n) r = W(r * base); base = W(base * base); e >>= 1n; }
+          return r;
+        }
+        return a;
+      }
+      function mul() {
+        var a = pow();
+        while (peek() === "*" || peek() === "/" || peek() === "%") {
+          var o = eat(), b = pow();
+          if (o === "*") a = W(a * b);
+          else { if (b === 0n) throw new Error("arith: division by 0"); a = o === "/" ? W(a / b) : W(a % b); }
+        }
+        return a;
+      }
+      function add() { var a = mul(); while (peek() === "+" || peek() === "-") { var o = eat(), b = mul(); a = o === "+" ? W(a + b) : W(a - b); } return a; }
+      function shl() {
+        var a = add();
+        while (peek() === "<<" || peek() === ">>") {
+          var o = eat(), b = add(); var n = Number(BigInt.asUintN(6, b));
+          a = o === "<<" ? W(a << BigInt(n)) : (a >> BigInt(n));
+        }
+        return a;
+      }
+      function cmp() {
+        var a = shl();
+        while (["<", ">", "<=", ">="].indexOf(peek()) >= 0) {
+          var o = eat(), b = shl();
+          a = (o === "<" ? a < b : o === ">" ? a > b : o === "<=" ? a <= b : a >= b) ? 1n : 0n;
+        }
+        return a;
+      }
+      function eq() { var a = cmp(); while (peek() === "==" || peek() === "!=") { var o = eat(), b = cmp(); a = (o === "==" ? a === b : a !== b) ? 1n : 0n; } return a; }
       function band() { var a = eq(); while (peek() === "&") { eat(); a = a & eq(); } return a; }
       function bxor() { var a = band(); while (peek() === "^") { eat(); a = a ^ band(); } return a; }
       function bor() { var a = bxor(); while (peek() === "|") { eat(); a = a | bxor(); } return a; }
-      function land() { var a = bor(); while (peek() === "&&") { eat(); var b = bor(); a = (a && b) ? 1 : 0; } return a; }
-      function lor() { var a = land(); while (peek() === "||") { eat(); var b = land(); a = (a || b) ? 1 : 0; } return a; }
-      function expr() { return lor(); }
-      return expr();
+      function land() { var a = bor(); while (peek() === "&&") { eat(); var b = bor(); a = (a !== 0n && b !== 0n) ? 1n : 0n; } return a; }
+      function lor() { var a = land(); while (peek() === "||") { eat(); var b = land(); a = (a !== 0n || b !== 0n) ? 1n : 0n; } return a; }
+      function tern() {
+        var c = lor();
+        if (peek() === "?") {
+          eat(); var x = tern();
+          if (peek() !== ":") throw new Error("arith: ? without :");
+          eat(); var y = tern();
+          return c !== 0n ? x : y;
+        }
+        return c;
+      }
+      function expr() { return tern(); }
+      var res = expr();
+      if (p < toks.length) throw new Error("arith: unexpected " + toks[p]);
+      return res;
     }
 
     /* ---------------- command substitution ---------------- */
+    /* A subshell / command substitution is a COPY of the shell: variables, cwd, functions, aliases, exit/return/loop
+       requests made inside never leak out. (`$(cd /x; exit 3)` must not move or end the parent.) */
+    function isolated(fn) {
+      var sv = {}, k, sf = {}, sa = {}, scwd = sh.cwd, sx = sh.exitRequested, sr = sh.retReq, sl = sh.loopCtl, sd = sh.funcDepth;
+      for (k in sh.vars) sv[k] = sh.vars[k];
+      for (k in sh.funcs) sf[k] = sh.funcs[k];
+      for (k in sh.aliases) sa[k] = sh.aliases[k];
+      var sexp = sh.exported ? Object.assign({}, sh.exported) : null;
+      try { return fn(); }
+      finally {
+        for (k in sh.vars) delete sh.vars[k]; for (k in sv) sh.vars[k] = sv[k];
+        for (k in sh.funcs) delete sh.funcs[k]; for (k in sf) sh.funcs[k] = sf[k];
+        for (k in sh.aliases) delete sh.aliases[k]; for (k in sa) sh.aliases[k] = sa[k];
+        if (sexp) { for (k in sh.exported) delete sh.exported[k]; for (k in sexp) sh.exported[k] = sexp[k]; }
+        sh.cwd = scwd; sh.exitRequested = sx; sh.retReq = sr; sh.loopCtl = sl; sh.funcDepth = sd;
+      }
+    }
     function runCapture(cmdText) {
       var saved = sh.out, savedNL = sh.outNL;
       sh.out = []; sh.outNL = [];
       var savedLimit = sh.outputLimitHit;
       sh.outputLimitHit = false;
-      try { runSource(cmdText); }
+      var cst = 0, savedBase = sh.errBase;
+      if (sh.errBase == null) sh.errBase = saved.length;   /* errors raised inside $( ) belong at the PARENT's output position */
+      try { isolated(function () { runSource(cmdText); cst = sh.lastStatus; }); }
       catch (e) { /* capture what we have */ }
+      finally { sh.errBase = savedBase; }
+      sh.lastStatus = cst; sh.vars["?"] = String(cst); sh.lastSubst = cst;
       var res = sh.reconstruct();
       sh.out = saved; sh.outNL = savedNL;
       sh.outputLimitHit = savedLimit;
@@ -4849,18 +5396,137 @@ const PermKit=(()=>{
       return 0;
     };
 
+    /* printf: the POSIX/bash conversion set, not a subset. Flags - + space 0 #, width and precision (also *),
+       d i u o x X c s b e E f F g G %, argument recycling of the format, 'c character codes, 0x/0 prefixes,
+       \NNN and \xHH byte escapes decoded as UTF-8, \uHHHH \UHHHHHHHH. A bad number prints 0 and exits 1. */
+    function utf8FromBytes(bytes) {
+      var o = "", i = 0, n = bytes.length;
+      while (i < n) {
+        var b = bytes[i];
+        if (b < 0x80) { o += String.fromCharCode(b); i++; continue; }
+        var need = b >= 0xC2 && b < 0xE0 ? 1 : b >= 0xE0 && b < 0xF0 ? 2 : b >= 0xF0 && b <= 0xF4 ? 3 : 0;
+        var okSeq = need > 0 && i + need <= n - 1;
+        var cp = need === 1 ? b & 0x1F : need === 2 ? b & 0x0F : b & 0x07;
+        if (okSeq) for (var k = 1; k <= need; k++) { var cb = bytes[i + k]; if ((cb & 0xC0) !== 0x80) { okSeq = false; break; } cp = (cp << 6) | (cb & 0x3F); }
+        if (okSeq && cp <= 0x10FFFF) { o += String.fromCodePoint(cp); i += need + 1; } else { o += String.fromCharCode(b); i++; }
+      }
+      return o;
+    }
+    function printfEscapes(str, isB) {
+      var res = "", bytes = [], i = 0, stop = false;
+      function flush() { if (bytes.length) { res += utf8FromBytes(bytes); bytes = []; } }
+      while (i < str.length && !stop) {
+        var c = str.charAt(i);
+        if (c !== "\\") { flush(); res += c; i++; continue; }
+        var nx = str.charAt(i + 1);
+        var simple = { n: "\n", t: "\t", r: "\r", a: "\x07", b: "\b", f: "\f", v: "\v", e: "\x1b", "\\": "\\", '"': '"', "'": "'", "?": "?" };
+        if (nx !== "" && Object.prototype.hasOwnProperty.call(simple, nx)) { flush(); res += simple[nx]; i += 2; continue; }
+        if (nx === "c" && isB) { flush(); stop = true; break; }
+        var m;
+        if ((m = /^\\0([0-7]{0,3})/.exec(str.slice(i))) && isB) { bytes.push(parseInt(m[1] || "0", 8) & 255); i += m[0].length; continue; }
+        if ((m = /^\\([0-7]{1,3})/.exec(str.slice(i)))) { bytes.push(parseInt(m[1], 8) & 255); i += m[0].length; continue; }
+        if ((m = /^\\x([0-9a-fA-F]{1,2})/.exec(str.slice(i)))) { bytes.push(parseInt(m[1], 16)); i += m[0].length; continue; }
+        if ((m = /^\\u([0-9a-fA-F]{1,4})/.exec(str.slice(i)))) { flush(); res += String.fromCodePoint(parseInt(m[1], 16)); i += m[0].length; continue; }
+        if ((m = /^\\U([0-9a-fA-F]{1,8})/.exec(str.slice(i)))) { flush(); var cpv = parseInt(m[1], 16); res += cpv <= 0x10FFFF ? String.fromCodePoint(cpv) : ""; i += m[0].length; continue; }
+        flush();
+        if (nx === "") { res += "\\"; i++; } else { res += "\\" + nx; i += 2; }
+      }
+      flush();
+      return { text: res, stop: stop };
+    }
     builtins["printf"] = function (args) {
-      if (!args.length) return 1;
-      var fmt = decodeEscapes(args[0]);
-      var rest = args.slice(1), ai = 0;
-      var s = fmt.replace(/%[sdi%]/g, function (m) {
-        if (m === "%%") return "%";
-        var v = rest[ai++];
-        if (m === "%d" || m === "%i") return String(parseInt(v, 10) || 0);
-        return v === undefined ? "" : v;
-      });
-      sh.emit(s);
-      return 0;
+      if (!args.length) return err("printf: usage: printf format [arguments]", 1);
+      var fmtRaw = String(args[0]), rest = args.slice(1), ai = 0, status = 0, outS = "", stopAll = false;
+      function num(v) {
+        if (v === undefined || v === "") return 0n;
+        var t = String(v).trim(), m;
+        if ((m = /^['"](.)/su.exec(t))) return BigInt(m[1].codePointAt(0));
+        if (/^[+-]?0[xX][0-9a-fA-F]+$/.test(t)) return t.charAt(0) === "-" ? -BigInt(t.slice(1)) : BigInt(t.replace(/^\+/, ""));
+        if (/^[+-]?0[0-7]+$/.test(t)) { var neg = t.charAt(0) === "-"; var o = BigInt("0o" + t.replace(/^[+-]/, "").replace(/^0+/, "0")); return neg ? -o : o; }
+        if (/^[+-]?\d+$/.test(t)) return BigInt(t.replace(/^\+/, ""));
+        status = 1; sh.emitErr("printf: " + v + ": invalid number"); return 0n;
+      }
+      function fnum(v) {
+        if (v === undefined || v === "") return 0;
+        var t = String(v).trim();
+        if (/^['"]./su.test(t)) return Number(num(v));
+        var x = Number(t); if (t === "" || isNaN(x)) { if (/^[+-]?(inf|nan)/i.test(t)) return t.charAt(0) === "-" ? -Infinity : (/nan/i.test(t) ? NaN : Infinity); status = 1; sh.err.push("printf: " + v + ": invalid number"); return 0; }
+        return x;
+      }
+      function pad(sv, flags, w, numeric) {
+        if (w === undefined || sv.length >= w) return sv;
+        if (flags.indexOf("-") >= 0) return sv + " ".repeat(w - sv.length);
+        if (numeric && flags.indexOf("0") >= 0) { var sg = /^[+\- ]/.test(sv) ? sv.charAt(0) : ""; var px = /^[+\- ]?0[xX]/.test(sv) ? sv.slice(sg.length, sg.length + 2) : ""; return sg + px + "0".repeat(w - sv.length) + sv.slice(sg.length + px.length); }
+        return " ".repeat(w - sv.length) + sv;
+      }
+      function toFixedC(x, pr) {   /* C rounds an exact tie to even; JS rounds it up */
+        var r = x.toFixed(pr), y = Math.abs(x) * Math.pow(10, pr);
+        if (pr <= 20 && y < 4503599627370496 && y - Math.floor(y) === 0.5) {
+          var fl = Math.floor(y), even = fl % 2 === 0 ? fl : fl + 1;
+          var ds = String(even).padStart(pr + 1, "0"), ip = pr ? ds.slice(0, ds.length - pr) + "." + ds.slice(ds.length - pr) : ds;
+          return (x < 0 ? "-" : "") + ip;
+        }
+        return r;
+      }
+      function gfmt(x, pr, flags, upper) {
+        var P = pr === undefined ? 6 : pr === 0 ? 1 : pr, r;
+        if (x === 0) r = flags.indexOf("#") >= 0 ? (0).toFixed(P - 1) : "0";
+        else {
+          var X = parseInt(x.toExponential(P - 1).split("e")[1], 10);
+          if (X < -4 || X >= P) { r = x.toExponential(P - 1); if (flags.indexOf("#") < 0) r = r.replace(/\.?0+e/, "e"); r = r.replace(/e([-+])(\d)$/, "e$10$2"); }
+          else { r = x.toFixed(Math.max(0, P - 1 - X)); if (flags.indexOf("#") < 0 && r.indexOf(".") >= 0) r = r.replace(/\.?0+$/, ""); }
+        }
+        return upper ? r.toUpperCase() : r;
+      }
+      var specRe = /%([-+ 0#]*)(\*|\d+)?(?:\.(\*|\d*))?([diouxXeEfFgGcsb%])/g;
+      var hasConv = /%([-+ 0#]*)(\*|\d+)?(?:\.(\*|\d*))?[diouxXeEfFgGcsb]/.test(fmtRaw);
+      var guard = 0;
+      do {
+        var consumedBefore = ai, pos = 0, piece = "";
+        var f = fmtRaw;
+        f.replace(specRe, function (m, flags, w, pr, c, off) {
+          if (stopAll) return m;
+          var lit = printfEscapes(f.slice(pos, off), false); piece += lit.text; pos = off + m.length;
+          if (c === "%") { piece += "%"; return m; }
+          if (w === "*") { w = Number(num(rest[ai++])); if (w < 0) { flags += "-"; w = -w; } } else if (w !== undefined) w = parseInt(w, 10);
+          if (pr === "*") pr = Number(num(rest[ai++])); else if (pr !== undefined) pr = pr === "" ? 0 : parseInt(pr, 10);
+          if ((w !== undefined && w > 16777216) || (pr !== undefined && pr > 16777216)) { status = 1; sh.emitErr("printf: width or precision too large"); return m; }
+          var a = rest[ai++], sv;
+          if (c === "s") { sv = a === undefined ? "" : String(a); if (pr !== undefined) sv = sv.slice(0, pr); piece += pad(sv, flags, w, false); }
+          else if (c === "b") { var e = printfEscapes(a === undefined ? "" : String(a), true); sv = e.text; if (pr !== undefined) sv = sv.slice(0, pr); piece += pad(sv, flags, w, false); if (e.stop) stopAll = true; }
+          else if (c === "c") { sv = a === undefined || a === "" ? "" : Array.from(String(a))[0]; piece += pad(sv, flags, w, false); }
+          else if (c === "d" || c === "i") {
+            var n0 = num(a), n = n0 > 9223372036854775807n ? 9223372036854775807n : n0 < -9223372036854775808n ? -9223372036854775808n : n0, digits = (n < 0n ? -n : n).toString();
+            if (pr !== undefined) digits = digits.padStart(pr, "0");
+            sv = (n < 0n ? "-" : flags.indexOf("+") >= 0 ? "+" : flags.indexOf(" ") >= 0 ? " " : "") + digits;
+            piece += pad(sv, pr !== undefined ? flags.replace("0", "") : flags, w, true);
+          }
+          else if (c === "u" || c === "o" || c === "x" || c === "X") {
+            var u0 = num(a), un = u0 > 18446744073709551615n ? 18446744073709551615n : BigInt.asUintN(64, u0), base = c === "u" ? 10 : c === "o" ? 8 : 16;
+            var dg = un.toString(base); if (c === "X") dg = dg.toUpperCase();
+            if (pr !== undefined) dg = dg.padStart(pr, "0");
+            if (flags.indexOf("#") >= 0 && un !== 0n) dg = (c === "o" ? "0" : c === "x" ? "0x" : c === "X" ? "0X" : "") + dg;
+            piece += pad(dg, pr !== undefined ? flags.replace("0", "") : flags, w, true);
+          }
+          else {
+            var x = fnum(a), up = c === "E" || c === "G" || c === "F";
+            if (!isFinite(x)) { sv = isNaN(x) ? "nan" : (x < 0 ? "-inf" : "inf"); if (up) sv = sv.toUpperCase(); piece += pad(sv, flags.replace("0", ""), w, false); }
+            else {
+              if (c === "f" || c === "F") sv = Math.abs(x) >= 1e21 ? BigInt(Math.trunc(x)).toString() + (pr === 0 ? "" : "." + "0".repeat(pr === undefined ? 6 : pr)) : toFixedC(x, Math.min(100, pr === undefined ? 6 : pr));
+              else if (c === "e" || c === "E") { sv = x.toExponential(Math.min(100, pr === undefined ? 6 : pr)).replace(/e([-+])(\d)$/, "e$10$2"); if (up) sv = sv.toUpperCase(); }
+              else sv = gfmt(x, pr, flags, up);
+              if (x >= 0 && !Object.is(x, -0)) { if (flags.indexOf("+") >= 0) sv = "+" + sv; else if (flags.indexOf(" ") >= 0) sv = " " + sv; }
+              piece += pad(sv, flags, w, true);
+            }
+          }
+          return m;
+        });
+        if (!stopAll) { var tail = printfEscapes(f.slice(pos), false); piece += tail.text; }
+        outS += piece;
+        if (!hasConv || ai === consumedBefore) break;
+      } while (ai < rest.length && !stopAll && ++guard < 100000);
+      sh.emit(outS);
+      return status;
     };
 
     /* decode \n \t \r \\ \0NN (octal) \xNN (hex) in one pass */
@@ -4926,9 +5592,18 @@ const PermKit=(()=>{
       return 0;
     };
 
+    builtins["shift"] = function (args) {
+      var n = args.length ? parseInt(args[0], 10) : 1, p = positionals();
+      if (isNaN(n) || n < 0) return err("shift: " + args[0] + ": numeric argument required", 2);
+      if (n > p.length) return 1;
+      setPositionals(p.slice(n)); return 0;
+    };
     builtins["set"] = function (args) {
-      if (!args.length) { for (var k in sh.vars) out(k + "=" + sh.vars[k]); return 0; }
+      if (!args.length) { for (var k in sh.vars) if (!/^[0-9#]+$/.test(k)) out(k + "=" + sh.vars[k]); return 0; }
+      var dd = args.indexOf("--");
+      if (dd === 0) { setPositionals(args.slice(1)); return 0; }
       for (var i = 0; i < args.length; i++) {
+        if (/^[-+][A-Za-z]/.test(args[i])) continue;   /* set -e / -u / -x ...: accepted, not enforced */
         var eq = args[i].indexOf("=");
         if (eq > 0) sh.vars[args[i].slice(0, eq)] = args[i].slice(eq + 1);
       }
@@ -4974,12 +5649,23 @@ const PermKit=(()=>{
     builtins["false"] = function () { return 1; };
     builtins[":"] = function () { return 0; };
 
-    builtins["exit"] = function () { return { exit: true }; };
+    builtins["exit"] = function (a) {
+      var n = a && a[0] !== undefined ? parseInt(a[0], 10) : sh.lastStatus;
+      if (a && a[0] !== undefined && (isNaN(n) || !/^-?\d+$/.test(a[0]))) { err("exit: " + a[0] + ": numeric argument required", 2); n = 2; }
+      return { exit: true, code: ((n % 256) + 256) % 256 };
+    };
     builtins["source"] = builtins["."] = function (args) {
       if (!args.length) return err("source: filename required", 1);
       var n = sh.fs.resolve(sh.cwd, args[0]);
       if (!n || n.type !== "file") return err("source: " + args[0] + ": No such file", 1);
-      return runSource(n.data) ? 0 : sh.lastStatus;
+      /* `return` is legal inside a sourced file: it ends that file with the given status */
+      sh.funcDepth = (sh.funcDepth || 0) + 1;
+      var ok;
+      try {
+        ok = runSource(n.data);
+        if (sh.retReq) { sh.lastStatus = sh.retReq.n; sh.retReq = null; ok = sh.lastStatus === 0; }
+      } finally { sh.funcDepth--; }
+      return ok ? 0 : sh.lastStatus;
     };
 
     builtins["test"] = builtins["["] = function (args) {
@@ -5253,27 +5939,314 @@ const PermKit=(()=>{
       return status;
     };
 
+    /* ---------- sed: a real stream editor subset (GNU semantics where they differ) ----------
+       options  -n -e -f -E/-r -s -i[SUF] --expression= --quiet --regexp-extended --in-place
+       address  N  $  /re/  \cREc  first~step  A,B  A,+N  A!  (re flags: I)
+       commands { } s y p P d D q Q = a i c h H g G x n N b t T :label        (l r w e z are rejected loudly, not ignored) */
+    function sedClass(c) { return { alpha: "A-Za-z", digit: "0-9", alnum: "A-Za-z0-9", upper: "A-Z", lower: "a-z", space: " \\t\\n\\r\\f\\v", blank: " \\t", punct: "!-\\/:-@\\[-`{-~", xdigit: "0-9A-Fa-f", cntrl: "\\x00-\\x1f\\x7f", print: " -~", graph: "!-~" }[c]; }
+    function sedRegex(src, ere, icase) {
+      var o = "", i = 0, n = src.length, atStart = true;
+      while (i < n) {
+        var c = src.charAt(i);
+        if (c === "[") {
+          var j = i + 1, neg = false, body = "";
+          if (src.charAt(j) === "^") { neg = true; j++; }
+          if (src.charAt(j) === "]") { body += "\\]"; j++; }
+          for (; j < n && src.charAt(j) !== "]"; j++) {
+            var d = src.charAt(j);
+            if (d === "[" && src.charAt(j + 1) === ":") { var ce = src.indexOf(":]", j + 2); if (ce > 0) { var cl = sedClass(src.slice(j + 2, ce)); if (cl === undefined) throw new Error("invalid character class"); body += cl; j = ce + 1; continue; } }
+            if (d === "\\" ) { var nx = src.charAt(j + 1); if (nx === "n") { body += "\\n"; j++; continue; } if (nx === "t") { body += "\\t"; j++; continue; } if (nx === "]" || nx === "\\" ) { body += "\\" + nx; j++; continue; } body += "\\\\"; continue; }
+            body += d === "/" ? "\\/" : (d === "^" ? "\\^" : d);
+          }
+          if (j >= n) throw new Error("unterminated address regex");
+          o += "[" + (neg ? "^" : "") + body + "]"; i = j + 1; atStart = false; continue;
+        }
+        if (c === "\\") {
+          var e = src.charAt(i + 1); i += 2;
+          if (e === "") throw new Error("trailing backslash (\\)");
+          if (!ere && "(){}+?|".indexOf(e) >= 0) { o += e === "(" || e === ")" || e === "{" || e === "}" || e === "+" || e === "?" || e === "|" ? e : "\\" + e; atStart = e === "(" || e === "|"; continue; }
+          if (e === "<") { o += "\\b(?=\\w)"; atStart = false; continue; }
+          if (e === ">") { o += "\\b(?<=\\w)"; atStart = false; continue; }
+          if (e === "n") { o += "\\n"; atStart = false; continue; }
+          if (e === "t") { o += "\\t"; atStart = false; continue; }
+          if (/[1-9wWsSbB]/.test(e)) { o += "\\" + e; atStart = false; continue; }
+          if (/[A-Za-z0-9]/.test(e)) { o += e; atStart = false; continue; }
+          o += "\\" + e; atStart = false; continue;
+        }
+        if (c === ".") { o += "[\\s\\S]"; i++; atStart = false; continue; }
+        if (ere) { o += c === "/" ? "\\/" : c; i++; continue; }
+        /* BRE: these are literal unless escaped */
+        if (c === "(" || c === ")" || c === "{" || c === "}" || c === "+" || c === "?" || c === "|") { o += "\\" + c; i++; atStart = false; continue; }
+        if (c === "*" && atStart) { o += "\\*"; i++; atStart = false; continue; }
+        if (c === "^") { o += atStart ? "^" : "\\^"; i++; continue; }
+        if (c === "$") { var rest = src.slice(i + 1); o += (i + 1 === n || /^\\[)|]/.test(rest)) ? "$" : "\\$"; i++; continue; }
+        o += c === "/" ? "\\/" : c; i++; atStart = false;
+      }
+      return new RegExp(o, icase ? "i" : "");
+    }
+    function sedParse(script, ere) {
+      var prog = [], stack = [], labels = {}, i = 0, n = script.length;
+      function ws() { while (i < n && /[ \t]/.test(script.charAt(i))) i++; }
+      function delimited(d) { /* text up to the next unescaped d; returns raw text, `\d` -> d */
+        var o = "";
+        for (; i < n; i++) {
+          var c = script.charAt(i);
+          if (c === "\\" && i + 1 < n) { var x = script.charAt(i + 1); if (x === d && d !== "\\") { o += d === "&" || d === "n" ? "\\" + d : d; i++; continue; } o += c + x; i++; continue; }
+          if (c === d) { i++; return o; }
+          o += c;
+        }
+        throw new Error("unterminated `s' command");
+      }
+      function num() { var s0 = i; while (i < n && /[0-9]/.test(script.charAt(i))) i++; return parseInt(script.slice(s0, i), 10); }
+      function addr() {
+        var c = script.charAt(i);
+        if (/[0-9]/.test(c)) { var a = num(); if (script.charAt(i) === "~") { i++; var st = num(); return { t: "step", first: a, step: st }; } return { t: "n", n: a }; }
+        if (c === "$") { i++; return { t: "last" }; }
+        if (c === "/" || c === "\\") {
+          var d = "/"; if (c === "\\") { i++; d = script.charAt(i); } i++;
+          var re = delimited(d), ic = false;
+          while (script.charAt(i) === "I") { ic = true; i++; }
+          return { t: "re", re: re === "" ? null : sedRegex(re, ere, ic) };
+        }
+        return null;
+      }
+      function textArg() { /* a/i/c text: `a\<nl>text`, `a text`; continuation lines end with a backslash */
+        ws();
+        if (script.charAt(i) === "\\") { i++; ws(); if (script.charAt(i) === "\n") i++; }
+        var o = "";
+        for (; i < n; i++) {
+          var c = script.charAt(i);
+          if (c === "\\" && i + 1 < n) { i++; o += script.charAt(i); continue; }
+          if (c === "\n") break;
+          o += c;
+        }
+        return o + "\n";
+      }
+      while (i < n) {
+        var ch = script.charAt(i);
+        if (/[\s;]/.test(ch)) { i++; continue; }
+        if (ch === "#") { while (i < n && script.charAt(i) !== "\n") i++; continue; }
+        var cmd = { a1: null, a2: null, neg: false, active: false, end: 0 };
+        cmd.a1 = addr();
+        if (cmd.a1 && script.charAt(i) === ",") {
+          i++; ws();
+          if (script.charAt(i) === "+") { i++; cmd.a2 = { t: "plus", n: num() }; }
+          else { cmd.a2 = addr(); if (!cmd.a2) throw new Error("unexpected `,'"); }
+        }
+        ws(); while (script.charAt(i) === "!") { cmd.neg = !cmd.neg; i++; ws(); }
+        var c = script.charAt(i++);
+        cmd.c = c;
+        if (c === "") throw new Error("missing command");
+        switch (c) {
+          case "{": stack.push(prog.length); break;
+          case "}": if (!stack.length) throw new Error("unexpected `}'"); prog[stack.pop()].end = prog.length; break;
+          case "s": {
+            var d = script.charAt(i++); if (!d || d === "\n" || d === "\\") throw new Error("unterminated `s' command");
+            var re = delimited(d), rep = delimited(d), fl = "";
+            while (i < n && /[gpiImMe0-9w]/.test(script.charAt(i))) { fl += script.charAt(i); i++; if (script.charAt(i - 1) === "w") throw new Error("the s///w flag is not supported"); }
+            if (/e/.test(fl)) throw new Error("the s///e flag is not supported");
+            cmd.re = re === "" ? null : sedRegex(re, ere, /[iI]/.test(fl));
+            cmd.g = fl.indexOf("g") >= 0; cmd.p = fl.indexOf("p") >= 0;
+            var nm = fl.match(/[0-9]+/); cmd.nth = nm ? parseInt(nm[0], 10) : 1;
+            if (nm && cmd.nth === 0) throw new Error("number option to `s' command may not be zero");
+            /* replacement -> parts */
+            var parts = [], lit = "", k2 = 0;
+            for (; k2 < rep.length; k2++) {
+              var rc = rep.charAt(k2);
+              if (rc === "\\" && k2 + 1 < rep.length) {
+                var nx2 = rep.charAt(++k2);
+                if (/[0-9]/.test(nx2)) { if (lit) parts.push(lit); lit = ""; parts.push({ g: +nx2 }); }
+                else if (nx2 === "n") lit += "\n"; else if (nx2 === "t") lit += "\t";
+                else if (/[ULEul]/.test(nx2)) { if (lit) parts.push(lit); lit = ""; parts.push({ cs: nx2 }); }
+                else lit += nx2;
+              } else if (rc === "&") { if (lit) parts.push(lit); lit = ""; parts.push({ g: 0 }); }
+              else lit += rc;
+            }
+            if (lit) parts.push(lit);
+            cmd.parts = parts; break;
+          }
+          case "y": {
+            var dy = script.charAt(i++), fs = delimited(dy), ts = delimited(dy);
+            function un(x) { return x.replace(/\\(.)/g, function (m, q) { return q === "n" ? "\n" : q === "t" ? "\t" : q; }); }
+            fs = un(fs); ts = un(ts);
+            if (Array.from(fs).length !== Array.from(ts).length) throw new Error("strings for `y' command are different lengths");
+            cmd.map = {}; var fa = Array.from(fs), ta = Array.from(ts); for (var q = 0; q < fa.length; q++) cmd.map[fa[q]] = ta[q];
+            break;
+          }
+          case "a": case "i": case "c": cmd.text = textArg(); break;
+          case "q": case "Q": ws(); cmd.code = /[0-9]/.test(script.charAt(i)) ? num() : 0; break;
+          case ":": { ws(); var ls = i; while (i < n && !/[;\n]/.test(script.charAt(i))) i++; var lab = script.slice(ls, i).trim(); if (!lab) throw new Error("\":\" lacks a label"); labels[lab] = prog.length; cmd.label = lab; break; }
+          case "b": case "t": case "T": { ws(); var ls2 = i; while (i < n && !/[;\n}]/.test(script.charAt(i))) i++; cmd.label = script.slice(ls2, i).trim(); break; }
+          case "p": case "P": case "d": case "D": case "=": case "h": case "H": case "g": case "G": case "x": case "n": case "N": break;
+          default: throw new Error("unknown or unsupported command: `" + c + "'");
+        }
+        prog.push(cmd);
+      }
+      if (stack.length) throw new Error("unmatched `{'");
+      for (var pi = 0; pi < prog.length; pi++) if ((prog[pi].c === "b" || prog[pi].c === "t" || prog[pi].c === "T") && prog[pi].label !== "") { if (!(prog[pi].label in labels)) throw new Error("can't find label for jump to `" + prog[pi].label + "'"); prog[pi].to = labels[prog[pi].label]; }
+      return prog;
+    }
+    function sedRun(prog, lines, lastHasNL, quiet, startNo) {
+      var out = [], pendNoNL = false, ps = "", hs = "", lineNo = startNo || 0, idx = 0, quit = null, lastRe = null, appends = [], tflag = false;
+      function emit(s, noNL) { if (pendNoNL) out.push("\n"); out.push(s); if (noNL) pendNoNL = true; else { out.push("\n"); pendNoNL = false; } }
+      function isLast() { return idx >= lines.length; }
+      function noNLNow() { return !lastHasNL && idx >= lines.length; }   /* the line just read is the final one and lacks "\n" */
+      function flushAppends() { for (var a = 0; a < appends.length; a++) emit(appends[a], false); appends = []; }
+      function readNext() { if (idx >= lines.length) return false; ps = lines[idx++]; lineNo++; return true; }
+      function testAddr(a) {
+        if (a.t === "n") return lineNo === a.n;
+        if (a.t === "last") return isLast();
+        if (a.t === "step") return a.step <= 0 ? lineNo === a.first : lineNo >= a.first && (lineNo - a.first) % a.step === 0;
+        var re = a.re || lastRe; if (!re) throw new Error("no previous regular expression"); lastRe = re; return re.test(ps);
+      }
+      function matches(c) {
+        var m;
+        if (!c.a1) m = true;
+        else if (!c.a2) m = testAddr(c.a1);
+        else if (c.active) {
+          m = true;
+          if (c.a2.t === "re") { if (testAddr(c.a2)) c.active = false; }
+          else if (c.a2.t === "last") { if (isLast()) c.active = false; }
+          else if (lineNo >= c.endNo) c.active = false;
+        } else if (testAddr(c.a1)) {
+          m = true; c.active = true;
+          if (c.a2.t === "n") { c.endNo = c.a2.n; if (c.endNo <= lineNo) c.active = false; }
+          else if (c.a2.t === "plus") { c.endNo = lineNo + c.a2.n; if (c.a2.n === 0) c.active = false; }
+          else if (c.a2.t === "last" && isLast()) c.active = false;
+        } else m = false;
+        return c.neg ? !m : m;
+      }
+      var restart = false;
+      while (restart || readNext()) {
+        restart = false; tflag = tflag && false;
+        var pc = 0, deleted = false, autoprint = !quiet;
+        run: while (pc < prog.length) {
+          var c = prog[pc];
+          if (c.c === "}" || c.c === ":") { pc++; continue; }
+          if (!matches(c)) { pc = c.c === "{" ? c.end + 1 : pc + 1; continue; }
+          switch (c.c) {
+            case "{": break;
+            case "s": {
+              var re = c.re || lastRe; if (!re) throw new Error("no previous regular expression"); lastRe = re;
+              var res = "", pos = 0, cnt = 0, did = false, from = 0, prevEnd = -1;
+              var g = new RegExp(re.source, re.flags + "g");
+              while (from <= ps.length) {
+                g.lastIndex = from; var mt = g.exec(ps); if (!mt) break;
+                if (mt[0] === "" && mt.index === prevEnd) { from = mt.index + 1; if (from > ps.length) break; continue; }
+                cnt++;
+                if (cnt >= c.nth) {
+                  res += ps.slice(pos, mt.index); var mode = "", once = "";
+                  for (var pp = 0; pp < c.parts.length; pp++) {
+                    var part = c.parts[pp], txt;
+                    if (typeof part === "string") txt = part;
+                    else if (part.cs) { if (part.cs === "E") mode = ""; else if (part.cs === "U" || part.cs === "L") mode = part.cs; else once = part.cs; continue; }
+                    else txt = mt[part.g] === undefined ? "" : mt[part.g];
+                    if (mode === "U") txt = txt.toUpperCase(); else if (mode === "L") txt = txt.toLowerCase();
+                    if (once && txt) { txt = (once === "u" ? txt.charAt(0).toUpperCase() : txt.charAt(0).toLowerCase()) + txt.slice(1); once = ""; }
+                    res += txt;
+                  }
+                  pos = mt.index + mt[0].length; did = true;
+                  if (!c.g) { prevEnd = pos; break; }
+                }
+                prevEnd = mt.index + mt[0].length;
+                from = mt[0] === "" ? mt.index + 1 : prevEnd;
+                if (mt[0] === "" && cnt >= c.nth) { res += ps.charAt(mt.index); pos = mt.index + 1; }
+              }
+              if (did) { ps = res + ps.slice(pos); tflag = true; if (c.p) emit(ps, noNLNow()); }
+              break;
+            }
+            case "y": ps = Array.from(ps).map(function (ch) { return c.map[ch] !== undefined ? c.map[ch] : ch; }).join(""); break;
+            case "p": emit(ps, noNLNow()); break;
+            case "P": { var nl = ps.indexOf("\n"); emit(nl < 0 ? ps : ps.slice(0, nl), nl < 0 && noNLNow()); break; }
+            case "d": deleted = true; break run;
+            case "D": { var nl2 = ps.indexOf("\n"); if (nl2 < 0) { deleted = true; break run; } ps = ps.slice(nl2 + 1); flushAppends(); restart = true; deleted = true; lineNo = lineNo; break run; }
+            case "q": quit = c.code; break run;
+            case "Q": quit = c.code; autoprint = false; break run;
+            case "=": emit(String(lineNo), false); break;
+            case "a": appends.push(c.text.replace(/\n$/, "")); break;
+            case "i": emit(c.text.replace(/\n$/, ""), false); break;
+            case "c": if (!c.a2 || !c.active || c.neg) emit(c.text.replace(/\n$/, ""), false); deleted = true; break run;
+            case "h": hs = ps; break;
+            case "H": hs += "\n" + ps; break;
+            case "g": ps = hs; break;
+            case "G": ps += "\n" + hs; break;
+            case "x": { var t = ps; ps = hs; hs = t; break; }
+            case "n": if (isLast()) { quit = 0; break run; } if (autoprint) emit(ps, false); flushAppends(); readNext(); break;
+            case "N": if (isLast()) { quit = 0; break run; } flushAppends(); { var cur = ps; readNext(); ps = cur + "\n" + ps; } break;
+            case "b": pc = c.label === "" ? prog.length : c.to; continue;
+            case "t": if (tflag) { tflag = false; pc = c.label === "" ? prog.length : c.to; continue; } break;
+            case "T": if (!tflag) { pc = c.label === "" ? prog.length : c.to; continue; } tflag = false; break;
+          }
+          pc++;
+        }
+        if (!deleted && autoprint) emit(ps, noNLNow());
+        flushAppends();
+        if (quit !== null) break;
+        if (!restart) tflag = false;
+      }
+      return { text: out.join(""), code: quit || 0 };
+    }
     builtins["sed"] = function (args) {
-      if (args.length < 1) return err("sed: missing script", 1);
-      var script = args[0], files = args.slice(1);
-      var m = script.match(/^s([/|,])(.*?)\1(.*?)\1([gi]*)$/);
-      if (!m) return err("sed: unsupported script (use s/re/repl/[gi])", 1);
-      var sep = m[1], from = m[2], to = m[3], flags = m[4] || "";
-      var re = new RegExp(from, "g" + (flags.indexOf("i") >= 0 ? "i" : ""));
-      function apply(txt) {
-        return txt.split("\n").map(function (l) {
-          if (flags.indexOf("g") >= 0) return l.replace(re, to.replace(/\$/g, "$$$$").replace(/\\n/g, "\n"));
-          return l.replace(new RegExp(from, flags.indexOf("i") >= 0 ? "i" : ""), to);
-        }).join("\n");
+      var quiet = false, ere = false, sep = false, inplace = null, scripts = [], files = [], i = 0, scriptSeen = false;
+      for (; i < args.length; i++) {
+        var a = args[i];
+        if (a === "--") { files = files.concat(args.slice(i + 1)); break; }
+        if (a === "--quiet" || a === "--silent") { quiet = true; continue; }
+        if (a === "--regexp-extended") { ere = true; continue; }
+        if (a === "--separate") { sep = true; continue; }
+        if (a.indexOf("--in-place") === 0) { inplace = a.indexOf("=") > 0 ? a.slice(a.indexOf("=") + 1) : ""; continue; }
+        if (a.indexOf("--expression=") === 0) { scripts.push(a.slice(13)); scriptSeen = true; continue; }
+        if (a === "--expression") { scripts.push(args[++i]); scriptSeen = true; continue; }
+        if (/^-[A-Za-z]/.test(a) && a.length >= 2 && a.charAt(0) === "-" && a.charAt(1) !== "-") {
+          for (var k = 1; k < a.length; k++) {
+            var o = a.charAt(k);
+            if (o === "n") quiet = true; else if (o === "E" || o === "r") ere = true; else if (o === "s") sep = true;
+            else if (o === "i") { inplace = a.slice(k + 1); break; }
+            else if (o === "e" || o === "f") {
+              var val = k + 1 < a.length ? a.slice(k + 1) : args[++i];
+              if (val === undefined) return err("sed: option requires an argument -- '" + o + "'", 1);
+              if (o === "e") scripts.push(val);
+              else { var fn = sh.fs.resolve(sh.cwd, val); if (!fn || fn.type !== "file") return err("sed: couldn't open file " + val + ": No such file or directory", 1); scripts.push(fn.data.replace(/\n$/, "")); }
+              scriptSeen = true; break;
+            } else return err("sed: invalid option -- '" + o + "'", 1);
+          }
+          continue;
+        }
+        if (!scriptSeen) { scripts.push(a); scriptSeen = true; } else files.push(a);
       }
-      if (!files.length) { emitRaw(apply(ctxStdin())); return 0; }
+      if (!scriptSeen) return err("sed: no script specified", 1);
+      var prog;
+      try { prog = sedParse(scripts.join("\n"), ere); } catch (e) { return err("sed: -e expression #1, char 0: " + e.message, 1); }
+      function split(txt) { if (txt === "") return { lines: [], nl: true }; var nl = txt.slice(-1) === "\n", ls = txt.split("\n"); if (nl) ls.pop(); return { lines: ls, nl: nl }; }
       var status = 0;
-      for (var f = 0; f < files.length; f++) {
-        var n = sh.fs.resolve(sh.cwd, files[f]);
-        if (!n || n.type === "dir") { err("sed: " + files[f] + ": No such file", 1); status = 1; continue; }
-        emitRaw(apply(n.data));
-      }
-      return status;
+      try {
+        if (!files.length) {
+          if (inplace !== null) return err("sed: no input files", 1);
+          var s0 = split(ctxStdin()), r0 = sedRun(prog, s0.lines, s0.nl, quiet, 0); emitRaw(r0.text); return r0.code;
+        }
+        var units = [], all = null;
+        for (var f = 0; f < files.length; f++) {
+          var node = sh.fs.resolve(sh.cwd, files[f]);
+          if (!node || node.type === "dir") { err("sed: can't read " + files[f] + ": No such file or directory", 1); status = 2; continue; }
+          units.push({ name: files[f], node: node, sp: split(node.data) });
+        }
+        if (inplace !== null || sep) {
+          for (var u = 0; u < units.length; u++) {
+            prog.forEach(function (c) { c.active = false; });
+            var r = sedRun(prog, units[u].sp.lines, units[u].sp.nl, quiet, 0);
+            if (inplace !== null) {
+              if (inplace) sh.fs.write(sh.cwd, units[u].name + inplace, units[u].node.data, false);
+              sh.fs.write(sh.cwd, units[u].name, r.text, false);
+            } else emitRaw(r.text);
+            if (r.code) { status = r.code; break; }
+          }
+          return status;
+        }
+        var lines = [], lastNL = true;
+        units.forEach(function (un, ix) { lines = lines.concat(un.sp.lines); if (ix === units.length - 1) lastNL = un.sp.nl; });
+        var rr = sedRun(prog, lines, lastNL, quiet, 0); emitRaw(rr.text);
+        return rr.code || status;
+      } catch (e) { return err("sed: " + e.message, 1); }
     };
 
     builtins["sort"] = function (args) {
@@ -5312,30 +6285,43 @@ const PermKit=(()=>{
     };
 
     builtins["tr"] = function (args) {
-      var del = false, squeeze = false, rest = [];
+      var del = false, squeeze = false, comp = false, rest = [];
       for (var i = 0; i < args.length; i++) {
         var a = args[i];
-        if (a === "-d") del = true;
-        else if (a === "-s") squeeze = true;
-        else if (/^-[ds]+$/.test(a)) { if (a.indexOf("d") >= 0) del = true; if (a.indexOf("s") >= 0) squeeze = true; }
+        if (/^-[dsc]+$/.test(a)) { if (a.indexOf("d") >= 0) del = true; if (a.indexOf("s") >= 0) squeeze = true; if (a.indexOf("c") >= 0) comp = true; }
         else rest.push(a);
       }
       if (!rest.length) return err("tr: missing operand", 1);
       var set1 = expandRange(unescapeSet(rest[0]));
-      var trFiles = rest.slice(del ? 1 : 2);
-      var txt = ctxStdin(), res = "";
-      if (trFiles.length) { var tg = readInputs("tr", trFiles); if (tg.status) return tg.status; txt = tg.text; }
+      var in1 = {}; set1.forEach(function (ch) { in1[ch] = 1; });
+      function inSet1(ch) { return comp ? !in1[ch] : !!in1[ch]; }
+      var trFiles = [];
+      var txt = ctxStdin(), res = "", set2 = null, sqSet = null;
+      if (del) { if (squeeze) { if (rest.length < 2) return err("tr: missing operand after " + rest[0], 1); set2 = expandRange(unescapeSet(rest[1])); } }
+      else if (squeeze && rest.length === 1) { /* tr -s SET: squeeze runs of SET members */ }
+      else { if (rest.length < 2) return err("tr: needs SET1 SET2", 1); set2 = expandRange(unescapeSet(rest[1])); }
       if (del) {
-        var kill = {};
-        set1.forEach(function (ch) { kill[ch] = 1; });
-        for (var c = 0; c < txt.length; c++) if (!kill[txt[c]]) res += txt[c];
-      } else {
-        if (rest.length < 2) return err("tr: needs SET1 SET2", 1);
-        var set2 = expandRange(unescapeSet(rest[1])), map = {};
-        for (var k = 0; k < set1.length; k++) map[set1[k]] = set2[Math.min(k, set2.length - 1)] || "";
-        for (var c2 = 0; c2 < txt.length; c2++) res += (map[txt[c2]] !== undefined ? map[txt[c2]] : txt[c2]);
+        for (var c = 0; c < txt.length; c++) if (!inSet1(txt[c])) res += txt[c];
+        if (squeeze && set2) { sqSet = {}; set2.forEach(function (ch) { sqSet[ch] = 1; }); }
+      } else if (set2) {
+        var map = {};
+        if (!comp) for (var k = 0; k < set1.length; k++) map[set1[k]] = set2[Math.min(k, set2.length - 1)] || "";
+        var lastCh = set2.length ? set2[set2.length - 1] : "";
+        for (var c2 = 0; c2 < txt.length; c2++) {
+          var chx = txt[c2];
+          res += comp ? (in1[chx] ? chx : lastCh) : (map[chx] !== undefined ? map[chx] : chx);
+        }
+        if (squeeze) { sqSet = {}; set2.forEach(function (ch) { sqSet[ch] = 1; }); }
+      } else { res = txt; sqSet = comp ? null : in1; }
+      if (squeeze) {
+        var o2 = "", prev = null;
+        for (var q = 0; q < res.length; q++) {
+          var cq = res[q];
+          if (cq === prev && (sqSet ? sqSet[cq] : !in1[cq])) continue;
+          o2 += cq; prev = cq;
+        }
+        res = o2;
       }
-      if (squeeze) res = res.replace(/(.)\1+/g, "$1");
       emitRaw(res);
       return 0;
     };
@@ -5344,6 +6330,9 @@ const PermKit=(()=>{
                       .replace(/\\0/g, "\0").replace(/\\\\/g, "\\");
     }
     function expandRange(s) {
+      var CLS = { alpha: "A-Za-z", digit: "0-9", alnum: "A-Za-z0-9", upper: "A-Z", lower: "a-z", space: " \t\n\r\f\v", blank: " \t",
+                  punct: "!-/:-@[-`{-~", xdigit: "0-9A-Fa-f", cntrl: "\u0000-\u001f\u007f", print: " -~", graph: "!-~" };
+      s = String(s).replace(/\[:([a-z]+):\]/g, function (m, nm) { return CLS[nm] !== undefined ? CLS[nm] : m; });
       var outr = [], i = 0;
       while (i < s.length) {
         if (s.charAt(i + 1) === "-" && i + 2 < s.length) {
@@ -5737,16 +6726,24 @@ const PermKit=(()=>{
     };
 
     builtins["base64"] = function (args) {
-      var dec = false, files = [];
+      var dec = false, files = [], wrap = 76;
       for (var bi = 0; bi < args.length; bi++) {
-        if (args[bi] === "-d" || args[bi] === "--decode") dec = true;
+        if (args[bi] === "-d" || args[bi] === "--decode" || args[bi] === "-D") dec = true;
+        else if (args[bi] === "-w" && args[bi + 1] !== undefined) wrap = parseInt(args[++bi], 10) || 0;
+        else if (/^-w[0-9]+$/.test(args[bi])) wrap = parseInt(args[bi].slice(2), 10);
+        else if (/^--wrap=[0-9]+$/.test(args[bi])) wrap = parseInt(args[bi].slice(7), 10);
         else files.push(args[bi]);
       }
       var txt = ctxStdin();
       if (files.length) { var bg = readInputs("base64", files); if (bg.status) return bg.status; txt = bg.text; }
       if (dec) {
-        try { out(B64.decode(txt.trim())); } catch (e) { return err("base64: invalid input", 1); }
-      } else out(B64.encode(txt));
+        try { emitRaw(B64.decode(txt)); } catch (e) { return err("base64: invalid input", 1); }
+      } else {
+        var enc = B64.encode(txt);
+        if (enc === "") return 0;
+        if (wrap > 0) { var wl = []; for (var wi2 = 0; wi2 < enc.length; wi2 += wrap) wl.push(enc.slice(wi2, wi2 + wrap)); outLines(wl); }
+        else emitRaw(enc);                      /* -w 0: one unbroken line, no trailing newline (as GNU base64) */
+      }
       return 0;
     };
 
@@ -5927,7 +6924,7 @@ const PermKit=(()=>{
           var eq = assignments[a].indexOf("=");
           sh.vars[assignments[a].slice(0, eq)] = assignments[a].slice(eq + 1);
         }
-        return 0;
+        return sh.lastSubst == null ? 0 : sh.lastSubst;   /* `x=$(false)` has status 1, as in bash */
       }
       var name = words[i];
       var args = words.slice(i + 1);
@@ -5949,7 +6946,7 @@ const PermKit=(()=>{
       if (builtins[name]) {
         try {
           var res = builtins[name](args, { write: function (s) { sh.emit(s); } });
-          status = (res && res.exit) ? 0 : (typeof res === "number" ? res : 0);
+          status = (res && res.exit) ? (res.code || 0) : (typeof res === "number" ? res : 0);
           if (res && res.exit) sh.exitRequested = true;
         } catch (ex) {
           err(name + ": " + (ex && ex.message ? ex.message : ex), 1);
@@ -5967,45 +6964,137 @@ const PermKit=(()=>{
 
     function callFunc(fn, args) {
       var saved = {};
-      for (var i = 0; i < args.length; i++) { var pk = String(i + 1); saved[pk] = sh.vars[pk]; sh.vars[pk] = args[i]; }
+      Object.keys(sh.vars).forEach(function (k0) { if (/^[0-9]+$/.test(k0)) { saved[k0] = sh.vars[k0]; delete sh.vars[k0]; } });
+      for (var i = 0; i < args.length; i++) { var pk = String(i + 1); if (!(pk in saved)) saved[pk] = undefined; sh.vars[pk] = args[i]; }
       saved["#"] = sh.vars["#"]; sh.vars["#"] = String(args.length);
-      var st = execNode(fn.body);
+      sh.funcDepth = (sh.funcDepth || 0) + 1;
+      var frame = {}; (sh.localStack = sh.localStack || []).push(frame);
+      var st;
+      try { st = execNode(fn.body); }
+      finally {
+        sh.funcDepth--; sh.localStack.pop();
+        for (var lk in frame) { if (frame[lk] === undefined) delete sh.vars[lk]; else sh.vars[lk] = frame[lk]; }
+      }
+      if (sh.retReq) { st = sh.retReq.n; sh.retReq = null; }
       for (var k in saved) { if (saved[k] === undefined) delete sh.vars[k]; else sh.vars[k] = saved[k]; }
       return st;
     }
 
     /* run an AST node */
-    /* apply a node's own redirections: `<` supplies stdin, `>`/`>>` capture
-       stdout; the node runs exactly as it would without them */
+    /* Redirections for ANY command, simple or compound, applied in order like a real shell:
+         < file   stdin            > f  >> f   stdout          2> f  2>> f   stderr
+         2>&1     stderr -> where stdout goes now      >&2  1>&2   stdout -> where stderr goes now
+         &> f  &>> f   both       > /dev/null  drops the stream     N>&-  closes it
+       Streams are real: stdout is the capture buffer, stderr is sh.errMode, so `cmd 2>&1 | wc -l` counts
+       diagnostics and `cmd 2>/dev/null` silences them. fn runs the command and returns its status. */
+    function withRedirs(redirs, fn) {
+      var STDOUT = { k: "std1" }, STDERR = { k: "std2" };
+      var fd1 = STDOUT, fd2 = STDERR, stdinText = null;
+      function fileDest(tgt, append) {
+        if (tgt === "/dev/null") return { k: "null" };
+        return { k: "file", path: tgt, append: append };
+      }
+      for (var r = 0; r < redirs.length; r++) {
+        var rd = redirs[r];
+        var tgt = expandWord(rd.target, true, true)[0];
+        if (tgt === undefined) tgt = "";
+        var fdn = rd.fd;
+        if (rd.op === "<") {
+          if (fdn === undefined || fdn === 0) {
+            var nn = sh.fs.resolve(sh.cwd, tgt);
+            if (!nn || nn.type === "dir") { err("cannot read " + tgt + ": No such file", 1); return 1; }
+            stdinText = nn.data;
+          }
+        } else if (rd.op === "<&") {
+          /* input duplication: nothing to attach in a pure-JS shell */
+        } else if (rd.op === ">" || rd.op === ">>") {
+          var d = fileDest(tgt, rd.op === ">>");
+          if (fdn === undefined || fdn === 1) fd1 = d; else if (fdn === 2) fd2 = d;
+        } else if (rd.op === "&>" || rd.op === "&>>") {
+          var d2 = fileDest(tgt, rd.op === "&>>"); fd1 = d2; fd2 = d2;
+        } else if (rd.op === ">&") {
+          var n1 = fdn === undefined ? 1 : fdn;
+          if (/^[0-9]+$/.test(tgt)) {
+            var srcd = tgt === "1" ? fd1 : tgt === "2" ? fd2 : null;
+            if (srcd) { if (n1 === 1) fd1 = srcd; else if (n1 === 2) fd2 = srcd; }
+          } else if (tgt === "-") { if (n1 === 1) fd1 = { k: "null" }; else if (n1 === 2) fd2 = { k: "null" }; }
+          else { var d3 = fileDest(tgt, false); fd1 = d3; fd2 = d3; }
+        }
+      }
+      var saveStdin = currentStdin, savedOut = sh.out, savedOutNL = sh.outNL, savedMode = sh.errMode, wasPiped = sh.piped;
+      if (stdinText !== null) setStdin(stdinText);
+      var capture = fd1 !== STDOUT;
+      if (capture) { sh.out = []; sh.outNL = []; sh.piped = true; }
+      var errBuf = null;
+      if (fd2 === STDERR) { /* unchanged */ }
+      else if (fd2 === fd1 && fd1 !== STDOUT) sh.errMode = "out";        /* merged into the same capture */
+      else if (fd2 === STDOUT && fd1 === STDOUT) sh.errMode = "out";     /* 2>&1: in place, order kept */
+      else if (fd2.k === "null") sh.errMode = "null";
+      else { errBuf = []; sh.errMode = { buf: errBuf }; }               /* a file, or the real stdout while fd1 is elsewhere */
+      var st;
+      try { st = fn(); }
+      finally {
+        sh.errMode = savedMode; sh.piped = wasPiped; setStdin(saveStdin);
+      }
+      var text = "";
+      if (capture) { text = sh.reconstruct(); sh.out = savedOut; sh.outNL = savedOutNL; }
+      if (capture) {
+        if (fd1.k === "file") sh.fs.write(sh.cwd, fd1.path, text, fd1.append);
+        else if (fd1 === STDERR) { text.replace(/\n$/, "").split("\n").forEach(function (ln, ix, ar) { if (!(ar.length === 1 && ln === "" )) sh.emitErr(ln); }); }
+        /* null: dropped */
+      }
+      if (errBuf) {
+        var etext = errBuf.length ? errBuf.join("\n") + "\n" : "";
+        if (fd2.k === "file") { if (fd2 === fd1) { /* same file already written */ } else sh.fs.write(sh.cwd, fd2.path, etext, fd2.append); }
+        else if (fd2 === STDOUT && etext) sh.emit(etext);
+      }
+      return st;
+    }
     function execRedir(node) {
       var node2 = {}, k;
       for (k in node) if (k !== "redirs") node2[k] = node[k];
-      var stdinText = null, outTargets = [];
-      for (var i = 0; i < node.redirs.length; i++) {
-        var rd = node.redirs[i];
-        if (rd.op === "<") {
-          var nn = sh.fs.resolve(sh.cwd, expandWord(rd.target, false)[0]);
-          if (!nn || nn.type === "dir") { err("cannot read " + rd.target + ": No such file", 1); return 1; }
-          stdinText = nn.data;
-        } else outTargets.push({ op: rd.op, target: rd.target });
-      }
-      var saveStdin = currentStdin;
-      if (stdinText !== null) setStdin(stdinText);
-      var capture = outTargets.length > 0, savedOut = sh.out, savedOutNL = sh.outNL;
-      if (capture) { sh.out = []; sh.outNL = []; }
-      var wasPiped = sh.piped; if (capture) sh.piped = true;
-      var st = execNode(node2);
-      sh.piped = wasPiped;
-      if (capture) {
-        var text = sh.reconstruct();
-        sh.out = savedOut; sh.outNL = savedOutNL;
-        for (var t = 0; t < outTargets.length; t++) {
-          sh.fs.write(sh.cwd, expandWord(outTargets[t].target, false)[0], text, outTargets[t].op === ">>");
-        }
-      }
-      setStdin(saveStdin);
-      return st;
+      return withRedirs(node.redirs, function () { return execNode(node2); });
     }
+
+    /* break/continue [n]: a pending request is consumed by the innermost enclosing loop. n>1 makes this loop
+       exit and leaves n-1 for the loops outside it. Returns "break" when THIS loop must stop. */
+    function loopCtlHere() {
+      var c = sh.loopCtl;
+      if (!c) return null;
+      if (c.n > 1) { c.n--; return "break"; }
+      sh.loopCtl = null;
+      return c.kind;
+    }
+    function loopBuiltin(kind) {
+      return function (a) {
+        if (!sh.loopDepth) return err(kind + ": only meaningful in a `for`, `while` or `until` loop", 0);
+        var n = a[0] === undefined ? 1 : parseInt(a[0], 10);
+        if (!(n >= 1)) return err(kind + ": " + a[0] + ": loop count out of range", 1);
+        sh.loopCtl = { kind: kind, n: Math.min(n, sh.loopDepth) };
+        return 0;
+      };
+    }
+    builtins["return"] = function (a) {
+      if (!sh.funcDepth) return err("return: can only `return' from a function", 2);
+      var n = a[0] === undefined ? sh.lastStatus : parseInt(a[0], 10);
+      if (isNaN(n)) return err("return: " + a[0] + ": numeric argument required", 2);
+      sh.retReq = { n: ((n % 256) + 256) % 256 };
+      return sh.retReq.n;
+    };
+    /* local NAME[=VALUE]...: dynamic scope; the previous value (or "unset") comes back when the function returns */
+    builtins["local"] = function (a) {
+      var frame = sh.localStack && sh.localStack.length ? sh.localStack[sh.localStack.length - 1] : null;
+      if (!frame) return err("local: can only be used in a function", 1);
+      for (var i = 0; i < a.length; i++) {
+        var eq = a[i].indexOf("="), nm = eq < 0 ? a[i] : a[i].slice(0, eq);
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(nm)) return err("local: `" + a[i] + "': not a valid identifier", 1);
+        if (!(nm in frame)) frame[nm] = sh.vars[nm];
+        if (eq < 0) delete sh.vars[nm]; else sh.vars[nm] = a[i].slice(eq + 1);
+      }
+      return 0;
+    };
+    builtins["break"] = loopBuiltin("break");
+    builtins["continue"] = loopBuiltin("continue");
 
     function execNode(node) {
       if (!node) return sh.lastStatus;
@@ -6020,7 +7109,7 @@ const PermKit=(()=>{
           st = execNode(it);
           sh.lastStatus = st;
           sh.vars["?"] = String(st);
-          if (sh.exitRequested) break;
+          if (sh.exitRequested || sh.loopCtl || sh.retReq) break;
         }
         return st;
       }
@@ -6043,43 +7132,30 @@ const PermKit=(()=>{
         if (data !== "") sh.emit(data);
         return st2;
       }
+      if (node.k === "simple" && !node._guarded) {
+        /* an arithmetic error in an expansion fails THAT command (status 1, message on stderr) and the script goes on, as bash does */
+        var wasG = node._guarded; node._guarded = true;
+        try { return execNode(node); }
+        catch (ae) { if (ae && /^(arith:|sh: )/.test(String(ae.message))) { err(ae.message, 1); if (/^sh: /.test(ae.message)) { sh.exitRequested = true; return 127; } return 1; } throw ae; }
+        finally { node._guarded = wasG; }
+      }
       if (node.k === "simple") {
         /* expand words + redirections */
-        var words = [];
+        var words = [], inAssign = true;
+        sh.lastSubst = null;
         for (var w = 0; w < node.words.length; w++) {
           var tok = node.words[w];
+          /* VAR=value in the assignment prefix is NOT field-split or globbed: y=$(echo "p q") keeps "p q" whole */
+          if (inAssign && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tok.v)) { words.push(expandWord(tok.v, true).join(" ")); continue; }
+          inAssign = false;
           var braceExpanded = tok.quoted ? [tok.v] : expandBraces(tok.v);
           for (var b = 0; b < braceExpanded.length; b++) {
-            var fields = expandWord(braceExpanded[b], tok.quoted);
+            var fields = expandWord(braceExpanded[b], tok.quoted, false, true);
             for (var f = 0; f < fields.length; f++) words.push(fields[f]);
           }
         }
-        /* redirections: < sets stdin, > / >> capture output */
-        var stdinText = null, outTargets = [];
-        for (var r = 0; r < (node.redirs || []).length; r++) {
-          var rd = node.redirs[r];
-          var tgts = expandWord(rd.target, false);
-          var tgt = tgts[0];
-          if (rd.op === "<") {
-            var nn = sh.fs.resolve(sh.cwd, tgt);
-            if (!nn || nn.type === "dir") { err("cannot read " + tgt + ": No such file", 1); return 1; }
-            stdinText = nn.data;
-          } else outTargets.push({ op: rd.op, target: tgt });
-        }
-        if (stdinText !== null) setStdin(stdinText);
-        var capture = outTargets.length > 0;
-        var savedOut2 = sh.out, savedOutNL2 = sh.outNL;
-        if (capture) { sh.out = []; sh.outNL = []; }
-        var wasPiped3 = sh.piped; if (capture) sh.piped = true;
-        var st3 = execSimple(words, node.redirs, {});
-        sh.piped = wasPiped3;
-        if (capture) {
-          var text = sh.reconstruct();
-          sh.out = savedOut2; sh.outNL = savedOutNL2;
-          for (var t = 0; t < outTargets.length; t++) {
-            sh.fs.write(sh.cwd, outTargets[t].target, text, outTargets[t].op === ">>");
-          }
-        }
+        if (node.redirs && node.redirs.length) return withRedirs(node.redirs, function () { return execSimple(words, null, {}); });
+        var st3 = execSimple(words, null, {});
         return st3;
       }
       if (node.redirs && node.redirs.length) return execRedir(node);
@@ -6095,28 +7171,36 @@ const PermKit=(()=>{
         if (node.words) {
           items = [];
           for (var wi = 0; wi < node.words.length; wi++) {
-            var ex = expandWord(node.words[wi].v, node.words[wi].quoted);
+            var ex = expandWord(node.words[wi].v, node.words[wi].quoted, false, true);
             items = items.concat(ex);
           }
         } else items = ["$@"];
         var stf = 0;
-        for (var it2 = 0; it2 < items.length; it2++) {
-          sh.vars[node.varName] = items[it2];
-          stf = execNode(node.body);
-          sh.lastStatus = stf; sh.vars["?"] = String(stf);
-          if (sh.exitRequested) break;
-        }
+        sh.loopDepth = (sh.loopDepth || 0) + 1;
+        try {
+          for (var it2 = 0; it2 < items.length; it2++) {
+            sh.vars[node.varName] = items[it2];
+            stf = execNode(node.body);
+            sh.lastStatus = stf; sh.vars["?"] = String(stf);
+            if (sh.exitRequested || sh.retReq) break;
+            if (loopCtlHere() === "break") break;
+          }
+        } finally { sh.loopDepth--; }
         return stf;
       }
       if (node.k === "while" || node.k === "until") {
         var stw = 0, guard = 0;
-        while (guard++ < 100000) {
-          var cv = execNode(node.cond);
-          if (node.k === "while" ? cv !== 0 : cv === 0) break;
-          stw = execNode(node.body);
-          sh.lastStatus = stw; sh.vars["?"] = String(stw);
-          if (sh.exitRequested) break;
-        }
+        sh.loopDepth = (sh.loopDepth || 0) + 1;
+        try {
+          while (guard++ < 100000) {
+            var cv = execNode(node.cond);
+            if (node.k === "while" ? cv !== 0 : cv === 0) break;
+            stw = execNode(node.body);
+            sh.lastStatus = stw; sh.vars["?"] = String(stw);
+            if (sh.exitRequested || sh.retReq) break;
+            if (loopCtlHere() === "break") break;
+          }
+        } finally { sh.loopDepth--; }
         return stw;
       }
       if (node.k === "case") {
@@ -6134,7 +7218,9 @@ const PermKit=(()=>{
         sh.funcs[node.name] = { body: node.body };
         return 0;
       }
-      if (node.k === "subshell") return execNode(node.body);
+      if (node.k === "subshell") return isolated(function () { return execNode(node.body); });
+      if (node.k === "group") return execNode(node.body);
+      if (node.k === "not") { var nst = execNode(node.body); sh.lastStatus = nst === 0 ? 1 : 0; return sh.lastStatus; }
       return sh.lastStatus;
     }
 
@@ -6145,22 +7231,58 @@ const PermKit=(()=>{
       for (var i = 0; i < lines.length; i++) {
         var line = lines[i];
         var trimmed = line.trim();
-        if (buffer === "" && (trimmed === "" || trimmed.charAt(0) === "#")) continue;
-        buffer += (buffer ? "\n" : "") + line;
+        var inQ = buffer !== "" && quoteOpen(buffer);
+        /* blank / comment lines are skipped everywhere except inside an open quote (a comment inside a
+           block must not swallow the `; next` we join with) */
+        if (!inQ && (trimmed === "" || trimmed.charAt(0) === "#")) continue;
+        if (buffer === "") buffer = line;
+        else if (inQ) buffer += "\n" + line;
+        else {
+          /* a physical newline inside a compound command IS a command separator; after do/then/else/elif
+             or an operator it is only whitespace (so `do⏎cmd` stays valid, `cmd⏎done` becomes `cmd; done`) */
+          var tl = buffer.replace(/\s+$/, "");
+          buffer = tl + (/(^|\s)(do|then|else|elif)$/.test(tl) || /[;|&({]$/.test(tl) || /(^|[;\s])case\s.*\sin$/.test(tl) ? " " : "; ") + line;
+        }
         if (!isComplete(buffer)) continue;
         st = runLine(buffer);
         buffer = "";
-        if (sh.exitRequested) break;
+        if (sh.exitRequested || sh.retReq) break;
       }
-      if (buffer.trim()) st = runLine(buffer);
+      if (buffer.trim() && !sh.retReq && !sh.exitRequested) {
+        if (!isComplete(buffer)) { err("syntax error: unexpected end of file (unterminated quote, `$(`, `(` or block)", 2); sh.lastStatus = 2; sh.vars["?"] = "2"; return false; }
+        st = runLine(buffer);
+      }
       return st === 0;
+    }
+
+    function quoteOpen(src) {
+      var q = null;
+      for (var i = 0; i < src.length; i++) {
+        var c = src.charAt(i);
+        if (q) {
+          if (c === "\\" && q === '"') { i++; continue; }
+          if (q === '"' && c === "$" && src.charAt(i + 1) === "(") { var e0 = skipSubstEx(src, i + 1); if (e0 < 0) return true; i = e0 - 1; continue; }
+          if (c === q) q = null;
+          continue;
+        }
+        if (c === "\\") { i++; continue; }
+        if (c === "$" && src.charAt(i + 1) === "(") { var e1 = skipSubstEx(src, i + 1); if (e1 < 0) return true; i = e1 - 1; continue; }
+        if (c === "'" || c === '"') q = c;
+      }
+      return !!q;
     }
 
     function isComplete(src) {
       var depth = 0, q = null;
       for (var i = 0; i < src.length; i++) {
         var c = src.charAt(i);
-        if (q) { if (c === q) q = null; continue; }
+        if (q) {
+          if (q === '"' && c === "\\") { i++; continue; }
+          if (q === '"' && c === "$" && src.charAt(i + 1) === "(") { var e0 = skipSubstEx(src, i + 1); if (e0 < 0) return false; i = e0 - 1; continue; }
+          if (c === q) q = null;
+          continue;
+        }
+        if (c === "$" && src.charAt(i + 1) === "(") { var e1 = skipSubstEx(src, i + 1); if (e1 < 0) return false; i = e1 - 1; continue; }
         if (c === "'" || c === '"') { q = c; continue; }
         if (c === "\\") { i++; continue; }
         if (c === "(") depth++;
@@ -6172,8 +7294,8 @@ const PermKit=(()=>{
       for (var t = 0; t < toks.length; t++) {
         if (toks[t].t !== "word") continue;
         var v = toks[t].v;
-        if (v === "if" || v === "for" || v === "while" || v === "until" || v === "case" || v === "do") open++;
-        else if (v === "fi" || v === "done" || v === "esac") open--;
+        if (v === "if" || v === "for" || v === "while" || v === "until" || v === "case" || v === "{") open++;   /* `do` is NOT a second opener: while/for/until already counted it */
+        else if (v === "fi" || v === "done" || v === "esac" || v === "}") open--;
       }
       if (open > 0) return false;
       var last = toks[toks.length - 1];
@@ -6198,7 +7320,7 @@ const PermKit=(()=>{
       if (!trimmed) return { status: sh.lastStatus, out: [] };
       sh.hist.push(text);
       if (sh.hist.length > 500) sh.hist.shift();
-      sh.out = []; sh.err = []; sh.outNL = []; sh.lineCount = 0; sh.outputLimitHit = false; sh.truncated = false; sh.exitRequested = false;
+      sh.out = []; sh.err = []; sh.errAt = []; sh.errBase = null; sh.outNL = []; sh.lineCount = 0; sh.outputLimitHit = false; sh.truncated = false; sh.exitRequested = false; sh.retReq = null; sh.errMode = null;
       setStdin("");
       var status;
       try {
@@ -6210,7 +7332,7 @@ const PermKit=(()=>{
       }
       sh.lastStatus = status;
       sh.vars["?"] = String(status);
-      return { status: status, out: sh.out.slice(), err: sh.err.slice(), text: sh.reconstruct(), truncated: sh.truncated };
+      return { status: status, out: sh.out.slice(), outNL: sh.outNL.slice(), err: sh.err.slice(), errAt: sh.errAt.slice(), text: sh.reconstruct(), truncated: sh.truncated };
     };
 
     /* canonical stdout as bytes — preserves whether the last line ended in 
@@ -6326,13 +7448,18 @@ const PermKit=(()=>{
     decode: function (s) {
       var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
       s = String(s).replace(/[^A-Za-z0-9+/]/g, "");
-      var out = "";
+      var bytes = [];
       for (var i = 0; i < s.length; i += 4) {
+        var rem = Math.min(4, s.length - i);
+        if (rem === 1) break;                                   /* a lone sextet carries no byte */
         var n = (chars.indexOf(s.charAt(i)) << 18) | (chars.indexOf(s.charAt(i + 1)) << 12) |
-                ((chars.indexOf(s.charAt(i + 2)) & 63) << 6) | (chars.indexOf(s.charAt(i + 3)) & 63);
-        out += String.fromCharCode((n >> 16) & 255, (n >> 8) & 255, n & 255);
+                (rem > 2 ? chars.indexOf(s.charAt(i + 2)) << 6 : 0) | (rem > 3 ? chars.indexOf(s.charAt(i + 3)) : 0);
+        bytes.push((n >> 16) & 255);
+        if (rem > 2) bytes.push((n >> 8) & 255);
+        if (rem > 3) bytes.push(n & 255);
       }
-      try { return decodeURIComponent(escape(out.replace(/\0+$/, ""))); } catch (e) { return out.replace(/\0+$/, ""); }
+      var raw = ""; for (var j = 0; j < bytes.length; j++) raw += String.fromCharCode(bytes[j]);
+      try { return decodeURIComponent(escape(raw)); } catch (e) { return raw; }
     }
   };
 
@@ -6571,7 +7698,7 @@ const PermKit=(()=>{
     function q(id) { return document.getElementById(id); }
 
     function outEl() { return els.out || (els.out = q("term-out")); }
-    function bodyEl() { return els.body || (els.body = q("term-body")); }
+    function bodyEl() { return els.body || (els.body = q("term-out")); }   /* the output pane is the scroller; the input row never overlays it */
 
     function scrollDown() {
       var b = bodyEl();
@@ -6642,9 +7769,21 @@ const PermKit=(()=>{
         write("internal error: " + (e && e.message ? e.message : e), "t-err");
         return { status: 1, out: [], text: "" };
       }
-      /* stdout as a byte stream, then stderr separately — the way a shell behaves */
-      if (res.text !== "") write(res.text.replace(/\n$/, ""), "t-out");
-      if (res.err && res.err.length) write(res.err.join("\n"), "t-err");
+      /* stdout and stderr appear in the order they happened (a terminal shows one interleaved stream);
+         res.text / pipelines still carry stdout alone */
+      if (res.err && res.err.length && res.errAt && res.outNL) {
+        var seg = function (a, b) { var t = ""; for (var i = a; i < b && i < res.out.length; i++) t += res.out[i] + (res.outNL[i] ? "\n" : ""); if (t !== "") write(t.replace(/\n$/, ""), "t-out"); };
+        var prev = 0, k = 0;
+        while (k < res.err.length) {
+          var at = Math.min(res.errAt[k], res.out.length), grp = [];
+          while (k < res.err.length && Math.min(res.errAt[k], res.out.length) === at) grp.push(res.err[k++]);
+          seg(prev, at); prev = at; write(grp.join("\n"), "t-err");
+        }
+        seg(prev, res.out.length);
+      } else {
+        if (res.text !== "") write(res.text.replace(/\n$/, ""), "t-out");
+        if (res.err && res.err.length) write(res.err.join("\n"), "t-err");
+      }
       if (res.truncated) write("[output truncated — use head, tail or grep to narrow]", "t-sys");
       if (res.status !== 0 && (!res.err || !res.err.length)) write("[exit " + res.status + "]", "t-sys");
       setCwd();
@@ -7616,10 +8755,11 @@ if(document.readyState==='complete')setTimeout(boot,300);else window.addEventLis
 .hk-chiprow .chip:active{transform:scale(.96)}
 /* terminal: title never covered, input docked to the bottom, hint collapses on short screens */
 #view-term .view-header{display:block}
-#term-body{overflow-y:auto;min-height:0;overscroll-behavior:contain}
-#term-out{flex:1 0 auto}
+/* the OUTPUT pane scrolls; the input row sits below it in normal flow, so it can never cover a line of output */
+#term-body{overflow:hidden;min-height:0}
+#term-out{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #term-hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#term-form{position:sticky;bottom:0;z-index:2;backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+#term-form{position:static;z-index:2;backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
 #term-quick button{min-width:44px;min-height:40px}
 @media (max-height:720px){#term-hint{display:none}}
 /* files: the Commander rows used to sit under the taskbar and under each other — safe-area padding belongs on the last bar only */
@@ -9249,7 +10389,7 @@ var OmegaGGUF = (function () {
     var b=document.getElementById('term-ai'); if(b) b.addEventListener('click',function(){ if(window.App) App.nav('ai'); });
     var d=document.getElementById('term-sd'); if(d) d.addEventListener('click',function(){ if(window.TermKit) TermKit.run('sdcard'); });
     var i=document.getElementById('term-input');
-    if(i) i.addEventListener('focus',function(){ setTimeout(function(){ var t=document.getElementById('term-body'); if(t) t.scrollTop=t.scrollHeight; i.scrollIntoView({block:'nearest'}); },280); });
+    if(i) i.addEventListener('focus',function(){ setTimeout(function(){ var t=document.getElementById('term-out'); if(t) t.scrollTop=t.scrollHeight; i.scrollIntoView({block:'nearest'}); },280); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
@@ -20432,7 +21572,8 @@ window.SAVF_STDATTRIB = {"__future__":["CO_FUTURE_ABSOLUTE_IMPORT","CO_FUTURE_AN
     opts = opts || {};
     var urls = opts.urls || (opts.url ? [opts.url] : DEFAULT_MANIFEST_URLS);
     var local = probeLocal();
-    return fetchFirst(urls, opts.timeoutMs).then(function (r) {
+    busy = true; render(lastDecision);
+    return fetchFirst(urls, opts.timeoutMs).catch(function () { return { ok: false, reason: "error" }; }).then(function (r) {
       var d = decide(local, r.ok ? r.manifest : null, r.ok);
       d.url = r.ok ? r.url : null;
       lastDecision = d;
@@ -20441,9 +21582,9 @@ window.SAVF_STDATTRIB = {"__future__":["CO_FUTURE_ABSOLUTE_IMPORT","CO_FUTURE_AN
         if (lastAlertedCode !== rcode) { lastAlertedCode = rcode; present(d.title, d.message, d); }
       }
       if (d.state === "unknown" && opts.alert === "always") present(d.title, d.message, d);
-      render(d);
+      busy = false; render(d);
       return d;
-    });
+    }, function (e) { busy = false; render(lastDecision); throw e; });
   }
 
   function watch(intervalMs) {
@@ -20455,8 +21596,10 @@ window.SAVF_STDATTRIB = {"__future__":["CO_FUTURE_ABSOLUTE_IMPORT","CO_FUTURE_AN
   /* ---------- footer mount ---------- */
 
   var el = null;
+  var busy = false;   /* true ONLY while a manifest request is actually in flight: "checking…" must never be a resting state */
   function label(d) {
-    if (!d) return "Ω checking…";
+    if (busy) return "Ω checking…";
+    if (!d) return "Ω v" + ((probeLocal() || {}).versionName || LOCAL.versionName) + " · tap to check";
     var v = (d.local && d.local.versionName) || LOCAL.versionName;
     if (d.state === "update") return "Ω upliftment " + (d.remote && d.remote.versionName) + " available";
     if (d.state === "unknown") return "Ω v" + v + " · offline";
@@ -20465,7 +21608,7 @@ window.SAVF_STDATTRIB = {"__future__":["CO_FUTURE_ABSOLUTE_IMPORT","CO_FUTURE_AN
   function render(d) {
     if (!el) return;
     el.textContent = label(d);
-    el.setAttribute("data-state", d ? d.state : "checking");
+    el.setAttribute("data-state", busy ? "checking" : (d ? d.state : "idle"));
     el.style.color = d && d.state === "update" ? "#ffcf5c" : (d && d.state === "unknown" ? "#c9a24a" : "#9adf9a");
   }
   function mount(container) {
@@ -20507,6 +21650,7 @@ window.SAVF_STDATTRIB = {"__future__":["CO_FUTURE_ABSOLUTE_IMPORT","CO_FUTURE_AN
     mount: mount,
     present: present,
     overlay: overlay,
+    render: render,
     lastDecision: function () { return lastDecision; },
     _setEl: function (node) { el = node; }   /* test seam */
   };

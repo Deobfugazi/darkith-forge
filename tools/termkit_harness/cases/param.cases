@@ -1,0 +1,11 @@
+f=/a/b/c.tar.gz; echo ${f##*/} ${f%/*} ${f%%.*} ${f#*.} ${f%.gz} ${f#/a/}
+s=hello; echo ${s:1:3} ${s:2} ${s: -2} ${s:0:-1} ${#s} ${s^^} ${s^} ${s//l/L} ${s/l/L} ${s/#h/H} ${s/%o/O} ${s/l*/X}
+s=hi; u=; echo "[${u:-d}]" "[${u-d}]" "[${u:+p}]" "[${s:+p}]"; echo ${x:=z} $x
+s=hello; a=b; echo ${s:-${a}} ${s#h${a:-e}} "${s//[el]/_}"
+p="a b c"; echo ${p// /-} ${p%% *} ${p##* } "${p// /_}"
+l="a  b"; echo "[${l##* }]" "[${l#* }]" "[${l%% *}]" "[${l% *}]" "[${l##*b}]" "[${l#a}]"
+v=abc; echo ${v:?need} ${#v} ${v/b} ${v/#a/X} ${v%c} ${v^^[ab]}
+for w in a.txt b.tar.gz; do echo ${w%%.*} ${w#*.}; done
+set -- x y z; echo ${#} ${1} ${@}
+f(){ echo $# "$@"; shift; echo $# "$1"; }; f a b c
+set -- p q; for x in "$@"; do echo "<$x>"; done; shift; echo $1 $#

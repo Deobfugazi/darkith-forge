@@ -36,14 +36,14 @@ class ClipHistory(context: Context) : SQLiteOpenHelper(context, "darkith_clip.db
      *  user-intended duplicates survive (§5.8 "without destroying distinct items"). */
     fun admit(text: String, sensitive: Boolean, retentionDays: Int) {
         val t = text.trim()
-        if (t.isEmpty()) return
+        if (t.isEmpty() || sensitive) return   // §5.8: a clip judged sensitive is never stored (it used to be stored AND pinned)
         val db = writableDatabase
         db.rawQuery("SELECT id, text FROM clip ORDER BY created DESC LIMIT 1", null).use { c ->
             if (c.moveToFirst() && c.getString(1) == t) return
         }
         db.execSQL(
             "INSERT INTO clip(text, created, pinned, sensitive) VALUES(?,?,?,?)",
-            arrayOf(t, System.currentTimeMillis(), if (sensitive) 1 else 0, if (sensitive) 1 else 0)
+            arrayOf<Any?>(t, System.currentTimeMillis(), 0, 0)
         )
         val cutoff = System.currentTimeMillis() - retentionDays.toLong() * 86_400_000L
         db.execSQL("DELETE FROM clip WHERE pinned=0 AND created < ?", arrayOf(cutoff))

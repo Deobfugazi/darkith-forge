@@ -1,0 +1,154 @@
+{
+ "termkit adversarial suite (109 checks A-J)": {
+  "proof": [
+   "SOURCE",
+   "COMPILED",
+   "SANDBOX_RAN",
+   "DIFFERENTIAL",
+   "GATED",
+   "DEVICE_RAN"
+  ],
+  "claims": [
+   "matches-reference"
+  ]
+ },
+ "termkit parameter expansion / set -- / shift": {
+  "proof": [
+   "SOURCE",
+   "COMPILED",
+   "SANDBOX_RAN",
+   "DIFFERENTIAL"
+  ],
+  "claims": [
+   "matches-reference"
+  ]
+ },
+ "Tier 3 PRoot + Alpine": {
+  "proof": [],
+  "claims": []
+ },
+ "termkit P1: local, subshell isolation, exit codes, return in source, EOF, ${x:?}": {
+  "proof": [
+   "SOURCE",
+   "COMPILED",
+   "SANDBOX_RAN",
+   "DIFFERENTIAL",
+   "GATED"
+  ],
+  "claims": [
+   "matches-reference",
+   "gated"
+  ]
+ },
+ "termkit sed (75+20 differential cases vs GNU sed 4.9)": {
+  "proof": [
+   "SOURCE",
+   "COMPILED",
+   "SANDBOX_RAN",
+   "DIFFERENTIAL",
+   "GATED"
+  ],
+  "claims": [
+   "matches-reference",
+   "gated"
+  ]
+ },
+ "termkit sections L,M + repaired J on the phone (156/156, screenshots 2026-12-04 23:16)": {
+  "proof": [
+   "COMPILED",
+   "DEVICE_RAN",
+   "DEVICE_RECORDED",
+   "DIFFERENTIAL",
+   "GATED",
+   "SANDBOX_RAN",
+   "SOURCE"
+  ],
+  "claims": [
+   "matches-reference",
+   "gated"
+  ]
+ },
+ "terminal layout, output order, update badge": {
+  "proof": [
+   "SOURCE",
+   "COMPILED",
+   "SANDBOX_RAN",
+   "GATED"
+  ],
+  "claims": [
+   "runs-in-sandbox",
+   "gated"
+  ]
+ },
+ "bridge hk-bridge-53 + results JSON + harness in repo": {
+  "proof": [
+   "SOURCE",
+   "COMPILED",
+   "SANDBOX_RAN",
+   "GATED"
+  ],
+  "claims": [
+   "gated"
+  ]
+ },
+ "GitHub Pages launchpad: README pre-rendered, verified, deploy-gated (NOT yet deployed/observed live)": {
+  "proof": [
+   "SOURCE",
+   "COMPILED",
+   "SANDBOX_RAN",
+   "GATED"
+  ],
+  "claims": [
+   "runs-in-sandbox",
+   "gated"
+  ]
+ },
+ "libgoja.so / liblua.so / libwazero.so (rebuilt 2026-12-07 after the source rename; the bytes that ran on the phone were the previous build)": {
+  "proof": [
+   "COMPILED",
+   "GATED",
+   "REPRODUCIBLE",
+   "SANDBOX_RAN",
+   "SOURCE"
+  ],
+  "claims": [
+   "builds",
+   "runs-in-sandbox",
+   "gated"
+  ]
+ },
+ "Tier 2 wasm on the phone (previous build of the launcher; the rebuilt bytes have not run on a device)": {
+  "proof": [
+   "SOURCE",
+   "COMPILED",
+   "DEVICE_RAN"
+  ],
+  "claims": [
+   "builds"
+  ]
+ },
+ "tools/omega_converge.py engine + tests (library only; no HTTP endpoint, no vendor adapters)": {
+  "proof": [
+   "SOURCE",
+   "COMPILED",
+   "SANDBOX_RAN",
+   "GATED"
+  ],
+  "claims": [
+   "runs-in-sandbox",
+   "gated"
+  ]
+ },
+ "tools/ui_invariant_gate.py (6 of 10 static properties; 6 browser gates not implemented)": {
+  "proof": [
+   "SOURCE",
+   "COMPILED",
+   "SANDBOX_RAN",
+   "GATED"
+  ],
+  "claims": [
+   "runs-in-sandbox",
+   "gated"
+  ]
+ }
+}

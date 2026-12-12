@@ -145,10 +145,14 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--roman", default="XII", help="the roman numeral of the treatise to admit")
     ap.add_argument("--claims", default="proof/nt_xii_claims.json")
     ap.add_argument("--recon", default="proof/nt_xii_reconciliation.json")
+    ap.add_argument("--doc", default=None,
+                    help="admit a carried non-treatise document (e.g. the public doctrine) at this repo path; "
+                         "every other check is unchanged")
     a = ap.parse_args(argv)
 
     # 1. the treatise must be CARRIED in the corpus, not merely present at the root.
-    carried_path = CORPUS / f"NT-{a.roman}.txt"
+    carried_path = (ROOT / a.doc) if a.doc else CORPUS / f"NT-{a.roman}.txt"
+    label = a.doc if a.doc else f"NT-{a.roman}"
     if not carried_path.is_file():
         fail(f"the treatise is not carried at docs/nt/NT-{a.roman}.txt "
              f"(a treatise that is cited but not carried is a note, not a law)")
@@ -219,7 +223,7 @@ def main(argv: list[str]) -> int:
             print(f"  [FAIL] boundary: {b}")
         fail(f"{len(bnd_bad)} unresolved mechanism(s) not flagged EXPOSABLE")
 
-    print(f"absolution_admission: PASS — NT-{a.roman} admitted. "
+    print(f"absolution_admission: PASS — {label} admitted. "
           f"{len(claims)} claims witnessed/derived, {len(recon)} contradiction(s) resolved, "
           f"corpus count true ({n_carried} carried; {n_carried - 1} precede this one), "
           f"no smuggled mechanism.")

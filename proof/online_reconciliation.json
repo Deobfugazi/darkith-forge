@@ -1,0 +1,22 @@
+[
+ {
+  "id": "ON-OWNER-C",
+  "resolved_as": "EXPOSABLE",
+  "resolution": "Device Owner is not implemented. HOME selectability is; recovery commands are printed by playkit.",
+  "evidence": {
+   "cmd": "python3 -c \"m=open('app/src/main/AndroidManifest.xml').read();assert 'testOnly' not in m and 'BIND_DEVICE_ADMIN' not in m and 'category.HOME' in m;print('ON-OWNER-EXPOSED')\"",
+   "expect": "ON-OWNER-EXPOSED",
+   "external": true
+  }
+ },
+ {
+  "id": "ON-FULLER-C",
+  "resolved_as": "FIXED",
+  "resolution": "The view was rewritten on KeyLayout; the merge record now says so.",
+  "evidence": {
+   "cmd": "python3 -c \"d=open('docs/KEYBOARD-DK-SIC-001.md').read();v=open('app/src/main/java/com/darkith/transliaison/ime/DarkithKeyboardView.kt').read();assert 'structure was kept' not in d and 'symbolPage' not in v;print('ON-FULLER-FIXED')\"",
+   "expect": "ON-FULLER-FIXED",
+   "external": true
+  }
+ }
+]

@@ -76,8 +76,8 @@ const document = {
 /* a recording fake bridge: window.darkith */
 const writes = [];
 const darkith = {
-  version: () => "hk-bridge-52",
-  apkVersion: () => "bridge=hk-bridge-52 pkg=2.1.0-omega (4)",
+  version: () => "hk-bridge-53",
+  apkVersion: () => "bridge=hk-bridge-53 pkg=2.1.0-omega (4)",
   signerSignature: () => "sig:deadbeef",
   storageGranted: () => true,
   memInfo: () => '{"avail":1234567}',

@@ -14,7 +14,7 @@ object Elrp {
     const val VERSION = "1"
 
     /** Common English headwords plus the technical/darkith vocabulary the host actually types. */
-    private val SEED: Set<String> = setOf(
+    private val SEED: Set<String> by lazy { setOf(
         "the", "be", "to", "of", "and", "a", "in", "that", "have", "i", "it", "for", "not", "on",
         "with", "he", "as", "you", "do", "at", "this", "but", "his", "by", "from", "they", "we",
         "say", "her", "she", "or", "an", "will", "my", "one", "all", "would", "there", "their",
@@ -30,6 +30,36 @@ object Elrp {
         "phone", "device", "file", "files", "path", "data", "code", "run", "test", "gate",
         "clipboard", "copy", "paste", "cut", "history", "sync", "local", "offline", "native",
         "the", "and", "yes", "no", "ok", "okay", "thanks", "please", "hello", "sorry", "sure"
+    ) + STARTER_V0 }
+
+    /**
+     * Frequency-ordered starter words from the DK-SIC-001 MVP bundle (assets/elrp/en_lexicon_freq.txt),
+     * deduplicated against the seed above. UNPINNED: no licence/version/checksum is recorded, so G4
+     * stays OPEN until a pinned pack replaces it. Frequency is never a validity oracle.
+     */
+    private val STARTER_V0: List<String> = listOf(
+        "doing", "having", "am", "message", "today", "tomorrow", "yesterday", "morning", "night",
+        "week", "month", "home", "house", "school", "friend", "family", "mother", "father",
+        "brother", "sister", "name", "life", "world", "hand", "part", "child", "eye", "woman",
+        "man", "place", "case", "point", "government", "company", "number", "group", "problem",
+        "fact", "water", "money", "lot", "right", "study", "book", "job", "business", "issue",
+        "side", "kind", "head", "service", "power", "hour", "game", "line", "end", "member", "law",
+        "car", "city", "community", "team", "minute", "idea", "kid", "body", "information",
+        "parent", "face", "others", "level", "office", "door", "health", "person", "art", "war",
+        "party", "result", "change", "reason", "research", "girl", "guy", "moment", "air",
+        "teacher", "force", "education", "love", "activity", "food", "country", "story", "example",
+        "yourself", "development", "voice", "police", "mind", "evening", "color", "sunday",
+        "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "thank", "maybe",
+        "never", "always", "sometimes", "again", "still", "already", "together", "alone", "really",
+        "very", "quite", "too", "much", "many", "more", "less", "least", "few", "little", "long",
+        "short", "big", "small", "large", "great", "old", "young", "early", "late", "easy", "hard",
+        "same", "different", "own", "last", "next", "open", "close", "start", "stop", "walk",
+        "eat", "drink", "sleep", "read", "write", "listen", "speak", "talk", "tell", "ask",
+        "answer", "help", "need", "hate", "believe", "feel", "watch", "hear", "find", "lose",
+        "keep", "hold", "bring", "send", "call", "try", "fix", "break", "buy", "pay", "sell",
+        "wait", "leave", "stay", "move", "turn", "follow", "lead", "learn", "teach", "remember",
+        "forget", "understand", "explain", "decide", "choose", "hope", "wish", "plan", "dream",
+        "live", "die", "smile", "laugh", "cry", "sing", "play", "fight", "win"
     )
 
     private val FREQ: Map<String, Int> by lazy {
@@ -55,6 +85,42 @@ object Elrp {
     }
 
     fun frequency(word: String): Int = FREQ[word.lowercase()] ?: 0
+
+    /** Rank 1 = most frequent; Int.MAX_VALUE = unknown. Derived from list order (UNPINNED, G4 OPEN). */
+    fun rank(word: String): Int { val f = FREQ[word.lowercase()] ?: return Int.MAX_VALUE; return SEED.size - f + 1 }
+
+    /** Pinned bigram seed BIGRAM-seed-v1: next-word baseline only. G6 stays OPEN until it beats a
+     *  frequency-only baseline on a held-out corpus. */
+    private val BIGRAM_SEED: Map<String, List<String>> = mapOf(
+
+        "i" to listOf("am", "think", "know", "will", "can", "was", "have", "do", "just", "love"),
+        "the" to listOf("same", "first", "other", "best", "most", "world", "way", "time", "day", "only"),
+        "you" to listOf("are", "can", "will", "know", "want", "have", "should", "were", "do", "and"),
+        "and" to listOf("the", "i", "we", "you", "it", "that", "then", "so", "all", "if"),
+        "to" to listOf("be", "the", "do", "go", "get", "make", "see", "you", "me", "know"),
+        "a" to listOf("lot", "few", "good", "new", "little", "long", "day", "man", "time", "way"),
+        "is" to listOf("the", "a", "not", "that", "it", "still", "only", "what", "there", "how"),
+        "it" to listOf("is", "was", "will", "does", "has", "would", "might", "can", "takes", "seems"),
+        "we" to listOf("are", "will", "can", "have", "need", "should", "do", "know", "were", "all"),
+        "that" to listOf("is", "was", "the", "you", "it", "we", "they", "this", "means", "would"),
+        "this" to listOf("is", "was", "will", "means", "way", "time", "one", "should", "does", "has"),
+        "my" to listOf("life", "phone", "work", "time", "way", "own", "mind", "heart", "name", "brother"),
+        "no" to listOf("one", "way", "matter", "problem", "doubt", "idea", "need", "more", "time", "thank"),
+        "dont" to listOf("know", "want", "care", "worry", "have", "think", "need", "like", "stop", "panic"),
+        "what" to listOf("is", "was", "the", "do", "you", "if", "about", "are", "should", "happens"),
+        "how" to listOf("to", "is", "do", "did", "can", "much", "long", "about", "does", "are"),
+        "can" to listOf("you", "be", "do", "get", "we", "not", "help", "see", "make", "only"),
+        "will" to listOf("be", "not", "do", "have", "get", "never", "take", "make", "come", "see"),
+        "if" to listOf("you", "the", "it", "we", "they", "not", "so", "i", "there", "anything"),
+        "but" to listOf("the", "i", "it", "we", "they", "not", "you", "that", "what", "still"),
+        "there" to listOf("is", "are", "was", "were", "will", "must", "should", "seems", "remains", "exists"),
+        "they" to listOf("are", "will", "can", "have", "said", "do", "were", "is", "know", "want"),
+        "do" to listOf("you", "not", "it", "we", "i", "that", "they", "so", "this", "anything"),
+        "not" to listOf("to", "the", "be", "a", "just", "only", "even", "for", "do", "one")
+    )
+
+    fun nextWords(previous: String?): List<String> =
+        if (previous == null) emptyList() else BIGRAM_SEED[previous.lowercase()]?.take(4) ?: emptyList()
 
     /** Prefix lookup over the seed: the primary completion path (§5.4, one path only). */
     fun completing(prefix: String, limit: Int = 8): List<String> {

@@ -260,7 +260,8 @@
     opts = opts || {};
     var urls = opts.urls || (opts.url ? [opts.url] : DEFAULT_MANIFEST_URLS);
     var local = probeLocal();
-    return fetchFirst(urls, opts.timeoutMs).then(function (r) {
+    busy = true; render(lastDecision);
+    return fetchFirst(urls, opts.timeoutMs).catch(function () { return { ok: false, reason: "error" }; }).then(function (r) {
       var d = decide(local, r.ok ? r.manifest : null, r.ok);
       d.url = r.ok ? r.url : null;
       lastDecision = d;
@@ -269,9 +270,9 @@
         if (lastAlertedCode !== rcode) { lastAlertedCode = rcode; present(d.title, d.message, d); }
       }
       if (d.state === "unknown" && opts.alert === "always") present(d.title, d.message, d);
-      render(d);
+      busy = false; render(d);
       return d;
-    });
+    }, function (e) { busy = false; render(lastDecision); throw e; });
   }
 
   function watch(intervalMs) {
@@ -283,8 +284,10 @@
   /* ---------- footer mount ---------- */
 
   var el = null;
+  var busy = false;   /* true ONLY while a manifest request is actually in flight: "checking…" must never be a resting state */
   function label(d) {
-    if (!d) return "Ω checking…";
+    if (busy) return "Ω checking…";
+    if (!d) return "Ω v" + ((probeLocal() || {}).versionName || LOCAL.versionName) + " · tap to check";
     var v = (d.local && d.local.versionName) || LOCAL.versionName;
     if (d.state === "update") return "Ω upliftment " + (d.remote && d.remote.versionName) + " available";
     if (d.state === "unknown") return "Ω v" + v + " · offline";
@@ -293,7 +296,7 @@
   function render(d) {
     if (!el) return;
     el.textContent = label(d);
-    el.setAttribute("data-state", d ? d.state : "checking");
+    el.setAttribute("data-state", busy ? "checking" : (d ? d.state : "idle"));
     el.style.color = d && d.state === "update" ? "#ffcf5c" : (d && d.state === "unknown" ? "#c9a24a" : "#9adf9a");
   }
   function mount(container) {
@@ -335,6 +338,7 @@
     mount: mount,
     present: present,
     overlay: overlay,
+    render: render,
     lastDecision: function () { return lastDecision; },
     _setEl: function (node) { el = node; }   /* test seam */
   };

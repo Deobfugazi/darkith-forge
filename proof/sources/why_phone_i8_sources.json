@@ -1,0 +1,42 @@
+[
+ {
+  "id": "DMA",
+  "fact": "EU Digital Markets Act Art. 6(4): gatekeepers must effectively allow distribution of apps through third-party app stores or the web.",
+  "url": "https://digital-markets-act.ec.europa.eu/developer-portal/app-distribution_en",
+  "retrieved": "2026-12-06",
+  "quote": "the obligation to effectively allow the distribution of apps on their devices through third party app stores or the web",
+  "scope": "The page does not use the word 'sideloading'; gatekeepers designated 6 September 2023 (Apple, Alphabet). Text of the regulation: https://eur-lex.europa.eu/eli/reg/2022/1925/oj/eng (listed by search, not read)."
+ },
+ {
+  "id": "DMCA",
+  "fact": "US DMCA §1201 smartphone jailbreaking exemption, 37 CFR 201.40(b)(9), renewed in the ninth triennial rule effective 28 Oct 2024.",
+  "url": "https://regulations.justia.com/regulations/fedreg/2024/10/28/2024-24563.html",
+  "retrieved": "2026-12-06",
+  "quote": "to execute lawfully obtained software applications",
+  "scope": "Mirror of Federal Register 2024-24563 (official copy: https://govinfo.gov/content/pkg/FR-2024-10-28/pdf/2024-24563.pdf, listed by search, not read). Exemptions run three years and must be renewed each cycle, so this gain is temporary by design."
+ },
+ {
+  "id": "R2R",
+  "fact": "EU Directive (EU) 2024/1799: adopted 13 June 2024; Member States apply it from 31 July 2026; manufacturers of Annex II goods may not use contractual clauses, hardware or software techniques that impede repair unless legitimate and objective factors justify it.",
+  "url": "https://commission.europa.eu/law/law-topic/consumer-protection-law/directive-repair-goods_en",
+  "retrieved": "2026-12-06",
+  "quote": "31 July 2026",
+  "scope": "Applies to goods in Annex II, not to every product; the page does not say whether any specific smartphone model is covered."
+ },
+ {
+  "id": "PIXEL",
+  "fact": "Android documentation: Nexus/Pixel devices made 2015 or later are unlocked with `fastboot flashing unlock`; unlocking is conditional (OEM-unlock setting, may be blocked by carrier SIM lock), devices ship locked, and unlock triggers a factory reset.",
+  "url": "https://source.android.com/docs/setup/test/running",
+  "retrieved": "2026-12-06",
+  "quote": "run `fastboot flashing unlock`",
+  "scope": "Also https://source.android.com/docs/core/architecture/bootloader/locking_unlocking (support is optional: ro.oem_unlock_supported). The unlock is a manufacturer-set condition, which fits I2/I3 as much as I8."
+ },
+ {
+  "id": "EPIC",
+  "fact": "Ninth Circuit (reported Aug 2025) affirmed the jury verdict that Google unlawfully maintained monopoly power in Android app distribution and in-app billing, and upheld a three-year injunction; Google's Supreme Court petition No. 25-521 was dismissed under Rule 46 on 9 Mar 2026 on a joint stipulation.",
+  "url": "https://www.jurist.org/news/2025/08/us-ninth-circuit-affirms-antitrust-verdict-against-google-as-epic-games-prevails-again/",
+  "retrieved": "2026-12-06",
+  "quote": "restore competition",
+  "scope": "Docket: https://www.supremecourt.gov/docket/docketfiles/html/public/25-521.html. The Court never ruled on the merits; the dismissal was by the parties' stipulation."
+ }
+]

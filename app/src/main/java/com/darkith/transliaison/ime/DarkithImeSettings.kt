@@ -42,6 +42,27 @@ class DarkithImeSettings : Activity() {
         root.addView(toggle("Autocorrect", prefs.autocorrect) { prefs.autocorrect = it })
         root.addView(toggle("Clipboard history", prefs.clipHistory) { prefs.clipHistory = it })
         root.addView(toggle("Protect sensitive fields", prefs.privacyFieldBlock) { prefs.privacyFieldBlock = it })
+        root.addView(toggle("Learn my words", prefs.learning) { prefs.learning = it })
+        root.addView(toggle("Incognito (no suggestions, learning or clipboard)", prefs.incognito) { prefs.incognito = it })
+
+        root.addView(toggle("Number row", prefs.numberRow) { prefs.numberRow = it })
+        root.addView(toggle("Auto-capitalise sentences", prefs.autoCap) { prefs.autoCap = it })
+        root.addView(toggle("Vibrate on key press", prefs.haptic) { prefs.haptic = it })
+        root.addView(toggle("Key preview popup", prefs.keyPreview) { prefs.keyPreview = it })
+        root.addView(cycler("Theme", listOf("system", "dark", "light"), prefs.theme) { prefs.theme = it })
+        root.addView(cycler("One-handed", listOf("off", "left", "right"), prefs.oneHanded) { prefs.oneHanded = it })
+        root.addView(cycler("Key height", listOf("0.8", "1.0", "1.2", "1.4", "1.6"), "%.1f".format(prefs.heightScale)) { prefs.heightScale = it.toFloat() })
+        root.addView(cycler("Long-press delay (ms)", listOf("250", "380", "500", "700"), prefs.longPressMs.toString()) { prefs.longPressMs = it.toLong() })
+
+        val words = Button(this).apply {
+            text = "Reset my vocabulary (" + prefs.personalWords().size + " words)"
+            setOnClickListener {
+                prefs.resetPersonal()
+                text = "Reset my vocabulary (0 words)"
+                status.text = "Personal vocabulary cleared"
+            }
+        }
+        root.addView(words)
 
         val clear = Button(this).apply {
             text = "Clear clipboard history"
@@ -56,6 +77,17 @@ class DarkithImeSettings : Activity() {
 
         setContentView(root)
     }
+
+    private fun cycler(label: String, options: List<String>, initial: String, onChange: (String) -> Unit): Button =
+        Button(this).apply {
+            var i = options.indexOf(initial).let { if (it < 0) 0 else it }
+            text = "$label: ${options[i]}"
+            setOnClickListener {
+                i = (i + 1) % options.size
+                onChange(options[i])
+                text = "$label: ${options[i]}"
+            }
+        }
 
     private fun toggle(label: String, initial: Boolean, onChange: (Boolean) -> Unit): Button =
         Button(this).apply {

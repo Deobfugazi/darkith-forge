@@ -1,42 +1,42 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 94,
+  "count": 106,
   "files": [
     {
-      "bytes": 88904,
+      "bytes": 90288,
       "path": "AGENTS.md",
       "register": "A-apparatus",
-      "sha256": "7c75a3b48d24417e6ed2d43e1039cf868cb0300bc7e32c34262d1ee6b5aa0ea3"
+      "sha256": "4c3bab9295cdfecbf655331e674680f5d75ffc73a6e93fa0330f363bbafc2eb0"
     },
     {
       "bytes": 169107,
       "path": "DARKITH.md",
       "register": "A-apparatus",
-      "sha256": "0cb835b07dfd46a0189292453320c28201e128538a5efe0a9b99374fbf03708d"
+      "sha256": "d98020f9174339b19679c7b6d8a494a31ab3da2f1006b7680301e624f153aa42"
     },
     {
-      "bytes": 3356,
+      "bytes": 4315,
       "path": "DEFICITS.json",
       "register": "A-apparatus",
-      "sha256": "4232cd8c5550cc9e03ef3bf4c24b690fb7d7ab012f073591127eda71d90f6abc"
+      "sha256": "fbe543b1d22e2afb56342cc048b0a3108481ed49cdc09fab4abbc944185c30a2"
     },
     {
-      "bytes": 87251,
+      "bytes": 87533,
       "path": "README.md",
       "register": "A-apparatus",
-      "sha256": "89f889048b9e221903044998773fec92ed2161bcd1f1fb0af7bef5075531de94"
+      "sha256": "e344605d8c20bc8f665e31db9c62a0224d9e1975792bcdf2877377b14cea6232"
     },
     {
-      "bytes": 8805,
+      "bytes": 11104,
       "path": "RESUME.md",
       "register": "A-apparatus",
-      "sha256": "05b87b5f7ee00b7666d9a370c4e78873c68d3e0700ecb420f29e3fa84280feaa"
+      "sha256": "5d4a031b466b4f185b20e2a5f333373902abe3421c1b08fd4b2937e0f1f27b3e"
     },
     {
-      "bytes": 12148,
+      "bytes": 16639,
       "path": "TASKS.md",
       "register": "A-apparatus",
-      "sha256": "3b7b577072de91cc5182280a8a5a07c73dcd22a1ca566f7218e3bf2d43c5cf24"
+      "sha256": "dc4f0c6e9a2bbce8ab9ced9634b49f3fbfbdb6c2c9c97d35341ec2a4418f256c"
     },
     {
       "bytes": 817,
@@ -69,10 +69,10 @@
       "sha256": "4f02adbaa729c5e4c066381baf324f51541881adde22986803dfcb810958b9c4"
     },
     {
-      "bytes": 9608,
+      "bytes": 11910,
       "path": "docs/ARCHITECTURE-OMEGA.md",
       "register": "B-knowledge",
-      "sha256": "43c74ae223ecf5ca8eff63d04219ebb6cdfffae60dbe81433cc40fdd5a715619"
+      "sha256": "ed7c6dbb63db6e3448b48b2dcad96bff5f0a954bdedcd3a239e92f1d3d3ca905"
     },
     {
       "bytes": 7519,
@@ -123,6 +123,18 @@
       "sha256": "fbf7d5d0f43aba977a6d7187d249e8862d2243a0110f5681cba97010a0a457e5"
     },
     {
+      "bytes": 5539,
+      "path": "docs/HANDOFF-AND-PRONOUNCEMENT-20261210.md",
+      "register": "B-knowledge",
+      "sha256": "0713170fbbb6ea2c21d4984af9fcc713162284ffd12ea72f6652b558d74eeaf1"
+    },
+    {
+      "bytes": 4345,
+      "path": "docs/KEYBOARD-DK-SIC-001.md",
+      "register": "B-knowledge",
+      "sha256": "d96b8ee1ec3a74670b979e955bf4348ec765241d0081b269a2a6edeb69c63976"
+    },
+    {
       "bytes": 20400,
       "path": "docs/MISCOMMUNICATION-AND-WAR.html",
       "register": "B-knowledge",
@@ -133,6 +145,24 @@
       "path": "docs/NT-XII-IN-THE-OPEN.md",
       "register": "B-knowledge",
       "sha256": "dbf7a79f1821b98096945b0f79ad7c2fd7070b0e2455f040d54d721035d01733"
+    },
+    {
+      "bytes": 2443,
+      "path": "docs/OMEGA-CONVERGE-APPENDIX.md",
+      "register": "B-knowledge",
+      "sha256": "e5fef6b0b8dd1a40a4d9af68f632bd261bd605cdd7be055e636d9dfc1d1fb798"
+    },
+    {
+      "bytes": 3762,
+      "path": "docs/OMEGA-CONVERGE.md",
+      "register": "B-knowledge",
+      "sha256": "7f2c7aa0bb669eb0c1e1cd677f44da97e8ba71d07e7a470a46e2d7944a8b58f0"
+    },
+    {
+      "bytes": 6856,
+      "path": "docs/ONLINE-SYNC-DK-OMEGA-009.md",
+      "register": "B-knowledge",
+      "sha256": "a5354a745286bad2c1aff48ac83fc81d9fb5647daf0c7998352c4737e6e72c1d"
     },
     {
       "bytes": 1423,
@@ -159,10 +189,40 @@
       "sha256": "93d546d9959934a6ec2a68ff539431e0e6790f57bc59859f2bd86f4aa81ae578"
     },
     {
+      "bytes": 2518,
+      "path": "docs/UI-INVARIANT-HOMEKEEPER-APPENDIX.md",
+      "register": "B-knowledge",
+      "sha256": "2bea6a83c052c130094d2d11ffd9060a391f421f6bc574aca044adae0ef2aee0"
+    },
+    {
+      "bytes": 13336,
+      "path": "docs/UI-INVARIANT-HOMEKEEPER.md",
+      "register": "B-knowledge",
+      "sha256": "dd784c89ae2ac3ec35d31356bb6cabd7096f19d44dae1af5ba826fa4b4025be9"
+    },
+    {
       "bytes": 2729,
       "path": "docs/UPDATES.md",
       "register": "B-knowledge",
       "sha256": "b0b742d733fe07a419d1203c4deb9649616ae060d0ad500c2ff4b3173c732d3e"
+    },
+    {
+      "bytes": 6534,
+      "path": "docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md",
+      "register": "B-knowledge",
+      "sha256": "a7eb4ee5d433c4a82dbf443ee0199513f60b32bd3cd19a547ad3c445d14ef9d0"
+    },
+    {
+      "bytes": 23279,
+      "path": "docs/WHY-YOUR-PHONE-FIGHTS-YOU.md",
+      "register": "B-knowledge",
+      "sha256": "9957dd93116f6496f3d63c73d3a5b7c9bdc21473386d273af696e0e6bbd30b34"
+    },
+    {
+      "bytes": 3565,
+      "path": "docs/darkith-skillset.md",
+      "register": "B-knowledge",
+      "sha256": "d22ed498aa98d0d3827d093a5c79734c5f4c4cb1a1c5a96f69ee3e334fcf7489"
     },
     {
       "bytes": 4950,
@@ -177,10 +237,10 @@
       "sha256": "9d6b452e87d84d38eec53a3d6a5fbcaf3377aaec72291523dd3d299ffee9706e"
     },
     {
-      "bytes": 19891,
+      "bytes": 9850,
       "path": "docs/index.html",
       "register": "B-knowledge",
-      "sha256": "8585e98e027becc381bd113b8a1f423634f594fca9a19138ec32c6fcdf7f6f8c"
+      "sha256": "07291e23900456a3a00a73c267eca1e8885da0aee4d1d38b4623977a5559262d"
     },
     {
       "bytes": 146183,
@@ -369,16 +429,22 @@
       "sha256": "e37837910ad5dbd0e1e472cb7ced1777758929a569139e61a4e6ed86b6787f1e"
     },
     {
-      "bytes": 11465,
+      "bytes": 11603,
       "path": "app/src/main/assets/darkith-omega-apps.html",
       "register": "D-asset",
-      "sha256": "370c4d805fa46789ca041862ef433fec2a6edbf9fd002e7788f592e35343c8e8"
+      "sha256": "ebf426cad7c8e43e063fa33935e84e68ddc8feabc4f91ba7d54f6bd1a47940ee"
     },
     {
       "bytes": 14408,
       "path": "app/src/main/assets/darkith-omega-camera.html",
       "register": "D-asset",
       "sha256": "df105012ee67e39138aac8bb67f5fe78a350ec0b00941d1c4eeaf79e2be73bdb"
+    },
+    {
+      "bytes": 420568,
+      "path": "app/src/main/assets/darkith-omega-clearvest.html",
+      "register": "D-asset",
+      "sha256": "aaad8fd6ba81d00abca8ef4ec6ed3f8b7e93629dbdbffa0bbf0db8ac7cb2f177"
     },
     {
       "bytes": 18082,
@@ -423,10 +489,16 @@
       "sha256": "76052ecf48e69857eddecf6aab2df686c7408b437053feee590024db097ffa1f"
     },
     {
-      "bytes": 1292139,
+      "bytes": 16390,
+      "path": "app/src/main/assets/games/garden-duel.html",
+      "register": "D-asset",
+      "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
+    },
+    {
+      "bytes": 1370957,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "6eb291a872bd1950b9b6c36f60a64155912eb1860d36c0e4500c14d9a907b929"
+      "sha256": "74e13b6bfe10b9ff6ac520641020b9226c24be77ae2c55ca5758b6baec122b0a"
     },
     {
       "bytes": 96790,

@@ -1,19 +1,19 @@
 {
-  "absolved": 3,
-  "active": 3,
-  "extraction": 0,
+  "absolved": 1,
+  "active": 2,
+  "extraction": 1,
   "law": "NT XI: W_in - E = S != 0; absolution as E/W_in -> 0",
   "producers": 3,
-  "ratio": 0.0,
+  "ratio": 0.5,
   "results": [
     {
       "evidence": {
-        "docs/kb-reconcile.json": "46ae6ce775b3b3e96b72f1bcabcd36fe44964156c10498e0cc244dca55a4062e",
-        "proof/kb-reconcile.json": "46ae6ce775b3b3e96b72f1bcabcd36fe44964156c10498e0cc244dca55a4062e"
+        "docs/kb-reconcile.json": "f19dfdcd1c25ade7c3594ca72b3723045f0e77a02f34c9521333cd9e1bd3c884",
+        "proof/kb-reconcile.json": "f19dfdcd1c25ade7c3594ca72b3723045f0e77a02f34c9521333cd9e1bd3c884"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "2791bf04077c86046076b76bd477ff02798f1bc1786c2677930bc22332b27f1a",
+      "first_tree_sha256": "c4e46c4bba356e556a5af3584af3fa0eeeaea35260f90b01d7eb23853467945b",
       "fixed_point": true,
       "owns": [
         "docs/kb-reconcile.json",
@@ -21,19 +21,19 @@
       ],
       "producer": "kb_reconcile",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "2791bf04077c86046076b76bd477ff02798f1bc1786c2677930bc22332b27f1a",
+      "second_tree_sha256": "c4e46c4bba356e556a5af3584af3fa0eeeaea35260f90b01d7eb23853467945b",
       "verdict": "ABSOLVED",
       "why": "fixed point, and every byte it owns is carried by git",
       "wrote": []
     },
     {
       "evidence": {
-        "docs/INDEX.md": "819153b47c79278f21ffe57d909d24139f3b5a02275066d50e47065fd4cfd870",
-        "docs/kb_manifest.json": "1c2768153a734e0959e7a61c8ce85290d71d806054cb625aa54ac14196f1a963"
+        "docs/INDEX.md": "014d5a5e6b3a8c0954c79d97e74cadf77d173fb4beddd3db1e2341ce4a577b95",
+        "docs/kb_manifest.json": "cd643a82117861b660a8823b15be46724fac0ecae3181e0b9ffa6cc44985a4ac"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "2791bf04077c86046076b76bd477ff02798f1bc1786c2677930bc22332b27f1a",
+      "first_tree_sha256": "fbc0c2191ce22d6fcc4e8008375422878dd942b3d11970c561a6634eede29d55",
       "fixed_point": true,
       "owns": [
         "docs/INDEX.md",
@@ -41,21 +41,24 @@
       ],
       "producer": "kb_index",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "2791bf04077c86046076b76bd477ff02798f1bc1786c2677930bc22332b27f1a",
-      "verdict": "ABSOLVED",
-      "why": "fixed point, and every byte it owns is carried by git",
-      "wrote": []
+      "second_tree_sha256": "fbc0c2191ce22d6fcc4e8008375422878dd942b3d11970c561a6634eede29d55",
+      "verdict": "CARRIAGE_REQUIRED",
+      "why": "rewrite is a fixed point but has left the system: docs/INDEX.md, docs/kb_manifest.json",
+      "wrote": [
+        "docs/INDEX.md",
+        "docs/kb_manifest.json"
+      ]
     },
     {
       "evidence": {
-        "TASKS.md": "b84269fd62d4eb210f9473088a2ddd4125550d99e583451b9149d5be86b7e696",
+        "TASKS.md": "9bbd77780d28aa7a7aea67118c32e19e4c9deefd96238280809c249e3326fdaf",
         "proof/chat_gatekeeper.json": "39a4a75fcd38008dd45ea3c47b15dc63d19658ae2565595cbcfe2ec5b0b8b44e",
         "proof/chat_pings.json": null,
         "proof/chat_watermark.json": "8bba84fab0282d82f499ce2609e802e74d1d7eeb8cddba3b6058f63fdf9512d0"
       },
-      "exit": 0,
-      "exit_again": 0,
-      "first_tree_sha256": "2791bf04077c86046076b76bd477ff02798f1bc1786c2677930bc22332b27f1a",
+      "exit": 3,
+      "exit_again": 3,
+      "first_tree_sha256": "fbc0c2191ce22d6fcc4e8008375422878dd942b3d11970c561a6634eede29d55",
       "fixed_point": true,
       "owns": [
         "TASKS.md",
@@ -65,11 +68,11 @@
       ],
       "producer": "chat_gatekeeper",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "2791bf04077c86046076b76bd477ff02798f1bc1786c2677930bc22332b27f1a",
-      "verdict": "ABSOLVED",
-      "why": "fixed point, and every byte it owns is carried by git",
+      "second_tree_sha256": "fbc0c2191ce22d6fcc4e8008375422878dd942b3d11970c561a6634eede29d55",
+      "verdict": "SKIPPED",
+      "why": "producer not applicable (exit 3): chat_gatekeeper: SKIP \u2014 no session event log readable; nothing ingested",
       "wrote": []
     }
   ],
-  "skipped": 0
+  "skipped": 1
 }

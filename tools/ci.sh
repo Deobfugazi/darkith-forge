@@ -400,6 +400,19 @@ if have python3; then
       if [ -f tools/absolution_admission.py ]; then
         run "absolution admission (NT XII)"  python3 tools/absolution_admission.py
       fi
+      # The public doctrine passes the same admission gate: witnessed claims re-run, every
+      # overreach is a named contradiction with a reconciliation that re-runs green.
+      if [ -f tools/absolution_admission.py ] && [ -f docs/WHY-YOUR-PHONE-FIGHTS-YOU.md ]; then
+        run "absolution admission (public doctrine)" python3 tools/absolution_admission.py --doc docs/WHY-YOUR-PHONE-FIGHTS-YOU.md --roman DOCTRINE --claims proof/why_phone_claims.json --recon proof/why_phone_reconciliation.json
+      fi
+      # The three documents that arrived with it go through the same gate: the UI invariant,
+      # the omega.converge specification, and the sanitized skill that points at all of them.
+      for t in "UI-INVARIANT-HOMEKEEPER:UI:ui_invariant" "OMEGA-CONVERGE:OMEGA:omega_converge" "darkith-skillset:SKILLSET:skillset" "KEYBOARD-DK-SIC-001:KEYBOARD:keyboard" "ONLINE-SYNC-DK-OMEGA-009:ONLINE:online"; do
+        IFS=: read -r d r c <<EOF_T
+$t
+EOF_T
+        [ -f "docs/$d.md" ] && run "absolution admission ($d)" python3 tools/absolution_admission.py --doc "docs/$d.md" --roman "$r" --claims "proof/${c}_claims.json" --recon "proof/${c}_reconciliation.json"
+      done
       # NT hardware-coupled sensor: the Healer repair example must name a symbol the
       # reference android.jar actually carries (raw android.*, not androidx.*). Reads the
       # compiler's own ground truth; a silent skip is announced (SPI-2/SPI-13).
@@ -772,6 +785,52 @@ fi
 if have python3 && [ -f tools/forge_child_gate.py ]; then
   run "forge child gate (C2)" python3 tools/forge_child_gate.py
 fi
+
+printf '\n=== exec core (the shipped ExecCore.kt, compiled and run on a plain JVM) ===\n'
+# Real processes: deadline, output cap, streaming order, stdin, signals, UTF-8, session limit, honest caps.
+# Self-skips (exit 0, says so) when no kotlinc is available, like the other toolchain-dependent gates.
+if [ -f tools/exec_core_test.sh ]; then
+  KT="$(ls .tools/*/bin/kotlinc .tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
+  KOTLINC="${KT:-$(command -v kotlinc || true)}" run "exec core" bash tools/exec_core_test.sh
+fi
+
+printf '\n=== keyboard logic (the shipped Elrp.kt + ImeLogic.kt, compiled and run on a plain JVM) ===\n'
+if [ -f tools/ime_logic_test.sh ]; then
+  KT="$(ls .tools/*/bin/kotlinc .tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
+  KOTLINC="${KT:-$(command -v kotlinc || true)}" run "keyboard logic" bash tools/ime_logic_test.sh
+fi
+
+printf '\n=== keyboard layout (the shipped KeyLayout.kt: reachability, hit-testing, shift/popup state machines) ===\n'
+if [ -f tools/ime_layout_test.sh ]; then
+  KT="$(ls .tools/*/bin/kotlinc .tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
+  KOTLINC="${KT:-$(command -v kotlinc || true)}" run "keyboard layout" bash tools/ime_layout_test.sh
+fi
+
+printf '\n=== git sync + net core (the shipped GitSync.kt against a local mock of the GitHub REST API) ===\n'
+if [ -f tools/git_sync_test.sh ]; then
+  KT="$(ls .tools/*/bin/kotlinc .tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
+  KOTLINC="${KT:-$(command -v kotlinc || true)}" run "git sync" bash tools/git_sync_test.sh
+fi
+
+printf '\n=== blob/data download core (the shipped BlobCore.kt) ===\n'
+if [ -f tools/blob_download_test.sh ]; then
+  KT="$(ls .tools/*/bin/kotlinc .tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
+  KOTLINC="${KT:-$(command -v kotlinc || true)}" run "blob download" bash tools/blob_download_test.sh
+fi
+
+printf '\n=== conformance harness (reference MODEL of DK-CLD-007/DK-DP-007, V01-V19 + mutants + self-tests) ===\n'
+if [ -f tools/darkith_conformance.py ] && have python3; then run "conformance model" python3 tools/darkith_conformance.py; else printf -- '--- conformance model: SKIP (no python3)\n'; fi
+
+printf '\n=== tier 1/2 artifact gate (provenance + ELF shape of shipped lib*.so) ===\n'
+if have python3; then run "tier gate" python3 tools/tier_gate.py; else printf -- '--- tier gate: SKIP (no python3)\n'; fi
+
+printf '\n=== terminal harness (page selftest, flex + adversarial suites, differential vs bash/sed, layout, output order) ===\n'
+if have node && node -e "require('playwright')" >/dev/null 2>&1; then run "termkit harness" node tools/termkit_harness/run.js; else printf -- '--- termkit harness: SKIP (node/playwright missing; skip is not a pass)\n'; fi
+
+printf '\n=== evidence word (no claim beyond its proof bits) ===\n'
+if have python3; then run "evidence word" python3 tools/evidence_word.py; else printf -- '--- evidence word: SKIP (no python3)\n'; fi
+if have python3; then run "ui invariant (ratchet)" python3 tools/ui_invariant_gate.py; else printf -- '--- ui invariant: SKIP (no python3)\n'; fi
+if have python3; then run "omega converge (engine tests)" python3 tools/tests/omega_converge_test.py; else printf -- '--- omega converge: SKIP (no python3)\n'; fi
 
 printf '\n=== runtime render gate (the UI the OS hands to Zygote) ===\n'
 # Loads the real launcher asset at 360x800 with and without the native bridge and fails on

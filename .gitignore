@@ -72,3 +72,5 @@ darkith_omega_source.zip
 node_modules/
 package-lock.json
 prerun-out/
+.forge_cache/
+tools/conformance-evidence.json

@@ -23,6 +23,7 @@
 
     <application
         android:label="Darkith"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:extractNativeLibs="true"
@@ -31,20 +32,29 @@
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true">
 
+        <!-- The Homekeeper (homekeeper.html + the full window.darkith bridge) is the launcher.
+             MainActivity (the SAVF Inscriber page) stays installed and reachable, but is not the icon. -->
         <activity
             android:name="com.darkith.transliaison.MainActivity"
             android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name="com.darkith.transliaison.HomekeeperActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Selectable as the Home app (Settings > Apps > Default apps > Home app). Nothing is set for you. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
-
-        <activity
-            android:name="com.darkith.transliaison.HomekeeperActivity"
-            android:exported="true"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
             android:name="com.darkith.transliaison.core.OmegaActivity"

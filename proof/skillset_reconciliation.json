@@ -1,0 +1,12 @@
+[
+ {
+  "id": "SK-DRAFT-C",
+  "resolved_as": "FIXED",
+  "resolution": "Sanitized: debris removed, listing replaced by a pointer, laws replaced by pointers, enforcement statement corrected to the measuring gate.",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/darkith-skillset.md',encoding='utf-8').read();assert 'tools/ui_invariant_gate.py' in s and 'tools/omega_converge.py' in s;print('SK-DRAFT-FIXED')\"",
+   "expect": "SK-DRAFT-FIXED",
+   "external": true
+  }
+ }
+]

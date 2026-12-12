@@ -141,6 +141,22 @@ U.present("t", "m", {});
 ok("present prefers the host UI.dialog", dlg === 1);
 delete globalThis.UI; delete globalThis.alert;
 
+/* the badge must never rest on "checking…": idle until a request is in flight, settled when it ends */
+{
+  const node = { textContent: "", attrs: {}, style: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+  U._setEl(node);
+  U.render ? U.render(null) : null;
+  let resolveFetch; globalThis.fetch = () => new Promise((res) => { resolveFetch = res; });
+  const p = U.check({ alert: false, urls: ["http://x/m.json"], timeoutMs: 50 });
+  ok("while the request is in flight the badge says checking", /checking/.test(node.textContent) && node.attrs["data-state"] === "checking");
+  await new Promise((r) => setTimeout(r, 120));
+  resolveFetch({ ok: false, status: 503 });
+  await p;
+  ok("after a failed request the badge settles (offline), not checking", !/checking/.test(node.textContent) && node.attrs["data-state"] === "unknown");
+  globalThis.fetch = () => Promise.reject(new Error("boom"));
+  await U.check({ alert: false, urls: ["http://x/m.json"] });
+  ok("a rejected fetch also settles", !/checking/.test(node.textContent));
+}
 globalThis.fetch = realFetch;
 console.log("\nUPDATER: " + pass + "/" + (pass + fail) + (fail === 0 ? " — all checks pass" : " — FAILURES"));
 process.exit(fail === 0 ? 0 : 1);
