@@ -48,7 +48,8 @@ if [ -n "$BUNDLE" ]; then
   git -C "$REPO" bundle verify "$BUNDLE" >/dev/null 2>&1 || die "bundle invalid, incomplete, or missing prerequisites"
   BREF="$(git bundle list-heads "$BUNDLE" | awk '$2 ~ /omega-device-fixes|delivery/ {print $2; exit}')"
   [ -n "$BREF" ] || die "bundle has no named delivery ref"
-  git -C "$REPO" fetch --quiet "$BUNDLE" "$BREF:refs/darkith/delivery" || die "bundle fetch failed"
+  git -C "$REPO" update-ref -d refs/darkith/delivery >/dev/null 2>&1 || true   # a prior run left a sibling commit here; a non-forced fetch would refuse it
+git -C "$REPO" fetch --quiet "$BUNDLE" "+$BREF:refs/darkith/delivery" || die "bundle fetch failed"
   git -C "$REPO" merge-base --is-ancestor "$REF" refs/darkith/delivery || die "bundle is stale against selected main/local base"
   REF=refs/darkith/delivery
 fi
@@ -81,8 +82,13 @@ done
 bash "build&install.sh" --build
 APK="$WORK/app-signed.apk"
 [ -s "$APK" ] || die "build produced no app-signed.apk"
-unzip -p "$APK" classes.dex | grep -aq 'Lkotlin/jvm/internal/Intrinsics;' || die "Kotlin runtime absent from classes.dex"
-if unzip -l "$APK" | grep -Eiq 'assets/engine/(release_key|release_cert)$'; then die "APK contains signing secret material"; fi
+# Extract first: `unzip | grep -q` under pipefail false-fails (grep exits early, unzip gets SIGPIPE).
+DEXCHK="$TMP/classes.dex.chk"
+unzip -p "$APK" classes.dex > "$DEXCHK" || die "cannot read classes.dex from the APK"
+grep -aq 'Lkotlin/jvm/internal/Intrinsics;' "$DEXCHK" || die "Kotlin runtime absent from classes.dex"
+rm -f "$DEXCHK"
+APKLIST="$TMP/apk.list"; unzip -l "$APK" > "$APKLIST" || die "cannot list the APK"
+if grep -Eiq 'assets/engine/(release_key|release_cert)$' "$APKLIST"; then die "APK contains signing secret material"; fi
 PATH="$WORK/.tools:$PATH"; export PATH
 if command -v zipalign >/dev/null 2>&1; then
   zipalign -c -p 4 "$APK" || die "zipalign verification failed"

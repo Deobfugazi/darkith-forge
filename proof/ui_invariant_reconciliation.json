@@ -1,0 +1,32 @@
+[
+ {
+  "id": "UI-ENFORCEMENT-C",
+  "resolved_as": "EXPOSABLE",
+  "resolution": "Stated in the appendix; tools/ui_invariant_gate.py is the measuring gate.",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/UI-INVARIANT-HOMEKEEPER-APPENDIX.md',encoding='utf-8').read();assert 'do not check Parts II–IX' in s and 'tools/ui_invariant_gate.py' in s;print('UI-ENFORCEMENT-SCOPE')\"",
+   "expect": "UI-ENFORCEMENT-SCOPE",
+   "external": true
+  }
+ },
+ {
+  "id": "UI-GATES-C",
+  "resolved_as": "EXPOSABLE",
+  "resolution": "The gate prints each unimplemented gate as NOT_IMPLEMENTED; the appendix names all six.",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/UI-INVARIANT-HOMEKEEPER-APPENDIX.md',encoding='utf-8').read();assert 'Gate 1 (axe-core)' in s and 'Gate 8 (bundle analysis)' in s and 'not implemented' in s;print('UI-GATES-STATED')\"",
+   "expect": "UI-GATES-STATED",
+   "external": true
+  }
+ },
+ {
+  "id": "UI-APP-C",
+  "resolved_as": "EXPOSABLE",
+  "resolution": "The appendix lists the four missing properties by name; the gate prints MISSING for each.",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/UI-INVARIANT-HOMEKEEPER-APPENDIX.md',encoding='utf-8').read();assert 'MISSING — the app has no dialog overlays' in s and 'Trusted Types policy' in s;print('UI-APP-STATED')\"",
+   "expect": "UI-APP-STATED",
+   "external": true
+  }
+ }
+]

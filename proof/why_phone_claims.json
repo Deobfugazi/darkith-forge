@@ -1,0 +1,212 @@
+[
+ {
+  "id": "WPF-RECEIPT-W",
+  "kind": "W",
+  "referent": "device result file proof/receipts/adversarial-2026-12-06T035414Z.json",
+  "evidence": {
+   "cmd": "python3 -c \"import json;d=json.load(open('proof/receipts/adversarial-2026-12-06T035414Z.json'));assert d['checks']==156 and d['pass']==156 and d['fail']==0 and d['skip']==0;print('WPF-RECEIPT-W')\"",
+   "expect": "WPF-RECEIPT-W",
+   "external": true
+  },
+  "note": "C-D7: 156 checks, 156 pass, 0 fail, 0 skip, recorded on the device."
+ },
+ {
+  "id": "WPF-ENV-W",
+  "kind": "W",
+  "referent": "device result file proof/receipts/adversarial-2026-12-06T035414Z.json",
+  "evidence": {
+   "cmd": "python3 -c \"import json;c=json.load(open('proof/receipts/adversarial-2026-12-06T035414Z.json'))['caps'];assert 'arm64-v8a' in c and 'pty: false' in c and 'streams: merged' in c;print('WPF-ENV-W')\"",
+   "expect": "WPF-ENV-W",
+   "external": true
+  },
+  "note": "C-D8: abi arm64-v8a, pty false, streams merged."
+ },
+ {
+  "id": "WPF-SKIPRULE-W",
+  "kind": "W",
+  "referent": "tools/bench/darkith_adversarial.sh and tools/termkit_harness/run.js",
+  "evidence": {
+   "cmd": "python3 -c \"a=open('tools/bench/darkith_adversarial.sh',encoding='utf-8').read();h=open('tools/termkit_harness/run.js',encoding='utf-8').read();assert 'RESULT : INCOMPLETE' in a and 'NO FAILURES \\\\(0 skipped' in h;print('WPF-SKIPRULE-W')\"",
+   "expect": "WPF-SKIPRULE-W",
+   "external": true
+  },
+  "note": "C-D7: the suite reports INCOMPLETE when anything is skipped and the harness accepts only 0 skipped."
+ },
+ {
+  "id": "WPF-I1-TEXT-W",
+  "kind": "W",
+  "referent": "carried doctrine docs/WHY-YOUR-PHONE-FIGHTS-YOU.md",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/WHY-YOUR-PHONE-FIGHTS-YOU.md',encoding='utf-8').read();assert 'I1 — The line is necessary.' in s;print('WPF-I1-TEXT-W')\"",
+   "expect": "WPF-I1-TEXT-W",
+   "external": true
+  },
+  "note": "I1 is carried as written."
+ },
+ {
+  "id": "WPF-I8-TEXT-W",
+  "kind": "W",
+  "referent": "carried doctrine docs/WHY-YOUR-PHONE-FIGHTS-YOU.md",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/WHY-YOUR-PHONE-FIGHTS-YOU.md',encoding='utf-8').read();assert 'I8 — The durable gains in openness came from institutions, not exploits.' in s;print('WPF-I8-TEXT-W')\"",
+   "expect": "WPF-I8-TEXT-W",
+   "external": true
+  },
+  "note": "I8 is carried as written."
+ },
+ {
+  "id": "WPF-FORGE-RUNS",
+  "kind": "R",
+  "derived_from": [
+   "WPF-RECEIPT-W",
+   "WPF-ENV-W",
+   "WPF-SKIPRULE-W"
+  ],
+  "note": "The Forge's test mechanism ran on the device without skips (C-D7, C-D8). This is a statement about the Forge only."
+ },
+ {
+  "id": "WPF-THESIS-A",
+  "kind": "A",
+  "note": "INFERRED: I1-I8, C1-C5 and C-D1..C-D6 are argument and prediction. Nothing in the receipts executes them."
+ },
+ {
+  "id": "WPF-BIO-A",
+  "kind": "A",
+  "note": "INFERRED: C-D9 is a biographical account; it is not checkable from this repository."
+ },
+ {
+  "id": "WPF-GATES-PROVE-THESIS-C",
+  "kind": "C",
+  "note": "CONTRADICTION: C6/C11 say the thesis is 'proven by executable gates'; the gates prove only that the Forge runs (WPF-FORGE-RUNS)."
+ },
+ {
+  "id": "WPF-HARDWARE-C",
+  "kind": "C",
+  "note": "CONTRADICTION: the text says unrooted, $50, 2GB RAM, no PC; the operator states 4GB RAM; no receipt records root state, price, RAM or absence of a PC (the suite now records MemTotal and uid from the next device run)."
+ },
+ {
+  "id": "WPF-SKIP-C",
+  "kind": "C",
+  "note": "CONTRADICTION (was): C-D7 says a SKIP is explicitly failure; the suite printed 'NO FAILURES (N skipped)'."
+ },
+ {
+  "id": "WPF-I8-DMA-W",
+  "kind": "W",
+  "referent": "https://digital-markets-act.ec.europa.eu/developer-portal/app-distribution_en",
+  "evidence": {
+   "cmd": "python3 -c \"import json;s={x['id']:x for x in json.load(open('proof/sources/why_phone_i8_sources.json'))}['DMA'];assert s['url'].startswith('https://') and s['retrieved']=='2026-12-06' and s['quote'] and s['scope'];print('WPF-I8-DMA-W')\"",
+   "expect": "WPF-I8-DMA-W",
+   "external": true
+  },
+  "note": "Retrieved 2026-12-06 from the cited page: EU Digital Markets Act Art. 6(4): gatekeepers must effectively allow distribution of apps through third-party app stores or the web."
+ },
+ {
+  "id": "WPF-I8-DMCA-W",
+  "kind": "W",
+  "referent": "https://regulations.justia.com/regulations/fedreg/2024/10/28/2024-24563.html",
+  "evidence": {
+   "cmd": "python3 -c \"import json;s={x['id']:x for x in json.load(open('proof/sources/why_phone_i8_sources.json'))}['DMCA'];assert s['url'].startswith('https://') and s['retrieved']=='2026-12-06' and s['quote'] and s['scope'];print('WPF-I8-DMCA-W')\"",
+   "expect": "WPF-I8-DMCA-W",
+   "external": true
+  },
+  "note": "Retrieved 2026-12-06 from the cited page: US DMCA §1201 smartphone jailbreaking exemption, 37 CFR 201.40(b)(9), renewed in the ninth triennial rule effective 28 Oct 2024."
+ },
+ {
+  "id": "WPF-I8-R2R-W",
+  "kind": "W",
+  "referent": "https://commission.europa.eu/law/law-topic/consumer-protection-law/directive-repair-goods_en",
+  "evidence": {
+   "cmd": "python3 -c \"import json;s={x['id']:x for x in json.load(open('proof/sources/why_phone_i8_sources.json'))}['R2R'];assert s['url'].startswith('https://') and s['retrieved']=='2026-12-06' and s['quote'] and s['scope'];print('WPF-I8-R2R-W')\"",
+   "expect": "WPF-I8-R2R-W",
+   "external": true
+  },
+  "note": "Retrieved 2026-12-06 from the cited page: EU Directive (EU) 2024/1799: adopted 13 June 2024; Member States apply it from 31 July 2026; manufacturers of Annex II goods may not use contractual clauses, hardware or software techniques that impede repair unless legitimate and objective factors justify it."
+ },
+ {
+  "id": "WPF-I8-PIXEL-W",
+  "kind": "W",
+  "referent": "https://source.android.com/docs/setup/test/running",
+  "evidence": {
+   "cmd": "python3 -c \"import json;s={x['id']:x for x in json.load(open('proof/sources/why_phone_i8_sources.json'))}['PIXEL'];assert s['url'].startswith('https://') and s['retrieved']=='2026-12-06' and s['quote'] and s['scope'];print('WPF-I8-PIXEL-W')\"",
+   "expect": "WPF-I8-PIXEL-W",
+   "external": true
+  },
+  "note": "Retrieved 2026-12-06 from the cited page: Android documentation: Nexus/Pixel devices made 2015 or later are unlocked with `fastboot flashing unlock`; unlocking is conditional (OEM-unlock setting, may be blocked by carrier SIM lock), devices ship locked, and unlock triggers a factory reset."
+ },
+ {
+  "id": "WPF-I8-EPIC-W",
+  "kind": "W",
+  "referent": "https://www.jurist.org/news/2025/08/us-ninth-circuit-affirms-antitrust-verdict-against-google-as-epic-games-prevails-again/",
+  "evidence": {
+   "cmd": "python3 -c \"import json;s={x['id']:x for x in json.load(open('proof/sources/why_phone_i8_sources.json'))}['EPIC'];assert s['url'].startswith('https://') and s['retrieved']=='2026-12-06' and s['quote'] and s['scope'];print('WPF-I8-EPIC-W')\"",
+   "expect": "WPF-I8-EPIC-W",
+   "external": true
+  },
+  "note": "Retrieved 2026-12-06 from the cited page: Ninth Circuit (reported Aug 2025) affirmed the jury verdict that Google unlawfully maintained monopoly power in Android app distribution and in-app billing, and upheld a three-year injunction; Google's Supreme Court petition No. 25-521 was dismissed under Rule 46 on 9 Mar 2026 on a joint stipulation."
+ },
+ {
+  "id": "WPF-I8-FACTS",
+  "kind": "R",
+  "derived_from": [
+   "WPF-I8-DMA-W",
+   "WPF-I8-DMCA-W",
+   "WPF-I8-R2R-W",
+   "WPF-I8-PIXEL-W",
+   "WPF-I8-EPIC-W"
+  ],
+  "note": "I8's five named institutional facts each have a dated, linked source record. This establishes that the instruments exist as described; it does not establish I8's causal claim that institutions, not exploits, delivered every durable gain (WPF-THESIS-A)."
+ },
+ {
+  "id": "WPF-I8-FACTS-C",
+  "kind": "C",
+  "note": "CONTRADICTION (was): I8 named external facts with no source carried. Now sourced, with scope limits (DMA wording, temporary DMCA exemption, R2R Annex II only, conditional Android unlock, Epic petition dismissed by stipulation)."
+ },
+ {
+  "id": "WPF-MEMUID-W",
+  "kind": "W",
+  "referent": "tools/bench/darkith_adversarial.sh",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('tools/bench/darkith_adversarial.sh',encoding='utf-8').read();assert '\\\"mem\\\":\\\"%s\\\",\\\"uid\\\":\\\"%s\\\"' in s and '/proc/meminfo' in s;print('WPF-MEMUID-W')\"",
+   "expect": "WPF-MEMUID-W",
+   "external": true
+  },
+  "note": "The suite writes MemTotal and uid into its result file, so RAM and root state become receipts on the next device run."
+ },
+ {
+  "id": "WPF-V33-W",
+  "kind": "W",
+  "referent": "carried doctrine docs/WHY-YOUR-PHONE-FIGHTS-YOU.md",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/WHY-YOUR-PHONE-FIGHTS-YOU.md',encoding='utf-8').read();assert '(v3.3, FROZEN)' in s and 'C-D10. The Autophagic Trap' in s and 'C-D11. The Anti-Marketing Jujitsu' in s and 'C-D12. The Founder' in s;print('WPF-V33-W')\"",
+   "expect": "WPF-V33-W",
+   "external": true
+  },
+  "note": "v3.3 is carried as supplied, including C-D10 to C-D12."
+ },
+ {
+  "id": "WPF-SCOUT-W",
+  "kind": "W",
+  "referent": "Fracture Scout result proof/receipts/fracture-scout-run-undated.json",
+  "evidence": {
+   "cmd": "python3 -c \"import json;d=json.load(open('proof/receipts/fracture-scout-run-undated.json'));assert d['sources']==['arxiv','nvd','hn','github-issues','ietf'] and d['queries']==9 and d['found']==453 and d['errors']==[] and len(d['fractures'])==40;print('WPF-SCOUT-W')\"",
+   "expect": "WPF-SCOUT-W",
+   "external": true
+  },
+  "note": "Fracture Scout run: 5 sources, 9 queries, 453 found, no errors, 40 listed. The output carries no timestamp."
+ },
+ {
+  "id": "WPF-AUTOPHAGIC-A",
+  "kind": "A",
+  "note": "INFERRED: C-D10 (attackers must run the gates and leave a trail), C-D11 (distribution by co-option) and C-D12 (the system outlives the founder) are predictions and design intent."
+ },
+ {
+  "id": "WPF-AUTOPHAGIC-C",
+  "kind": "C",
+  "note": "CONTRADICTION: C-D10 says any actor who weaponizes or steals the Forge must first run its verification gates and leaves a hash-chained trail; copying the source, or running it without ci.sh, requires no gate and records nothing about the copier."
+ },
+ {
+  "id": "WPF-CIGREEN-C",
+  "kind": "C",
+  "note": "CONTRADICTION: C-D12 says that if the founder disappears, bash tools/ci.sh still runs and the gates still hold; in the sandbox where this was measured, ci.sh exits 1 with failed and skipped gates."
+ }
+]

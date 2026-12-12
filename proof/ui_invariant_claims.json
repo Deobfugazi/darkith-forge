@@ -1,0 +1,70 @@
+[
+ {
+  "id": "UI-TEXT-W",
+  "kind": "W",
+  "referent": "carried invariant docs/UI-INVARIANT-HOMEKEEPER.md",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/UI-INVARIANT-HOMEKEEPER.md',encoding='utf-8').read();assert 'THE INTERACTIVE UI INVARIANT (HOMEKEEPER EDITION)' in s and 'PART VIII — GOVERNANCE & CI/CD' in s and 'CLOSURE TABLE (Prior Gaps)' in s;print('UI-TEXT-W')\"",
+   "expect": "UI-TEXT-W",
+   "external": true
+  },
+  "note": "The invariant is carried as supplied."
+ },
+ {
+  "id": "UI-ENFORCERS-EXIST",
+  "kind": "W",
+  "referent": "tools/nt_gate.py, savf.py, tools/bridge_contract_audit.py",
+  "evidence": {
+   "cmd": "python3 -c \"import os;assert all(os.path.isfile(p) for p in ('tools/nt_gate.py','savf.py','tools/bridge_contract_audit.py'));print('UI-ENFORCERS-EXIST')\"",
+   "expect": "UI-ENFORCERS-EXIST",
+   "external": true
+  },
+  "note": "The three named enforcement files exist."
+ },
+ {
+  "id": "UI-GATE-RUNS",
+  "kind": "W",
+  "referent": "tools/ui_invariant_gate.py on app/src/main/assets/homekeeper.html",
+  "evidence": {
+   "cmd": "python3 -c \"import subprocess,sys;o=subprocess.run([sys.executable,'tools/ui_invariant_gate.py'],capture_output=True,text=True).stdout;assert 'PASS' in o.splitlines()[-1];print('UI-GATE-RUNS')\"",
+   "expect": "UI-GATE-RUNS",
+   "external": true
+  },
+  "note": "The measuring gate runs and finds no regression against its recorded baseline."
+ },
+ {
+  "id": "UI-SPEC-A",
+  "kind": "A",
+  "note": "INFERRED: Parts I-IX are design requirements for overlays; no overlay in the app currently follows them."
+ },
+ {
+  "id": "UI-WEBKIT-A",
+  "kind": "A",
+  "note": "INFERRED: the app runs in Android System WebView (Chromium-based), so the iOS/WebKit patches of III.A and Gate 7 apply only if the UI is ported."
+ },
+ {
+  "id": "UI-ENFORCEMENT-C",
+  "kind": "C",
+  "note": "CONTRADICTION: the text names nt_gate.py, savf.py and bridge_contract_audit.py as its enforcement; none of them checks Parts II-IX of this invariant."
+ },
+ {
+  "id": "UI-GATES-C",
+  "kind": "C",
+  "note": "CONTRADICTION: Part VIII lists eight CI gates; six (axe-core, hardware emulation, stack coordinator, forced-colors emulation, WebKit matrix, bundle analysis) are not implemented."
+ },
+ {
+  "id": "UI-APP-C",
+  "kind": "C",
+  "note": "CONTRADICTION: Parts II-III and VII require native dialog overlays, aria-labelledby, a Trusted Types sink and logical properties; the page has none of the four."
+ },
+ {
+  "id": "UI-MEASURED",
+  "kind": "R",
+  "derived_from": [
+   "UI-TEXT-W",
+   "UI-ENFORCERS-EXIST",
+   "UI-GATE-RUNS"
+  ],
+  "note": "The invariant is carried, its named files exist, and it is now measured (6 of 10 static properties). This does not make the app conform."
+ }
+]

@@ -152,9 +152,9 @@ and fails CI (M6 SE non-extractive clause / NEVER #17) unless a deficit is forma
 
 | metric | value | meaning |
 |---|---|---|
-| W_in | 8 | named work = board 0 + deficits 8 |
+| W_in | 9 | named work = board 0 + deficits 9 |
 | E | 0 | un-returned = todo 0 + in_progress 0 + blocked 0 + open 0 |
-| S | 8 | returned = done 0 + closed 3 + descoped 5 |
+| S | 9 | returned = done 0 + closed 4 + descoped 5 |
 | E/W_in | 0.000 | the progress-deficit indicator; absolution at 0 |
 | absolution | YES | E = 0 (all named work returned) |
 

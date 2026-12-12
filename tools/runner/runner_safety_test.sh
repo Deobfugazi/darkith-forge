@@ -5,10 +5,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 RUNNER="$ROOT/tools/runner/build_from_repo.sh"
 command -v git >/dev/null 2>&1 || { echo "runner safety: SKIP (git unavailable)"; exit 3; }
 bash -n "$RUNNER"
-grep -q 'apksigner verify --verbose' "$RUNNER" || { echo "runner safety: FAIL (signature verifier is not mandatory)"; exit 1; }
+grep -q 'APKSIGNER" verify --verbose' "$RUNNER" || { echo "runner safety: FAIL (signature verifier is not mandatory)"; exit 1; }
 grep -q 'zipalign verification failed' "$RUNNER" || { echo "runner safety: FAIL (alignment verifier is not mandatory)"; exit 1; }
 grep -q 'git clone "$BUNDLE" "$TARGET"' "$RUNNER" || { echo "runner safety: FAIL (offline bundle bootstrap absent)"; exit 1; }
-if grep -Eq 'zipalign.*\|\| true|apksigner.*\|\| true' "$RUNNER"; then
+if grep -v 'command -v' "$RUNNER" | grep -Eq 'zipalign.*\|\| true|apksigner.*\|\| true'; then
   echo "runner safety: FAIL (artifact verifier failure is swallowed)"
   exit 1
 fi

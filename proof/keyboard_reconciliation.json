@@ -1,0 +1,12 @@
+[
+ {
+  "id": "KB-DRAFT-C",
+  "resolved_as": "FIXED",
+  "resolution": "Merged into the existing keyboard; no second input method was added.",
+  "evidence": {
+   "cmd": "python3 -c \"import pathlib;assert not list(pathlib.Path('app').rglob('darkith/keyboard'));print('KB-DRAFT-FIXED')\"",
+   "expect": "KB-DRAFT-FIXED",
+   "external": true
+  }
+ }
+]

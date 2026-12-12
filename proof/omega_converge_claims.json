@@ -1,0 +1,65 @@
+[
+ {
+  "id": "OC-TEXT-W",
+  "kind": "W",
+  "referent": "carried specification docs/OMEGA-CONVERGE.md",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/OMEGA-CONVERGE.md',encoding='utf-8').read();assert 'Terminal Closure Operator' in s and 'Evidence Word Bitmask Gate' in s;print('OC-TEXT-W')\"",
+   "expect": "OC-TEXT-W",
+   "external": true
+  },
+  "note": "The specification is carried as supplied."
+ },
+ {
+  "id": "OC-TESTS-W",
+  "kind": "W",
+  "referent": "tools/tests/omega_converge_test.py",
+  "evidence": {
+   "cmd": "python3 tools/tests/omega_converge_test.py",
+   "expect": "omega_converge_test: PASS (0 failed)",
+   "external": true
+  },
+  "note": "The engine passes its own tests: every halt code, replay, engine-owned truth, derived proof mask, real device receipt."
+ },
+ {
+  "id": "OC-RECEIPT-W",
+  "kind": "W",
+  "referent": "committed device receipt proof/receipts/adversarial-2026-12-06T035414Z.json",
+  "evidence": {
+   "cmd": "python3 -c \"import sys;sys.path.insert(0,'tools');import omega_converge as o;t=o.trusted_from_receipts('proof/receipts');assert len(t)==1 and list(t.values())[0]==o.EVIDENCE_BITS['DEVICE_RAN']|o.EVIDENCE_BITS['DEVICE_RECORDED'];print('OC-RECEIPT-W')\"",
+   "expect": "OC-RECEIPT-W",
+   "external": true
+  },
+  "note": "The engine accepts the committed device result as DEVICE_RAN + DEVICE_RECORDED."
+ },
+ {
+  "id": "OC-ENGINE",
+  "kind": "R",
+  "derived_from": [
+   "OC-TEXT-W",
+   "OC-TESTS-W",
+   "OC-RECEIPT-W"
+  ],
+  "note": "phi_1 to phi_7 and the evidence-word gate are implemented as a library and pass their tests. This is a statement about the library only."
+ },
+ {
+  "id": "OC-RAM-A",
+  "kind": "A",
+  "note": "INFERRED: a 4GB phone usually reports MemTotal below 4096 MB, so a 4096 MB floor may reject the device it describes; the next device run records MemTotal."
+ },
+ {
+  "id": "OC-ENDPOINT-C",
+  "kind": "C",
+  "note": "CONTRADICTION: the text names POST /v1/omega/converge; nothing serves it."
+ },
+ {
+  "id": "OC-VENDORS-C",
+  "kind": "C",
+  "note": "CONTRADICTION: the text says Gemini, Claude, OpenAI, Mistral, OpenHands and the local runtimes translate into the envelope; no adapter exists."
+ },
+ {
+  "id": "OC-LISTING-C",
+  "kind": "C",
+  "note": "CONTRADICTION (was): the supplied listing took ground truth, limits and proof_mask from the caller, failed every replay after the head advanced, and raised on non-object or NaN input."
+ }
+]

@@ -55,8 +55,18 @@ KOTLINC="${KOTLINC:-$(which_tool kotlinc || true)}"
 # KOTLINC's own lib/ so a Termux kotlinc and a JDK kotlinc both resolve.
 KOTLIN_STDLIB_JARS=()
 if [ -n "$KOTLINC" ]; then
-  KLIB="$(cd "$(dirname "$KOTLINC")/../lib" 2>/dev/null && pwd || true)"
-  for j in "$KLIB"/kotlin-stdlib.jar "$KLIB"/kotlin-stdlib-jdk7.jar "$KLIB"/kotlin-stdlib-jdk8.jar; do
+  # Termux's kotlinc is a WRAPPER in $PREFIX/bin; the real lib/ sits next to the real install
+  # (e.g. $PREFIX/opt/kotlin/lib), so resolve symlinks and probe the known layouts before giving up.
+  KREAL="$(readlink -f "$KOTLINC" 2>/dev/null || echo "$KOTLINC")"
+  for d in "$(dirname "$KREAL")/../lib" "$(dirname "$KOTLINC")/../lib" \
+           "${PREFIX:-/usr}/opt/kotlin/lib" "${PREFIX:-/usr}/opt/kotlinc/lib" "${PREFIX:-/usr}/share/kotlin/lib"; do
+    if [ -r "$d/kotlin-stdlib.jar" ]; then KLIB="$(cd "$d" && pwd)"; break; fi
+  done
+  if [ -z "${KLIB:-}" ]; then
+    j="$(find "${PREFIX:-/usr}" "$HOME" -maxdepth 7 -name kotlin-stdlib.jar 2>/dev/null | head -n1)"
+    [ -n "$j" ] && KLIB="$(dirname "$j")"
+  fi
+  for j in "${KLIB:-/nonexistent}"/kotlin-stdlib.jar "${KLIB:-/nonexistent}"/kotlin-stdlib-jdk7.jar "${KLIB:-/nonexistent}"/kotlin-stdlib-jdk8.jar; do
     [ -r "$j" ] && KOTLIN_STDLIB_JARS+=("$j")
   done
 fi
@@ -81,6 +91,7 @@ if [ -z "$ANDROID_JAR" ]; then
   for c in "$ROOT/android.jar" "$ROOT/libs/android.jar" \
            "${ANDROID_HOME:-}/platforms/android-34/android.jar" \
            "$HOME/android-sdk/platforms/android-34/android.jar" \
+           "$ROOT/app/src/main/assets/engine/android.jar" \
            /tmp/tc/android34.jar; do
     [ -r "$c" ] && { ANDROID_JAR="$c"; break; }
   done
@@ -105,6 +116,11 @@ case "$ANDROID_JAR" in *android-35*|*android35*) die "API 35 is over the ceiling
 # on a phone with no JDK still succeeds.
 if [ "$HAS_SRC" = 1 ] && [ -z "$KOTLINC" ]; then
   die "kotlinc not found but sources exist in $SRC_DIR (install kotlin, or drop a prebuilt classes.dex and remove src/)"
+fi
+# The Kotlin runtime must be a d8 input; without it classes.dex references kotlin/jvm/internal/Intrinsics but defines
+# nothing, and the app dies with NoClassDefFoundError before the UI paints. Never ship that silently.
+if [ "$HAS_SRC" = 1 ] && [ "${#KOTLIN_STDLIB_JARS[@]}" -eq 0 ] && ! ls "$ROOT"/libs/kotlin-stdlib*.jar >/dev/null 2>&1; then
+  die "kotlin-stdlib.jar not found (looked beside kotlinc, in \$PREFIX/opt/kotlin*/lib, and under \$HOME); put it in $ROOT/libs/"
 fi
 
 zipalign_run(){
@@ -158,11 +174,29 @@ if [ "$HAS_SRC" = 1 ]; then
   [ -f "$WORK/gen/${PKG//.//}/R.java" ] && GEN_JAVA="$WORK/gen/${PKG//.//}/R.java"
   KCP="$ANDROID_JAR"
   for j in "$ROOT"/libs/*.jar "$PROJ_DIR"/libs/*.jar; do [ -r "$j" ] && KCP="$KCP:$j"; done
-  # -J-Xmx${KOTLINC_XMX:-512m} is honoured by the kotlinc launcher: keeps the compile inside RAM.
-  if ! "$KOTLINC" "$SRC_DIR" $GEN_JAVA -classpath "$KCP" -J-Xmx${KOTLINC_XMX:-512m} -d "$WORK/classes" -nowarn 2>"$WORK/kotlinc.log"; then
-    say "--- kotlinc errors (first 20) ---"
-    grep -E 'error:' "$WORK/kotlinc.log" | head -20 || tail -20 "$WORK/kotlinc.log"
-    die "kotlinc failed (see $WORK/kotlinc.log)"
+  # Heap: 512m made the phone thrash in GC ("took ages"); 1g fits the 4 GB target. Override with KOTLINC_XMX=...
+  # Cache: kotlinc output is reused when sources, generated R.java and the classpath are byte-identical.
+  KHASH="$( { find "$SRC_DIR" -type f \( -name '*.kt' -o -name '*.java' \) | LC_ALL=C sort | xargs sha256sum; [ -n "$GEN_JAVA" ] && sha256sum "$GEN_JAVA"; echo "$KCP $("$KOTLINC" -version 2>&1 | tail -1)"; } 2>/dev/null | sha256sum | cut -d' ' -f1)"
+  KCACHE="$ROOT/.forge_cache/classes-$KHASH"
+  if [ -d "$KCACHE" ] && [ -n "$(ls -A "$KCACHE" 2>/dev/null)" ]; then
+    cp -r "$KCACHE"/. "$WORK/classes/" && say "3/7 kotlinc        CACHED (sources unchanged, hash ${KHASH:0:12}) - skipped the slow compile"
+  else
+    say "3/7 kotlinc        compiling the whole app (several minutes on a phone; do NOT press Ctrl-C) ..."
+    KT0=$(date +%s)
+    ( while sleep 30; do printf '    ... kotlinc still working, %ss elapsed\n' "$(( $(date +%s) - KT0 ))"; done ) &
+    HB=$!
+    if ! "$KOTLINC" "$SRC_DIR" $GEN_JAVA -classpath "$KCP" -J-Xmx${KOTLINC_XMX:-1024m} ${KOTLINC_FLAGS--J-XX:+UseSerialGC -J-XX:TieredStopAtLevel=1} -d "$WORK/classes" -nowarn 2>"$WORK/kotlinc.log"; then
+      kill $HB 2>/dev/null || true
+      say "--- kotlinc errors (first 20) ---"
+      grep -E 'error:' "$WORK/kotlinc.log" | head -20 || tail -20 "$WORK/kotlinc.log"
+      grep -q 'OutOfMemory' "$WORK/kotlinc.log" && say "hint: out of memory - retry with KOTLINC_XMX=1400m"
+      die "kotlinc failed (see $WORK/kotlinc.log)"
+    fi
+    kill $HB 2>/dev/null || true; wait $HB 2>/dev/null || true   # set -e: a killed job returns 143
+    say "3/7 kotlinc        done in $(( $(date +%s) - KT0 ))s"
+    if [ -n "$(ls -A "$WORK/classes" 2>/dev/null)" ]; then
+      rm -rf "$ROOT/.forge_cache"; mkdir -p "$KCACHE" && cp -r "$WORK/classes"/. "$KCACHE/"
+    fi
   fi
   [ -n "$(ls -A "$WORK/classes" 2>/dev/null)" ] || die "kotlinc produced nothing"
   say "3/7 kotlinc        ok -> classes/"
@@ -178,6 +212,18 @@ elif [ -f "$ROOT/classes.dex" ]; then
   say "3/7+4/7            using prebuilt classes.dex (root)"
 else
   die "no src/ and no prebuilt classes.dex found"
+fi
+
+# 5b. The on-device forge mints apps whose classes.dex IS assets/engine/template.dex. It must be THIS build's dex,
+# not a stale committed copy, so host and minted apps always run the same code. The dex does not depend on assets,
+# so regenerating it here (before packaging) needs no second pass.
+if [ -f "$WORK/classes.dex" ] && [ -d "$PROJ_DIR/assets/engine" ]; then
+  if ! cmp -s "$WORK/classes.dex" "$PROJ_DIR/assets/engine/template.dex"; then
+    cp -f "$WORK/classes.dex" "$PROJ_DIR/assets/engine/template.dex"
+    say "5b/7 template.dex  regenerated from this build's classes.dex"
+  else
+    say "5b/7 template.dex  already current"
+  fi
 fi
 
 # FIX: exclude the signing secret + android.jar from packaged assets; use $PY3.

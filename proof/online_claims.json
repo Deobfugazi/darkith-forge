@@ -1,0 +1,67 @@
+[
+ {
+  "id": "ON-NET-W",
+  "kind": "W",
+  "referent": "GitSync.kt, its test and the CI call exist",
+  "evidence": {
+   "cmd": "python3 -c \"import os;s=open('tools/ci.sh').read();assert os.path.exists('app/src/main/java/com/darkith/transliaison/GitSync.kt') and os.path.exists('tools/git_sync_test.sh') and 'git_sync_test.sh' in s;print('ON-NET-W')\"",
+   "expect": "ON-NET-W",
+   "external": true
+  },
+  "note": "Sync core, mock-server test and caller exist."
+ },
+ {
+  "id": "ON-BRIDGE-W",
+  "kind": "W",
+  "referent": "the bridge exposes netRun and the terminal page calls it",
+  "evidence": {
+   "cmd": "python3 -c \"a=open('app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt').read();b=open('app/src/main/assets/homekeeper.html').read();assert 'fun netRun' in a and 'B_.netRun' in b;print('ON-BRIDGE-W')\"",
+   "expect": "ON-BRIDGE-W",
+   "external": true
+  },
+  "note": "Bridge-only is not delivery: the page wires it."
+ },
+ {
+  "id": "ON-BLOB-W",
+  "kind": "W",
+  "referent": "both WebViews attach the blob/data download handler and BlobCore is tested",
+  "evidence": {
+   "cmd": "python3 -c \"a=open('app/src/main/java/com/darkith/transliaison/HomekeeperActivity.kt').read();s=open('tools/ci.sh').read();assert a.count('attachSovereignDownloadHandler')>=2 and 'blob_download_test.sh' in s;print('ON-BLOB-W')\"",
+   "expect": "ON-BLOB-W",
+   "external": true
+  },
+  "note": "Wiring only; the MediaStore write is device-unverified."
+ },
+ {
+  "id": "ON-LAYOUT-W",
+  "kind": "W",
+  "referent": "the keyboard view draws KeyLayout and the layout test has a CI caller",
+  "evidence": {
+   "cmd": "python3 -c \"v=open('app/src/main/java/com/darkith/transliaison/ime/DarkithKeyboardView.kt').read();s=open('tools/ci.sh').read();assert 'KeyLayout.place' in v and 'ime_layout_test.sh' in s and 'symbolPage' not in v;print('ON-LAYOUT-W')\"",
+   "expect": "ON-LAYOUT-W",
+   "external": true
+  },
+  "note": "The dead symbol toggle is gone from the view."
+ },
+ {
+  "id": "ON-CONF-W",
+  "kind": "W",
+  "referent": "the conformance model is carried byte-identical to the supplied file and has a CI caller",
+  "evidence": {
+   "cmd": "python3 -c \"import hashlib;s=open('tools/ci.sh').read();assert hashlib.sha256(open('tools/darkith_conformance.py','rb').read()).hexdigest()=='e19244eabb1b2afed85a6aa9b213f35e7f89c7432cda0dd35c09ab9802486b42' and 'darkith_conformance.py' in s;print('ON-CONF-W')\"",
+   "expect": "ON-CONF-W",
+   "external": true
+  },
+  "note": "Model only; not repository conformance."
+ },
+ {
+  "id": "ON-OWNER-C",
+  "kind": "C",
+  "note": "CONTRADICTION: the self-install playkit asks for Device Owner with testOnly and a wipe-data policy; this build must stay normally installable and never hold wipe-data."
+ },
+ {
+  "id": "ON-FULLER-C",
+  "kind": "C",
+  "note": "CONTRADICTION (was): docs/KEYBOARD-DK-SIC-001.md called the existing keyboard fuller than the bundle; the shipped view had three letter rows and a dead symbols key."
+ }
+]

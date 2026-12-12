@@ -72,7 +72,7 @@ class ChimeraBuilder(private val context: Context) {
                     val files = context.assets.list(assetPath) ?: return
                     for (file in files) {
                         val fullPath = if (assetPath.isEmpty()) file else "$assetPath/$file"
-                        if (fullPath == "homekeeper.html" || fullPath == "engine/template.dex") continue
+                        if (fullPath == "homekeeper.html" || fullPath.startsWith("engine/")) continue
                         try {
                             val bytes = context.assets.open(fullPath).use { it.readBytes() }
                             putDeflated(zo, "assets/$fullPath", bytes)

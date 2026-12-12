@@ -1,0 +1,11 @@
+unset x a n v i zz; f(){ local x=in; echo $x; }; x=out; f; echo $x
+unset x a n v i zz; f(){ local x; x=1; echo $x; }; f; echo "[${x-unset}]"
+unset x a n v i zz; g(){ local a=1; h; echo $a; }; h(){ a=2; }; g; echo "[${a-unset}]"
+unset x a n v i zz; x=1; ( x=2; echo in$x ); echo out$x
+unset x a n v i zz; f(){ ( return 5 ); echo after $?; }; f
+unset x a n v i zz; n=; echo pre; : ${n:?needed}; echo post
+unset x a n v i zz; echo a; (echo ${zz:?bad}); echo b
+unset x a n v i zz; for i in 1 2; do v=$(echo $i; i=9); echo $i$v; done
+unset x; x=$(false); echo $?; y=$(echo hi); echo $? $y
+exit 3; echo no
+f(){ return 2; }; f; echo $?; ( exit 9 ); echo $?; exit

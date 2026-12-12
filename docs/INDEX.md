@@ -9,18 +9,18 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**94 readable files across 8 registers.**
+**106 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
 | file | bytes | sha256 | what it is |
 |---|---|---|---|
-| `AGENTS.md` | 88,904 | `7c75a3b48d24` | AGENTS.md — Darkith |
-| `DARKITH.md` | 169,107 | `0cb835b07dfd` | DARKITH — THE SINGLE SOURCE OF TRUTH |
-| `DEFICITS.json` | 3,356 | `4232cd8c5550` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
-| `README.md` | 87,251 | `89f889048b9e` | DARKITH — The Forge of Verifiable Sovereignty |
-| `RESUME.md` | 8,805 | `05b87b5f7ee0` | RESUME — read this first in any new session |
-| `TASKS.md` | 12,148 | `3b7b577072de` | TASKS — the durable board |
+| `AGENTS.md` | 90,288 | `4c3bab9295cd` | AGENTS.md — Darkith |
+| `DARKITH.md` | 169,107 | `d98020f91743` | DARKITH — THE SINGLE SOURCE OF TRUTH |
+| `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
+| `README.md` | 87,533 | `e344605d8c20` | DARKITH — The Forge of Verifiable Sovereignty |
+| `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
+| `TASKS.md` | 16,639 | `dc4f0c6e9a2b` | TASKS — the durable board |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
 
@@ -31,7 +31,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/03-RESOLUTION-captured.txt` | 7,701 | `543c899d3523` | === resolve_invariants.py === |
 | `docs/06_expected_root.txt` | 168 | `f6ab85268b43` | expected_root=e14350baf18719f1e1f7ddb79cccd0a6ce416eb4143b037fa40436a3 |
 | `docs/ARCHITECTURE-MANUFACTORY.md` | 22,301 | `4f02adbaa729` | DARKITH MANUFACTORY — Industry-Coupled Fracture-to-Capability Architec |
-| `docs/ARCHITECTURE-OMEGA.md` | 9,608 | `43c74ae223ec` | DARKITH Ω — local-assistant + polyglot terminal architecture |
+| `docs/ARCHITECTURE-OMEGA.md` | 11,910 | `ed7c6dbb63db` | DARKITH Ω — local-assistant + polyglot terminal architecture |
 | `docs/BLACK-AND-WHITEPAPER-2026-11-23.md` | 7,519 | `9cbfbeb13fbb` | THE BLACK & WHITEPAPER — Three Tongues, Zero Hedges |
 | `docs/DARKITH-OMEGA-README.html` | 68,526 | `bd13537fb359` | The Invariant — A Constant Parameter Formulary |
 | `docs/DARKITH-OMEGA-repo.txt` | 120,500 | `40e583a08a9c` | Repository: An Invariant Decomposition Across Eleven Attested Senses a |
@@ -40,16 +40,26 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/FOREMAN-DISPATCH-2026-11-23.md` | 2,999 | `fe95975a5dcd` | FOREMAN DISPATCH — 2026-11-23 |
 | `docs/GITHUB-CICD-AGENTS-KB.md` | 70,065 | `759522f608b4` | GITHUB, CI/CD, AGENTS.md & THE DARKITH REPO — A KNOWLEDGE BASE FROM ZE |
 | `docs/GITHUB-STUDIO-MANUAL.md` | 18,292 | `fbf7d5d0f43a` | GITHUB STUDIO — the uncut operator manual |
+| `docs/HANDOFF-AND-PRONOUNCEMENT-20261210.md` | 5,539 | `0713170fbbb6` | HANDOFF AND PRONOUNCEMENT — 2026-12-10 |
+| `docs/KEYBOARD-DK-SIC-001.md` | 4,345 | `d96b8ee1ec3a` | Darkith Keyboard — DK-SIC-001 merge record |
 | `docs/MISCOMMUNICATION-AND-WAR.html` | 20,400 | `470be611110b` | Why Wars Start — and the One Thing That Would Stop Them |
 | `docs/NT-XII-IN-THE-OPEN.md` | 11,254 | `dbf7a79f1821` | NT XII IN THE OPEN — a contribution ledger that mints re-runnable clos |
+| `docs/OMEGA-CONVERGE-APPENDIX.md` | 2,443 | `e5fef6b0b8dd` | Verification Appendix — Omega Converge |
+| `docs/OMEGA-CONVERGE.md` | 3,762 | `7f2c7aa0bb66` | Omega Converge — Terminal Closure Operator (specification as supplied) |
+| `docs/ONLINE-SYNC-DK-OMEGA-009.md` | 6,856 | `a5354a745286` | Online terminal, GitHub sync, download bridge, keyboard layout — DK-OM |
 | `docs/RECOVERY_MANIFEST.md` | 1,423 | `0cc6e23164c8` | Recovery manifest — reconstructed from the conversation event store |
 | `docs/SECURITY_REMEDIATION.md` | 3,960 | `714045540aa6` | SECURITY REMEDIATION — committed-credential class (MUST #31) |
 | `docs/TEN-BURDENS-THREE-TONGUES.html` | 41,117 | `289c22857e81` | Darkith — Ten Burdens, Three Tongues |
 | `docs/THESIS.md` | 4,095 | `93d546d99599` | THE THESIS |
+| `docs/UI-INVARIANT-HOMEKEEPER-APPENDIX.md` | 2,518 | `2bea6a83c052` | Verification Appendix — The Interactive UI Invariant (Homekeeper Editi |
+| `docs/UI-INVARIANT-HOMEKEEPER.md` | 13,336 | `dd784c89ae2a` | THE INTERACTIVE UI INVARIANT (HOMEKEEPER EDITION) |
 | `docs/UPDATES.md` | 2,729 | `b0b742d733fe` | Sovereign upliftment tracking — the integrated client-coupling update  |
+| `docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md` | 6,534 | `a7eb4ee5d433` | Verification Appendix — WHY YOUR PHONE FIGHTS YOU (v3.3, frozen) |
+| `docs/WHY-YOUR-PHONE-FIGHTS-YOU.md` | 23,279 | `9957dd93116f` | WHY YOUR PHONE FIGHTS YOU — AND WHO PROFITS FROM THAT FIGHT |
+| `docs/darkith-skillset.md` | 3,565 | `d22ed498aa98` | --- |
 | `docs/evidence/NODAL-ZIP-VS-OURS.md` | 4,950 | `7b45fe6a3cf2` | nodal.zip vs the nodal/ already in this repo |
 | `docs/evidence/SECTOR-PAIN-LEDGER.md` | 5,077 | `9d6b452e87d8` | Sector pain ledger — primary-source observations |
-| `docs/index.html` | 19,891 | `8585e98e027b` | Darkith — Interactive README |
+| `docs/index.html` | 9,850 | `07291e239004` | Darkith Forge — Interactive Field Guide |
 | `docs/nt/NT-I-IV-protocol.md` | 146,183 | `5c35948728cd` | THE NOVELTREATISE ENGINE |
 | `docs/nt/NT-INDEX.md` | 6,446 | `72d48efa4498` | NT INDEX — the noveltreatise corpus, carried and reconciled |
 | `docs/nt/NT-IX.txt` | 47,852 | `148373385f60` | NOVELTREATISE IX — OMEGA FINAL EDITION (REVISED: DEVICE-BOUND, ALIGNME |
@@ -91,8 +101,9 @@ content (B), one retrieval surface (C), one canonical copy (D).
 
 | file | bytes | sha256 | what it is |
 |---|---|---|---|
-| `app/src/main/assets/darkith-omega-apps.html` | 11,465 | `370c4d805fa4` | DARKITH Ω — apps |
+| `app/src/main/assets/darkith-omega-apps.html` | 11,603 | `ebf426cad7c8` | DARKITH Ω — apps |
 | `app/src/main/assets/darkith-omega-camera.html` | 14,408 | `df105012ee67` | DARKITH Ω — camera |
+| `app/src/main/assets/darkith-omega-clearvest.html` | 420,568 | `aaad8fd6ba81` | Darkith Omega — ClearVest-Styled Gate Console |
 | `app/src/main/assets/darkith-omega-clock.html` | 18,082 | `36855cd22a42` | DARKITH Ω — clock |
 | `app/src/main/assets/darkith-omega-contacts.html` | 14,256 | `c6d386c47677` | DARKITH Ω — contacts |
 | `app/src/main/assets/darkith-omega-files.html` | 33,225 | `ec814dccd76a` | DARKITH Ω — files |
@@ -100,7 +111,8 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `app/src/main/assets/darkith-omega-messages.html` | 13,791 | `c43b0d8585ce` | DARKITH Ω — messages |
 | `app/src/main/assets/darkith-omega-phone.html` | 12,478 | `2bccb0ab5978` | DARKITH Ω — phone |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
-| `app/src/main/assets/homekeeper.html` | 1,292,139 | `6eb291a872bd` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
+| `app/src/main/assets/homekeeper.html` | 1,370,957 | `74e13b6bfe10` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |

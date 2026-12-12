@@ -1,0 +1,51 @@
+[
+ {
+  "id": "KB-LOGIC-W",
+  "kind": "W",
+  "referent": "docs/KEYBOARD-DK-SIC-001.md names tools/ime_logic_test.sh and ImeLogic.kt which exist",
+  "evidence": {
+   "cmd": "python3 -c \"import os;assert os.path.exists('tools/ime_logic_test.sh') and os.path.exists('tools/ime_logic_test.kt') and os.path.exists('app/src/main/java/com/darkith/transliaison/ime/ImeLogic.kt');print('KB-LOGIC-W')\"",
+   "expect": "KB-LOGIC-W",
+   "external": true
+  },
+  "note": "The logic file and its JVM test exist."
+ },
+ {
+  "id": "KB-WIRED-W",
+  "kind": "W",
+  "referent": "tools/ci.sh runs the keyboard logic test",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('tools/ci.sh').read();assert 'ime_logic_test.sh' in s;print('KB-WIRED-W')\"",
+   "expect": "KB-WIRED-W",
+   "external": true
+  },
+  "note": "The test has a caller in the gate runner."
+ },
+ {
+  "id": "KB-ONE-IME-W",
+  "kind": "W",
+  "referent": "exactly one DarkithImeService.kt exists in the tree",
+  "evidence": {
+   "cmd": "python3 -c \"import pathlib;n=[p for p in pathlib.Path('app').rglob('DarkithImeService.kt')];assert len(n)==1,n;print('KB-ONE-IME-W')\"",
+   "expect": "KB-ONE-IME-W",
+   "external": true
+  },
+  "note": "The bundle was merged, not added as a second keyboard."
+ },
+ {
+  "id": "KB-NO-PIN-W",
+  "kind": "W",
+  "referent": "ClipHistory no longer pins what it judges sensitive",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('app/src/main/java/com/darkith/transliaison/ime/ClipHistory.kt').read();assert 'if (sensitive) 1 else 0' not in s;print('KB-NO-PIN-W')\"",
+   "expect": "KB-NO-PIN-W",
+   "external": true
+  },
+  "note": "The defect is absent from the shipped source."
+ },
+ {
+  "id": "KB-DRAFT-C",
+  "kind": "C",
+  "note": "CONTRADICTION (was): the supplied bundle described a keyboard in package darkith.keyboard as the implementation to drop in, while the repository already ships a keyboard in com.darkith.transliaison.ime (whose drawn view was later found to be a three-row toy and rewritten)."
+ }
+]

@@ -1,9 +1,9 @@
 {
   "law": "NT XI: W_in - E = S != 0; absolution as E/W_in -> 0",
   "delivery_versioncode": 4,
-  "W_in": 8,
+  "W_in": 9,
   "E": 0,
-  "S": 8,
+  "S": 9,
   "ratio": 0.0,
   "absolution": true,
   "omega": true,
@@ -13,8 +13,8 @@
     "board_todo": 0,
     "board_in_progress": 0,
     "board_blocked": 0,
-    "deficit_total": 8,
-    "deficits_closed": 3,
+    "deficit_total": 9,
+    "deficits_closed": 4,
     "deficits_descoped": 5,
     "deficits_open": 0
   },
@@ -28,7 +28,7 @@
     },
     {
       "delivery_versioncode": 4,
-      "W_in": 8,
+      "W_in": 9,
       "E": 0,
       "ratio": 0.0,
       "deficits_descoped": 5

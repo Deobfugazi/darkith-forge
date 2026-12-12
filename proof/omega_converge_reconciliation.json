@@ -1,0 +1,32 @@
+[
+ {
+  "id": "OC-ENDPOINT-C",
+  "resolved_as": "EXPOSABLE",
+  "resolution": "Stated in the appendix: no HTTP endpoint exists; the engine is a library.",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/OMEGA-CONVERGE-APPENDIX.md',encoding='utf-8').read();assert 'No HTTP endpoint' in s;print('OC-ENDPOINT-STATED')\"",
+   "expect": "OC-ENDPOINT-STATED",
+   "external": true
+  }
+ },
+ {
+  "id": "OC-VENDORS-C",
+  "resolved_as": "EXPOSABLE",
+  "resolution": "Stated in the appendix: no vendor adapters exist.",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/OMEGA-CONVERGE-APPENDIX.md',encoding='utf-8').read();assert 'No vendor adapters' in s;print('OC-VENDORS-STATED')\"",
+   "expect": "OC-VENDORS-STATED",
+   "external": true
+  }
+ },
+ {
+  "id": "OC-LISTING-C",
+  "resolved_as": "FIXED",
+  "resolution": "Fixed in tools/omega_converge.py; each defect has a test that fails against the listing's behaviour.",
+  "evidence": {
+   "cmd": "python3 tools/tests/omega_converge_test.py",
+   "expect": "omega_converge_test: PASS (0 failed)",
+   "external": true
+  }
+ }
+]

@@ -54,6 +54,11 @@ class HomekeeperActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashGuard.install(this) // boot failures are recorded to /sdcard/Darkith/logs
+        // The Homekeeper is the launcher, so it owns the boot-safety steps MainActivity used to run
+        // (best-effort: a failure here must never take the surface down).
+        try { AegisCircuitBreaker.checkAndRollback(this) } catch (_: Throwable) {}
+        try { ProgressLedger.start(this) } catch (_: Throwable) {}
 
         // VFS: "All files access" on Android 11+, runtime permissions below that
         askAllFiles()
@@ -91,6 +96,7 @@ class HomekeeperActivity : Activity() {
             settings.allowContentAccess = true
             settings.mediaPlaybackRequiresUserGesture = false
             WebView.setWebContentsDebuggingEnabled(false)
+            attachSovereignDownloadHandler(this, this@HomekeeperActivity)
 
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(
@@ -394,11 +400,7 @@ class HomekeeperActivity : Activity() {
                 return this@HomekeeperActivity.launchChooser(callback, fileChooserParams)
             }
         }
-        bw.setDownloadListener { dlUrl, _, _, _, _ ->
-            try {
-                this@HomekeeperActivity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(dlUrl)))
-            } catch (e: Exception) { android.util.Log.w("Darkith", "download open failed", e) }
-        }
+        attachSovereignDownloadHandler(bw, this)
         browserView = bw
         layer.addView(bw, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 

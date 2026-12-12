@@ -1,0 +1,50 @@
+[
+ {
+  "id": "SK-CLEAN-W",
+  "kind": "W",
+  "referent": "sanitized skill docs/darkith-skillset.md",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/darkith-skillset.md',encoding='utf-8').read();assert 'span_' not in s and 'start_span' not in s and 'end_span' not in s;print('SK-CLEAN-W')\"",
+   "expect": "SK-CLEAN-W",
+   "external": true
+  },
+  "note": "No citation-tag debris remains."
+ },
+ {
+  "id": "SK-NO-LISTING-W",
+  "kind": "W",
+  "referent": "sanitized skill docs/darkith-skillset.md",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/darkith-skillset.md',encoding='utf-8').read();assert chr(96)*3 not in s and 'class OmegaEngine' not in s;print('SK-NO-LISTING-W')\"",
+   "expect": "SK-NO-LISTING-W",
+   "external": true
+  },
+  "note": "The superseded code listing is not carried; the skill points to tools/omega_converge.py."
+ },
+ {
+  "id": "SK-POINTERS-W",
+  "kind": "W",
+  "referent": "sanitized skill docs/darkith-skillset.md",
+  "evidence": {
+   "cmd": "python3 -c \"import subprocess,sys;o=subprocess.run([sys.executable,'tools/doc_path_gate.py'],capture_output=True,text=True).stdout;assert 'FAIL' not in o;print('SK-POINTERS-W')\"",
+   "expect": "SK-POINTERS-W",
+   "external": true
+  },
+  "note": "Every repo path the skill names resolves (doc_path_gate covers it)."
+ },
+ {
+  "id": "SK-ROUTER",
+  "kind": "R",
+  "derived_from": [
+   "SK-CLEAN-W",
+   "SK-NO-LISTING-W",
+   "SK-POINTERS-W"
+  ],
+  "note": "The skill is a router: one copy of each law, all pointers resolve."
+ },
+ {
+  "id": "SK-DRAFT-C",
+  "kind": "C",
+  "note": "CONTRADICTION (was): the supplied draft carried citation-tag debris, a verifier listing with known defects, restated laws, and said the UI invariant is enforced by nt_gate.py, savf.py and bridge_contract_audit.py."
+ }
+]

@@ -1,0 +1,1 @@
+{"suite":"darkith_adversarial","finished":"2026-12-06T03:54:14.123Z","checks":156,"pass":156,"fail":0,"skip":0,"elapsed_ms":18161,"caps":"abi arm64-v8a shell: /system/bin/sh pty: false streams: merged"}

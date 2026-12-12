@@ -40,9 +40,11 @@ else
 fi
 
 # ── 2. stage the child-forge engine inputs (android.jar + signing pair) ─────────
-if [ -x tools/stage_engine_inputs.sh ]; then
+# Invoked through bash (not gated on the exec bit): git can store the script as 644, and a silently skipped
+# staging step ships an APK whose one-tap forge dies with "FileNotFoundException: engine/android.jar".
+if [ -f tools/stage_engine_inputs.sh ]; then
   say "engine: staging child-forge inputs into assets/engine"
-  bash tools/stage_engine_inputs.sh || say "engine: staging skipped (non-fatal)"
+  bash tools/stage_engine_inputs.sh || die M3 "engine staging failed - the one-tap forge would not work (see above)"
 fi
 
 # ── 3. build with the raw 7-step chain ──────────────────────────────────────────

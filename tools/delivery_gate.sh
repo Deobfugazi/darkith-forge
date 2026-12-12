@@ -168,12 +168,12 @@ else rec L-15-signer-identity OPEN "no APK to inspect"; fi
 # L-14 family-whole: every member of the shell* family must be present IN THE DEX (MUST #20/SPI-19)
 if [ -n "$APK" ] && [ -s "$APK" ]; then
   DEXOK=1; MISSF=""
-  for m in shell shellExec shellSetCwd shellSetEnv shellEnv shellHistory; do
+  for m in shell shellExec shellExecT execCaps execBegin execRead execWrite execSignal execList shellSetCwd shellSetEnv shellEnv shellHistory; do
     if ! python3 -c "import zipfile,sys; d=zipfile.ZipFile('$APK').read('classes.dex'); sys.exit(0 if b'$m' in d else 1)"; then
       DEXOK=0; MISSF="$MISSF $m"
     fi
   done
-  if [ "$DEXOK" = 1 ]; then rec L-14-family-whole CLOSED "shell* family (6/6) present in dex"
+  if [ "$DEXOK" = 1 ]; then rec L-14-family-whole CLOSED "shell*/exec* family (13/13) present in dex"
   else rec L-14-family-whole OPEN "shell* family incomplete in dex:$MISSF"; fi
 else rec L-14-family-whole OPEN "no APK to inspect"; fi
 

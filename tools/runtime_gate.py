@@ -6,7 +6,7 @@ the package installer accepts the APK; this proves the UI the OS will hand to
 Zygote/AMS/WMS actually paints. It loads the real launcher asset
 (app/src/main/assets/homekeeper.html — what HomekeeperActivity loads into its
 WebView) at the device viewport, first with NO bridge and then with a stub of
-the real 41-method window.darkith bridge, and fails on any console/page error,
+the real 48-method window.darkith bridge, and fails on any console/page error,
 a blank body, an empty DOM, or horizontal overflow.
 
 Usage:
@@ -42,12 +42,12 @@ window.darkith = {
   openExternal: () => "{\"ok\":true}", openFolderIn: () => "{\"ok\":true}",
   openOmegaScreen: () => "{\"ok\":true}", openWith: () => "{\"ok\":true}",
   requestStorage: () => "{\"ok\":true}", shareFiles: () => "{\"ok\":true}",
-  shell: () => "", shellExec: () => "{\"ok\":true,\"out\":\"\"}",
+  shell: () => "", shellExec: () => "exit=0\n", shellExecT: () => "exit=0\n", execCaps: () => "{}", execBegin: () => "{\"id\":\"x1\"}", execRead: () => "{\"out\":\"\",\"err\":\"\",\"status\":0,\"done\":true,\"dropped\":0}", execWrite: () => "OK", execSignal: () => "OK", execList: () => "[]",
   shellEnv: () => "{}", shellHistory: () => "[]", shellSetCwd: () => "{\"ok\":true}",
   shellSetEnv: () => "{\"ok\":true}",
   signerSignature: () => "deadbeef", storageGranted: () => true,
   translateHtml: () => "", unzipTo: () => "{\"ok\":true}",
-  verifySignerSignature: () => true, version: () => "hk-bridge-52",
+  verifySignerSignature: () => true, version: () => "hk-bridge-53",
   zipPaths: () => "{\"ok\":true}",
 };
 """

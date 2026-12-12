@@ -16,7 +16,7 @@ import java.io.File
 class HomekeeperBridge(private val host: HomekeeperActivity) {
     companion object {
         const val MAX_TEXT: Long = 3L * 1024L * 1024L
-        const val VERSION = "hk-bridge-52"
+        const val VERSION = "hk-bridge-53"
         private const val HIST_MAX = 200
         private val shellCwd = java.util.concurrent.atomic.AtomicReference(
             Environment.getExternalStorageDirectory().absolutePath)
@@ -99,22 +99,24 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     } catch (e: Throwable) { err(e) }
 
     // ---- persistent shell session: one session, one surface (omega principle) ----
-    private fun startShell(cmd: String): ProcessBuilder {
+    private fun startShell(cmd: String, cwdOverride: String? = null, extraEnv: Map<String, String> = emptyMap()): Process {
         val nativeDir = java.io.File(host.applicationInfo.nativeLibraryDir)
         val bash = java.io.File(nativeDir, "libbash.so")
         val execPath = if (bash.exists() && bash.canExecute()) bash.absolutePath else "/system/bin/sh"
-        val cwd = java.io.File(shellCwd.get())
+        val cwdPath = cwdOverride ?: shellCwd.get()
+        val cwd = java.io.File(cwdPath)
         val pb = ProcessBuilder(execPath, "-c", cmd)
         val env = pb.environment()
         env["PATH"] = nativeDir.absolutePath + ":/system/bin:/system/xbin"
         env["LD_LIBRARY_PATH"] = nativeDir.absolutePath
         env["HOME"] = host.filesDir.absolutePath
         env["TMPDIR"] = host.cacheDir.absolutePath
-        env["PWD"] = shellCwd.get()
+        env["PWD"] = cwdPath
         shellEnvExtra.forEach { (k, v) -> env[k] = v }
+        extraEnv.forEach { (k, v) -> env[k] = v }
         if (cwd.isDirectory) pb.directory(cwd)
         pb.redirectErrorStream(true)
-        return pb
+        return pb.start()
     }
 
     private fun recordHist(cmd: String) {
@@ -129,7 +131,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         return try {
             val c = (cmd ?: "").trim()
             if (c.isNotEmpty()) recordHist(c)
-            val out = startShell(c).start().inputStream.bufferedReader().readText()
+            val out = startShell(c).inputStream.bufferedReader().readText()
             if (out.isEmpty()) "(no output)" else out
         } catch (e: Throwable) { err(e) }
     }
@@ -143,7 +145,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         } catch (e: Throwable) { err(e) }
     }
 
-    /** Same session, caller-chosen deadline (1..600 s). Returns exit=<n> + output, or ERROR: timeout. */
+    /** Same session, caller-chosen deadline (1..600 s). Returns exit=<n> + output; n=124 means the deadline killed it. */
     @JavascriptInterface
     fun shellExecT(cmd: String?, secs: Int): String {
         return try {
@@ -154,29 +156,113 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         } catch (e: Throwable) { err(e) }
     }
 
-    /**
-     * Truthful capability probe (docs/ARCHITECTURE-OMEGA.md): what can this host actually exec?
-     * Probes, never assumes: native lib*.so present AND executable in nativeLibraryDir; the wasm
-     * tier is empty until a runtime ships; proot is the AlpineGuest's real availability.
-     */
-    @JavascriptInterface
-    fun execCaps(): String {
-        return try {
-            val nd = java.io.File(host.applicationInfo.nativeLibraryDir)
-            val caps = JSONObject()
-            val native = JSONArray()
-            listOf("libbash.so", "libaapt2.so", "libzipalign.so", "libnode.so", "libpython3.so", "liblua.so", "libqjs.so", "libproot.so").forEach { n ->
-                val f = java.io.File(nd, n)
-                native.put(JSONObject().put("name", n).put("state", if (f.isFile && f.canExecute()) "available" else "unavailable"))
-            }
-            caps.put("nativeLibraryDir", nd.absolutePath)
-            caps.put("native", native)
-            caps.put("wasm", JSONArray())
-            caps.put("proot", DarkithAlpineGuest(host).isAvailable())
-            caps.put("runtimeHost", DarkithRuntimeHost(host).caps())
-            caps.toString()
-        } catch (e: Throwable) { err(e) }
+    // ---- Ω exec protocol (docs/ARCHITECTURE-OMEGA.md §2a): streams, not a return string ----
+
+    // ───────── online: curl/wget/git (NetCore + GitSync). Blocking by design; the page shows a notice first. ─────────
+    private val netPrefs by lazy { host.getSharedPreferences("dk_net", android.content.Context.MODE_PRIVATE) }
+    private val vault by lazy { TokenVault(netPrefs) }
+    private fun netToken(): String? = vault.get()
+
+    private fun underStorage(f: java.io.File): Boolean {
+        val c = f.canonicalPath
+        return c.startsWith("/sdcard/") || c == "/sdcard" || c.startsWith("/storage/emulated/0/") || c == "/storage/emulated/0" ||
+            c.startsWith(Environment.getExternalStorageDirectory().canonicalPath + "/")
     }
+    private fun netOk(vararg kv: Pair<String, String>): String =
+        "{\"ok\":true" + kv.joinToString("") { ",\"" + it.first + "\":" + (if (it.second.startsWith("\u0000raw:")) it.second.removePrefix("\u0000raw:") else MiniJson.quote(it.second)) } + "}"
+    private fun netFail(msg: String): String = "{\"ok\":false,\"err\":" + MiniJson.quote(msg) + "}"
+
+    /** One entry for every online command. Argument and result are JSON; the token is never in either. */
+    @JavascriptInterface
+    fun netRun(argsJson: String?): String = try {
+        val a = MiniJson.obj(MiniJson.parse(argsJson ?: "{}"))
+        when (a["op"] as? String) {
+            "token" -> when (a["action"]) {
+                "set" -> {
+                    val v = (a["value"] as? String ?: "").trim()
+                    if (!Regex("[A-Za-z0-9_.=-]{10,300}").matches(v)) netFail("that does not look like a GitHub token")
+                    else { vault.put(v); netOk("out" to "saved") }
+                }
+                "clear" -> { vault.clear(); netOk("out" to "cleared") }
+                else -> netOk("out" to (netToken()?.let { "token: set (" + it.length + " chars, not shown)" } ?: "token: not set — public repos can be cloned without one; push needs one"))
+            }
+            "curl" -> {
+                val hdr = HashMap<String, String>()
+                (a["headers"] as? Map<*, *>)?.forEach { (k, v) -> if (k is String && v is String) hdr[k] = v }
+                val save = a["saveTo"] as? String
+                val saveFile = save?.let { java.io.File(it) }
+                if (saveFile != null && !underStorage(saveFile)) netFail("refusing to write outside shared storage")
+                else {
+                    val r = NetCore.request((a["method"] as? String ?: "GET").uppercase(), a["url"] as String, hdr, (a["data"] as? String)?.toByteArray(),
+                        NetCore.Config(token = netToken()))
+                    val hj = "{" + r.headers.entries.joinToString(",") { MiniJson.quote(it.key) + ":" + MiniJson.quote(it.value) } + "}"
+                    if (saveFile != null) {
+                        saveFile.parentFile?.mkdirs(); saveFile.writeBytes(r.body)
+                        netOk("status" to "\u0000raw:" + r.status, "headers" to "\u0000raw:" + hj, "saved" to saveFile.path, "bytes" to "\u0000raw:" + r.body.size)
+                    } else {
+                        val head = r.body.copyOf(minOf(4096, r.body.size))
+                        if (head.any { it.toInt() == 0 }) netFail("binary response (${r.body.size} bytes) — use curl -o FILE")
+                        else netOk("status" to "\u0000raw:" + r.status, "headers" to "\u0000raw:" + hj, "text" to String(r.body.copyOf(minOf(1_048_576, r.body.size)), Charsets.UTF_8))
+                    }
+                }
+            }
+            "git" -> {
+                val g = GitSync(netToken())
+                val dir = java.io.File(a["dir"] as? String ?: "")
+                if (!underStorage(dir)) netFail("repos must live under shared storage (/sdcard)")
+                else {
+                    fun root(): java.io.File { var d: java.io.File? = dir; var n = 0; while (d != null && n < 10) { if (java.io.File(d, GitSync.META).isFile) return d; d = d.parentFile; n++ }; throw GitSync.GitError("not inside a synced repo — git clone owner/repo first") }
+                    val out = when (a["sub"]) {
+                        "clone" -> g.clone(a["repo"] as String, a["branch"] as? String, dir)
+                        "status" -> g.status(root())
+                        "pull" -> g.pull(root())
+                        "push" -> g.push(root(), a["message"] as? String)
+                        "sync" -> g.sync(root(), a["message"] as? String)
+                        "log" -> g.log(root(), ((a["n"] as? Long) ?: 5L).toInt())
+                        "doctor" -> g.doctor(try { root() } catch (e: GitSync.GitError) { null })
+                        else -> throw GitSync.GitError("unsupported git command")
+                    }
+                    netOk("out" to out)
+                }
+            }
+            else -> netFail("unknown op")
+        }
+    } catch (e: GitSync.GitError) { netFail(e.message ?: "git error") }
+    catch (e: NetCore.NetError) { netFail(e.message ?: "network error") }
+    catch (e: Throwable) { netFail((e.javaClass.simpleName) + ": " + (e.message ?: "")) }
+
+    /** Capability probe: what is really on disk now, per tier, never a hoped-for one. */
+    @JavascriptInterface
+    fun execCaps(): String = try {
+        ExecCore.caps(java.io.File(host.applicationInfo.nativeLibraryDir), java.io.File(host.filesDir, "proot"),
+            Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown")
+    } catch (e: Throwable) { err(e) }
+
+    /** Start a tracked, non-blocking command. opts (JSON, all optional): cwd, env{}, stdin, closeStdin,
+     *  backend ("native" only today; "proot"/"wasm" are refused while their tier is not available).
+     *  cols/rows are accepted and ignored: there is no pty (execCaps().pty == false). Returns {"id"} or ERROR. */
+    @JavascriptInterface
+    fun execBegin(cmd: String?, opts: String?): String = try {
+        val c = (cmd ?: "").trim()
+        if (c.isEmpty()) "ERROR: empty command" else {
+            val o = if (opts.isNullOrBlank()) JSONObject() else JSONObject(opts)
+            val backend = o.optString("backend", "native")
+            if (backend != "native") "ERROR: backend '$backend' is not available (execCaps().tiers shows state)" else {
+                val envMap = HashMap<String, String>()
+                o.optJSONObject("env")?.let { e -> e.keys().forEach { k -> if (Regex("[A-Za-z_][A-Za-z0-9_]*").matches(k)) envMap[k] = e.getString(k) } }
+                recordHist(c)
+                val cwd = if (o.has("cwd")) norm(o.getString("cwd")) else null
+                ExecCore.begin(startShell(c, cwd, envMap), c, if (o.has("stdin")) o.getString("stdin") else null, o.optBoolean("closeStdin", false))
+            }
+        }
+    } catch (e: Throwable) { err(e) }
+
+    /** Drain output since the last read: {"out","err","status","done","dropped"}. Poll until done. */
+    @JavascriptInterface fun execRead(id: String?): String = try { ExecCore.read(id) } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun execWrite(id: String?, data: String?): String = try { ExecCore.write(id, data) } catch (e: Throwable) { err(e) }
+    /** TERM/KILL (+ the shell's children), INT/HUP/QUIT/STOP/CONT/USR1/USR2 via kill -s, EOF closes stdin. */
+    @JavascriptInterface fun execSignal(id: String?, sig: String?): String = try { ExecCore.signalSession(id, sig) } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun execList(): String = try { ExecCore.list() } catch (e: Throwable) { err(e) }
 
     @JavascriptInterface
     fun shellSetCwd(path: String?): String {

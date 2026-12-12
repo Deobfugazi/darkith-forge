@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WPF-GATES-PROVE-THESIS-C",
+  "resolved_as": "EXPOSABLE",
+  "resolution": "Boundary stated in the appendix: the gates prove what the Forge does, not I1-I8.",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md',encoding='utf-8').read();assert 'do not prove I1–I8' in s;print('WPF-GATES-BOUNDARY')\"",
+   "expect": "WPF-GATES-BOUNDARY",
+   "external": true
+  }
+ },
+ {
+  "id": "WPF-HARDWARE-C",
+  "resolved_as": "EXPOSABLE",
+  "resolution": "Correction recorded in the appendix (4GB per the operator); the suite now records mem and uid so the figures become receipts.",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md',encoding='utf-8').read();assert '**4GB**' in s and 'mem' in s;print('WPF-HARDWARE-BOUNDARY')\"",
+   "expect": "WPF-HARDWARE-BOUNDARY",
+   "external": true
+  }
+ },
+ {
+  "id": "WPF-SKIP-C",
+  "resolved_as": "FIXED",
+  "resolution": "The suite now reports INCOMPLETE when any check is skipped, matching C-D7.",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('tools/bench/darkith_adversarial.sh',encoding='utf-8').read();assert 'RESULT : INCOMPLETE' in s;print('WPF-SKIP-FIXED')\"",
+   "expect": "WPF-SKIP-FIXED",
+   "external": true
+  }
+ },
+ {
+  "id": "WPF-I8-FACTS-C",
+  "resolved_as": "SOURCED",
+  "resolution": "Each fact now has a dated, linked source record with its scope limits.",
+  "evidence": {
+   "cmd": "python3 -c \"import json;d=json.load(open('proof/sources/why_phone_i8_sources.json'));assert sorted(x['id'] for x in d)==['DMA','DMCA','EPIC','PIXEL','R2R'];s=open('docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md',encoding='utf-8').read();assert 'I8 sources (2026-12-06)' in s;print('WPF-I8-SOURCED')\"",
+   "expect": "WPF-I8-SOURCED",
+   "external": true
+  }
+ },
+ {
+  "id": "WPF-AUTOPHAGIC-C",
+  "resolved_as": "EXPOSABLE",
+  "resolution": "Scope stated in the appendix: the trail exists only for those who submit envelopes to the engine or run ci.sh; read-only copying is neither gated nor tracked.",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md',encoding='utf-8').read();assert 'read-only copying' in s;print('WPF-AUTOPHAGIC-SCOPE')\"",
+   "expect": "WPF-AUTOPHAGIC-SCOPE",
+   "external": true
+  }
+ },
+ {
+  "id": "WPF-CIGREEN-C",
+  "resolved_as": "EXPOSABLE",
+  "resolution": "The measured state of ci.sh is recorded in the appendix with the names of the failing and skipped gates; the clause is read as design intent.",
+  "evidence": {
+   "cmd": "python3 -c \"s=open('docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md',encoding='utf-8').read();assert 'bash tools/ci.sh' in s and 'exits 1' in s;print('WPF-CI-STATE')\"",
+   "expect": "WPF-CI-STATE",
+   "external": true
+  }
+ }
+]
