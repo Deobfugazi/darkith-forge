@@ -1,0 +1,342 @@
+{
+ "schema": "darkith-conformance-1",
+ "source_sha256": "e19244eabb1b2afed85a6aa9b213f35e7f89c7432cda0dd35c09ab9802486b42",
+ "target": "REFERENCE MODEL (not the Darkith repo)",
+ "env": {
+  "python": "3.14.10",
+  "sqlite": "3.54.1",
+  "platform": "Android-15-aarch64-64bit-ELF"
+ },
+ "utc": "2026-12-08T22:03:52Z",
+ "summary": {
+  "total_vectors": 19,
+  "executed_vectors": 19,
+  "passed_vectors": 19,
+  "failed_vectors": 0,
+  "blocked_vectors": 0,
+  "skipped_vectors": 0,
+  "timeouts": 0,
+  "harness_errors": 0,
+  "invalid_tests": 0,
+  "unverifiable_results": 2,
+  "mutants_detected": 19,
+  "mutants_total": 19,
+  "harness_selftests_passed": 5,
+  "harness_selftests_total": 5,
+  "machine_vectors_met_by_MODEL": true,
+  "full_release_predicate_met": false,
+  "why_not_released": [
+   "target is a reference model, not the Darkith repository",
+   "V15b: execution test in the real target WebView/browser",
+   "V19b: human attestation that the product registry matches the real business"
+  ]
+ },
+ "residuals": [
+  {
+   "id": "V15b",
+   "needs": "execution test in the real target WebView/browser",
+   "status": "UNVERIFIABLE"
+  },
+  {
+   "id": "V19b",
+   "needs": "human attestation that the product registry matches the real business",
+   "status": "UNVERIFIABLE"
+  }
+ ],
+ "vectors": [
+  {
+   "vector": "V01",
+   "status": "PASS",
+   "cases": 2,
+   "failed_cases": [],
+   "evidence_sha256": "e83a70b421dbd64159f2ee85432cc79c3c9a0ac561550abb1dd00939322d7520",
+   "ms": 3
+  },
+  {
+   "vector": "V02",
+   "status": "PASS",
+   "cases": 5,
+   "failed_cases": [],
+   "evidence_sha256": "0151b1b29348b26a12a0973759a429f5cd0666537c25d75d0b1382795577adff",
+   "ms": 1727
+  },
+  {
+   "vector": "V03",
+   "status": "PASS",
+   "cases": 2,
+   "failed_cases": [],
+   "evidence_sha256": "f7a2aad7733b34baf9473696851ee82c29a4045c4501b6de3512d9164d691240",
+   "ms": 3
+  },
+  {
+   "vector": "V04",
+   "status": "PASS",
+   "cases": 7,
+   "failed_cases": [],
+   "evidence_sha256": "8f78bd4e73d80503d8c3195c3348bb81082b9dc2ccbb3bfb489d61538a4f4535",
+   "ms": 1383
+  },
+  {
+   "vector": "V05",
+   "status": "PASS",
+   "cases": 2,
+   "failed_cases": [],
+   "evidence_sha256": "492f3574b96f27c2efb1152489ea73a9f44c9dcbd6dd85c5d7f1e1fb9025a054",
+   "ms": 2
+  },
+  {
+   "vector": "V06",
+   "status": "PASS",
+   "cases": 3,
+   "failed_cases": [],
+   "evidence_sha256": "07ba5cda800e1645e259a40813ffcf201e7df1345f79c082fcec75a52d0e165b",
+   "ms": 1
+  },
+  {
+   "vector": "V07",
+   "status": "PASS",
+   "cases": 5,
+   "failed_cases": [],
+   "evidence_sha256": "710aafe789e0f8b1fe63f785f2fe362f8625b9a17ce2fd338350fad5dcf00a20",
+   "ms": 2147
+  },
+  {
+   "vector": "V08",
+   "status": "PASS",
+   "cases": 14,
+   "failed_cases": [],
+   "evidence_sha256": "c75de65196edf620bdd486ecc2496f4c82e5ed3b0e450c586fedaba481f4cec6",
+   "ms": 722
+  },
+  {
+   "vector": "V09",
+   "status": "PASS",
+   "cases": 9,
+   "failed_cases": [],
+   "evidence_sha256": "2ac4e8d2189738b171cb155702848033ff1c0090e1db923af57124feb5f8c861",
+   "ms": 1
+  },
+  {
+   "vector": "V10",
+   "status": "PASS",
+   "cases": 21,
+   "failed_cases": [],
+   "evidence_sha256": "7c2eeadc274cb08e261b989a878d0c8009c93f14c7b512cac1167f4f79d9aae8",
+   "ms": 7
+  },
+  {
+   "vector": "V11",
+   "status": "PASS",
+   "cases": 29,
+   "failed_cases": [],
+   "evidence_sha256": "c8664bfd3caabe9068e532477619aafae315a20d903af8fede7f38b05dfde69a",
+   "ms": 33
+  },
+  {
+   "vector": "V12",
+   "status": "PASS",
+   "cases": 7,
+   "failed_cases": [],
+   "evidence_sha256": "8b3c03f0964b622c2b1c66181c695dfd5a04847f1fcf8bbb39fa8d64a35aa8b3",
+   "ms": 81
+  },
+  {
+   "vector": "V13",
+   "status": "PASS",
+   "cases": 11,
+   "failed_cases": [],
+   "evidence_sha256": "1f19d01121e6b221f7a8603fcf1aa5d90cd774f7da6d646dc2a878e82571f1a7",
+   "ms": 7
+  },
+  {
+   "vector": "V14",
+   "status": "PASS",
+   "cases": 6,
+   "failed_cases": [],
+   "evidence_sha256": "145d9b7270430fe108d8079ed5c3935809edf1c155779a5516d1ba08d8955f68",
+   "ms": 128
+  },
+  {
+   "vector": "V15",
+   "status": "PASS",
+   "cases": 17,
+   "failed_cases": [],
+   "evidence_sha256": "454a6c7499ca647b8b8415a79f737ef8f8d4415b93414a018be767f1567471eb",
+   "ms": 5
+  },
+  {
+   "vector": "V16",
+   "status": "PASS",
+   "cases": 13,
+   "failed_cases": [],
+   "evidence_sha256": "5d85e502f8b944ffba083c9f9437bb0694c5885554be23a06023256a1c0eb4ca",
+   "ms": 2
+  },
+  {
+   "vector": "V17",
+   "status": "PASS",
+   "cases": 6,
+   "failed_cases": [],
+   "evidence_sha256": "968d3b94470a3ab10a5474bf6ca9bf0982c0e17eab253d9196c41f8499ae414d",
+   "ms": 57
+  },
+  {
+   "vector": "V18",
+   "status": "PASS",
+   "cases": 12,
+   "failed_cases": [],
+   "evidence_sha256": "21dfd0c768fb27daca80b07108547b5950573828d9959fe8080ce4d908cc7291",
+   "ms": 1
+  },
+  {
+   "vector": "V19",
+   "status": "PASS",
+   "cases": 12,
+   "failed_cases": [],
+   "evidence_sha256": "6fbf851fde2faca8a243eb498748c15e0bb17215c66c7be7afb685793a4cc2a4",
+   "ms": 1
+  }
+ ],
+ "mutation_check": [
+  {
+   "vector": "V01",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "claimed HIT vs provider MISS -> MISS"
+  },
+  {
+   "vector": "V02",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "truncated context is not sealed"
+  },
+  {
+   "vector": "V03",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "genuine rework (new event id) counted: 2 x 300"
+  },
+  {
+   "vector": "V04",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "no evidence"
+  },
+  {
+   "vector": "V05",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "missing input dimension -> cost incomplete"
+  },
+  {
+   "vector": "V06",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "forged cache metadata contributes no verified cost"
+  },
+  {
+   "vector": "V07",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "sequential retry is DUPLICATE"
+  },
+  {
+   "vector": "V08",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "hidden unit (direct tamper) is detected by audit"
+  },
+  {
+   "vector": "V09",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "tx wrongto rejected"
+  },
+  {
+   "vector": "V10",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "0.29 USD -> 29 minor units"
+  },
+  {
+   "vector": "V11",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "amount 'NaN'"
+  },
+  {
+   "vector": "V12",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "one unit past the cap"
+  },
+  {
+   "vector": "V13",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "cross-network"
+  },
+  {
+   "vector": "V14",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "client claims a 10^9 balance to overspend"
+  },
+  {
+   "vector": "V15",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "attr context: single title attr round-trips '<script>alert(1)</script>'"
+  },
+  {
+   "vector": "V16",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "currency mix USD vs PHP"
+  },
+  {
+   "vector": "V17",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "CLD supply unchanged by payment"
+  },
+  {
+   "vector": "V18",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "negative weight"
+  },
+  {
+   "vector": "V19",
+   "mutant_status": "FAIL",
+   "detected": true,
+   "first_failed_case": "prohibited/malformed metadata {'note': 'CLD mint'}"
+  }
+ ],
+ "harness_selftests": [
+  {
+   "selftest": "crash is HARNESS_ERROR not PASS",
+   "ok": true,
+   "got": "HARNESS_ERROR"
+  },
+  {
+   "selftest": "vacuous test is INVALID_TEST not PASS",
+   "ok": true,
+   "got": "INVALID_TEST"
+  },
+  {
+   "selftest": "hang is TIMEOUT not PASS",
+   "ok": true,
+   "got": "TIMEOUT"
+  },
+  {
+   "selftest": "one failed case makes the vector FAIL",
+   "ok": true,
+   "got": "FAIL"
+  },
+  {
+   "selftest": "evidence for a different source revision is rejected",
+   "ok": true
+  }
+ ]
+}
