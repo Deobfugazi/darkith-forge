@@ -245,8 +245,18 @@ def rehearse(keep: bool = False) -> int:
         output = cp.stdout + cp.stderr
         log_path.write_text(output, encoding="utf-8")
 
-        fails = [l for l in output.splitlines() if re.match(r"^--- .*: FAIL", l)]
+        verdicts = [l for l in output.splitlines() if re.match(r"^--- .*: (PASS|SKIP|FAIL)", l)]
+        passes = [l for l in verdicts if ": PASS" in l]
+        skips = [l for l in verdicts if ": SKIP" in l]
+        fails = [l for l in verdicts if ": FAIL" in l]
         content, remote, seal = classify(fails)
+        content.extend(skips)
+        if not passes:
+            content.append("admission: no explicit PASS gate verdicts were emitted")
+        if cp.returncode != 0 and not fails:
+            content.append(f"admission: tools/ci.sh exited {cp.returncode} without gate verdicts")
+        if not any(l.startswith("CI: ") for l in output.splitlines()):
+            content.append("admission: repository CI summary is absent")
 
         verdict = "PASS" if not content and not seal else "BLOCKED"
         print(f"admission: verdict={verdict} "
@@ -275,12 +285,21 @@ def rehearse(keep: bool = False) -> int:
 # --------------------------------------------------------------------------------------
 
 HOOK = """#!/bin/sh
-# Installed by tools/admission.py --install-hook. Refuses to push a change that the real
-# suite already rejects. Bypass once with ADMISSION_BYPASS=1 when you have a reason.
-[ "$ADMISSION_BYPASS" = "1" ] && exit 0
+# Installed by tools/admission.py --install-hook. The remote required check is authoritative;
+# this local hook additionally refuses pushes that do not contain the rehearsed HEAD.
+set -eu
+while read local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in
+    0000000000000000000000000000000000000000) continue ;;
+  esac
+  head_sha="$(git rev-parse HEAD)"
+  if [ "$local_sha" != "$head_sha" ]; then
+    echo "admission: push refused -- pushed ref is not the rehearsed HEAD." >&2
+    exit 1
+  fi
+done
 python3 tools/admission.py rehearse || {
-  echo "admission: push refused -- the suite is red on these exact bytes." >&2
-  echo "admission: fix it, or re-run with ADMISSION_BYPASS=1 to override." >&2
+  echo "admission: push refused -- the exact local tree did not pass rehearsal." >&2
   exit 1
 }
 """

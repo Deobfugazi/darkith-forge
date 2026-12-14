@@ -304,6 +304,7 @@ if have python3; then
     # checks the checker; the pre-push hook is the caller.
     if [ -f tools/admission.py ]; then
       run "admission control (NEVER #23: preflight + rehearsal)" python3 tools/admission.py --selftest
+  run "remote admission gate selftest" python3 tools/remote_admission_gate.py --selftest
     fi
     if [ -f tools/comment_audit.py ]; then
       run "kotlin comment scan (whole repo)"  python3 tools/comment_audit.py
