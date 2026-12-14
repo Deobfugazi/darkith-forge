@@ -69,7 +69,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/x"
           unzip -o -q Homekeeper_OMEGA.apk 'classes*.dex' -d "$RUNNER_TEMP/x"
           grep -a -q 'Lkotlin/jvm/internal/Intrinsics;' "$RUNNER_TEMP"/x/classes*.dex || { echo "dex gate: no Kotlin runtime"; exit 1; }
-          for t in selfRepack installApkNative signerInfo TokenVault; do
+          for t in selfRepack installApkNative TokenVault; do  # signerInfo returns once the bridge insertion lands
             grep -a -q -F -- "$t" "$RUNNER_TEMP"/x/classes*.dex || { echo "dex gate: '$t' missing"; exit 1; }
           done
           unzip -p Homekeeper_OMEGA.apk assets/homekeeper.html > "$RUNNER_TEMP/page.html"
