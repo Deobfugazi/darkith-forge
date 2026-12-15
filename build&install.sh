@@ -28,13 +28,13 @@ cd "$ROOT" || die M0 "cannot enter $ROOT"
 [ -f build.sh ] || die M0 "build.sh not found in $ROOT (run from the project root)"
 
 # ── 1. provision the raw chain (idempotent; cached under .tools/) ───────────────
-if [ -x tools/fetch_toolchain.sh ]; then
+if [ -f tools/fetch_toolchain.sh ]; then
   say "toolchain: provisioning (cached under .tools/)"
   bash tools/fetch_toolchain.sh || die M2 "toolchain provisioning failed"
   [ -d .tools/jdk ] && export JAVA_HOME="${JAVA_HOME:-$ROOT/.tools/jdk}"
   [ -x .tools/kotlinc/bin/kotlinc ] && export KOTLINC="$ROOT/.tools/kotlinc/bin/kotlinc"
   for j in "$ROOT"/.tools/android*.jar "$ROOT"/.tools/android.jar; do [ -r "$j" ] && export ANDROID_JAR="$j"; done
-  export PATH="$JAVA_HOME/bin:$ROOT/.tools:$PATH"
+  export PATH="${JAVA_HOME:+$JAVA_HOME/bin:}$ROOT/.tools:$PATH"
 else
   say "toolchain: tools/fetch_toolchain.sh absent — using PATH tools"
 fi
