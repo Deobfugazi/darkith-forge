@@ -15,7 +15,14 @@ say(){ printf '%s\n' "$*"; }
 die(){ printf 'ANCHOR: %s\n' "$*" >&2; exit 1; }
 
 # ── 1. AUTO-DISCOVERY ─────────────────────────────────────────────────────────
-MANIFEST=$(find "$ROOT" -maxdepth 4 -name AndroidManifest.xml -not -path "*/build/*" | head -n 1)
+# Prefer the canonical Homekeeper app tree. A legacy omega-app manifest also exists;
+# filesystem traversal order is not an authority and previously selected the wrong package
+# and stale Kotlin sources, producing an APK without the current keyboard/bridge classes.
+if [ -f "$ROOT/app/src/main/AndroidManifest.xml" ]; then
+  MANIFEST="$ROOT/app/src/main/AndroidManifest.xml"
+else
+  MANIFEST=$(find "$ROOT" -maxdepth 4 -name AndroidManifest.xml -not -path "*/build/*" | LC_ALL=C sort | head -n 1)
+fi
 [ -n "$MANIFEST" ] || die "No AndroidManifest.xml found under $ROOT"
 PROJ_DIR=$(dirname "$MANIFEST")
 say "== DISCOVERY: manifest at $MANIFEST"
