@@ -148,7 +148,8 @@ d8_run(){
   # NEITHER -> ART threw NoClassDefFoundError on launch and the app died before
   # the UI painted. Everything the code references must be a d8 INPUT.
   local libs=()
-  for j in "$ROOT"/libs/*.jar "$PROJ_DIR"/libs/*.jar "$ROOT"/.tools/*.jar; do [ -r "$j" ] && libs+=("$j"); done
+  for j in "$ROOT"/libs/*.jar "$PROJ_DIR"/libs/*.jar; do [ -r "$j" ] && libs+=("$j"); done
+  [ ! -r "$ROOT/.tools/apksig.jar" ] || libs+=("$ROOT/.tools/apksig.jar")
   for j in "${KOTLIN_STDLIB_JARS[@]}"; do [ -r "$j" ] && libs+=("$j"); done
   if [ -n "$D8_BIN" ]; then "$D8_BIN" --min-api "$MIN_SDK" --lib "$ANDROID_JAR" --output "$out" "$@" "${libs[@]}"
   else java -cp "$R8_JAR" com.android.tools.r8.D8 --min-api "$MIN_SDK" --lib "$ANDROID_JAR" --output "$out" "$@" "${libs[@]}"; fi
@@ -183,7 +184,8 @@ if [ "$HAS_SRC" = 1 ]; then
   # Toolchain artifacts fetched by tools/fetch_toolchain.sh (notably apksig.jar)
   # are both compile-time dependencies and D8 inputs; excluding them yields
   # unresolved ApkSigner symbols or a runtime NoClassDefFoundError.
-  for j in "$ROOT"/libs/*.jar "$PROJ_DIR"/libs/*.jar "$ROOT"/.tools/*.jar; do [ -r "$j" ] && KCP="$KCP:$j"; done
+  for j in "$ROOT"/libs/*.jar "$PROJ_DIR"/libs/*.jar; do [ -r "$j" ] && KCP="$KCP:$j"; done
+  [ ! -r "$ROOT/.tools/apksig.jar" ] || KCP="$KCP:$ROOT/.tools/apksig.jar"
   # Heap: 512m made the phone thrash in GC ("took ages"); 1g fits the 4 GB target. Override with KOTLINC_XMX=...
   # Cache: kotlinc output is reused when sources, generated R.java and the classpath are byte-identical.
   KHASH="$( { find "$SRC_DIR" -type f \( -name '*.kt' -o -name '*.java' \) | LC_ALL=C sort | xargs sha256sum; [ -n "$GEN_JAVA" ] && sha256sum "$GEN_JAVA"; echo "$KCP $("$KOTLINC" -version 2>&1 | tail -1)"; } 2>/dev/null | sha256sum | cut -d' ' -f1)"
