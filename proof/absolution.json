@@ -1,10 +1,10 @@
 {
-  "absolved": 1,
+  "absolved": 2,
   "active": 3,
-  "extraction": 2,
+  "extraction": 1,
   "law": "NT XI: W_in - E = S != 0; absolution as E/W_in -> 0",
   "producers": 3,
-  "ratio": 0.666667,
+  "ratio": 0.333333,
   "results": [
     {
       "evidence": {
@@ -13,29 +13,27 @@
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "951e8ad323e5a176007b98684c494788eecdcc85038c009dd01b9420517ef5d3",
-      "fixed_point": false,
+      "first_tree_sha256": "3ae7eb4061223ae54bbebf121638c258147dc8ead85a1d7616d8b757aa6fb96e",
+      "fixed_point": true,
       "owns": [
         "docs/kb-reconcile.json",
         "proof/kb-reconcile.json"
       ],
       "producer": "kb_reconcile",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "c6d56f6c41e2ea76ca4c6af2e663d3d780bf56b2742f7f414c722928934de5e3",
-      "verdict": "FAIL",
-      "why": "unmarked write outside declared outputs: proof/admission/20261216T205243Z.log",
-      "wrote": [
-        "proof/admission/20261216T205243Z.log"
-      ]
+      "second_tree_sha256": "3ae7eb4061223ae54bbebf121638c258147dc8ead85a1d7616d8b757aa6fb96e",
+      "verdict": "ABSOLVED",
+      "why": "fixed point, and every byte it owns is carried by git",
+      "wrote": []
     },
     {
       "evidence": {
-        "docs/INDEX.md": "54811098b47191956aad929d6de1aa7b51db3e1d646ee888e36b6eeb7de9103f",
-        "docs/kb_manifest.json": "beba032df78487ca2d75d68fa19811f69d69c3fc9426c6865a7793edfbeca8c7"
+        "docs/INDEX.md": "f5387e9c86956718423ad580055df3f984304df95d09e52278af136e1e0ab6ea",
+        "docs/kb_manifest.json": "64a52c2bb28ce1339058a3540497c0bd07e412b0a76ff28e16300cef51b825df"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "c6d56f6c41e2ea76ca4c6af2e663d3d780bf56b2742f7f414c722928934de5e3",
+      "first_tree_sha256": "ec1a3719c18d30100d264321debb3d6c745148471cc93f20066b5694f5f31fa2",
       "fixed_point": true,
       "owns": [
         "docs/INDEX.md",
@@ -43,10 +41,13 @@
       ],
       "producer": "kb_index",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "c6d56f6c41e2ea76ca4c6af2e663d3d780bf56b2742f7f414c722928934de5e3",
-      "verdict": "ABSOLVED",
-      "why": "fixed point, and every byte it owns is carried by git",
-      "wrote": []
+      "second_tree_sha256": "ec1a3719c18d30100d264321debb3d6c745148471cc93f20066b5694f5f31fa2",
+      "verdict": "CARRIAGE_REQUIRED",
+      "why": "rewrite is a fixed point but has left the system: docs/INDEX.md, docs/kb_manifest.json",
+      "wrote": [
+        "docs/INDEX.md",
+        "docs/kb_manifest.json"
+      ]
     },
     {
       "evidence": {
@@ -57,7 +58,7 @@
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "062711ef9eed87d4a69e27c4e7ff51002d2d4739f5b10e73e6f16a342a1b7c54",
+      "first_tree_sha256": "ec1a3719c18d30100d264321debb3d6c745148471cc93f20066b5694f5f31fa2",
       "fixed_point": true,
       "owns": [
         "TASKS.md",
@@ -67,12 +68,10 @@
       ],
       "producer": "chat_gatekeeper",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "062711ef9eed87d4a69e27c4e7ff51002d2d4739f5b10e73e6f16a342a1b7c54",
-      "verdict": "FAIL",
-      "why": "unmarked write outside declared outputs: proof/admission/20261216T205243Z.log",
-      "wrote": [
-        "proof/admission/20261216T205243Z.log"
-      ]
+      "second_tree_sha256": "ec1a3719c18d30100d264321debb3d6c745148471cc93f20066b5694f5f31fa2",
+      "verdict": "ABSOLVED",
+      "why": "fixed point, and every byte it owns is carried by git",
+      "wrote": []
     }
   ],
   "skipped": 0

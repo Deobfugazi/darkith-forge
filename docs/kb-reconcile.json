@@ -1,5 +1,5 @@
 {
-  "declared_count": 129,
+  "declared_count": 130,
   "drifted": [
     {
       "bytes_declared": 39715,
@@ -8,7 +8,7 @@
       "path": "TASKS.md"
     }
   ],
-  "entries": 129,
+  "entries": 130,
   "matched": [
     ".agents/skills/bridge-contract-law.md",
     ".agents/skills/raw-chain-build-law.md",
@@ -50,6 +50,7 @@
     "docs/UPDATES.md",
     "docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md",
     "docs/WHY-YOUR-PHONE-FIGHTS-YOU.md",
+    "docs/_site/index.html",
     "docs/claims/conformance-integration-claims.md",
     "docs/darkith-skillset.md",
     "docs/evidence/NODAL-ZIP-VS-OURS.md",
