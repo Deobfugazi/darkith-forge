@@ -1,0 +1,1634 @@
+﻿<!DOCTYPE html><html lang="en" data-theme="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Files — Total Exec Commander</title>
+  <style data-stitch-css-vh="d870ed684adb86dc===
+    :root, [data-theme=&#34;dark&#34;] {
+      color-scheme: dark;
+      --bg-base: #050508;
+      --surface-card: #11141B;
+      --surface-inset: #0B0D12;
+      --glass-bg: rgba(18, 20, 26, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --text-primary: #E8ECF1;
+      --text-muted: #8B93A1;
+      --accent: #E8C268;
+      --accent-on: #251A00;
+      --accent-soft: rgba(232, 194, 104, 0.14);
+      --status-pass: #7EE787;
+      --status-warn: #FFB454;
+      --status-block: #FF4757;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: &#34;Geist&#34;, &#34;Inter&#34;, system-ui, -apple-system, sans-serif;
+      --font-head: &#34;Space Grotesk&#34;, &#34;Geist&#34;, system-ui, sans-serif;
+      --font-mono: &#34;Geist Mono&#34;, ui-monospace, SFMono-Regular, Menlo, monospace;
+      --touch-min: 40px;
+    }
+    [data-theme=&#34;light&#34;] {
+      color-scheme: light;
+      --bg-base: #EEF2F8;
+      --surface-card: #FFFFFF;
+      --surface-inset: #F1F5F9;
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --border-subtle: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-muted: #475569;
+      --accent: #B47D12;
+      --accent-on: #FFFFFF;
+      --accent-soft: rgba(180, 125, 18, 0.12);
+      --status-pass: #15803D;
+      --status-warn: #B45309;
+      --status-block: #B91C1C;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 240ms var(--spring), color 240ms var(--spring);
+    }
+    button, input, select, a { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+    a { text-decoration: none; }
+
+    .dk-shell {
+      min-height: 100dvh; height: var(--app-h, 100dvh); width: 100%; max-width: 100vw;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+    }
+    .dk-card { background-color: var(--surface-card); border: 1px solid var(--border-subtle); }
+    .dk-inset { background-color: var(--surface-inset); border: 1px solid var(--border-subtle); }
+    .glass-hud {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)), var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border: 1px solid var(--border-subtle);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Header */
+    .tc-header { position: sticky; top: 0; z-index: 20; padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 6px; flex: none; }
+    .tc-bar { border-radius: 14px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tc-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .tc-badge { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-color: var(--accent); color: var(--accent); }
+    .tc-title { margin: 0; font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .tc-sub { margin: 1px 0 0; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+    .tc-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tc-pill { padding: 6px 9px; border-radius: 999px; font-family: var(--font-mono); font-size: 10.5px; border-color: var(--accent); color: var(--accent); white-space: nowrap; }
+    .tc-icon-btn { width: 38px; height: 38px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* Total Commander Utility Ribbon (Sort, Filter, Swap, Sync, Select-All) */
+    .tc-util-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .tc-util-row::-webkit-scrollbar { display: none; }
+    .tc-filter {
+      flex: 1 1 110px;
+      min-width: 90px;
+      height: 36px;
+      border-radius: 9px;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      outline: none;
+      color: var(--text-primary);
+    }
+    .tc-filter::placeholder { color: var(--text-muted); }
+    .tc-sort-sel {
+      height: 36px;
+      border-radius: 9px;
+      padding: 0 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      border-color: var(--accent);
+      outline: none;
+      flex-shrink: 0;
+    }
+    .tc-mini-btn {
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Dual-Pane Workspace */
+    .tc-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 8px; }
+    .tc-pane { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; transition: border-color 180ms ease; }
+    .tc-pane.is-active-pane { border-color: var(--accent); }
+    .tc-pane-head {
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+    .tc-pane-path { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .tc-up-btn {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+    .tc-pane-stats { font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
+    .tc-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+
+    .tc-row {
+      width: 100%;
+      padding: 7px 10px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .tc-row:last-child { border-bottom: 0; }
+    .tc-row.is-selected { background-color: var(--accent-soft); }
+    .tc-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .tc-row-info { min-width: 0; flex: 1; }
+    .tc-row-name { display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--text-primary); }
+    .tc-row-meta { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+    .tc-row-right { text-align: right; flex-shrink: 0; font-family: var(--font-mono); }
+    .tc-row-size { display: block; font-size: 11px; color: var(--text-primary); }
+    .tc-row-perm { display: block; font-size: 9.5px; color: var(--text-muted); }
+
+    .dk-collapsible { overflow: hidden; max-height: 360px; opacity: 1; transition: max-height 320ms var(--spring), opacity 220ms ease; }
+    .dk-collapsible.dk-collapsed { max-height: 0 !important; opacity: 0 !important; flex: 0 0 0 !important; pointer-events: none; }
+    #btn-collapse-r svg { transition: transform 280ms var(--spring); }
+    #btn-collapse-r[aria-expanded=&#34;false&#34;] svg { transform: rotate(180deg); }
+
+    .tc-log { border-radius: 9px; padding: 6px 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); flex: none; }
+
+    /* Total Commander F-Key Strip */
+    .tc-fbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; }
+    .tc-fbtn {
+      min-height: 36px;
+      padding: 0 6px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .tc-fbtn.primary { background: var(--accent); color: var(--accent-on); border: 0; }
+    .tc-fbtn.danger { border-color: var(--status-block); color: var(--status-block); }
+
+    /* Unified 5-Tab Bottom Task Strip */
+    .tc-footer { position: sticky; bottom: 0; z-index: 20; flex: none; border-left: 0; border-right: 0; border-bottom: 0; }
+    .tc-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px 10px; }
+    .tc-nav-item { min-height: 42px; padding: 0 6px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .tc-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
+
+    /* Native Modal */
+    dialog.tc-dialog {
+      width: calc(100% - 28px);
+      max-width: 390px;
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--accent);
+      background: var(--surface-card);
+      color: var(--text-primary);
+    }
+    dialog.tc-dialog::backdrop { background: rgba(0, 0, 0, 0.68); backdrop-filter: blur(6px); }
+    .tc-dlg-pre {
+      margin: 10px 0 14px;
+      padding: 10px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      max-height: 200px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tc-fbar-omni { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; margin-top: 5px; }
+    .tc-ext-pill {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .tc-handler-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 12px; max-height: 220px; overflow-y: auto; }
+    .tc-handler-btn {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .tc-handler-btn.is-primary { border-color: var(--accent); }
+    .tc-src-edit {
+      width: 100%;
+      min-height: 150px;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      margin: 8px 0 12px;
+      resize: vertical;
+      outline: none;
+    }
+    .tc-src-edit:focus { border-color: var(--accent); }
+
+    /* Windows Right-Click / Tap-and-Hold Context Menu */
+    .tc-ctx-menu {
+      position: fixed;
+      z-index: 9999;
+      min-width: 214px;
+      max-width: min(260px, calc(100vw - 16px));
+      border-radius: 12px;
+      padding: 6px;
+      border: 1px solid var(--accent);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top left;
+      animation: tcCtxPop 150ms var(--spring);
+    }
+    .tc-ctx-menu.hidden { display: none !important; }
+    @keyframes tcCtxPop {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .tc-ctx-head {
+      padding: 5px 8px 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 2px;
+    }
+    .tc-ctx-item {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .tc-ctx-item:hover, .tc-ctx-item:active { background: var(--accent-soft); color: var(--accent); }
+    .tc-ctx-item.danger { color: var(--status-block); }
+    .tc-ctx-item.danger:hover { background: rgba(255, 71, 87, 0.14); color: var(--status-block); }
+    .tc-ctx-kbd { font-size: 9.5px; color: var(--text-muted); flex-shrink: 0; }
+    .tc-ctx-sep { height: 1px; background: var(--border-subtle); margin: 3px 4px; }
+  ">
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-base: #050508;
+      --surface-card: #11141B;
+      --surface-inset: #0B0D12;
+      --glass-bg: rgba(18, 20, 26, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --text-primary: #E8ECF1;
+      --text-muted: #8B93A1;
+      --accent: #E8C268;
+      --accent-on: #251A00;
+      --accent-soft: rgba(232, 194, 104, 0.14);
+      --status-pass: #7EE787;
+      --status-warn: #FFB454;
+      --status-block: #FF4757;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+      --font-head: "Space Grotesk", "Geist", system-ui, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --touch-min: 40px;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-base: #EEF2F8;
+      --surface-card: #FFFFFF;
+      --surface-inset: #F1F5F9;
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --border-subtle: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-muted: #475569;
+      --accent: #B47D12;
+      --accent-on: #FFFFFF;
+      --accent-soft: rgba(180, 125, 18, 0.12);
+      --status-pass: #15803D;
+      --status-warn: #B45309;
+      --status-block: #B91C1C;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 240ms var(--spring), color 240ms var(--spring);
+    }
+    button, input, select, a { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+    a { text-decoration: none; }
+
+    .dk-shell {
+      min-height: 884px; height: var(--app-h, 884px); width: 100%; max-width: 100vw;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+    }
+    .dk-card { background-color: var(--surface-card); border: 1px solid var(--border-subtle); }
+    .dk-inset { background-color: var(--surface-inset); border: 1px solid var(--border-subtle); }
+    .glass-hud {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)), var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border: 1px solid var(--border-subtle);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Header */
+    .tc-header { position: sticky; top: 0; z-index: 20; padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 6px; flex: none; }
+    .tc-bar { border-radius: 14px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tc-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .tc-badge { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-color: var(--accent); color: var(--accent); }
+    .tc-title { margin: 0; font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .tc-sub { margin: 1px 0 0; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+    .tc-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tc-pill { padding: 6px 9px; border-radius: 999px; font-family: var(--font-mono); font-size: 10.5px; border-color: var(--accent); color: var(--accent); white-space: nowrap; }
+    .tc-icon-btn { width: 38px; height: 38px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* Total Commander Utility Ribbon (Sort, Filter, Swap, Sync, Select-All) */
+    .tc-util-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .tc-util-row::-webkit-scrollbar { display: none; }
+    .tc-filter {
+      flex: 1 1 110px;
+      min-width: 90px;
+      height: 36px;
+      border-radius: 9px;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      outline: none;
+      color: var(--text-primary);
+    }
+    .tc-filter::placeholder { color: var(--text-muted); }
+    .tc-sort-sel {
+      height: 36px;
+      border-radius: 9px;
+      padding: 0 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      border-color: var(--accent);
+      outline: none;
+      flex-shrink: 0;
+    }
+    .tc-mini-btn {
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Dual-Pane Workspace */
+    .tc-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 8px; }
+    .tc-pane { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; transition: border-color 180ms ease; }
+    .tc-pane.is-active-pane { border-color: var(--accent); }
+    .tc-pane-head {
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+    .tc-pane-path { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .tc-up-btn {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+    .tc-pane-stats { font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
+    .tc-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+
+    .tc-row {
+      width: 100%;
+      padding: 7px 10px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .tc-row:last-child { border-bottom: 0; }
+    .tc-row.is-selected { background-color: var(--accent-soft); }
+    .tc-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .tc-row-info { min-width: 0; flex: 1; }
+    .tc-row-name { display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--text-primary); }
+    .tc-row-meta { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+    .tc-row-right { text-align: right; flex-shrink: 0; font-family: var(--font-mono); }
+    .tc-row-size { display: block; font-size: 11px; color: var(--text-primary); }
+    .tc-row-perm { display: block; font-size: 9.5px; color: var(--text-muted); }
+
+    .dk-collapsible { overflow: hidden; max-height: 360px; opacity: 1; transition: max-height 320ms var(--spring), opacity 220ms ease; }
+    .dk-collapsible.dk-collapsed { max-height: 0 !important; opacity: 0 !important; flex: 0 0 0 !important; pointer-events: none; }
+    #btn-collapse-r svg { transition: transform 280ms var(--spring); }
+    #btn-collapse-r[aria-expanded="false"] svg { transform: rotate(180deg); }
+
+    .tc-log { border-radius: 9px; padding: 6px 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); flex: none; }
+
+    /* Total Commander F-Key Strip */
+    .tc-fbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; }
+    .tc-fbtn {
+      min-height: 36px;
+      padding: 0 6px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .tc-fbtn.primary { background: var(--accent); color: var(--accent-on); border: 0; }
+    .tc-fbtn.danger { border-color: var(--status-block); color: var(--status-block); }
+
+    /* Unified 5-Tab Bottom Task Strip */
+    .tc-footer { position: sticky; bottom: 0; z-index: 20; flex: none; border-left: 0; border-right: 0; border-bottom: 0; }
+    .tc-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px 10px; }
+    .tc-nav-item { min-height: 42px; padding: 0 6px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .tc-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
+
+    /* Native Modal */
+    dialog.tc-dialog {
+      width: calc(100% - 28px);
+      max-width: 390px;
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--accent);
+      background: var(--surface-card);
+      color: var(--text-primary);
+    }
+    dialog.tc-dialog::backdrop { background: rgba(0, 0, 0, 0.68); backdrop-filter: blur(6px); }
+    .tc-dlg-pre {
+      margin: 10px 0 14px;
+      padding: 10px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      max-height: 200px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tc-fbar-omni { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; margin-top: 5px; }
+    .tc-ext-pill {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .tc-handler-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 12px; max-height: 220px; overflow-y: auto; }
+    .tc-handler-btn {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .tc-handler-btn.is-primary { border-color: var(--accent); }
+    .tc-src-edit {
+      width: 100%;
+      min-height: 150px;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      margin: 8px 0 12px;
+      resize: vertical;
+      outline: none;
+    }
+    .tc-src-edit:focus { border-color: var(--accent); }
+
+    /* Windows Right-Click / Tap-and-Hold Context Menu */
+    .tc-ctx-menu {
+      position: fixed;
+      z-index: 9999;
+      min-width: 214px;
+      max-width: min(260px, calc(100vw - 16px));
+      border-radius: 12px;
+      padding: 6px;
+      border: 1px solid var(--accent);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top left;
+      animation: tcCtxPop 150ms var(--spring);
+    }
+    .tc-ctx-menu.hidden { display: none !important; }
+    @keyframes tcCtxPop {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .tc-ctx-head {
+      padding: 5px 8px 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 2px;
+    }
+    .tc-ctx-item {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .tc-ctx-item:hover, .tc-ctx-item:active { background: var(--accent-soft); color: var(--accent); }
+    .tc-ctx-item.danger { color: var(--status-block); }
+    .tc-ctx-item.danger:hover { background: rgba(255, 71, 87, 0.14); color: var(--status-block); }
+    .tc-ctx-kbd { font-size: 9.5px; color: var(--text-muted); flex-shrink: 0; }
+    .tc-ctx-sep { height: 1px; background: var(--border-subtle); margin: 3px 4px; }
+  </style>
+</head>
+<body>
+<script src="vendor/hkb.js"></script>
+  <div id="root" class="dk-shell">
+
+    <header class="tc-header">
+      <div class="glass-hud tc-bar">
+        <div class="tc-brand">
+          <div class="tc-badge dk-card">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+          </div>
+          <div style="min-width:0;">
+            <h1 class="tc-title truncate">TOTAL EXEC COMMANDER</h1>
+            <p class="tc-sub truncate">Circuit Tree Omni-Router · Timestamp ↓ (min)</p>
+          </div>
+        </div>
+        <div class="tc-actions">
+          <span id="sel-count" class="tc-pill dk-card tabular">1 SEL</span>
+          <button id="btn-theme-toggle" type="button" aria-label="Toggle dark and light theme" class="tc-icon-btn dk-card" style="color: var(--accent);"></button>
+          <button id="btn-collapse-r" type="button" aria-expanded="true" aria-label="Collapse bottom pane" class="tc-icon-btn dk-card" style="color: var(--text-primary);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Total Commander Controls: Filter, Auto-Sort, Swap, Sync, Select All/Invert -->
+      <div class="tc-util-row">
+        <input id="tc-filter" type="search" aria-label="Filter active pane" placeholder="Filter..." class="tc-filter dk-inset">
+        <select id="tc-sort" aria-label="Sort order" class="tc-sort-sel dk-card">
+          <option value="date_desc" selected>Date ↓ (min)</option>
+          <option value="date_asc">Date ↑ (min)</option>
+          <option value="name_asc">Name A–Z</option>
+          <option value="size_desc">Size ↓</option>
+          <option value="ext_asc">Ext</option>
+        </select>
+        <button id="btn-swap" type="button" title="Swap Panes" class="tc-mini-btn dk-card" style="color: var(--accent);">L⇄R</button>
+        <button id="btn-cmp" type="button" title="Compare Panes (Diff)" class="tc-mini-btn dk-card" style="color: var(--text-primary);">Cmp</button>
+        <button id="btn-sync" type="button" title="Sync Opposite Pane Path" class="tc-mini-btn dk-card" style="color: var(--text-primary);">=</button>
+        <button id="btn-sel-all" type="button" title="Select All / Invert" class="tc-mini-btn dk-card" style="color: var(--text-primary);">*</button>
+      </div>
+    </header>
+
+    <main class="tc-main">
+      <!-- Left / Top Pane -->
+      <section id="pane-l" data-pane="L" aria-label="Left pane" class="tc-pane dk-card is-active-pane">
+        <header class="tc-pane-head dk-inset">
+          <div class="tc-pane-path">
+            <button type="button" data-up="L" class="tc-up-btn">..</button>
+            <span id="path-l" class="truncate" style="color: var(--accent);">/sdcard/Darkith/</span>
+          </div>
+          <span id="stats-l" class="tc-pane-stats tabular">L · 4 items</span>
+        </header>
+        <div id="list-l" class="tc-list"></div>
+      </section>
+
+      <!-- Right / Bottom Pane -->
+      <section id="pane-r" data-pane="R" aria-label="Right pane" class="dk-collapsible tc-pane dk-card">
+        <header class="tc-pane-head dk-inset">
+          <div class="tc-pane-path">
+            <button type="button" data-up="R" class="tc-up-btn">..</button>
+            <span id="path-r" class="truncate" style="color: var(--accent);">/sdcard/Download/</span>
+          </div>
+          <span id="stats-r" class="tc-pane-stats tabular">R · 4 items</span>
+        </header>
+        <div id="list-r" class="tc-list"></div>
+      </section>
+
+      <!-- Live Exec / Operation Log -->
+      <div id="exec-log" class="tc-log dk-inset truncate">SORTED BY TIMESTAMP (YYYY-MM-DD HH:MM ↓) · Tap pane to focus</div>
+
+      <!-- Total Commander F-Key Action Grid -->
+      <div role="toolbar" aria-label="Total Commander operations" class="tc-fbar">
+        <button type="button" data-cmd="EXEC" class="tc-fbtn primary">Exec</button>
+        <button type="button" data-cmd="VIEW" class="tc-fbtn dk-card">F3 View</button>
+        <button type="button" data-cmd="COPY" class="tc-fbtn dk-card">F5 Copy</button>
+        <button type="button" data-cmd="MOVE" class="tc-fbtn dk-card">F6 Move</button>
+        <button type="button" data-cmd="MKDIR" class="tc-fbtn dk-card">F7 Mkdir</button>
+        <button type="button" data-cmd="ZIP" class="tc-fbtn dk-card">Zip</button>
+        <button type="button" data-cmd="CHMOD" class="tc-fbtn dk-card">Props</button>
+        <button type="button" data-cmd="DELETE" class="tc-fbtn dk-card danger">F8 Del</button>
+      </div>
+      <!-- Circuit Tree Omni-Routing & Praxical Corrective Strip -->
+      <div role="toolbar" aria-label="Circuit Tree Omni-Router" class="tc-fbar-omni">
+        <button type="button" data-cmd="OPEN_WITH" class="tc-fbtn dk-card" style="color: var(--accent); border-color: var(--accent);">Open With</button>
+        <button type="button" data-cmd="SEND_TO" class="tc-fbtn dk-card">Send To</button>
+        <button type="button" data-cmd="EDIT_SRC" class="tc-fbtn dk-card">Edit Src</button>
+        <button type="button" data-cmd="OMNI_DEDUPE" class="tc-fbtn dk-card" style="color: var(--status-pass); border-color: var(--status-pass);">Omni-Fix</button>
+      </div>
+    </main>
+
+    <footer class="tc-footer glass-hud">
+      <nav aria-label="Homekeeper task strip" class="tc-nav">
+        <a href="../homekeeper-launcher/HomekeeperLauncher.html" class="tc-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path></svg>
+          <span class="truncate">Home</span>
+        </a>
+        <a href="../sovereign-browser/SovereignBrowser.html" class="tc-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 21 9 12 22 3 9 12 2"></polygon></svg>
+          <span class="truncate">Browser</span>
+        </a>
+        <a href="../forge-codebase/ForgeCodebase.html" class="tc-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          <span class="truncate">Code</span>
+        </a>
+        <a href="FilesCommander.html" aria-current="page" class="tc-nav-item is-active">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+          <span class="truncate">Files</span>
+        </a>
+        <a href="../termkit-shell/TermKitShell.html" class="tc-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span class="truncate">TermKit</span>
+        </a>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- F3 View / Open With / Send To / Edit Source Modal -->
+  <dialog id="dlg-inspect" aria-labelledby="dlg-title" class="tc-dialog">
+    <header style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <h2 id="dlg-title" style="margin:0; font-family:var(--font-head); font-size:15px;">Inspect</h2>
+      <button id="btn-close-dlg" type="button" aria-label="Close modal" class="tc-icon-btn dk-card">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </header>
+    <pre id="dlg-body" class="tc-dlg-pre dk-inset"></pre>
+    <div id="dlg-handlers" class="tc-handler-list" style="display:none;"></div>
+    <textarea id="dlg-editor" class="tc-src-edit dk-inset" style="display:none;"></textarea>
+    <footer style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+      <button id="btn-save-src" type="button" class="tc-mini-btn dk-card" style="display:none; color: var(--status-pass); border-color: var(--status-pass);">Save Source</button>
+      <a id="dlg-launch-link" href="../forge-codebase/ForgeCodebase.html" class="tc-mini-btn dk-card" style="color: var(--accent);">Open in Codebase</a>
+      <button id="btn-ok-dlg" type="button" class="tc-mini-btn" style="background: var(--accent); color: var(--accent-on);">Close</button>
+    </footer>
+  </dialog>
+
+  <div id="tc-ctx-menu" class="tc-ctx-menu glass-hud hidden" role="menu" aria-label="Windows Context Menu"></div>
+
+  <script>
+    (() => {
+      const THEME_KEY = "dk_browser_theme";
+      const SUN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      const MOON_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      const applyTheme = (t) => {
+        const next = t === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+        document.getElementById("btn-theme-toggle").innerHTML = next === "dark" ? SUN_SVG : MOON_SVG;
+      };
+      let savedTheme = "dark";
+      try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (_) {}
+      applyTheme(savedTheme);
+      document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+      });
+
+      const collapseBtn = document.getElementById("btn-collapse-r");
+      collapseBtn.addEventListener("click", () => {
+        const next = collapseBtn.getAttribute("aria-expanded") === "false";
+        collapseBtn.setAttribute("aria-expanded", String(next));
+        document.getElementById("pane-r").classList.toggle("dk-collapsed", !next);
+      });
+
+      const seenKeys = new Map();
+      const dedupeStats = { applied: 0, deduped: 0, drift: 0 };
+      const hashKey = (str) => {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+        return (h >>> 0).toString(16).padStart(8, "0");
+      };
+      window.dispatchIdempotent = (actionKey, fn, windowMs = 600) => {
+        const now = Date.now();
+        const digest = hashKey(String(actionKey));
+        const prev = seenKeys.get(digest);
+        if (prev && now - prev < windowMs) { dedupeStats.deduped += 1; return { status: "DEDUPED", key: digest, stats: { ...dedupeStats } }; }
+        seenKeys.set(digest, now);
+        dedupeStats.applied += 1;
+        return { status: "APPLIED", key: digest, result: typeof fn === "function" ? fn() : undefined, stats: { ...dedupeStats } };
+      };
+
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const nowMinute = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      };
+      const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+      ));
+      const fmtSize = (bytes, isDir) => {
+        if (isDir) return "DIR";
+        if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + " MB";
+        if (bytes >= 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return bytes + " B";
+      };
+
+      // Full Circuit Tree Virtual Filesystem (App Folders, Docs, Zips, Icons, Media, Code, Scripts, APKs)
+      const TC_STORE_KEY = "dk_tc_state_v2";
+      const SUITE_APPS = {
+        browser:  { name: "Sovereign Browser",     href: "../sovereign-browser/SovereignBrowser.html",   role: "Reader / Web Runner" },
+        code:     { name: "Forge Codebase",        href: "../forge-codebase/ForgeCodebase.html",         role: "Source Editor" },
+        termkit:  { name: "TermKit 2.0",           href: "../termkit-shell/TermKitShell.html",           role: "Shell Executor" },
+        media:    { name: "OCP-1 Media Engine",    href: "../ocp1-media-engine/OCP1MediaEngine.html",    role: "Media Player" },
+        icons:    { name: "Sign & Icon Forge",     href: "../sign-icon-forge/SignIconForge.html",       role: "Icon / Vector Editor" },
+        studio:   { name: "Darkith Studio (CAD)",  href: "../darkith-studio/DarkithStudio.html",         role: "CAD / 3D Runner" },
+        terms:    { name: "Terminology Coupler",   href: "../terminology-coupler/TerminologyCoupler.html", role: "Doc / Atlas Reader" },
+        pulse:    { name: "Circadian Pulse",       href: "../diagnostics-pulse/DiagnosticsPulse.html",   role: "Diagnostics Runner" },
+        clinic:   { name: "DarkDevOps Clinic",     href: "../darkdevops-clinic/DarkDevOpsClinic.html",   role: "Autophagy / Repair" },
+        perms:    { name: "Homekeeper Perms",      href: "../homekeeper-permissions/HomekeeperPermissions.html", role: "APK / Policy Gate" },
+        home:     { name: "Homekeeper Launcher",   href: "../homekeeper-launcher/HomekeeperLauncher.html", role: "OS Host" }
+      };
+
+      const EXT_CIRCUIT_MAP = {
+        dir:  { primary: "files",   handlers: ["code", "termkit"], verb: "OPEN DIR", mime: "inode/directory" },
+        html: { primary: "browser", handlers: ["code", "home"],    verb: "RENDER",   mime: "text/html" },
+        htm:  { primary: "browser", handlers: ["code"],            verb: "RENDER",   mime: "text/html" },
+        svg:  { primary: "icons",   handlers: ["browser", "code"], verb: "TRACE",    mime: "image/svg+xml" },
+        png:  { primary: "icons",   handlers: ["browser", "media"],verb: "PREVIEW",  mime: "image/png" },
+        jpg:  { primary: "icons",   handlers: ["browser", "media"],verb: "PREVIEW",  mime: "image/jpeg" },
+        webp: { primary: "icons",   handlers: ["browser", "media"],verb: "PREVIEW",  mime: "image/webp" },
+        ico:  { primary: "icons",   handlers: ["code"],            verb: "INSPECT",  mime: "image/x-icon" },
+        sh:   { primary: "termkit", handlers: ["code", "clinic"],  verb: "EXEC SH",  mime: "application/x-sh" },
+        apk:  { primary: "perms",   handlers: ["termkit", "home"], verb: "INSTALL",  mime: "application/vnd.android.package-archive" },
+        kt:   { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/x-kotlin" },
+        java: { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/x-java" },
+        mjs:  { primary: "code",    handlers: ["termkit"],         verb: "EDIT/RUN", mime: "text/javascript" },
+        js:   { primary: "code",    handlers: ["termkit", "browser"], verb: "EDIT/RUN", mime: "text/javascript" },
+        ts:   { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/typescript" },
+        py:   { primary: "code",    handlers: ["termkit"],         verb: "EDIT/RUN", mime: "text/x-python" },
+        rs:   { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/rust" },
+        c:    { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/x-c" },
+        cpp:  { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/x-c++" },
+        json: { primary: "code",    handlers: ["pulse", "browser"],verb: "INSPECT",  mime: "application/json" },
+        patch:{ primary: "code",    handlers: ["termkit"],         verb: "DIFF/APPLY",mime: "text/x-diff" },
+        diff: { primary: "code",    handlers: ["termkit"],         verb: "DIFF",     mime: "text/x-diff" },
+        md:   { primary: "terms",   handlers: ["code", "browser"], verb: "READ DOC", mime: "text/markdown" },
+        txt:  { primary: "terms",   handlers: ["code"],            verb: "READ TXT", mime: "text/plain" },
+        log:  { primary: "pulse",   handlers: ["code", "clinic"],  verb: "AUDIT",    mime: "text/plain" },
+        pdf:  { primary: "browser", handlers: ["terms"],           verb: "READ PDF", mime: "application/pdf" },
+        zip:  { primary: "termkit", handlers: ["code"],            verb: "UNPACK",   mime: "application/zip" },
+        gz:   { primary: "termkit", handlers: ["code"],            verb: "UNPACK",   mime: "application/gzip" },
+        tar:  { primary: "termkit", handlers: ["code"],            verb: "UNPACK",   mime: "application/x-tar" },
+        "7z": { primary: "termkit", handlers: ["code"],            verb: "UNPACK",   mime: "application/x-7z-compressed" },
+        mp4:  { primary: "media",   handlers: ["browser"],         verb: "PLAY",     mime: "video/mp4" },
+        mkv:  { primary: "media",   handlers: ["termkit"],         verb: "PLAY",     mime: "video/x-matroska" },
+        webm: { primary: "media",   handlers: ["browser"],         verb: "PLAY",     mime: "video/webm" },
+        mp3:  { primary: "media",   handlers: ["browser"],         verb: "PLAY",     mime: "audio/mpeg" },
+        wav:  { primary: "media",   handlers: ["media"],           verb: "PLAY",     mime: "audio/wav" },
+        flac: { primary: "media",   handlers: ["media"],           verb: "PLAY",     mime: "audio/flac" },
+        ocp1: { primary: "media",   handlers: ["code"],            verb: "OCP-1 PLAY",mime: "application/x-ocp1" },
+        cad:  { primary: "studio",  handlers: ["code"],            verb: "OPEN CAD", mime: "application/x-fluxel" },
+        flux: { primary: "studio",  handlers: ["code"],            verb: "OPEN CAD", mime: "application/x-fluxel" },
+        obj:  { primary: "studio",  handlers: ["code"],            verb: "VIEW 3D",  mime: "model/obj" },
+        stl:  { primary: "studio",  handlers: ["code"],            verb: "VIEW 3D",  mime: "model/stl" },
+        diag: { primary: "pulse",   handlers: ["clinic", "code"],  verb: "DIAGNOSE", mime: "application/x-diag" },
+        env:  { primary: "perms",   handlers: ["code", "termkit"], verb: "POLICY",   mime: "text/plain" }
+      };
+
+      const getExt = (item) => {
+        if (item.dir) return "dir";
+        const parts = item.name.toLowerCase().split(".");
+        return parts.length > 1 ? parts.pop() : "txt";
+      };
+
+      const resolveCircuitRoute = (item) => {
+        const ext = getExt(item);
+        const route = EXT_CIRCUIT_MAP[ext] || { primary: "code", handlers: ["browser", "termkit"], verb: "INSPECT", mime: "application/octet-stream" };
+        const primaryApp = SUITE_APPS[route.primary] || { name: "Files Commander", href: "FilesCommander.html", role: "Directory Nav" };
+        const secondaryApps = route.handlers.map((k) => ({ key: k, ...(SUITE_APPS[k] || {}) })).filter((a) => a.name);
+        return { ext, ...route, primaryApp, secondaryApps };
+      };
+
+      // No demo tree: the panes hold only what the device listed.
+
+      let savedPanes = null;
+      try { savedPanes = JSON.parse(localStorage.getItem(TC_STORE_KEY) || "null"); } catch (_) {}
+      const state = {
+        active: "L",
+        sort: "date_desc",
+        filter: "",
+        panes: { L: { path: "/sdcard/Darkith/", items: [] }, R: { path: "/sdcard/Download/", items: [] } }
+      };
+      const persistTc = () => { try { localStorage.setItem(TC_STORE_KEY, JSON.stringify(state.panes)); } catch (_) {} };
+      // Every call goes through HKB, which talks to window.darkith and reports
+      // whether the device actually did it.
+      const hkBridge = (method, ...args) => HKB.call(method, ...args);
+      const BLOCK = "var(--status-block)";
+      const PASS = "var(--status-pass)";
+      const ACC = "var(--accent)";
+
+
+      const iconSvg = (item) => {
+        const ext = getExt(item);
+        if (item.dir) return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>';
+        if (ext === "sh" || ext === "apk") return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>';
+        if (["svg","png","jpg","webp","ico"].includes(ext)) return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>';
+        if (["mp4","mkv","webm","mp3","wav","flac","ocp1"].includes(ext)) return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+        if (["zip","gz","tar","7z"].includes(ext)) return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--status-warn)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>';
+        return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+      };
+
+      function sortItems(items) {
+        const mode = state.sort;
+        return [...items].sort((a, b) => {
+          if (mode === "date_desc") return b.mtime.localeCompare(a.mtime);
+          if (mode === "date_asc") return a.mtime.localeCompare(b.mtime);
+          if (mode === "name_asc") return a.name.localeCompare(b.name);
+          if (mode === "size_desc") return b.bytes - a.bytes;
+          if (mode === "ext_asc") {
+            const ea = a.dir ? "" : (a.name.split(".").pop() || "");
+            const eb = b.dir ? "" : (b.name.split(".").pop() || "");
+            return ea.localeCompare(eb) || a.name.localeCompare(b.name);
+          }
+          return 0;
+        });
+      }
+
+      const execLog = document.getElementById("exec-log");
+      function logMsg(msg, colorVar = "var(--status-pass)") {
+        execLog.textContent = msg;
+        execLog.style.color = colorVar;
+      }
+
+      // Read one pane from the device. A failed listing empties the pane and says
+      // why; it never falls back to invented entries.
+      function loadPane(key) {
+        const pane = state.panes[key];
+        const r = HKB.list(pane.path);
+        if (!r.ok) {
+          pane.items = [];
+          pane.err = r.live ? (r.err || "listing failed") : "no bridge";
+          return r;
+        }
+        pane.err = "";
+        pane.items = r.items.map((it) => ({
+          name: it.name,
+          dir: it.type === "dir",
+          bytes: it.bytes || 0,
+          mtime: fmtMtime(it.mtime),
+          perm: it.type === "dir" ? "drwxr-xr-x" : "-rw-r--r--",
+          sel: false
+        }));
+        return r;
+      }
+      function reloadBoth() { loadPane("L"); loadPane("R"); renderAll(); }
+
+      function enterDirectory(key, dirName) {
+        const clean = dirName.endsWith("/") ? dirName : dirName + "/";
+        const nextPath = (state.panes[key].path + clean).replace(/\/+/g, "/");
+        state.panes[key].path = nextPath;
+        state.active = key;
+        const r = loadPane(key);
+        renderAll();
+        if (!r.ok) {
+          logMsg(`DIR · BLOCKED · ${nextPath} · ${r.live ? r.err : "no bridge"}`, BLOCK);
+          return;
+        }
+        logMsg(`CIRCUIT DIR · ${nextPath} (${state.panes[key].items.length} items)`, ACC);
+      }
+
+      function renderPane(key) {
+        const pane = state.panes[key];
+        const listEl = document.getElementById(key === "L" ? "list-l" : "list-r");
+        const pathEl = document.getElementById(key === "L" ? "path-l" : "path-r");
+        const statsEl = document.getElementById(key === "L" ? "stats-l" : "stats-r");
+        const paneSection = document.getElementById(key === "L" ? "pane-l" : "pane-r");
+        paneSection.classList.toggle("is-active-pane", state.active === key);
+        pathEl.textContent = pane.path;
+
+        const q = state.filter.trim().toLowerCase();
+        const visible = sortItems(pane.items).filter((it) => !q || it.name.toLowerCase().includes(q));
+        statsEl.textContent = pane.err
+          ? `${key} · BLOCKED · ${pane.err}`
+          : `${key} · ${visible.length} items`;
+
+        listEl.replaceChildren();
+        visible.forEach((item) => {
+          const route = resolveCircuitRoute(item);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tc-row" + (item.sel ? " is-selected" : "");
+          btn.dataset.file = item.name;
+          btn.dataset.mtime = item.mtime;
+          btn.innerHTML = `
+            <div class="tc-row-left">
+              ${iconSvg(item)}
+              <div class="tc-row-info">
+                <span class="tc-row-name truncate">${esc(item.name)}<span class="tc-ext-pill">${esc(route.verb)}</span></span>
+                <span class="tc-row-meta tabular">${esc(item.mtime)} · → ${esc(route.primaryApp.name)}</span>
+              </div>
+            </div>
+            <div class="tc-row-right tabular">
+              <span class="tc-row-size">${esc(fmtSize(item.bytes, item.dir))}</span>
+              <span class="tc-row-perm">${esc(item.perm)}</span>
+            </div>`;
+          btn.addEventListener("click", () => {
+            if (item.dir && item.sel && state.active === key) {
+              enterDirectory(key, item.name);
+              return;
+            }
+            state.active = key;
+            item.sel = !item.sel;
+            renderAll();
+          });
+          listEl.appendChild(btn);
+        });
+      }
+
+      function renderAll() {
+        renderPane("L");
+        renderPane("R");
+        const activeItems = state.panes[state.active].items;
+        const selCount = activeItems.filter((i) => i.sel).length;
+        document.getElementById("sel-count").textContent = `${selCount} SEL (${state.active})`;
+      }
+
+      document.getElementById("pane-l").addEventListener("click", (e) => { if (!e.target.closest(".tc-row")) { state.active = "L"; renderAll(); } });
+      document.getElementById("pane-r").addEventListener("click", (e) => { if (!e.target.closest(".tc-row")) { state.active = "R"; renderAll(); } });
+
+      document.getElementById("tc-sort").addEventListener("change", (e) => {
+        state.sort = e.target.value;
+        renderAll();
+        logMsg(`AUTO-SORT · ${e.target.options[e.target.selectedIndex].text}`, "var(--accent)");
+      });
+      document.getElementById("tc-filter").addEventListener("input", (e) => {
+        state.filter = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("btn-swap").addEventListener("click", () => {
+        window.dispatchIdempotent("tc:swap", () => {
+          const tmp = state.panes.L;
+          state.panes.L = state.panes.R;
+          state.panes.R = tmp;
+          renderAll();
+          logMsg("SWAPPED L ⇄ R PANES", "var(--accent)");
+        });
+      });
+
+      document.getElementById("btn-cmp").addEventListener("click", () => {
+        const mapL = new Map(state.panes.L.items.map((i) => [i.name, i]));
+        const mapR = new Map(state.panes.R.items.map((i) => [i.name, i]));
+        let diffCount = 0;
+        state.panes.L.items.forEach((it) => {
+          const match = mapR.get(it.name);
+          it.sel = !match || match.bytes !== it.bytes || match.mtime !== it.mtime;
+          if (it.sel) diffCount++;
+        });
+        state.panes.R.items.forEach((it) => {
+          const match = mapL.get(it.name);
+          it.sel = !match || match.bytes !== it.bytes || match.mtime !== it.mtime;
+          if (it.sel) diffCount++;
+        });
+        renderAll();
+        logMsg(diffCount ? `CMP · ${diffCount} DIFF/UNIQUE ITEMS MARKED` : "CMP [PASS] · PANES IDENTICAL", diffCount ? "var(--status-warn)" : "var(--status-pass)");
+      });
+
+      document.getElementById("btn-sync").addEventListener("click", () => {
+        const src = state.active;
+        const dst = src === "L" ? "R" : "L";
+        state.panes[dst].path = state.panes[src].path;
+        state.panes[dst].items = state.panes[src].items.map((i) => ({ ...i, sel: false }));
+        renderAll();
+        logMsg(`SYNCED ${dst} = ${state.panes[src].path}`, "var(--status-pass)");
+      });
+
+      document.getElementById("btn-sel-all").addEventListener("click", () => {
+        const items = state.panes[state.active].items;
+        const allSel = items.every((i) => i.sel);
+        items.forEach((i) => { i.sel = !allSel; });
+        renderAll();
+      });
+
+      document.querySelectorAll("[data-up]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const key = btn.dataset.up;
+          const p = state.panes[key].path;
+          const parts = p.split("/").filter(Boolean);
+          if (parts.length > 1) parts.pop();
+          state.panes[key].path = "/" + parts.join("/") + "/";
+          state.active = key;
+          const r = loadPane(key);
+          renderAll();
+          logMsg(r.ok
+            ? `UP (${key}) · ${state.panes[key].path}`
+            : `UP (${key}) · BLOCKED · ${state.panes[key].path} · ${r.live ? r.err : "no bridge"}`,
+            r.ok ? ACC : BLOCK);
+        });
+      });
+
+      const dlg = document.getElementById("dlg-inspect");
+      const dlgTitle = document.getElementById("dlg-title");
+      const dlgBody = document.getElementById("dlg-body");
+      const dlgHandlers = document.getElementById("dlg-handlers");
+      const dlgEditor = document.getElementById("dlg-editor");
+      const btnSaveSrc = document.getElementById("btn-save-src");
+      const dlgLaunchLink = document.getElementById("dlg-launch-link");
+      let editingTarget = null;
+
+      function resetDlgModes() {
+        dlgHandlers.style.display = "none";
+        dlgHandlers.replaceChildren();
+        dlgEditor.style.display = "none";
+        btnSaveSrc.style.display = "none";
+        dlgLaunchLink.style.display = "inline-flex";
+        editingTarget = null;
+      }
+
+      document.getElementById("btn-close-dlg").addEventListener("click", () => { resetDlgModes(); dlg.close(); });
+      document.getElementById("btn-ok-dlg").addEventListener("click", () => { resetDlgModes(); dlg.close(); });
+
+      btnSaveSrc.addEventListener("click", () => {
+        if (!editingTarget) return;
+        const { pane, item } = editingTarget;
+        const nextBody = dlgEditor.value;
+        item.body = nextBody;
+        item.bytes = nextBody.length;
+        item.mtime = nowMinute();
+        const target = (editingTarget && editingTarget.path) || (pane.path + item.name);
+        const r = HKB.mutate("write", () => HKB.call("fileWrite", target, nextBody), () => {
+          const back = HKB.call("fileRead", target);
+          return back.ok && back.out === nextBody;
+        });
+        if (!r.ok) {
+          logMsg(`EDIT SRC · NOT SAVED · ${target} · ${r.err}`, BLOCK);
+          return;
+        }
+        persistTc();
+        renderAll();
+        logMsg(`EDIT SRC [SAVED, read back identical] · ${target} (${nextBody.length} B)`, PASS);
+        resetDlgModes();
+        dlg.close();
+      });
+
+      function launchAppRoute(appKey, appObj, fullPath, item, modeLabel) {
+        const route = resolveCircuitRoute(item);
+        hkBridge("openWith", fullPath, appKey, route.mime);
+        const query = `?file=${encodeURIComponent(fullPath)}&mime=${encodeURIComponent(route.mime)}&mode=${encodeURIComponent(modeLabel)}`;
+        logMsg(`${modeLabel} · ${item.name} → ${appObj.name}`, "var(--status-pass)");
+        if (appKey === "files" && item.dir) {
+          enterDirectory(state.active, item.name);
+          resetDlgModes();
+          dlg.close();
+          return;
+        }
+        window.location.href = appObj.href + query;
+      }
+
+      function runOmniFixDedupe() {
+        reloadBoth();
+        logMsg("OMNI-FIX · re-read both panes from the device; drift is whatever the device says", ACC);
+      }
+
+      document.querySelectorAll("[data-cmd]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cmd = btn.dataset.cmd;
+          const srcKey = state.active;
+          const dstKey = srcKey === "L" ? "R" : "L";
+          const srcPane = state.panes[srcKey];
+          const dstPane = state.panes[dstKey];
+          const selected = srcPane.items.filter((i) => i.sel);
+          const names = selected.map((i) => i.name).join(", ") || "(none)";
+
+          // A mutation is impossible without the bridge. Say so; do not pretend.
+          if (!HKB.live()) {
+            logMsg(`${cmd} · BLOCKED · no bridge (window.darkith absent): nothing was changed`, BLOCK);
+            return;
+          }
+
+          if (cmd === "OMNI_DEDUPE") {
+            reloadBoth();
+            logMsg("OMNI-FIX · re-read both panes from the device; drift is whatever the device says", ACC);
+            return;
+          }
+
+          if (cmd === "MKDIR") {
+            const ts = nowMinute();
+            const dirName = `omega_${ts.replace(/[- :]/g, "").slice(4)}/`;
+            const target = srcPane.path + dirName;
+            const r = HKB.mutate("mkdir", () => HKB.call("fileDirs", target), () => HKB.exists(target));
+            loadPane(srcKey); renderAll();
+            logMsg(r.ok
+              ? `F7 MKDIR [PASS] · ${target} · verified on disk`
+              : `F7 MKDIR · FAILED · ${target} · ${r.err}`, r.ok ? PASS : BLOCK);
+            return;
+          }
+
+          if (!selected.length) { logMsg(`${cmd} · Select at least one item in ${srcKey}`, "var(--status-warn)"); return; }
+          const first = selected[0];
+          const fullPath = srcPane.path + first.name;
+          const route = resolveCircuitRoute(first);
+
+          if (cmd === "VIEW") {
+            resetDlgModes();
+            const r = HKB.call("fileRead", fullPath);
+            dlgTitle.textContent = `F3 View · ${first.name}`;
+            dlgBody.textContent = `Path: ${fullPath}\nMIME: ${route.mime} · Circuit: ${route.primaryApp.name}\nModified: ${first.mtime} · Size: ${fmtSize(first.bytes, first.dir)}\nPerms: ${first.perm}\n\n` +
+              (r.ok ? r.out : `(not readable: ${r.live ? r.err : "no bridge"})`);
+            dlgLaunchLink.href = `${route.primaryApp.href}?file=${encodeURIComponent(fullPath)}`;
+            dlgLaunchLink.textContent = `Open in ${route.primaryApp.name}`;
+            dlg.showModal();
+            return;
+          }
+
+          if (cmd === "OPEN_WITH") {
+            resetDlgModes();
+            dlgTitle.textContent = `Open With · ${first.name}`;
+            dlgBody.textContent = `Circuit Route: .${route.ext} (${route.mime})\nPrimary Handler: ${route.primaryApp.name} [${route.primaryApp.role}]`;
+            dlgHandlers.style.display = "flex";
+            const candidates = [{ key: route.primary, ...route.primaryApp, primary: true }, ...route.secondaryApps];
+            candidates.forEach((app) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "tc-handler-btn dk-inset" + (app.primary ? " is-primary" : "");
+              b.innerHTML = `<span>${app.name}</span><span style="color:var(--accent);">${app.primary ? "PRIMARY" : app.role}</span>`;
+              b.addEventListener("click", () => launchAppRoute(app.key, app, fullPath, first, "OPEN WITH"));
+              dlgHandlers.appendChild(b);
+            });
+            dlgLaunchLink.style.display = "none";
+            dlg.showModal();
+            return;
+          }
+
+          if (cmd === "SEND_TO") {
+            resetDlgModes();
+            dlgTitle.textContent = `Send To · ${selected.length} item(s)`;
+            dlgBody.textContent = `Source: ${srcPane.path}\nTargets: Opposite Pane (${dstPane.path}) or Suite Apps`;
+            dlgHandlers.style.display = "flex";
+            const oppBtn = document.createElement("button");
+            oppBtn.type = "button";
+            oppBtn.className = "tc-handler-btn dk-inset is-primary";
+            oppBtn.innerHTML = `<span>Opposite Pane (${dstKey}: ${dstPane.path})</span><span style="color:var(--accent);">COPY</span>`;
+            oppBtn.addEventListener("click", () => {
+              let done = 0, firstErr = "";
+              selected.forEach((it) => {
+                const dst = dstPane.path + it.name;
+                const r = HKB.mutate("copy", () => copyEntry(srcPane.path + it.name, dst), () => HKB.exists(dst));
+                if (r.ok) done++; else if (!firstErr) firstErr = r.err;
+              });
+              loadPane(dstKey); loadPane(srcKey); renderAll(); resetDlgModes(); dlg.close();
+              logMsg(done === selected.length
+                ? `SEND TO [PASS ${done}/${selected.length}] · ${names} → ${dstPane.path}`
+                : `SEND TO · FAILED ${done}/${selected.length} · ${firstErr}`, done === selected.length ? PASS : BLOCK);
+            });
+            dlgHandlers.appendChild(oppBtn);
+
+            Object.entries(SUITE_APPS).forEach(([k, app]) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "tc-handler-btn dk-inset";
+              b.innerHTML = `<span>${app.name}</span><span style="color:var(--text-muted);">${app.role}</span>`;
+              b.addEventListener("click", () => {
+                const r = HKB.share(selected.map((it) => srcPane.path + it.name));
+                logMsg(r.ok
+                  ? `SEND TO [PASS] · ${names} → ${app.name}`
+                  : `SEND TO · BLOCKED · ${r.err}`, r.ok ? PASS : BLOCK);
+                launchAppRoute(k, app, fullPath, first, "SEND TO");
+              });
+              dlgHandlers.appendChild(b);
+            });
+            dlgLaunchLink.style.display = "none";
+            dlg.showModal();
+            return;
+          }
+
+          if (cmd === "EDIT_SRC") {
+            resetDlgModes();
+            const r = HKB.call("fileRead", fullPath);
+            // Never open an empty editor for a file we could not read: saving it
+            // would overwrite real content with nothing.
+            if (!r.ok) {
+              logMsg(`EDIT_SRC · not opened · ${first.name} · ${r.live ? r.err : "no bridge"}`, BLOCK);
+              return;
+            }
+            editingTarget = { pane: srcPane, item: first, path: fullPath };
+            dlgTitle.textContent = `Edit Source · ${first.name}`;
+            dlgBody.textContent = `Path: ${fullPath} · Hash: ${hashKey(first.name + r.out)}`;
+            dlgEditor.value = r.out;
+            dlgEditor.style.display = "block";
+            btnSaveSrc.style.display = "inline-flex";
+            dlgLaunchLink.href = `${SUITE_APPS.code.href}?file=${encodeURIComponent(fullPath)}&mode=edit`;
+            dlgLaunchLink.textContent = "Forge Codebase";
+            dlg.showModal();
+            return;
+          }
+
+          if (cmd === "CHMOD") {
+            const wantExec = !first.perm.includes("x");
+            const mode = wantExec ? "755" : "644";
+            let done = 0, firstErr = "";
+            selected.forEach((i) => {
+              const r = HKB.sh("chmod " + mode + " " + HKB.shq(srcPane.path + i.name));
+              if (r.ok) done++; else if (!firstErr) firstErr = r.err;
+            });
+            loadPane(srcKey); renderAll();
+            logMsg(done === selected.length
+              ? `PROPS [PASS ${done}/${selected.length}] · chmod ${mode} · ${names}`
+              : `PROPS · FAILED ${done}/${selected.length} · ${firstErr}`, done === selected.length ? PASS : BLOCK);
+            return;
+          }
+
+          const res = { status: "RAN" };
+          (( ) => {
+            const ts = nowMinute();
+            if (cmd === "COPY") {
+              let done = 0, firstErr = "";
+              selected.forEach((it) => {
+                const dst = dstPane.path + it.name;
+                if (HKB.exists(dst)) { firstErr = firstErr || `already exists: ${dst}`; return; }
+                const r = HKB.mutate("copy", () => copyEntry(srcPane.path + it.name, dst), () => HKB.exists(dst));
+                if (r.ok) done++; else firstErr = firstErr || r.err;
+              });
+              loadPane(dstKey); loadPane(srcKey); renderAll();
+              logMsg(done === selected.length
+                ? `F5 COPY [PASS ${done}/${selected.length}] · ${names} → ${dstPane.path} · verified`
+                : `F5 COPY · FAILED ${done}/${selected.length} · ${firstErr}`, done === selected.length ? PASS : BLOCK);
+            } else if (cmd === "MOVE") {
+              let done = 0, firstErr = "";
+              selected.forEach((it) => {
+                const src = srcPane.path + it.name;
+                const dst = dstPane.path + it.name;
+                if (HKB.exists(dst)) { firstErr = firstErr || `already exists: ${dst}`; return; }
+                const r = HKB.mutate("move", () => moveEntry(src, dst), () => !HKB.exists(src) && HKB.exists(dst));
+                if (r.ok) done++; else firstErr = firstErr || r.err;
+              });
+              loadPane(dstKey); loadPane(srcKey); renderAll();
+              logMsg(done === selected.length
+                ? `F6 MOVE [PASS ${done}/${selected.length}] · ${names} → ${dstPane.path} · verified`
+                : `F6 MOVE · FAILED ${done}/${selected.length} · ${firstErr}`, done === selected.length ? PASS : BLOCK);
+            } else if (cmd === "ZIP") {
+              const arcName = `darkith_pack_${ts.replace(/[- :]/g, "").slice(4)}.tar.gz`;
+              const dest = srcPane.path + arcName;
+              const list = selected.map((it) => HKB.shq(srcPane.path + it.name)).join(" ");
+              const r = HKB.sh(`cd ${HKB.shq(srcPane.path)} && tar czf ${HKB.shq(arcName)} ${list}`, 300);
+              loadPane(srcKey); renderAll();
+              const st = r.ok ? HKB.stat(dest) : { ok: false };
+              logMsg(r.ok && st.ok
+                ? `PACKED [PASS] · ${arcName} (${fmtSize(st.item.bytes, false)}, verified on disk)`
+                : `ZIP · FAILED · ${r.err || "the archive was not created"}`, r.ok && st.ok ? PASS : BLOCK);
+            } else if (cmd === "DELETE") {
+              // Destructive: the first press only arms, so a stray click cannot wipe a file.
+              if (state.delArm !== names) {
+                state.delArm = names;
+                logMsg(`F8 DEL · armed for ${names} · press DELETE again within 3s to remove`, "var(--status-warn)");
+                setTimeout(() => { if (state.delArm === names) state.delArm = null; }, 3000);
+                return;
+              }
+              state.delArm = null;
+              let done = 0, firstErr = "";
+              selected.forEach((it) => {
+                const p = srcPane.path + it.name;
+                const r = HKB.mutate("delete", () => HKB.call("fileDelete", p), () => !HKB.exists(p));
+                if (r.ok) done++; else firstErr = firstErr || r.err;
+              });
+              loadPane(srcKey); renderAll();
+              logMsg(done === selected.length
+                ? `F8 DEL [PASS ${done}/${selected.length}] · removed ${names} · verified gone`
+                : `F8 DEL · FAILED ${done}/${selected.length} · ${firstErr}`, done === selected.length ? BLOCK : BLOCK);
+            } else if (cmd === "EXEC") {
+              if (first.dir) {
+                enterDirectory(srcKey, first.name);
+                return;
+              }
+              if (route.ext === "sh") {
+                const r = HKB.sh(`sh ${HKB.shq(fullPath)}`, 30);
+                const line = (r.out || "").trim().split("\n")[0] || "";
+                logMsg(`EXEC ${r.ok ? "[exit 0]" : "· FAILED (exit " + r.code + ")"} · ${first.name}${line ? " · " + line.slice(0, 80) : ""}`, r.ok ? PASS : BLOCK);
+              } else {
+                launchAppRoute(route.primary, route.primaryApp, fullPath, first, route.verb);
+              }
+            }
+          })();
+        });
+      });
+
+      // Folders cannot go through fileCopy (Kotlin copyTo on a directory throws),
+      // so a directory copy is cp -r with quoted paths.
+      function copyEntry(src, dst) {
+        const st = HKB.stat(src);
+        if (st.ok && st.item.type === "dir") {
+          return HKB.sh(`cp -r ${HKB.shq(src)} ${HKB.shq(dst)}`, 300);
+        }
+        return HKB.call("fileCopy", src, dst);
+      }
+      // renameTo fails across filesystems; fall back to mv and let the caller verify.
+      function moveEntry(src, dst) {
+        const r = HKB.call("fileMove", src, dst);
+        if (r.ok) return r;
+        return HKB.sh(`mv ${HKB.shq(src)} ${HKB.shq(dst)}`, 300);
+      }
+      function fmtMtime(ms) {
+        const d = new Date(Number(ms) || Date.now());
+        const p = (x) => String(x).padStart(2, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+
+      function coupleViewport() {
+        const vv = window.visualViewport;
+        const w = vv ? vv.width : window.innerWidth;
+        const h = vv ? vv.height : window.innerHeight;
+        const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+        const root = document.documentElement;
+        root.style.setProperty("--app-w", Math.round(w) + "px");
+        root.style.setProperty("--app-h", Math.round(h) + "px");
+        root.style.setProperty("--kb-inset", Math.round(kb) + "px");
+        root.dataset.viewportClass = w <= 365 ? "compact" : (w >= 420 ? "wide" : "standard");
+      }
+      coupleViewport();
+      window.addEventListener("resize", coupleViewport, { passive: true });
+      window.addEventListener("orientationchange", coupleViewport, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", coupleViewport, { passive: true });
+        window.visualViewport.addEventListener("scroll", coupleViewport, { passive: true });
+      }
+
+      // Windows-Style Right-Click & Tap-and-Hold Context Menu Dropdown
+      const ctxMenu = document.getElementById("tc-ctx-menu");
+      let lpTimer = null;
+      let lpStartX = 0;
+      let lpStartY = 0;
+      let suppressNextClick = false;
+
+      function closeCtxMenu() {
+        ctxMenu.classList.add("hidden");
+        ctxMenu.replaceChildren();
+      }
+
+      function triggerCmd(cmd) {
+        const btn = document.querySelector(`[data-cmd="${cmd}"]`);
+        if (btn) btn.click();
+      }
+
+      function copyTextSafe(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+        } catch (_) {}
+      }
+
+      function openTcContextMenu(clientX, clientY, paneKey, itemName) {
+        state.active = paneKey;
+        const pane = state.panes[paneKey];
+        let targetItem = null;
+        if (itemName) {
+          targetItem = pane.items.find((i) => i.name === itemName) || null;
+          if (targetItem && !targetItem.sel) {
+            pane.items.forEach((i) => { i.sel = (i.name === itemName); });
+            renderAll();
+          }
+        }
+
+        ctxMenu.replaceChildren();
+        const head = document.createElement("div");
+        head.className = "tc-ctx-head truncate";
+        if (targetItem) {
+          const route = resolveCircuitRoute(targetItem);
+          head.textContent = `${targetItem.name} · ${route.verb}`;
+        } else {
+          head.textContent = `${paneKey}: ${pane.path}`;
+        }
+        ctxMenu.appendChild(head);
+
+        const addItem = (label, kbd, onClick, isDanger = false) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.role = "menuitem";
+          b.className = "tc-ctx-item" + (isDanger ? " danger" : "");
+          b.innerHTML = `<span>${label}</span><span class="tc-ctx-kbd">${kbd}</span>`;
+          b.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            closeCtxMenu();
+            onClick();
+          });
+          ctxMenu.appendChild(b);
+        };
+        const addSep = () => {
+          const s = document.createElement("div");
+          s.className = "tc-ctx-sep";
+          ctxMenu.appendChild(s);
+        };
+
+        if (targetItem) {
+          const fullPath = pane.path + targetItem.name;
+          addItem(targetItem.dir ? "Open Folder" : "Open / Exec", "Enter", () => triggerCmd("EXEC"));
+          addItem("Open With...", "Circuit", () => triggerCmd("OPEN_WITH"));
+          addItem("Send To...", "Suite", () => triggerCmd("SEND_TO"));
+          addItem("Edit Source", "AST", () => triggerCmd("EDIT_SRC"));
+          addSep();
+          addItem("View / Inspect", "F3", () => triggerCmd("VIEW"));
+          addItem("Copy Full Path", "Clip", () => {
+            copyTextSafe(fullPath);
+            logMsg(`CLIPBOARD · Copied ${fullPath}`, "var(--status-pass)");
+          });
+          addItem("Copy to Opposite", "F5", () => triggerCmd("COPY"));
+          addItem("Move to Opposite", "F6", () => triggerCmd("MOVE"));
+          addItem("Pack Archive", "Zip", () => triggerCmd("ZIP"));
+          addItem("Properties / Chmod", "Alt+Enter", () => triggerCmd("CHMOD"));
+          addSep();
+          addItem("Delete", "F8", () => triggerCmd("DELETE"), true);
+        } else {
+          addItem("New Folder", "F7", () => triggerCmd("MKDIR"));
+          addItem("Auto-Sort Date ↓ (min)", "Sort", () => {
+            state.sort = "date_desc";
+            document.getElementById("tc-sort").value = "date_desc";
+            renderAll();
+            logMsg("AUTO-SORT · Date ↓ (min)", "var(--accent)");
+          });
+          addItem("Compare Panes", "Diff", () => document.getElementById("btn-cmp").click());
+          addItem("Select All / Invert", "*", () => document.getElementById("btn-sel-all").click());
+          addSep();
+          addItem("Omni-Fix Dedupe", "f(f(x))", () => triggerCmd("OMNI_DEDUPE"));
+        }
+
+        ctxMenu.classList.remove("hidden");
+        const mw = ctxMenu.offsetWidth || 220;
+        const mh = ctxMenu.offsetHeight || 260;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const left = Math.max(8, Math.min(clientX, vw - mw - 8));
+        const top = Math.max(8, Math.min(clientY, vh - mh - 8));
+        ctxMenu.style.left = left + "px";
+        ctxMenu.style.top = top + "px";
+      }
+
+      ["pane-l", "pane-r"].forEach((pid) => {
+        const paneEl = document.getElementById(pid);
+        const paneKey = pid === "pane-l" ? "L" : "R";
+
+        paneEl.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          const row = e.target.closest(".tc-row");
+          openTcContextMenu(e.clientX, e.clientY, paneKey, row ? row.dataset.file : null);
+        });
+
+        paneEl.addEventListener("pointerdown", (e) => {
+          if (e.button === 2) return;
+          clearTimeout(lpTimer);
+          lpStartX = e.clientX;
+          lpStartY = e.clientY;
+          const row = e.target.closest(".tc-row");
+          const fileName = row ? row.dataset.file : null;
+          lpTimer = setTimeout(() => {
+            suppressNextClick = true;
+            openTcContextMenu(lpStartX, lpStartY, paneKey, fileName);
+          }, 420);
+        });
+
+        paneEl.addEventListener("pointermove", (e) => {
+          if (!lpTimer) return;
+          if (Math.hypot(e.clientX - lpStartX, e.clientY - lpStartY) > 10) {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+          }
+        });
+
+        ["pointerup", "pointercancel"].forEach((ev) => {
+          paneEl.addEventListener(ev, () => {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+          });
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        if (!ctxMenu.classList.contains("hidden") && !e.target.closest("#tc-ctx-menu")) {
+          closeCtxMenu();
+        }
+      }, true);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCtxMenu(); });
+      window.addEventListener("scroll", closeCtxMenu, { passive: true });
+
+      (function boot() {
+        if (!HKB.live()) {
+          state.panes.L.err = "no bridge";
+          state.panes.R.err = "no bridge";
+          renderAll();
+          logMsg("BLOCKED · no bridge (window.darkith is absent): this page is not running inside the Homekeeper APK, so no files are shown and nothing can be changed", BLOCK);
+          return;
+        }
+        reloadBoth();
+        logMsg("BRIDGE · live (" + HKB.name() + "); every list and result comes from the device", ACC);
+      })();
+    })();
+  </script>
+
+
+</body></html>

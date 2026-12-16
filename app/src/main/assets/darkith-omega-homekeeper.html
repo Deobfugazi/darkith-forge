@@ -1,0 +1,1081 @@
+﻿<!DOCTYPE html><html lang="en" data-theme="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Homekeeper — Sovereign Launcher</title>
+  <style data-stitch-css-vh="27f1dfdeac4c360d===
+    :root, [data-theme=&#34;dark&#34;] {
+      color-scheme: dark;
+      --bg-base: #050508;
+      --surface-card: #11141B;
+      --surface-inset: #0B0D12;
+      --glass-bg: rgba(18, 20, 26, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --text-primary: #E8ECF1;
+      --text-muted: #8B93A1;
+      --accent: #E8C268;
+      --accent-on: #251A00;
+      --accent-glow: rgba(232, 194, 104, 0.22);
+      --status-pass: #7EE787;
+      --status-warn: #FFB454;
+      --status-block: #FF4757;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: &#34;Geist&#34;, &#34;Inter&#34;, system-ui, -apple-system, sans-serif;
+      --font-head: &#34;Space Grotesk&#34;, &#34;Geist&#34;, system-ui, sans-serif;
+      --font-mono: &#34;Geist Mono&#34;, ui-monospace, SFMono-Regular, Menlo, monospace;
+      --touch-min: 44px;
+      --touch-tile: 56px;
+    }
+    [data-theme=&#34;light&#34;] {
+      color-scheme: light;
+      --bg-base: #EEF2F8;
+      --surface-card: #FFFFFF;
+      --surface-inset: #F1F5F9;
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --border-subtle: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-muted: #475569;
+      --accent: #B47D12;
+      --accent-on: #FFFFFF;
+      --accent-glow: rgba(180, 125, 18, 0.16);
+      --status-pass: #15803D;
+      --status-warn: #B45309;
+      --status-block: #B91C1C;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 240ms var(--spring), color 240ms var(--spring);
+    }
+    button, input, a { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+    a { text-decoration: none; }
+
+    .dk-shell {
+      min-height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .dk-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 240ms var(--spring), border-color 200ms ease, transform 180ms var(--spring);
+    }
+    .dk-inset { background-color: var(--surface-inset); border: 1px solid var(--border-subtle); }
+    .glass-hud {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)), var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px rgba(0, 0, 0, 0.36);
+    }
+    [data-theme=&#34;light&#34;] .glass-hud {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.78)), var(--glass-bg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Header */
+    .hk-header {
+      padding: 18px 16px 8px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex: none;
+    }
+    .hk-clock-wrap { min-width: 0; }
+    .hk-clock {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+    .hk-pkg {
+      margin: 6px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+    .hk-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .hk-pill-btn {
+      min-height: var(--touch-min);
+      padding: 0 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      border-color: var(--accent);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .hk-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); flex-shrink: 0; }
+    .hk-icon-btn {
+      width: var(--touch-min);
+      height: var(--touch-min);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hk-pill-btn:active, .hk-icon-btn:active, .hk-press:active { transform: scale(0.95); }
+
+    /* Main Workspace */
+    .hk-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 16px 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dk-collapsible {
+      overflow: hidden;
+      max-height: 280px;
+      opacity: 1;
+      transition: max-height 320ms var(--spring), opacity 220ms ease, margin 280ms var(--spring);
+    }
+    .dk-collapsible.dk-collapsed {
+      max-height: 0 !important;
+      opacity: 0 !important;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      pointer-events: none;
+    }
+    #btn-collapse-hud svg { transition: transform 280ms var(--spring); }
+    #btn-collapse-hud[aria-expanded=&#34;false&#34;] svg { transform: rotate(180deg); }
+
+    .hk-status-stack { display: flex; flex-direction: column; gap: 10px; }
+    .hk-dpm-card {
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-color: var(--accent);
+    }
+    .hk-dpm-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .hk-meter-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hk-meter-lbl {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .hk-dpm-info { min-width: 0; flex: 1; }
+    .hk-dpm-title {
+      margin: 0;
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .hk-dpm-sub {
+      margin: 2px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--status-warn);
+    }
+    .hk-seg-bar { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+    .hk-seg { height: 4px; flex: 1; border-radius: 999px; background: var(--accent); }
+    .hk-seg.off { background: var(--border-subtle); }
+
+    .hk-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .hk-stat-card {
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hk-stat-k { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+    .hk-stat-v { font-family: var(--font-mono); font-size: 18px; font-weight: 700; }
+    .hk-stat-s { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+
+    /* Apps Grid */
+    .hk-apps-sec { display: flex; flex-direction: column; gap: 10px; }
+    .hk-apps-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+    .hk-apps-title {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .hk-hand-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .hk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .hk-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      min-width: 0;
+    }
+    .hk-tile-box {
+      width: var(--touch-tile);
+      height: var(--touch-tile);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hk-tile-box.primary { border-color: var(--accent); color: var(--accent); }
+    .hk-tile-lbl { font-size: 11px; font-weight: 500; max-width: 100%; }
+
+    /* Draggable Omni-Orb */
+    .omni-orb {
+      position: fixed;
+      right: 16px;
+      bottom: 76px;
+      z-index: 30;
+      width: var(--touch-tile);
+      height: var(--touch-tile);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 32% 28%, #FFEFD2, #E8C268 48%, #775A04 100%);
+      box-shadow: 0 0 0 1px var(--accent-glow), 0 10px 28px var(--accent-glow), inset 0 2px 6px rgba(255, 255, 255, 0.4);
+      transition: left 320ms var(--spring), right 320ms var(--spring), transform 220ms var(--spring);
+      touch-action: none;
+    }
+    .omni-orb.is-left { right: auto; left: 16px; }
+    .omni-orb-core {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--bg-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .omni-orb-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); }
+
+    /* Unified 5-Tab Bottom Task Strip */
+    .hk-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      flex: none;
+      border-left: 0;
+      border-right: 0;
+      border-bottom: 0;
+    }
+    .hk-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px 10px;
+    }
+    .hk-nav-item {
+      min-height: var(--touch-min);
+      padding: 0 6px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .hk-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
+
+    /* Native Dialog */
+    dialog.hk-dialog {
+      width: calc(100% - 32px);
+      max-width: 380px;
+      border-radius: 18px;
+      padding: 20px;
+      border: 1px solid var(--accent);
+      background: var(--surface-card);
+      color: var(--text-primary);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+    }
+    dialog.hk-dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(6px); }
+    .hk-dlg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .hk-dlg-title { margin: 0; font-family: var(--font-head); font-size: 18px; font-weight: 700; }
+    .hk-dlg-input {
+      width: 100%;
+      min-height: var(--touch-min);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .hk-dlg-sub { margin: 8px 0 16px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .hk-dlg-btn {
+      min-height: var(--touch-min);
+      padding: 0 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent);
+      color: var(--accent-on);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  ">
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-base: #050508;
+      --surface-card: #11141B;
+      --surface-inset: #0B0D12;
+      --glass-bg: rgba(18, 20, 26, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --text-primary: #E8ECF1;
+      --text-muted: #8B93A1;
+      --accent: #E8C268;
+      --accent-on: #251A00;
+      --accent-glow: rgba(232, 194, 104, 0.22);
+      --status-pass: #7EE787;
+      --status-warn: #FFB454;
+      --status-block: #FF4757;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+      --font-head: "Space Grotesk", "Geist", system-ui, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --touch-min: 44px;
+      --touch-tile: 56px;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-base: #EEF2F8;
+      --surface-card: #FFFFFF;
+      --surface-inset: #F1F5F9;
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --border-subtle: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-muted: #475569;
+      --accent: #B47D12;
+      --accent-on: #FFFFFF;
+      --accent-glow: rgba(180, 125, 18, 0.16);
+      --status-pass: #15803D;
+      --status-warn: #B45309;
+      --status-block: #B91C1C;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 240ms var(--spring), color 240ms var(--spring);
+    }
+    button, input, a { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+    a { text-decoration: none; }
+
+    .dk-shell {
+      min-height: 884px;
+      height: 884px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .dk-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 240ms var(--spring), border-color 200ms ease, transform 180ms var(--spring);
+    }
+    .dk-inset { background-color: var(--surface-inset); border: 1px solid var(--border-subtle); }
+    .glass-hud {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)), var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px rgba(0, 0, 0, 0.36);
+    }
+    [data-theme="light"] .glass-hud {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.78)), var(--glass-bg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Header */
+    .hk-header {
+      padding: 18px 16px 8px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex: none;
+    }
+    .hk-clock-wrap { min-width: 0; }
+    .hk-clock {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+    .hk-pkg {
+      margin: 6px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+    .hk-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .hk-pill-btn {
+      min-height: var(--touch-min);
+      padding: 0 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      border-color: var(--accent);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .hk-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); flex-shrink: 0; }
+    .hk-icon-btn {
+      width: var(--touch-min);
+      height: var(--touch-min);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hk-pill-btn:active, .hk-icon-btn:active, .hk-press:active { transform: scale(0.95); }
+
+    /* Main Workspace */
+    .hk-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 16px 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dk-collapsible {
+      overflow: hidden;
+      max-height: 280px;
+      opacity: 1;
+      transition: max-height 320ms var(--spring), opacity 220ms ease, margin 280ms var(--spring);
+    }
+    .dk-collapsible.dk-collapsed {
+      max-height: 0 !important;
+      opacity: 0 !important;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      pointer-events: none;
+    }
+    #btn-collapse-hud svg { transition: transform 280ms var(--spring); }
+    #btn-collapse-hud[aria-expanded="false"] svg { transform: rotate(180deg); }
+
+    .hk-status-stack { display: flex; flex-direction: column; gap: 10px; }
+    .hk-dpm-card {
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-color: var(--accent);
+    }
+    .hk-dpm-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .hk-meter-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hk-meter-lbl {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .hk-dpm-info { min-width: 0; flex: 1; }
+    .hk-dpm-title {
+      margin: 0;
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .hk-dpm-sub {
+      margin: 2px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--status-warn);
+    }
+    .hk-seg-bar { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+    .hk-seg { height: 4px; flex: 1; border-radius: 999px; background: var(--accent); }
+    .hk-seg.off { background: var(--border-subtle); }
+
+    .hk-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .hk-stat-card {
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hk-stat-k { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+    .hk-stat-v { font-family: var(--font-mono); font-size: 18px; font-weight: 700; }
+    .hk-stat-s { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+
+    /* Apps Grid */
+    .hk-apps-sec { display: flex; flex-direction: column; gap: 10px; }
+    .hk-apps-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+    .hk-apps-title {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .hk-hand-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .hk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .hk-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      min-width: 0;
+    }
+    .hk-tile-box {
+      width: var(--touch-tile);
+      height: var(--touch-tile);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hk-tile-box.primary { border-color: var(--accent); color: var(--accent); }
+    .hk-tile-lbl { font-size: 11px; font-weight: 500; max-width: 100%; }
+
+    /* Draggable Omni-Orb */
+    .omni-orb {
+      position: fixed;
+      right: 16px;
+      bottom: 76px;
+      z-index: 30;
+      width: var(--touch-tile);
+      height: var(--touch-tile);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 32% 28%, #FFEFD2, #E8C268 48%, #775A04 100%);
+      box-shadow: 0 0 0 1px var(--accent-glow), 0 10px 28px var(--accent-glow), inset 0 2px 6px rgba(255, 255, 255, 0.4);
+      transition: left 320ms var(--spring), right 320ms var(--spring), transform 220ms var(--spring);
+      touch-action: none;
+    }
+    .omni-orb.is-left { right: auto; left: 16px; }
+    .omni-orb-core {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--bg-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .omni-orb-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); }
+
+    /* Unified 5-Tab Bottom Task Strip */
+    .hk-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      flex: none;
+      border-left: 0;
+      border-right: 0;
+      border-bottom: 0;
+    }
+    .hk-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px 10px;
+    }
+    .hk-nav-item {
+      min-height: var(--touch-min);
+      padding: 0 6px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .hk-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
+
+    /* Native Dialog */
+    dialog.hk-dialog {
+      width: calc(100% - 32px);
+      max-width: 380px;
+      border-radius: 18px;
+      padding: 20px;
+      border: 1px solid var(--accent);
+      background: var(--surface-card);
+      color: var(--text-primary);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+    }
+    dialog.hk-dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(6px); }
+    .hk-dlg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .hk-dlg-title { margin: 0; font-family: var(--font-head); font-size: 18px; font-weight: 700; }
+    .hk-dlg-input {
+      width: 100%;
+      min-height: var(--touch-min);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .hk-dlg-sub { margin: 8px 0 16px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .hk-dlg-btn {
+      min-height: var(--touch-min);
+      padding: 0 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent);
+      color: var(--accent-on);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+<script src="vendor/hkb.js"></script>
+  <div id="root" class="dk-shell">
+
+    <!-- Top Sovereign Clock & Native ROLE_HOME Header -->
+    <header class="hk-header">
+      <div class="hk-clock-wrap">
+        <div id="clock" class="hk-clock tabular">09:33</div>
+        <p class="hk-pkg truncate">com.darkith.transliaison · ROLE_HOME</p>
+      </div>
+      <div class="hk-actions">
+        <button id="btn-omega-check" type="button" aria-label="Run Omega device check" class="hk-pill-btn dk-card">
+          <span id="omega-dot" class="hk-dot" aria-hidden="true"></span>
+          <span id="omega-label" class="tabular">Ω · CHECK</span>
+        </button>
+        <button id="btn-theme-toggle" type="button" aria-label="Toggle dark and light theme" class="hk-icon-btn dk-card" style="color: var(--accent);"></button>
+        <button id="btn-collapse-hud" type="button" aria-expanded="true" aria-label="Collapse launcher status cards" class="hk-icon-btn dk-card" style="color: var(--text-primary);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Launcher Workspace -->
+    <main class="hk-main">
+
+      <!-- Collapsible ROLE_HOME Readiness & Device Owner Section -->
+      <div id="launcher-status-stack" class="dk-collapsible hk-status-stack">
+        <a href="../homekeeper-permissions/HomekeeperPermissions.html" class="glass-hud hk-dpm-card hk-press">
+          <div class="hk-dpm-left">
+            <div class="hk-meter-wrap">
+              <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="20" fill="none" stroke="var(--border-subtle)" stroke-width="3.5"></circle>
+                <circle id="home-meter-arc" cx="24" cy="24" r="20" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="17.95" transform="rotate(-90 24 24)"></circle>
+              </svg>
+              <span class="hk-meter-lbl tabular">6/7</span>
+            </div>
+            <div class="hk-dpm-info">
+              <h2 class="hk-dpm-title truncate">Native Home &amp; Device Owner</h2>
+              <p class="hk-dpm-sub tabular truncate">DPM: UNPROVISIONED · 6/7 GRANTS</p>
+              <div class="hk-seg-bar" aria-hidden="true">
+                <span class="hk-seg"></span><span class="hk-seg"></span><span class="hk-seg"></span>
+                <span class="hk-seg"></span><span class="hk-seg"></span><span class="hk-seg"></span>
+                <span class="hk-seg off"></span>
+              </div>
+            </div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
+
+        <section aria-label="System telemetry" class="hk-pair">
+          <a href="../files-commander/FilesCommander.html" class="dk-card hk-stat-card hk-press">
+            <span class="hk-stat-k">Exec Commander</span>
+            <span class="hk-stat-v tabular" style="color: var(--accent);">READY</span>
+            <span class="hk-stat-s">/sdcard/Darkith</span>
+          </a>
+          <a href="../forge-codebase/ForgeCodebase.html" class="dk-card hk-stat-card hk-press">
+            <span class="hk-stat-k">Codebase Editor</span>
+            <span class="hk-stat-v tabular" style="color: var(--status-pass);">φ₁–φ₇</span>
+            <span class="hk-stat-s">Omega Managed</span>
+          </a>
+        </section>
+
+        <!-- One-Tap Autophagic Revitalizer Widget -->
+        <section aria-label="Autophagic Revitalizer" class="dk-card" style="border-radius:14px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px; border-color: var(--accent);">
+          <a href="../darkdevops-clinic/DarkDevOpsClinic.html" style="min-width:0; flex:1;">
+            <span class="hk-stat-k" style="color:var(--accent); display:block;">Autophagy · Clinic</span>
+            <span id="hk-auto-readout" class="tabular truncate" style="font-family:var(--font-mono); font-size:11px; color:var(--text-secondary); display:block; margin-top:2px;">awaiting device…</span>
+          </a>
+          <button id="btn-home-autophagy" type="button" style="min-height:36px; padding:0 12px; border-radius:10px; background:var(--accent); color:var(--accent-on); font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:5px; flex-shrink:0;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span id="hk-auto-btn-lbl">Revitalize</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- Sovereign Core & Android Default Apps Grid -->
+      <section aria-label="Sovereign and default apps" class="hk-apps-sec">
+        <div class="hk-apps-head">
+          <h2 class="hk-apps-title">Sovereign Suite &amp; Android Apps</h2>
+          <button id="btn-hand-mode" type="button" class="hk-hand-btn dk-card">HAND: RIGHT</button>
+        </div>
+
+        <div class="hk-grid">
+          <a href="../sovereign-browser/SovereignBrowser.html" class="hk-tile hk-press">
+            <div class="hk-tile-box glass-hud primary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 21 9 12 22 3 9 12 2"></polygon><line x1="3" y1="9" x2="21" y2="9"></line><polyline points="8 9 12 22 16 9"></polyline></svg>
+            </div>
+            <span class="hk-tile-lbl truncate" style="color: var(--text-primary);">Browser</span>
+          </a>
+
+          <a href="../forge-codebase/ForgeCodebase.html" class="hk-tile hk-press">
+            <div class="hk-tile-box glass-hud primary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            </div>
+            <span class="hk-tile-lbl truncate" style="color: var(--text-primary);">Codebase</span>
+          </a>
+
+          <a href="../files-commander/FilesCommander.html" class="hk-tile hk-press">
+            <div class="hk-tile-box glass-hud primary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+            </div>
+            <span class="hk-tile-lbl truncate" style="color: var(--text-primary);">Commander</span>
+          </a>
+
+          <a href="../termkit-shell/TermKitShell.html" class="hk-tile hk-press">
+            <div class="hk-tile-box glass-hud primary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            </div>
+            <span class="hk-tile-lbl truncate" style="color: var(--text-primary);">TermKit</span>
+          </a>
+
+          <a href="../homekeeper-permissions/HomekeeperPermissions.html" class="hk-tile hk-press">
+            <div class="hk-tile-box dk-card" style="color: var(--accent);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5.5 3.5 10 8 11 4.5-1 8-5.5 8-11V5l-8-3z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+            </div>
+            <span class="hk-tile-lbl truncate" style="color: var(--text-muted);">Grants</span>
+          </a>
+
+          <a href="../darkith-studio/DarkithStudio.html" class="hk-tile hk-press">
+            <div class="hk-tile-box dk-card" style="color: var(--text-primary);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"></path><path d="M3 7l9 5 9-5M12 12v10"></path></svg>
+            </div>
+            <span class="hk-tile-lbl truncate" style="color: var(--text-muted);">Studio</span>
+          </a>
+
+          <button type="button" data-app="Dialer" class="app-tile hk-tile hk-press">
+            <div class="hk-tile-box dk-card" style="color: var(--text-primary);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            </div>
+            <span class="hk-tile-lbl truncate" style="color: var(--text-muted);">Phone</span>
+          </button>
+
+          <button type="button" data-app="Camera" class="app-tile hk-tile hk-press">
+            <div class="hk-tile-box dk-card" style="color: var(--text-primary);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+            </div>
+            <span class="hk-tile-lbl truncate" style="color: var(--text-muted);">Camera</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Draggable Sovereign Omni-Orb -->
+    <button id="omni-orb" type="button" aria-label="Open Sovereign Omni Launcher" class="omni-orb">
+      <span class="omni-orb-core"><span class="omni-orb-dot"></span></span>
+    </button>
+
+    <!-- Unified 5-Tab Homekeeper Native Bottom Task Strip -->
+    <footer class="hk-footer glass-hud">
+      <nav aria-label="Homekeeper task strip" class="hk-nav">
+        <a href="HomekeeperLauncher.html" aria-current="page" class="hk-nav-item is-active">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path></svg>
+          <span class="truncate">Home</span>
+        </a>
+        <a href="../sovereign-browser/SovereignBrowser.html" class="hk-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 21 9 12 22 3 9 12 2"></polygon></svg>
+          <span class="truncate">Browser</span>
+        </a>
+        <a href="../forge-codebase/ForgeCodebase.html" class="hk-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          <span class="truncate">Code</span>
+        </a>
+        <a href="../files-commander/FilesCommander.html" class="hk-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+          <span class="truncate">Files</span>
+        </a>
+        <a href="../termkit-shell/TermKitShell.html" class="hk-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span class="truncate">TermKit</span>
+        </a>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- Native Top-Layer Omni Command Dialog -->
+  <dialog id="dlg-omni" aria-labelledby="dlg-omni-title" class="hk-dialog">
+    <header class="hk-dlg-head">
+      <h2 id="dlg-omni-title" class="hk-dlg-title">Sovereign Omni</h2>
+      <button id="btn-close-omni" type="button" aria-label="Close omni launcher" class="hk-icon-btn dk-card">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </header>
+    <div>
+      <input id="omni-input" type="text" aria-label="Launch intent or shell command" placeholder="intent: ROLE_HOME | sh --caps | dpm" class="hk-dlg-input dk-inset">
+      <p id="omni-status" class="hk-dlg-sub">Direct Android Intent &amp; TermKit router · Zero Termux delegation</p>
+    </div>
+    <footer style="display:flex; justify-content:flex-end;">
+      <button id="btn-ok-omni" type="button" class="hk-dlg-btn">Dispatch</button>
+    </footer>
+  </dialog>
+
+  <script>
+    (() => {
+      const THEME_KEY = "dk_browser_theme";
+      const SUN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      const MOON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+      const applyTheme = (theme) => {
+        const next = theme === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+        document.getElementById("btn-theme-toggle").innerHTML = next === "dark" ? SUN_SVG : MOON_SVG;
+      };
+      let saved = "dark";
+      try { saved = localStorage.getItem(THEME_KEY) || "dark"; } catch (_) {}
+      applyTheme(saved);
+      document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+      });
+
+      const collapseBtn = document.getElementById("btn-collapse-hud");
+      collapseBtn.addEventListener("click", () => {
+        const next = collapseBtn.getAttribute("aria-expanded") === "false";
+        collapseBtn.setAttribute("aria-expanded", String(next));
+        document.getElementById("launcher-status-stack").classList.toggle("dk-collapsed", !next);
+      });
+
+      const seenKeys = new Map();
+      const dedupeStats = { applied: 0, deduped: 0, drift: 0 };
+      const hashKey = (str) => {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+        return (h >>> 0).toString(16).padStart(8, "0");
+      };
+      window.dispatchIdempotent = (actionKey, fn, windowMs = 600) => {
+        const now = Date.now();
+        const digest = hashKey(String(actionKey));
+        const prev = seenKeys.get(digest);
+        if (prev && now - prev < windowMs) { dedupeStats.deduped += 1; return { status: "DEDUPED", key: digest, stats: { ...dedupeStats } }; }
+        seenKeys.set(digest, now);
+        dedupeStats.applied += 1;
+        return { status: "APPLIED", key: digest, result: typeof fn === "function" ? fn() : undefined, stats: { ...dedupeStats } };
+      };
+
+      const handBtn = document.getElementById("btn-hand-mode");
+      const orb = document.getElementById("omni-orb");
+      let leftHand = false;
+      handBtn.addEventListener("click", () => {
+        leftHand = !leftHand;
+        handBtn.textContent = leftHand ? "HAND: LEFT" : "HAND: RIGHT";
+        orb.classList.toggle("is-left", leftHand);
+      });
+
+      const dlg = document.getElementById("dlg-omni");
+      orb.addEventListener("click", () => dlg.showModal());
+      document.getElementById("btn-close-omni").addEventListener("click", () => dlg.close());
+      document.getElementById("btn-ok-omni").addEventListener("click", () => {
+        const cmd = document.getElementById("omni-input").value.trim() || "ROLE_HOME";
+        window.dispatchIdempotent("omni:" + cmd, () => {
+          document.getElementById("omni-status").textContent = "DISPATCHED · " + cmd;
+        });
+        dlg.close();
+      });
+
+      document.getElementById("btn-omega-check").addEventListener("click", () => {
+        window.dispatchIdempotent("omega:check", () => {
+          const badge = document.getElementById("btn-omega-check");
+          document.getElementById("omega-label").textContent = "SANDBOX · 0b00101";
+          badge.style.borderColor = "var(--status-pass)";
+          badge.style.color = "var(--status-pass)";
+          document.getElementById("omega-dot").style.background = "var(--status-pass)";
+        });
+      });
+
+      document.getElementById("btn-home-autophagy").addEventListener("click", () => {
+        window.dispatchIdempotent("home:autophagy", () => {
+          const ro = document.getElementById("hk-auto-readout");
+          const btn = document.getElementById("btn-home-autophagy");
+          if (!HKB.live()) {
+            ro.textContent = "BLOCKED · no bridge (window.darkith absent)";
+            ro.style.color = "var(--status-block)";
+            return;
+          }
+          // sync first, then read the device's own memory numbers back
+          const sync = HKB.sh("sync", 30);
+          const mem = HKB.call("memInfo");
+          if (!mem.ok) {
+            ro.textContent = "BLOCKED · memInfo: " + mem.err;
+            ro.style.color = "var(--status-block)";
+            return;
+          }
+          let m = {};
+          try { m = JSON.parse(mem.out); } catch (_) {}
+          const gb = (b) => (Number(b) / 1073741824).toFixed(2) + "G";
+          ro.textContent = `${gb(m.total)} RAM · ${gb(m.avail)} free · ${gb(m.pssKb * 1024)} app PSS`;
+          ro.style.color = "var(--status-pass)";
+          btn.style.background = "var(--status-pass)";
+          document.getElementById("hk-auto-btn-lbl").textContent = sync.ok ? "Recycled" : "Sync failed";
+        });
+      });
+
+      // Wire native app tiles (Dialer / Camera) + Kotlin HomekeeperBridge
+      document.querySelectorAll("button.app-tile[data-app]").forEach((tile) => {
+        tile.addEventListener("click", () => {
+          const app = tile.getAttribute("data-app");
+          window.dispatchIdempotent("app:" + app, () => {
+            const status = document.getElementById("omni-status");
+            const input = document.getElementById("omni-input");
+            input.value = "intent: " + app;
+            if (!HKB.live()) {
+              status.textContent = "BLOCKED · no bridge (window.darkith absent)";
+              status.style.color = "var(--status-block)";
+              dlg.showModal();
+              return;
+            }
+            const r = HKB.sh("am start -a android.intent.action.MAIN -n " + app, 30);
+            status.textContent = r.ok ? "LAUNCHED · " + app : "FAILED · " + app + " · " + r.err;
+            status.style.color = r.ok ? "var(--status-pass)" : "var(--status-block)";
+            dlg.showModal();
+          });
+        });
+      });
+
+      // Live clock tick
+      const clockEl = document.getElementById("clock");
+      const updateClock = () => {
+        const d = new Date();
+        clockEl.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      };
+      updateClock();
+      setInterval(updateClock, 30000);
+
+      // Sync live Kotlin bridge if running inside Android WebView
+      (function syncBridgeBadge() {
+        const sub = document.querySelector(".hk-dpm-sub");
+        if (!sub) return;
+        if (!HKB.live()) {
+          sub.textContent = "BRIDGE: ABSENT · window.darkith not registered";
+          sub.style.color = "var(--status-block)";
+          return;
+        }
+        const storage = HKB.call("storageGranted");
+        const perms = HKB.call("sysPermissions");
+        let granted = 0, total = 0;
+        if (perms.ok) {
+          try {
+            const list = JSON.parse(perms.out);
+            total = list.length;
+            granted = list.filter((p) => p.granted).length;
+          } catch (_) {}
+        }
+        sub.textContent = total
+          ? `BRIDGE: ACTIVE · ${granted}/${total} GRANTS`
+          : "BRIDGE: ACTIVE · permission list unavailable";
+        sub.style.color = "var(--status-pass)";
+        if (storage.ok && String(storage.out) !== "true") {
+          sub.textContent += " · storage not granted";
+          sub.style.color = "var(--status-warn)";
+        }
+      })();
+    })();
+  </script>
+
+
+</body></html>

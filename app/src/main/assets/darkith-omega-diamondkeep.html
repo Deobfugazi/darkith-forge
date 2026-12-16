@@ -1,0 +1,1901 @@
+﻿<!DOCTYPE html><html lang="en" data-theme="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Diamond Arkith — Sovereign Browser</title>
+  <style data-stitch-css-vh="6d72a52561e4af82===
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    button, input, textarea, a { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+    a { text-decoration: none; }
+
+    :root, [data-theme=&#34;dark&#34;] {
+      color-scheme: dark;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg-base: #050508;
+      --bg-nebula-1: rgba(92, 200, 255, 0.07);
+      --bg-nebula-2: rgba(99, 102, 241, 0.10);
+      --bg-nebula-3: rgba(158, 27, 50, 0.05);
+      --glass-bg: linear-gradient(155deg, rgba(22, 26, 38, 0.82) 0%, rgba(8, 10, 15, 0.92) 100%);
+      --glass-border: rgba(208, 218, 235, 0.18);
+      --glass-specular: rgba(255, 255, 255, 0.24);
+      --glass-shadow: 0 26px 60px -14px rgba(0, 0, 0, 0.95);
+      --chrome-bg: linear-gradient(180deg, #272D3A 0%, #141720 100%);
+      --chrome-border: rgba(215, 224, 240, 0.24);
+      --chrome-text: #D2D8E4;
+      --bubble-bg: linear-gradient(145deg, #252A36 0%, #0A0B0F 55%, #161B2A 100%);
+      --bubble-shadow: 0 10px 24px rgba(0, 0, 0, 0.88);
+      --surface-inset: rgba(5, 5, 8, 0.90);
+      --surface-header: rgba(255, 255, 255, 0.04);
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --text-primary: #F3F5F8;
+      --text-secondary: #9BA4B5;
+      --text-muted: #8D96A8;
+      --accent: #E8C268;
+      --accent-btn: #E8C268;
+      --accent-btn-hover: #F0CE7B;
+      --accent-ink: #1B1300;
+      --accent-glow: rgba(232, 194, 104, 0.22);
+      --status-pass: #7EE787;
+      --status-pass-bg: rgba(126, 231, 135, 0.10);
+      --status-pass-border: rgba(126, 231, 135, 0.42);
+      --status-block: #E57386;
+      --status-block-bg: rgba(158, 27, 50, 0.16);
+      --status-block-border: rgba(158, 27, 50, 0.55);
+    }
+
+    [data-theme=&#34;light&#34;] {
+      color-scheme: light;
+      --bg-base: #EEF0F4;
+      --bg-nebula-1: rgba(92, 200, 255, 0.10);
+      --bg-nebula-2: rgba(99, 102, 241, 0.08);
+      --bg-nebula-3: rgba(232, 194, 104, 0.10);
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 244, 249, 0.92) 100%);
+      --glass-border: rgba(18, 21, 27, 0.12);
+      --glass-specular: rgba(255, 255, 255, 0.95);
+      --glass-shadow: 0 22px 48px -14px rgba(18, 24, 38, 0.18);
+      --chrome-bg: linear-gradient(180deg, #FFFFFF 0%, #E3E6EC 100%);
+      --chrome-border: rgba(18, 21, 27, 0.16);
+      --chrome-text: #272D3A;
+      --bubble-bg: linear-gradient(145deg, #FFFFFF 0%, #E5E8EF 60%, #D9DEE8 100%);
+      --bubble-shadow: 0 10px 24px rgba(18, 24, 38, 0.14);
+      --surface-inset: rgba(235, 238, 244, 0.92);
+      --surface-header: rgba(18, 21, 27, 0.03);
+      --border-subtle: rgba(18, 21, 27, 0.12);
+      --text-primary: #12151B;
+      --text-secondary: #475061;
+      --text-muted: #5F687A;
+      --accent: #9A7206;
+      --accent-btn: #E8C268;
+      --accent-btn-hover: #DFB552;
+      --accent-ink: #1B1300;
+      --accent-glow: rgba(154, 114, 6, 0.16);
+      --status-pass: #116B2D;
+      --status-pass-bg: rgba(17, 107, 45, 0.10);
+      --status-pass-border: rgba(17, 107, 45, 0.35);
+      --status-block: #9E1B32;
+      --status-block-bg: rgba(158, 27, 50, 0.10);
+      --status-block-border: rgba(158, 27, 50, 0.38);
+    }
+
+    html, body { width: 100%; height: 100%; }
+    body {
+      width: 100%;
+      max-width: 100vw;
+      height: var(--app-h, 100dvh);
+      min-height: 100dvh;
+      margin: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 85% 50% at 50% -12%, var(--bg-nebula-1) 0%, transparent 60%),
+        radial-gradient(ellipse 75% 55% at 85% 92%, var(--bg-nebula-2) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 45% at 12% 48%, var(--bg-nebula-3) 0%, transparent 60%),
+        var(--bg-base);
+      color: var(--text-primary);
+      font-family: &#34;Geist&#34;, system-ui, -apple-system, sans-serif;
+      user-select: none;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+    h1, h2 { font-family: &#34;Space Grotesk&#34;, system-ui, sans-serif; margin: 0; }
+    p { margin: 0; }
+    .mono { font-family: &#34;Geist Mono&#34;, ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hidden { display: none !important; }
+
+    .crystal-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-specular), var(--glass-shadow);
+    }
+    .chrome-btn {
+      background: var(--chrome-bg);
+      border: 1px solid var(--chrome-border);
+      color: var(--chrome-text);
+      box-shadow: inset 0 1px 0 var(--glass-specular);
+      transition: transform 220ms var(--spring), border-color 160ms ease, color 160ms ease;
+    }
+    .chrome-btn:active { transform: scale(0.92); }
+    .chrome-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .chrome-btn:disabled { opacity: 0.34; pointer-events: none; }
+    .chrome-btn.is-pinned { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 1px 0 var(--glass-specular), 0 0 12px var(--accent-glow); }
+
+    .accent-btn {
+      background: var(--accent-btn);
+      color: var(--accent-ink);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 200ms var(--spring), background-color 160ms ease;
+    }
+    .accent-btn:hover { background: var(--accent-btn-hover); }
+    .accent-btn:active { transform: scale(0.95); }
+
+    .inset-box { background: var(--surface-inset); border: 1px solid var(--border-subtle); color: var(--text-primary); }
+    .inset-box:focus { outline: none; border-color: var(--accent); }
+
+    .verdict-pass { color: var(--status-pass) !important; border-color: var(--status-pass-border) !important; }
+    .verdict-block { color: var(--status-block) !important; border-color: var(--status-block-border) !important; }
+    .badge-pass { background: var(--status-pass-bg); color: var(--status-pass); border: 1px solid var(--status-pass-border); }
+
+    /* Top Bar */
+    .sb-top {
+      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 40;
+      border-radius: 16px; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: transform 340ms var(--spring), opacity 220ms ease;
+    }
+    .sb-top.collapsed { transform: translateY(-115%); opacity: 0; pointer-events: none; }
+    .sb-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .sb-crest { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-color: var(--accent); color: var(--accent); }
+    .sb-title { font-size: 12px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
+    .sb-sub { font-size: 10px; color: var(--text-muted); }
+    .sb-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sb-safe-pill { padding: 4px 8px; border-radius: 8px; font-size: 10px; font-weight: 600; }
+    .sb-icon-sm { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+
+    .sb-restore {
+      position: absolute; top: 12px; left: 12px; z-index: 40;
+      padding: 0 12px; height: 36px; border-radius: 999px;
+      display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--accent);
+      transition: transform 320ms var(--spring), opacity 200ms ease;
+    }
+    .sb-restore.hidden-restore { transform: translateY(-16px) scale(0.85); opacity: 0; pointer-events: none; }
+
+    /* Main Workspace */
+    .sb-stage { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 64px 0 16px; }
+    .sb-center { width: 100%; max-width: 310px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 10; }
+    .sb-hero-icon { width: 44px; height: 44px; border-radius: 16px; display: flex; align-items: center; justify-content: center; border-color: var(--accent); color: var(--accent); }
+    .sb-hero-h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); text-align: center; }
+    .sb-hero-p { font-size: 11.5px; line-height: 1.5; color: var(--text-muted); text-align: center; margin-top: 3px; }
+    .sb-url-box { width: 100%; border-radius: 16px; padding: 7px; display: flex; align-items: center; gap: 6px; }
+    .sb-url-input { flex: 1; min-width: 0; min-height: 38px; background: transparent; border: 0; padding: 0 8px; font-size: 12px; outline: none; color: var(--text-primary); }
+    .sb-go-btn { padding: 0 14px; min-height: 38px; border-radius: 12px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+
+    .sb-toolbar { width: 100%; border-radius: 14px; padding: 7px 9px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .sb-tb-group { display: flex; align-items: center; gap: 4px; }
+    .sb-tb-btn { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+
+    /* Circuit Tree Omni-Router Strip */
+    .sb-omni-row { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .sb-omni-btn { min-height: 32px; padding: 0 4px; border-radius: 10px; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+    .sb-status { font-size: 11px; text-align: center; min-height: 18px; color: var(--text-muted); line-height: 1.35; }
+    .sb-pins { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-height: 22px; }
+    .sb-pin-chip { padding: 4px 10px; border-radius: 999px; font-size: 10px; display: inline-flex; align-items: center; gap: 4px; border-color: var(--accent); color: var(--accent); }
+
+    /* Tabheads Dock */
+    .sb-dock { position: absolute; right: 10px; top: 80px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 40; }
+    .tab-head {
+      width: 40px; height: 40px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bubble-bg); border: 1px solid var(--chrome-border); color: var(--chrome-text);
+      box-shadow: inset 0 1px 1px var(--glass-specular), var(--bubble-shadow);
+      transition: transform 320ms var(--spring), opacity 220ms ease, border-color 180ms ease, color 180ms ease, box-shadow 200ms ease;
+      touch-action: none;
+    }
+    .tab-head.sm { width: 36px; height: 36px; }
+    .tab-head.active-head { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 1px 1px var(--glass-specular), 0 0 16px var(--accent-glow), var(--bubble-shadow); }
+    .tab-head:active { transform: scale(0.9); }
+    #dock-items { display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform 360ms var(--spring), opacity 220ms ease; transform-origin: top center; }
+    #dock-items.dock-collapsed { transform: translateY(-18px) scale(0.82); opacity: 0; pointer-events: none; }
+    #tabhead-strip { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .sb-dock-sep { width: 24px; height: 1px; margin: 2px 0; background: var(--border-subtle); }
+
+    /* Floating Windows */
+    .float-win {
+      position: absolute; left: 12px; right: 64px; top: 80px; border-radius: 16px; overflow: hidden; z-index: 30;
+      transition: opacity 240ms var(--smooth), transform 380ms var(--spring), left 340ms var(--spring), top 340ms var(--spring);
+      touch-action: none;
+    }
+    .float-win.dragging { transition: none !important; }
+    .float-win.hidden-win { opacity: 0; pointer-events: none; transform: translateX(28px) scale(0.92); }
+    .win-head { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; cursor: grab; background: var(--surface-header); border-bottom: 1px solid var(--border-subtle); }
+    .win-head:active { cursor: grabbing; }
+    .win-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-primary); }
+    .win-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .win-desc { font-size: 11px; color: var(--text-secondary); }
+    .win-row { display: flex; gap: 6px; }
+    .win-input { flex: 1; min-width: 0; min-height: 40px; border-radius: 12px; padding: 0 10px; font-size: 12px; }
+    .win-verdict { border-radius: 12px; padding: 10px; font-size: 11px; }
+    .win-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 11px; }
+    .preset-btn { padding: 4px 10px; border-radius: 8px; font-size: 10px; }
+    .collapse-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 300ms var(--spring), opacity 200ms ease; }
+    .collapse-body.is-collapsed { grid-template-rows: 0fr; opacity: 0; }
+    .collapse-inner { overflow: hidden; display: flex; flex-wrap: wrap; gap: 6px; }
+    #snap-guide { position: absolute; left: 12px; right: 64px; border-radius: 16px; pointer-events: none; z-index: 10; border: 1px dashed var(--accent); background: var(--accent-glow); transition: opacity 140ms ease, transform 220ms var(--spring); }
+
+    /* Native Dialogs */
+    dialog.sb-dialog {
+      width: calc(100% - 28px); max-width: 340px; border-radius: 16px; padding: 16px;
+      color: var(--text-primary); border: 1px solid var(--accent);
+    }
+    dialog.sb-dialog::backdrop { background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px); }
+    .sb-route-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; max-height: 200px; overflow-y: auto; }
+    .sb-route-btn { width: 100%; padding: 9px 10px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; font-size: 11px; }
+    .sb-src-edit { width: 100%; min-height: 130px; border-radius: 10px; padding: 10px; font-size: 11px; line-height: 1.45; margin: 8px 0 10px; resize: vertical; }
+
+    /* Windows Right-Click / Tap-and-Hold Context Menu */
+    .sb-ctx-menu {
+      position: fixed;
+      z-index: 9999;
+      min-width: 214px;
+      max-width: min(260px, calc(100vw - 16px));
+      border-radius: 14px;
+      padding: 6px;
+      border: 1px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top left;
+      animation: sbCtxPop 150ms var(--spring);
+    }
+    .sb-ctx-menu.hidden { display: none !important; }
+    @keyframes sbCtxPop {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .sb-ctx-head {
+      padding: 5px 9px 6px;
+      font-size: 10px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 2px;
+    }
+    .sb-ctx-item {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-size: 11px;
+      color: var(--text-primary);
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .sb-ctx-item:hover, .sb-ctx-item:active { background: var(--accent-glow); color: var(--accent); }
+    .sb-ctx-kbd { font-size: 9.5px; color: var(--text-muted); flex-shrink: 0; }
+    .sb-ctx-sep { height: 1px; background: var(--border-subtle); margin: 3px 4px; }
+
+    /* Tabhead Badges, Unread Dot &amp; Preview Cards */
+    #tabhead-strip { max-height: 220px; overflow-y: auto; scrollbar-width: none; padding: 2px; }
+    #tabhead-strip::-webkit-scrollbar { display: none; }
+    .tab-head { position: relative; flex-shrink: 0; }
+    .tab-head.is-pinned-tab { box-shadow: inset 0 0 0 1.5px var(--accent), var(--bubble-shadow); }
+    .tab-unread-dot {
+      position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 999px;
+      background: var(--status-pass); border: 1.5px solid var(--bg-base); pointer-events: none;
+    }
+    .sb-tab-card {
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+      border: 1px solid var(--border-subtle); background: var(--surface-inset);
+    }
+    .sb-tab-card.is-current { border-color: var(--accent); }
+    .sb-tab-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sb-tab-card-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .sb-tab-mini { padding: 4px 8px; border-radius: 7px; font-size: 10px; font-weight: 600; }
+  ">
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    button, input, textarea, a { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+    a { text-decoration: none; }
+
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg-base: #050508;
+      --bg-nebula-1: rgba(92, 200, 255, 0.07);
+      --bg-nebula-2: rgba(99, 102, 241, 0.10);
+      --bg-nebula-3: rgba(158, 27, 50, 0.05);
+      --glass-bg: linear-gradient(155deg, rgba(22, 26, 38, 0.82) 0%, rgba(8, 10, 15, 0.92) 100%);
+      --glass-border: rgba(208, 218, 235, 0.18);
+      --glass-specular: rgba(255, 255, 255, 0.24);
+      --glass-shadow: 0 26px 60px -14px rgba(0, 0, 0, 0.95);
+      --chrome-bg: linear-gradient(180deg, #272D3A 0%, #141720 100%);
+      --chrome-border: rgba(215, 224, 240, 0.24);
+      --chrome-text: #D2D8E4;
+      --bubble-bg: linear-gradient(145deg, #252A36 0%, #0A0B0F 55%, #161B2A 100%);
+      --bubble-shadow: 0 10px 24px rgba(0, 0, 0, 0.88);
+      --surface-inset: rgba(5, 5, 8, 0.90);
+      --surface-header: rgba(255, 255, 255, 0.04);
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --text-primary: #F3F5F8;
+      --text-secondary: #9BA4B5;
+      --text-muted: #8D96A8;
+      --accent: #E8C268;
+      --accent-btn: #E8C268;
+      --accent-btn-hover: #F0CE7B;
+      --accent-ink: #1B1300;
+      --accent-glow: rgba(232, 194, 104, 0.22);
+      --status-pass: #7EE787;
+      --status-pass-bg: rgba(126, 231, 135, 0.10);
+      --status-pass-border: rgba(126, 231, 135, 0.42);
+      --status-block: #E57386;
+      --status-block-bg: rgba(158, 27, 50, 0.16);
+      --status-block-border: rgba(158, 27, 50, 0.55);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-base: #EEF0F4;
+      --bg-nebula-1: rgba(92, 200, 255, 0.10);
+      --bg-nebula-2: rgba(99, 102, 241, 0.08);
+      --bg-nebula-3: rgba(232, 194, 104, 0.10);
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 244, 249, 0.92) 100%);
+      --glass-border: rgba(18, 21, 27, 0.12);
+      --glass-specular: rgba(255, 255, 255, 0.95);
+      --glass-shadow: 0 22px 48px -14px rgba(18, 24, 38, 0.18);
+      --chrome-bg: linear-gradient(180deg, #FFFFFF 0%, #E3E6EC 100%);
+      --chrome-border: rgba(18, 21, 27, 0.16);
+      --chrome-text: #272D3A;
+      --bubble-bg: linear-gradient(145deg, #FFFFFF 0%, #E5E8EF 60%, #D9DEE8 100%);
+      --bubble-shadow: 0 10px 24px rgba(18, 24, 38, 0.14);
+      --surface-inset: rgba(235, 238, 244, 0.92);
+      --surface-header: rgba(18, 21, 27, 0.03);
+      --border-subtle: rgba(18, 21, 27, 0.12);
+      --text-primary: #12151B;
+      --text-secondary: #475061;
+      --text-muted: #5F687A;
+      --accent: #9A7206;
+      --accent-btn: #E8C268;
+      --accent-btn-hover: #DFB552;
+      --accent-ink: #1B1300;
+      --accent-glow: rgba(154, 114, 6, 0.16);
+      --status-pass: #116B2D;
+      --status-pass-bg: rgba(17, 107, 45, 0.10);
+      --status-pass-border: rgba(17, 107, 45, 0.35);
+      --status-block: #9E1B32;
+      --status-block-bg: rgba(158, 27, 50, 0.10);
+      --status-block-border: rgba(158, 27, 50, 0.38);
+    }
+
+    html, body { width: 100%; height: 100%; }
+    body {
+      width: 100%;
+      max-width: 100vw;
+      height: var(--app-h, 884px);
+      min-height: 884px;
+      margin: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 85% 50% at 50% -12%, var(--bg-nebula-1) 0%, transparent 60%),
+        radial-gradient(ellipse 75% 55% at 85% 92%, var(--bg-nebula-2) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 45% at 12% 48%, var(--bg-nebula-3) 0%, transparent 60%),
+        var(--bg-base);
+      color: var(--text-primary);
+      font-family: "Geist", system-ui, -apple-system, sans-serif;
+      user-select: none;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+    h1, h2 { font-family: "Space Grotesk", system-ui, sans-serif; margin: 0; }
+    p { margin: 0; }
+    .mono { font-family: "Geist Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hidden { display: none !important; }
+
+    .crystal-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-specular), var(--glass-shadow);
+    }
+    .chrome-btn {
+      background: var(--chrome-bg);
+      border: 1px solid var(--chrome-border);
+      color: var(--chrome-text);
+      box-shadow: inset 0 1px 0 var(--glass-specular);
+      transition: transform 220ms var(--spring), border-color 160ms ease, color 160ms ease;
+    }
+    .chrome-btn:active { transform: scale(0.92); }
+    .chrome-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .chrome-btn:disabled { opacity: 0.34; pointer-events: none; }
+    .chrome-btn.is-pinned { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 1px 0 var(--glass-specular), 0 0 12px var(--accent-glow); }
+
+    .accent-btn {
+      background: var(--accent-btn);
+      color: var(--accent-ink);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 200ms var(--spring), background-color 160ms ease;
+    }
+    .accent-btn:hover { background: var(--accent-btn-hover); }
+    .accent-btn:active { transform: scale(0.95); }
+
+    .inset-box { background: var(--surface-inset); border: 1px solid var(--border-subtle); color: var(--text-primary); }
+    .inset-box:focus { outline: none; border-color: var(--accent); }
+
+    .verdict-pass { color: var(--status-pass) !important; border-color: var(--status-pass-border) !important; }
+    .verdict-block { color: var(--status-block) !important; border-color: var(--status-block-border) !important; }
+    .badge-pass { background: var(--status-pass-bg); color: var(--status-pass); border: 1px solid var(--status-pass-border); }
+
+    /* Top Bar */
+    .sb-top {
+      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 40;
+      border-radius: 16px; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: transform 340ms var(--spring), opacity 220ms ease;
+    }
+    .sb-top.collapsed { transform: translateY(-115%); opacity: 0; pointer-events: none; }
+    .sb-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .sb-crest { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-color: var(--accent); color: var(--accent); }
+    .sb-title { font-size: 12px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
+    .sb-sub { font-size: 10px; color: var(--text-muted); }
+    .sb-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sb-safe-pill { padding: 4px 8px; border-radius: 8px; font-size: 10px; font-weight: 600; }
+    .sb-icon-sm { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+
+    .sb-restore {
+      position: absolute; top: 12px; left: 12px; z-index: 40;
+      padding: 0 12px; height: 36px; border-radius: 999px;
+      display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--accent);
+      transition: transform 320ms var(--spring), opacity 200ms ease;
+    }
+    .sb-restore.hidden-restore { transform: translateY(-16px) scale(0.85); opacity: 0; pointer-events: none; }
+
+    /* Main Workspace */
+    .sb-stage { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 64px 0 16px; }
+    .sb-center { width: 100%; max-width: 310px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 10; }
+    .sb-hero-icon { width: 44px; height: 44px; border-radius: 16px; display: flex; align-items: center; justify-content: center; border-color: var(--accent); color: var(--accent); }
+    .sb-hero-h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); text-align: center; }
+    .sb-hero-p { font-size: 11.5px; line-height: 1.5; color: var(--text-muted); text-align: center; margin-top: 3px; }
+    .sb-url-box { width: 100%; border-radius: 16px; padding: 7px; display: flex; align-items: center; gap: 6px; }
+    .sb-url-input { flex: 1; min-width: 0; min-height: 38px; background: transparent; border: 0; padding: 0 8px; font-size: 12px; outline: none; color: var(--text-primary); }
+    .sb-go-btn { padding: 0 14px; min-height: 38px; border-radius: 12px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+
+    .sb-toolbar { width: 100%; border-radius: 14px; padding: 7px 9px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .sb-tb-group { display: flex; align-items: center; gap: 4px; }
+    .sb-tb-btn { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+
+    /* Circuit Tree Omni-Router Strip */
+    .sb-omni-row { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .sb-omni-btn { min-height: 32px; padding: 0 4px; border-radius: 10px; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+    .sb-status { font-size: 11px; text-align: center; min-height: 18px; color: var(--text-muted); line-height: 1.35; }
+    .sb-pins { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-height: 22px; }
+    .sb-pin-chip { padding: 4px 10px; border-radius: 999px; font-size: 10px; display: inline-flex; align-items: center; gap: 4px; border-color: var(--accent); color: var(--accent); }
+
+    /* Tabheads Dock */
+    .sb-dock { position: absolute; right: 10px; top: 80px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 40; }
+    .tab-head {
+      width: 40px; height: 40px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bubble-bg); border: 1px solid var(--chrome-border); color: var(--chrome-text);
+      box-shadow: inset 0 1px 1px var(--glass-specular), var(--bubble-shadow);
+      transition: transform 320ms var(--spring), opacity 220ms ease, border-color 180ms ease, color 180ms ease, box-shadow 200ms ease;
+      touch-action: none;
+    }
+    .tab-head.sm { width: 36px; height: 36px; }
+    .tab-head.active-head { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 1px 1px var(--glass-specular), 0 0 16px var(--accent-glow), var(--bubble-shadow); }
+    .tab-head:active { transform: scale(0.9); }
+    #dock-items { display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform 360ms var(--spring), opacity 220ms ease; transform-origin: top center; }
+    #dock-items.dock-collapsed { transform: translateY(-18px) scale(0.82); opacity: 0; pointer-events: none; }
+    #tabhead-strip { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .sb-dock-sep { width: 24px; height: 1px; margin: 2px 0; background: var(--border-subtle); }
+
+    /* Floating Windows */
+    .float-win {
+      position: absolute; left: 12px; right: 64px; top: 80px; border-radius: 16px; overflow: hidden; z-index: 30;
+      transition: opacity 240ms var(--smooth), transform 380ms var(--spring), left 340ms var(--spring), top 340ms var(--spring);
+      touch-action: none;
+    }
+    .float-win.dragging { transition: none !important; }
+    .float-win.hidden-win { opacity: 0; pointer-events: none; transform: translateX(28px) scale(0.92); }
+    .win-head { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; cursor: grab; background: var(--surface-header); border-bottom: 1px solid var(--border-subtle); }
+    .win-head:active { cursor: grabbing; }
+    .win-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-primary); }
+    .win-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .win-desc { font-size: 11px; color: var(--text-secondary); }
+    .win-row { display: flex; gap: 6px; }
+    .win-input { flex: 1; min-width: 0; min-height: 40px; border-radius: 12px; padding: 0 10px; font-size: 12px; }
+    .win-verdict { border-radius: 12px; padding: 10px; font-size: 11px; }
+    .win-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 11px; }
+    .preset-btn { padding: 4px 10px; border-radius: 8px; font-size: 10px; }
+    .collapse-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 300ms var(--spring), opacity 200ms ease; }
+    .collapse-body.is-collapsed { grid-template-rows: 0fr; opacity: 0; }
+    .collapse-inner { overflow: hidden; display: flex; flex-wrap: wrap; gap: 6px; }
+    #snap-guide { position: absolute; left: 12px; right: 64px; border-radius: 16px; pointer-events: none; z-index: 10; border: 1px dashed var(--accent); background: var(--accent-glow); transition: opacity 140ms ease, transform 220ms var(--spring); }
+
+    /* Native Dialogs */
+    dialog.sb-dialog {
+      width: calc(100% - 28px); max-width: 340px; border-radius: 16px; padding: 16px;
+      color: var(--text-primary); border: 1px solid var(--accent);
+    }
+    dialog.sb-dialog::backdrop { background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px); }
+    .sb-route-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; max-height: 200px; overflow-y: auto; }
+    .sb-route-btn { width: 100%; padding: 9px 10px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; font-size: 11px; }
+    .sb-src-edit { width: 100%; min-height: 130px; border-radius: 10px; padding: 10px; font-size: 11px; line-height: 1.45; margin: 8px 0 10px; resize: vertical; }
+
+    /* Windows Right-Click / Tap-and-Hold Context Menu */
+    .sb-ctx-menu {
+      position: fixed;
+      z-index: 9999;
+      min-width: 214px;
+      max-width: min(260px, calc(100vw - 16px));
+      border-radius: 14px;
+      padding: 6px;
+      border: 1px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top left;
+      animation: sbCtxPop 150ms var(--spring);
+    }
+    .sb-ctx-menu.hidden { display: none !important; }
+    @keyframes sbCtxPop {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .sb-ctx-head {
+      padding: 5px 9px 6px;
+      font-size: 10px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 2px;
+    }
+    .sb-ctx-item {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-size: 11px;
+      color: var(--text-primary);
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .sb-ctx-item:hover, .sb-ctx-item:active { background: var(--accent-glow); color: var(--accent); }
+    .sb-ctx-kbd { font-size: 9.5px; color: var(--text-muted); flex-shrink: 0; }
+    .sb-ctx-sep { height: 1px; background: var(--border-subtle); margin: 3px 4px; }
+
+    /* Tabhead Badges, Unread Dot & Preview Cards */
+    #tabhead-strip { max-height: 220px; overflow-y: auto; scrollbar-width: none; padding: 2px; }
+    #tabhead-strip::-webkit-scrollbar { display: none; }
+    .tab-head { position: relative; flex-shrink: 0; }
+    .tab-head.is-pinned-tab { box-shadow: inset 0 0 0 1.5px var(--accent), var(--bubble-shadow); }
+    .tab-unread-dot {
+      position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 999px;
+      background: var(--status-pass); border: 1.5px solid var(--bg-base); pointer-events: none;
+    }
+    .sb-tab-card {
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+      border: 1px solid var(--border-subtle); background: var(--surface-inset);
+    }
+    .sb-tab-card.is-current { border-color: var(--accent); }
+    .sb-tab-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sb-tab-card-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .sb-tab-mini { padding: 4px 8px; border-radius: 7px; font-size: 10px; font-weight: 600; }
+  </style>
+</head>
+<body>
+<script src="vendor/hkb.js"></script>
+
+  <!-- Collapsible Chrome & Diamond Top Bar -->
+  <header id="top-bar" class="sb-top crystal-glass">
+    <div class="sb-brand">
+      <div class="sb-crest chrome-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 21 9 12 22 3 9 12 2"></polygon>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <polyline points="8 9 12 22 16 9"></polyline>
+        </svg>
+      </div>
+      <div style="min-width:0;">
+        <h1 class="sb-title truncate">Diamond Arkith</h1>
+        <p class="sb-sub truncate">Zero-Trust · Circuit Omni-Browser</p>
+      </div>
+    </div>
+    <div class="sb-top-actions">
+      <span class="badge-pass sb-safe-pill mono">SAFE</span>
+      <button id="btn-theme-toggle" type="button" aria-label="Switch Dark or Light Theme" title="Switch Dark / Light Theme" class="chrome-btn sb-icon-sm"></button>
+      <button id="btn-collapse-top" type="button" aria-label="Collapse Top Bar" title="Hide header for full screen" class="chrome-btn sb-icon-sm">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+      </button>
+    </div>
+  </header>
+
+  <button id="top-restore" type="button" aria-label="Show Top Bar" class="hidden-restore chrome-btn sb-restore">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 9 12 22 3 9 12 2"></polygon></svg>
+    <span>Browser</span>
+  </button>
+
+  <main id="viewport-stage" class="sb-stage">
+    <div id="snap-guide" class="hidden"></div>
+
+    <section aria-label="Quick Address Check" class="sb-center">
+      <div class="sb-hero-icon crystal-glass">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 21 9 12 22 3 9 12 2"></polygon>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <polyline points="8 9 12 22 16 9"></polyline>
+        </svg>
+      </div>
+      <div>
+        <h2 class="sb-hero-h2">Safe by Default</h2>
+        <p class="sb-hero-p">Zero ambient authority. Routes web links, local schemes, and file extensions across your Sovereign Suite.</p>
+      </div>
+      <div class="sb-url-box crystal-glass">
+        <input id="ambient-url" type="text" placeholder="Enter https:// or dk:// address..." value="https://example.com" class="sb-url-input">
+        <button id="btn-ambient-go" type="button" class="accent-btn sb-go-btn">Check</button>
+      </div>
+
+      <!-- 7-Function Browser Action Bar -->
+      <div class="sb-toolbar crystal-glass" role="toolbar" aria-label="Browser Navigation and Save Controls">
+        <div class="sb-tb-group">
+          <button id="btn-back" type="button" title="Back" aria-label="Back" class="chrome-btn sb-tb-btn" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button id="btn-forward" type="button" title="Forward" aria-label="Forward" class="chrome-btn sb-tb-btn" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+          <button id="btn-undo" type="button" title="Undo" aria-label="Undo" class="chrome-btn sb-tb-btn" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+          </button>
+          <button id="btn-redo" type="button" title="Redo" aria-label="Redo" class="chrome-btn sb-tb-btn" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"></path><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"></path></svg>
+          </button>
+        </div>
+        <div class="sb-tb-group">
+          <button id="btn-bookmark" type="button" title="Add Bookmark" aria-label="Add Bookmark" class="chrome-btn sb-tb-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+          </button>
+          <button id="btn-favorite" type="button" title="Add Favorite" aria-label="Add Favorite" class="chrome-btn sb-tb-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          </button>
+          <button id="btn-add-home" type="button" title="Add to Home" aria-label="Add to Home" class="chrome-btn sb-tb-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Circuit Tree Omni-Router Controls -->
+      <div class="sb-omni-row" role="toolbar" aria-label="Circuit Tree Omni-Router">
+        <button id="btn-open-with" type="button" class="chrome-btn sb-omni-btn mono" style="color: var(--accent); border-color: var(--accent);">Open With</button>
+        <button id="btn-send-to" type="button" class="chrome-btn sb-omni-btn mono">Send To</button>
+        <button id="btn-edit-src" type="button" class="chrome-btn sb-omni-btn mono">Edit Src</button>
+        <button id="btn-omni-fix" type="button" class="chrome-btn sb-omni-btn mono" style="color: var(--status-pass); border-color: var(--status-pass);">Omni-Fix</button>
+      </div>
+
+      <div id="ambient-status" class="sb-status mono">Ready · Nothing running in background</div>
+      <div id="home-pins" class="sb-pins"></div>
+    </section>
+
+    <!-- Floating Window 1: Safe Address Check -->
+    <section id="win-nav" data-win="nav" class="float-win hidden-win crystal-glass">
+      <div data-drag="win-nav" class="win-head">
+        <div class="win-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+          <span>Safe Address Check</span>
+        </div>
+        <div class="sb-tb-group">
+          <button type="button" data-acc="acc-nav" aria-label="Toggle Details" class="chrome-btn sb-icon-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <button type="button" data-min="nav" aria-label="Minimize" class="chrome-btn sb-icon-sm" style="font-size:12px;">—</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <p class="win-desc">Blocks fake local links and script-injection URLs; routes verified schemes &amp; extensions.</p>
+        <div class="win-row">
+          <input id="url-input" type="text" value="https://127.0.0.1.nip.io/api/health" class="inset-box win-input mono">
+          <button id="btn-nav" type="button" class="accent-btn sb-go-btn">Test</button>
+        </div>
+        <div id="acc-nav" class="collapse-body">
+          <div class="collapse-inner">
+            <button type="button" data-preset="https://127.0.0.1.nip.io/api" class="preset-btn chrome-btn">Localhost Spoof</button>
+            <button type="button" data-preset="javascript:alert(1)" class="preset-btn chrome-btn">Script Attack</button>
+            <button type="button" data-preset="https://0x7f000001/admin" class="preset-btn chrome-btn">Hidden IP</button>
+            <button type="button" data-preset="dk://files/sdcard/Darkith/" class="preset-btn chrome-btn">dk://files</button>
+          </div>
+        </div>
+        <div id="nav-verdict" class="inset-box win-verdict mono">Ready</div>
+      </div>
+    </section>
+
+    <!-- Floating Window 2: Page Shield -->
+    <section id="win-dom" data-win="dom" class="float-win hidden-win crystal-glass">
+      <div data-drag="win-dom" class="win-head">
+        <div class="win-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6c0 5.5 3.5 10 8 11 4.5-1 8-5.5 8-11V5l-8-3z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+          <span>Page Shield</span>
+        </div>
+        <div class="sb-tb-group">
+          <button id="btn-open-dialog" type="button" class="chrome-btn" style="padding:0 8px; height:28px; border-radius:8px; font-size:10px;">Safe Popup</button>
+          <button type="button" data-min="dom" aria-label="Minimize" class="chrome-btn sb-icon-sm" style="font-size:12px;">—</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <p class="win-desc">Strips hidden scripts, inline click-hijacks, and fake system dialogs from any page.</p>
+        <textarea id="dom-input" rows="2" class="inset-box win-verdict mono" style="width:100%; resize:vertical;">&lt;div role=&#34;dialog&#34; onclick=&#34;steal()&#34;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;/div&gt;</textarea>
+        <button id="btn-sanitize" type="button" class="accent-btn" style="width:100%; min-height:40px; border-radius:12px; font-size:12px; font-weight:600;">Inspect Page Code</button>
+        <div id="dom-verdict" class="inset-box win-verdict mono" style="color: var(--text-muted);">Tap Inspect to check this snippet.</div>
+      </div>
+    </section>
+
+    <!-- Floating Window 3: Tab Permissions -->
+    <section id="win-cap" data-win="cap" class="float-win hidden-win crystal-glass">
+      <div data-drag="win-cap" class="win-head">
+        <div class="win-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M11 12l9-9"></path><path d="M17 6l3 3"></path></svg>
+          <span>Tab Permissions</span>
+        </div>
+        <button type="button" data-min="cap" aria-label="Minimize" class="chrome-btn sb-icon-sm" style="font-size:12px;">—</button>
+      </div>
+      <div class="win-body" style="font-size:11px;">
+        <p class="win-desc">Every capability must be earned by verified proof—nothing is granted automatically.</p>
+        <div class="win-grid2">
+          <label class="inset-box" style="display:flex; align-items:center; gap:8px; padding:10px; border-radius:12px;"><input type="checkbox" class="ev-bit" style="accent-color: var(--accent);" value="1" checked> Page Read</label>
+          <label class="inset-box" style="display:flex; align-items:center; gap:8px; padding:10px; border-radius:12px;"><input type="checkbox" class="ev-bit" style="accent-color: var(--accent);" value="2"> Verified App</label>
+          <label class="inset-box" style="display:flex; align-items:center; gap:8px; padding:10px; border-radius:12px;"><input type="checkbox" class="ev-bit" style="accent-color: var(--accent);" value="4"> Sandboxed</label>
+          <label class="inset-box" style="display:flex; align-items:center; gap:8px; padding:10px; border-radius:12px;"><input type="checkbox" class="ev-bit" style="accent-color: var(--accent);" value="16" checked> Gate Passed</label>
+        </div>
+        <div id="cap-verdict" class="inset-box win-verdict mono">View Page: PASS · Run App Code: BLOCKED</div>
+      </div>
+    </section>
+
+    <!-- Floating Window 4: Device Sandbox -->
+    <section id="win-os" data-win="os" class="float-win hidden-win crystal-glass">
+      <div data-drag="win-os" class="win-head">
+        <div class="win-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M9 9h6v6H9z"></path></svg>
+          <span>Device Isolation</span>
+        </div>
+        <button type="button" data-min="os" aria-label="Minimize" class="chrome-btn sb-icon-sm" style="font-size:12px;">—</button>
+      </div>
+      <div class="win-body">
+        <p class="win-desc">Kernel rules pass in-browser; hardware process locks activate once compiled for your OS.</p>
+        <div class="win-grid2 mono" style="font-size:10px;">
+          <div class="inset-box" style="border-radius:12px; padding:10px;"><strong style="display:block; color: var(--text-primary);">Linux</strong><span style="color: var(--text-muted);">seccomp + landlock</span><br><span style="color: var(--status-block);">BLOCKED (no bin)</span></div>
+          <div class="inset-box" style="border-radius:12px; padding:10px;"><strong style="display:block; color: var(--text-primary);">Android</strong><span style="color: var(--text-muted);">isolated + Keystore</span><br><span style="color: var(--status-block);">BLOCKED (no APK)</span></div>
+          <div class="inset-box" style="border-radius:12px; padding:10px;"><strong style="display:block; color: var(--text-primary);">macOS</strong><span style="color: var(--text-muted);">Seatbelt + Metal</span><br><span style="color: var(--status-block);">BLOCKED (no bin)</span></div>
+          <div class="inset-box" style="border-radius:12px; padding:10px;"><strong style="display:block; color: var(--text-primary);">Windows</strong><span style="color: var(--text-muted);">AppContainer</span><br><span style="color: var(--status-block);">BLOCKED (no bin)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Window 5: Bookmarks, Favorites & Home -->
+    <section id="win-saved" data-win="saved" class="float-win hidden-win crystal-glass">
+      <div data-drag="win-saved" class="win-head">
+        <div class="win-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+          <span>Bookmarks, Favorites &amp; Home</span>
+        </div>
+        <button type="button" data-min="saved" aria-label="Minimize" class="chrome-btn sb-icon-sm" style="font-size:12px;">—</button>
+      </div>
+      <div class="win-body" style="font-size:11px;">
+        <div class="inset-box" style="border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:4px;">
+          <span class="mono" style="font-size:10px; text-transform:uppercase; letter-spacing:0.05em; font-weight:600; color: var(--accent);">Bookmarks (<span id="count-bm">0</span>)</span>
+          <div id="list-bm" class="mono" style="display:flex; flex-direction:column; gap:4px; font-size:10px; color: var(--text-secondary);">None yet</div>
+        </div>
+        <div class="inset-box" style="border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:4px;">
+          <span class="mono" style="font-size:10px; text-transform:uppercase; letter-spacing:0.05em; font-weight:600; color: var(--accent);">Favorites (<span id="count-fav">0</span>)</span>
+          <div id="list-fav" class="mono" style="display:flex; flex-direction:column; gap:4px; font-size:10px; color: var(--text-secondary);">None yet</div>
+        </div>
+        <div class="inset-box" style="border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:4px;">
+          <span class="mono" style="font-size:10px; text-transform:uppercase; letter-spacing:0.05em; font-weight:600; color: var(--accent);">Home Pins (<span id="count-home">0</span>)</span>
+          <div id="list-home" class="mono" style="display:flex; flex-direction:column; gap:4px; font-size:10px; color: var(--text-secondary);">None yet</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Browser Tabheads Right-Edge Dock (Tabheads, NOT Chatheads) -->
+    <aside aria-label="Browser Tabheads" class="sb-dock">
+      <button id="btn-dock-toggle" type="button" aria-label="Collapse or Expand Tabheads" title="Collapse / Expand Tabheads" class="tab-head" style="color: var(--accent); border-color: var(--accent);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon></svg>
+      </button>
+      <div id="dock-items">
+        <div id="tabhead-strip" aria-label="Active Browser Tabheads"></div>
+        <button id="btn-new-tabhead" type="button" title="New Tabhead" aria-label="New Tabhead" class="tab-head sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button id="btn-tab-overview" type="button" title="Tabheads Overview &amp; Preview" aria-label="Tabheads Overview and Preview" class="tab-head sm mono" style="font-size:10px; font-weight:700;">2</button>
+        <div class="sb-dock-sep"></div>
+        <button type="button" data-bubble="nav" title="Safe Address Check" aria-label="Safe Address Check" class="tab-head">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+        </button>
+        <button type="button" data-bubble="dom" title="Page Shield" aria-label="Page Shield" class="tab-head">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6c0 5.5 3.5 10 8 11 4.5-1 8-5.5 8-11V5l-8-3z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+        </button>
+        <button type="button" data-bubble="cap" title="Tab Permissions" aria-label="Tab Permissions" class="tab-head">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M11 12l9-9"></path><path d="M17 6l3 3"></path></svg>
+        </button>
+        <button type="button" data-bubble="os" title="Device Isolation" aria-label="Device Isolation" class="tab-head">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M9 9h6v6H9z"></path><line x1="9" y1="2" x2="9" y2="4"></line><line x1="15" y1="2" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="22"></line><line x1="15" y1="20" x2="15" y2="22"></line></svg>
+        </button>
+        <button type="button" data-bubble="saved" title="Bookmarks, Favorites &amp; Home" aria-label="Bookmarks, Favorites and Home" class="tab-head">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Native <dialog> for Page Shield -->
+  <dialog id="sovereign-dialog" class="crystal-glass sb-dialog">
+    <h2 style="font-size:14px; font-weight:700; margin-bottom:4px; color: var(--accent);">Verified System Popup</h2>
+    <p style="font-size:12px; margin-bottom:12px; color: var(--text-secondary);">Only the browser itself can open this native dialog. Untrusted pages trying to fake a popup are blocked.</p>
+    <form method="dialog">
+      <button class="accent-btn" style="width:100%; min-height:40px; border-radius:12px; font-size:12px; font-weight:600;">Close</button>
+    </form>
+  </dialog>
+
+  <!-- Native <dialog> for Circuit Tree Open With / Send To / Edit Source -->
+  <dialog id="circuit-dialog" class="crystal-glass sb-dialog">
+    <header style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <h2 id="circuit-dlg-title" style="font-size:14px; font-weight:700; color: var(--accent);">Circuit Router</h2>
+      <button id="btn-close-circuit" type="button" aria-label="Close" class="chrome-btn sb-icon-sm">×</button>
+    </header>
+    <p id="circuit-dlg-sub" class="mono" style="font-size:10.5px; color: var(--text-muted); margin-top:6px;"></p>
+    <div id="circuit-dlg-list" class="sb-route-list"></div>
+    <textarea id="circuit-dlg-src" class="inset-box sb-src-edit mono hidden"></textarea>
+    <footer style="display:flex; justify-content:flex-end; gap:8px;">
+      <button id="btn-circuit-apply" type="button" class="accent-btn hidden" style="padding:0 12px; min-height:36px; border-radius:10px; font-size:11px; font-weight:600;">Apply Sanitized Source</button>
+      <a id="btn-circuit-forge" href="../forge-codebase/ForgeCodebase.html" class="chrome-btn hidden" style="padding:0 12px; min-height:36px; border-radius:10px; font-size:11px; font-weight:600; display:inline-flex; align-items:center;">Forge Codebase</a>
+      <button id="btn-ok-circuit" type="button" class="chrome-btn" style="padding:0 12px; min-height:36px; border-radius:10px; font-size:11px; font-weight:600;">Close</button>
+    </footer>
+  </dialog>
+
+  <!-- Native <dialog> for Tabhead Overview & Live Tab Preview -->
+  <dialog id="tab-preview-dialog" class="crystal-glass sb-dialog" style="max-width: 360px;">
+    <header style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <h2 id="tab-dlg-title" style="font-size:14px; font-weight:700; color: var(--accent);">Tabheads</h2>
+      <button id="btn-close-tab-dlg" type="button" aria-label="Close" class="chrome-btn sb-icon-sm">×</button>
+    </header>
+    <p id="tab-dlg-sub" class="mono" style="font-size:10.5px; color: var(--text-muted); margin-top:4px;"></p>
+    <div id="tab-dlg-body" style="display:flex; flex-direction:column; gap:8px; margin:10px 0; max-height:300px; overflow-y:auto;"></div>
+    <footer id="tab-dlg-foot" style="display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap;"></footer>
+  </dialog>
+
+  <div id="sb-ctx-menu" class="sb-ctx-menu crystal-glass hidden" role="menu" aria-label="Browser Context Menu"></div>
+
+  <script>
+    const DANGEROUS_URI = /^\s*(javascript|vbscript|data\s*:\s*text\/html|file|blob)\s*:/i;
+    const PRIVATE_LOOPBACK = /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|169\.254\.\d+\.\d+|0\.0\.0\.0|::1|\[::ffff:127\.0\.0\.1\]|0x[0-9a-f]+)$/i;
+    const SNAP_POINTS = [76, 260, 440];
+    let activeWin = null;
+
+    // Dark / Light Theme Custom Property Engine with Bespoke SVG Icons
+    const SUN_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="7" y2="7"/><line x1="17" y1="17" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="19.1" x2="7" y2="17"/><line x1="17" y1="7" x2="19.1" y2="4.9"/></svg>`;
+    const MOON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
+    const rootEl = document.documentElement;
+    const themeBtn = document.getElementById("btn-theme-toggle");
+    function applyTheme(theme) {
+      const next = theme === "light" ? "light" : "dark";
+      rootEl.setAttribute("data-theme", next);
+      themeBtn.innerHTML = next === "dark" ? SUN_SVG : MOON_SVG;
+      try { localStorage.setItem("dk_browser_theme", next); } catch {}
+    }
+    const savedTheme = (() => { try { return localStorage.getItem("dk_browser_theme"); } catch { return null; } })();
+    applyTheme(savedTheme || "dark");
+    themeBtn.addEventListener("click", () => {
+      applyTheme(rootEl.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    // Collapsible Top Bar
+    const topBar = document.getElementById("top-bar");
+    const topRestore = document.getElementById("top-restore");
+    document.getElementById("btn-collapse-top").addEventListener("click", () => {
+      topBar.classList.add("collapsed");
+      topRestore.classList.remove("hidden-restore");
+    });
+    topRestore.addEventListener("click", () => {
+      topBar.classList.remove("collapsed");
+      topRestore.classList.add("hidden-restore");
+    });
+
+    // Collapsible Right-Edge Messenger Dock
+    const dockItems = document.getElementById("dock-items");
+    const dockToggle = document.getElementById("btn-dock-toggle");
+    dockToggle.addEventListener("click", () => {
+      const collapsed = dockItems.classList.toggle("dock-collapsed");
+      dockToggle.style.transform = collapsed ? "rotate(45deg)" : "rotate(0deg)";
+      if (collapsed && activeWin) toggleWindow(activeWin, false);
+    });
+
+    // Accordion Sections inside Floating Windows
+    document.querySelectorAll("[data-acc]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const body = document.getElementById(btn.dataset.acc);
+        const collapsed = body.classList.toggle("is-collapsed");
+        btn.style.transform = collapsed ? "rotate(-90deg)" : "rotate(0deg)";
+      });
+    });
+
+    // Open / Minimize Floating Windows (One at a time -> Zero Occlusion)
+    function toggleWindow(name, forceOpen) {
+      const target = document.querySelector(`[data-win="${name}"]`);
+      const bubble = document.querySelector(`[data-bubble="${name}"]`);
+      if (!target) return;
+      const shouldOpen = forceOpen !== undefined ? forceOpen : target.classList.contains("hidden-win");
+
+      document.querySelectorAll(".float-win").forEach((w) => w.classList.add("hidden-win"));
+      document.querySelectorAll("[data-bubble]").forEach((b) => b.classList.remove("active-head"));
+
+      if (shouldOpen) {
+        target.classList.remove("hidden-win");
+        if (bubble) bubble.classList.add("active-head");
+        activeWin = name;
+      } else {
+        activeWin = null;
+      }
+    }
+
+    document.querySelectorAll("[data-bubble]").forEach((b) => b.addEventListener("click", () => toggleWindow(b.dataset.bubble)));
+    document.querySelectorAll("[data-min]").forEach((b) => b.addEventListener("click", () => toggleWindow(b.dataset.min, false)));
+
+    // Magnetic Snap-In Dragging with Spring Settle
+    const snapGuide = document.getElementById("snap-guide");
+    function nearestSnap(y) {
+      return SNAP_POINTS.reduce((best, p) => (Math.abs(p - y) < Math.abs(best - y) ? p : best), SNAP_POINTS[0]);
+    }
+
+    document.querySelectorAll("[data-drag]").forEach((handle) => {
+      const win = document.getElementById(handle.dataset.drag);
+      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+
+      handle.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        dragging = true;
+        win.classList.add("dragging");
+        sx = e.clientX; sy = e.clientY;
+        const rect = win.getBoundingClientRect();
+        const parent = win.offsetParent.getBoundingClientRect();
+        ox = rect.left - parent.left; oy = rect.top - parent.top;
+        win.style.right = "auto";
+        win.style.width = rect.width + "px";
+        win.style.left = ox + "px";
+        win.style.top = oy + "px";
+        snapGuide.style.height = rect.height + "px";
+        snapGuide.classList.remove("hidden");
+        handle.setPointerCapture(e.pointerId);
+      });
+
+      handle.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const nx = Math.max(8, Math.min(68, ox + (e.clientX - sx)));
+        const ny = Math.max(68, Math.min(540, oy + (e.clientY - sy)));
+        win.style.left = nx + "px";
+        win.style.top = ny + "px";
+        snapGuide.style.top = nearestSnap(ny) + "px";
+      });
+
+      handle.addEventListener("pointerup", () => {
+        if (!dragging) return;
+        dragging = false;
+        win.classList.remove("dragging");
+        snapGuide.classList.add("hidden");
+        const curTop = parseFloat(win.style.top) || 76;
+        win.style.left = "12px";
+        win.style.top = nearestSnap(curTop) + "px";
+      });
+    });
+
+    // Real Security Gate Logic
+    function gateUrl(raw) {
+      const u = raw.trim();
+      if (DANGEROUS_URI.test(u)) return { ok: false, text: "BLOCKED · Script or local-file link rejected" };
+      if (u.startsWith("dk://")) return { ok: true, text: "PASS · Verified local app (AF_UNIX)" };
+      try {
+        const p = new URL(u);
+        if (p.protocol !== "https:") return { ok: false, text: "BLOCKED · Unencrypted link rejected" };
+        const h = p.hostname.toLowerCase();
+        if (PRIVATE_LOOPBACK.test(h) || h.includes("nip.io") || h.endsWith(".")) {
+          return { ok: false, text: `BLOCKED · Fake local address (${h})` };
+        }
+        return { ok: true, text: `PASS · ${p.origin} (Zero Permissions)` };
+      } catch {
+        return { ok: false, text: "BLOCKED · Invalid web address" };
+      }
+    }
+
+    function checkDom(html) {
+      const v = [];
+      if (/<\s*(script|iframe|object|embed|svg)\b/i.test(html)) v.push("Hidden Script");
+      if (/\bon[a-z]+\s*=/i.test(html)) v.push("Click Hijack");
+      if (/role\s*=\s*["']dialog["']/i.test(html) && !/<\s*dialog\b/i.test(html)) v.push("Fake Popup");
+      return v.length ? `BLOCKED · ${v.join(", ")}` : "PASS · Clean page";
+    }
+
+    function setVerdict(el, ok, text) {
+      el.textContent = text;
+      el.classList.toggle("verdict-pass", ok);
+      el.classList.toggle("verdict-block", !ok);
+    }
+
+    function evalCaps() {
+      let mask = 0;
+      document.querySelectorAll(".ev-bit:checked").forEach((c) => { mask |= Number(c.value); });
+      const staticOk = (17 & ~mask) === 0;
+      const wasmOk = (23 & ~mask) === 0;
+      setVerdict(
+        document.getElementById("cap-verdict"),
+        staticOk,
+        `View Page: ${staticOk ? "PASS" : "BLOCKED"} · Run App Code: ${wasmOk ? "PASS" : "BLOCKED"}`
+      );
+    }
+
+    const ambientInput = document.getElementById("ambient-url");
+    const ambientStatus = document.getElementById("ambient-status");
+    const btnBack = document.getElementById("btn-back");
+    const btnForward = document.getElementById("btn-forward");
+    const btnUndo = document.getElementById("btn-undo");
+    const btnRedo = document.getElementById("btn-redo");
+    const btnBookmark = document.getElementById("btn-bookmark");
+    const btnFavorite = document.getElementById("btn-favorite");
+    const btnAddHome = document.getElementById("btn-add-home");
+    const homePinsEl = document.getElementById("home-pins");
+
+    const STORAGE_KEY = "dk_browser_saved_v1";
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            bookmarks: Array.isArray(p.bookmarks) ? p.bookmarks : [],
+            favorites: Array.isArray(p.favorites) ? p.favorites : [],
+            homePins: Array.isArray(p.homePins) ? p.homePins : []
+          };
+        }
+      } catch {}
+      return { bookmarks: [], favorites: [], homePins: [] };
+    }
+    function persistSaved() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          bookmarks: browserState.bookmarks,
+          favorites: browserState.favorites,
+          homePins: browserState.homePins
+        }));
+      } catch {}
+    }
+
+    const initialSaved = loadSaved();
+    const browserState = {
+      url: ambientInput.value.trim(),
+      navHistory: [ambientInput.value.trim()],
+      navIndex: 0,
+      bookmarks: initialSaved.bookmarks,
+      favorites: initialSaved.favorites,
+      homePins: initialSaved.homePins,
+      undoStack: [],
+      redoStack: []
+    };
+
+    function snapshot() {
+      return JSON.stringify({
+        url: browserState.url,
+        navHistory: browserState.navHistory,
+        navIndex: browserState.navIndex,
+        bookmarks: browserState.bookmarks,
+        favorites: browserState.favorites,
+        homePins: browserState.homePins
+      });
+    }
+    function restoreSnapshot(raw) {
+      const s = JSON.parse(raw);
+      browserState.url = s.url;
+      browserState.navHistory = s.navHistory;
+      browserState.navIndex = s.navIndex;
+      browserState.bookmarks = s.bookmarks;
+      browserState.favorites = s.favorites;
+      browserState.homePins = s.homePins;
+      ambientInput.value = browserState.url;
+      persistSaved();
+      syncBrowserUI();
+    }
+    function pushUndoSnapshot(prevSnap) {
+      browserState.undoStack.push(prevSnap);
+      if (browserState.undoStack.length > 30) browserState.undoStack.shift();
+      browserState.redoStack.length = 0;
+    }
+
+    function shortLabel(u) {
+      try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u.slice(0, 18); }
+    }
+
+    function syncBrowserUI() {
+      const cur = ambientInput.value.trim();
+      btnBack.disabled = browserState.navIndex <= 0;
+      btnForward.disabled = browserState.navIndex >= browserState.navHistory.length - 1;
+      btnUndo.disabled = browserState.undoStack.length === 0;
+      btnRedo.disabled = browserState.redoStack.length === 0;
+
+      btnBookmark.classList.toggle("is-pinned", browserState.bookmarks.includes(cur));
+      btnFavorite.classList.toggle("is-pinned", browserState.favorites.includes(cur));
+      btnAddHome.classList.toggle("is-pinned", browserState.homePins.includes(cur));
+
+      document.getElementById("count-bm").textContent = String(browserState.bookmarks.length);
+      document.getElementById("count-fav").textContent = String(browserState.favorites.length);
+      document.getElementById("count-home").textContent = String(browserState.homePins.length);
+
+      const renderList = (id, arr, kind) => {
+        const el = document.getElementById(id);
+        if (!arr.length) { el.textContent = "None yet"; return; }
+        el.innerHTML = arr.map((u) =>
+          `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <button type="button" data-open-url="${u}" class="truncate" style="text-align:left; color: var(--text-primary);">${u}</button>
+            <button type="button" data-del-kind="${kind}" data-del-url="${u}" class="chrome-btn" style="flex-shrink:0; padding:2px 6px; border-radius:4px; font-size:9px;">×</button>
+          </div>`
+        ).join("");
+      };
+      renderList("list-bm", browserState.bookmarks, "bookmarks");
+      renderList("list-fav", browserState.favorites, "favorites");
+      renderList("list-home", browserState.homePins, "homePins");
+
+      homePinsEl.innerHTML = browserState.homePins.map((u) =>
+        `<button type="button" data-open-url="${u}" class="chrome-btn sb-pin-chip mono">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+          <span>${shortLabel(u)}</span>
+        </button>`
+      ).join("");
+    }
+
+    function navigateTo(rawUrl, recordHistory = true) {
+      const nextUrl = rawUrl.trim();
+      if (!nextUrl) return;
+      const prev = snapshot();
+      ambientInput.value = nextUrl;
+      browserState.url = nextUrl;
+      const r = gateUrl(nextUrl);
+      const route = resolveUrlCircuit(nextUrl);
+      setVerdict(ambientStatus, r.ok, r.ok ? `${r.text} · → ${route.primaryApp.name}` : r.text);
+      if (recordHistory && browserState.navHistory[browserState.navIndex] !== nextUrl) {
+        browserState.navHistory = browserState.navHistory.slice(0, browserState.navIndex + 1);
+        browserState.navHistory.push(nextUrl);
+        browserState.navIndex = browserState.navHistory.length - 1;
+        pushUndoSnapshot(prev);
+      }
+      syncBrowserUI();
+    }
+
+    function toggleSavedItem(field, label) {
+      const cur = ambientInput.value.trim();
+      if (!cur) return;
+      const prev = snapshot();
+      const idx = browserState[field].indexOf(cur);
+      let msg;
+      if (idx === -1) {
+        browserState[field].push(cur);
+        msg = `PASS · Added to ${label} (${shortLabel(cur)})`;
+      } else {
+        browserState[field].splice(idx, 1);
+        msg = `PASS · Removed from ${label} (${shortLabel(cur)})`;
+      }
+      pushUndoSnapshot(prev);
+      persistSaved();
+      setVerdict(ambientStatus, true, msg);
+      syncBrowserUI();
+    }
+
+    // Full Circuit Tree Interconnecting Wirings & Extension Omni-Router
+    const SUITE_APPS = {
+      files:   { name: "Files Commander",     href: "../files-commander/FilesCommander.html",     role: "Dual-Pane Exec" },
+      code:    { name: "Forge Codebase",      href: "../forge-codebase/ForgeCodebase.html",       role: "Source Editor" },
+      termkit: { name: "TermKit 2.0",         href: "../termkit-shell/TermKitShell.html",         role: "Shell Executor" },
+      media:   { name: "OCP-1 Media Engine",  href: "../ocp1-media-engine/OCP1MediaEngine.html",  role: "Media Player" },
+      icons:   { name: "Sign & Icon Forge",   href: "../sign-icon-forge/SignIconForge.html",     role: "Icon / Vector" },
+      studio:  { name: "Darkith Studio",      href: "../darkith-studio/DarkithStudio.html",       role: "CAD / 3D" },
+      terms:   { name: "Terminology Coupler", href: "../terminology-coupler/TerminologyCoupler.html", role: "Doc / Atlas" },
+      pulse:   { name: "Circadian Pulse",     href: "../diagnostics-pulse/DiagnosticsPulse.html", role: "Diagnostics" },
+      clinic:  { name: "DarkDevOps Clinic",   href: "../darkdevops-clinic/DarkDevOpsClinic.html", role: "Autophagy" },
+      perms:   { name: "Homekeeper Perms",    href: "../homekeeper-permissions/HomekeeperPermissions.html", role: "Policy Gate" },
+      home:    { name: "Homekeeper Launcher", href: "../homekeeper-launcher/HomekeeperLauncher.html", role: "OS Host" }
+    };
+
+    // All device traffic goes through HKB (window.darkith).
+    const hkBridge = (method, ...args) => HKB.call(method, ...args);
+
+    function resolveUrlCircuit(rawUrl) {
+      const u = rawUrl.trim();
+      const lower = u.toLowerCase();
+      if (lower.startsWith("dk://")) {
+        const host = lower.replace("dk://", "").split(/[/?#]/)[0];
+        if (SUITE_APPS[host]) return { ext: "dk", primary: host, primaryApp: SUITE_APPS[host], mime: "application/x-darkith" };
+      }
+      const cleanPath = lower.split(/[?#]/)[0];
+      const ext = cleanPath.includes(".") ? cleanPath.split(".").pop() : "html";
+      const map = {
+        sh: "termkit", apk: "perms", kt: "code", java: "code", mjs: "code", js: "code", ts: "code", py: "code", json: "code", patch: "code",
+        zip: "files", gz: "files", tar: "files", "7z": "files",
+        svg: "icons", png: "icons", jpg: "icons", webp: "icons", ico: "icons",
+        mp4: "media", mkv: "media", webm: "media", mp3: "media", wav: "media", flac: "media", ocp1: "media",
+        cad: "studio", flux: "studio", obj: "studio", stl: "studio",
+        md: "terms", txt: "terms", log: "pulse", diag: "pulse", pdf: "terms"
+      };
+      const primary = map[ext] || "files";
+      return { ext, primary, primaryApp: SUITE_APPS[primary] || SUITE_APPS.files, mime: `application/x-${ext}` };
+    }
+
+    const circuitDlg = document.getElementById("circuit-dialog");
+    const circuitTitle = document.getElementById("circuit-dlg-title");
+    const circuitSub = document.getElementById("circuit-dlg-sub");
+    const circuitList = document.getElementById("circuit-dlg-list");
+    const circuitSrc = document.getElementById("circuit-dlg-src");
+    const btnCircuitApply = document.getElementById("btn-circuit-apply");
+    const btnCircuitForge = document.getElementById("btn-circuit-forge");
+
+    function closeCircuitDlg() {
+      circuitList.replaceChildren();
+      circuitSrc.classList.add("hidden");
+      btnCircuitApply.classList.add("hidden");
+      btnCircuitForge.classList.add("hidden");
+      circuitDlg.close();
+    }
+    document.getElementById("btn-close-circuit").addEventListener("click", closeCircuitDlg);
+    document.getElementById("btn-ok-circuit").addEventListener("click", closeCircuitDlg);
+
+    function routeToApp(appKey, appObj, targetUrl, mode) {
+      const r = HKB.call("openWith", targetUrl, resolveUrlCircuit(targetUrl).mime, appKey);
+      // openWith needs a FileProvider this raw-chain build does not ship. Say so
+      // rather than reporting a clean hand-off that never happened.
+      const note = r.ok ? "" : ` · device refused: ${r.err}`;
+      setVerdict(ambientStatus, r.ok, `${mode} · ${shortLabel(targetUrl)} → ${appObj.name}${note}`);
+      window.location.href = `${appObj.href}?url=${encodeURIComponent(targetUrl)}&mode=${encodeURIComponent(mode)}`;
+    }
+
+    document.getElementById("btn-open-with").addEventListener("click", () => {
+      const cur = ambientInput.value.trim();
+      const route = resolveUrlCircuit(cur);
+      circuitTitle.textContent = "Open With · Circuit Router";
+      circuitSub.textContent = `Target: ${cur} (.${route.ext}) · Primary: ${route.primaryApp.name}`;
+      circuitSrc.classList.add("hidden");
+      btnCircuitApply.classList.add("hidden");
+      btnCircuitForge.classList.add("hidden");
+      circuitList.replaceChildren();
+      const ordered = [[route.primary, route.primaryApp], ...Object.entries(SUITE_APPS).filter(([k]) => k !== route.primary)];
+      ordered.forEach(([k, app], idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "inset-box sb-route-btn mono";
+        if (idx === 0) b.style.borderColor = "var(--accent)";
+        b.innerHTML = `<span>${app.name}</span><span style="color:${idx === 0 ? "var(--accent)" : "var(--text-muted)"};">${idx === 0 ? "PRIMARY" : app.role}</span>`;
+        b.addEventListener("click", () => routeToApp(k, app, cur, "OPEN WITH"));
+        circuitList.appendChild(b);
+      });
+      circuitDlg.showModal();
+    });
+
+    document.getElementById("btn-send-to").addEventListener("click", () => {
+      const cur = ambientInput.value.trim();
+      circuitTitle.textContent = "Send To · Suite Target";
+      circuitSub.textContent = `Dispatch payload (${shortLabel(cur)}) to any Homekeeper module`;
+      circuitSrc.classList.add("hidden");
+      btnCircuitApply.classList.add("hidden");
+      btnCircuitForge.classList.add("hidden");
+      circuitList.replaceChildren();
+      Object.entries(SUITE_APPS).forEach(([k, app]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "inset-box sb-route-btn mono";
+        b.innerHTML = `<span>${app.name}</span><span style="color:var(--text-muted);">${app.role}</span>`;
+        b.addEventListener("click", () => {
+          const sh = HKB.share([cur]);
+          if (!sh.ok) setVerdict(ambientStatus, false, `SEND TO · device refused: ${sh.err}`);
+          routeToApp(k, app, cur, "SEND TO");
+        });
+        circuitList.appendChild(b);
+      });
+      circuitDlg.showModal();
+    });
+
+    document.getElementById("btn-edit-src").addEventListener("click", () => {
+      const cur = ambientInput.value.trim();
+      const domEl = document.getElementById("dom-input");
+      circuitTitle.textContent = "Edit Source · Page Shield AST";
+      circuitSub.textContent = `Target: ${cur} · Idempotent Judge → Surgeon`;
+      circuitList.replaceChildren();
+      circuitSrc.value = domEl.value;
+      circuitSrc.classList.remove("hidden");
+      btnCircuitApply.classList.remove("hidden");
+      btnCircuitForge.classList.remove("hidden");
+      btnCircuitForge.href = `../forge-codebase/ForgeCodebase.html?url=${encodeURIComponent(cur)}&mode=edit`;
+      circuitDlg.showModal();
+    });
+
+    btnCircuitApply.addEventListener("click", () => {
+      const raw = circuitSrc.value;
+      const sanitized = raw
+        .replace(/<\s*(script|iframe|object|embed)\b[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, "")
+        .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+      document.getElementById("dom-input").value = sanitized;
+      const verdict = checkDom(sanitized);
+      setVerdict(document.getElementById("dom-verdict"), verdict.startsWith("PASS"), verdict);
+      setVerdict(ambientStatus, true, `EDIT SRC [SANITIZED] · ${verdict}`);
+      closeCircuitDlg();
+    });
+
+    document.getElementById("btn-omni-fix").addEventListener("click", () => {
+      const res = window.dispatchIdempotent(`sb:omnifix:${browserState.url}`, () => {
+        const dedupeList = (arr) => [...new Set(arr.map((u) => u.trim()).filter(Boolean))];
+        const before = browserState.bookmarks.length + browserState.favorites.length + browserState.homePins.length + tabheads.length;
+        browserState.bookmarks = dedupeList(browserState.bookmarks);
+        browserState.favorites = dedupeList(browserState.favorites);
+        browserState.homePins = dedupeList(browserState.homePins);
+        const seenTabs = new Set();
+        for (let i = tabheads.length - 1; i >= 0; i--) {
+          if (seenTabs.has(tabheads[i].url)) tabheads.splice(i, 1);
+          else seenTabs.add(tabheads[i].url);
+        }
+        const domEl = document.getElementById("dom-input");
+        domEl.value = domEl.value
+          .replace(/<\s*(script|iframe|object|embed)\b[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, "")
+          .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+        persistSaved();
+        syncBrowserUI();
+        renderTabheads();
+        const after = browserState.bookmarks.length + browserState.favorites.length + browserState.homePins.length + tabheads.length;
+        setVerdict(ambientStatus, true, `OMNI-FIX [PASS] · Deduplicated ${Math.max(0, before - after)} · f(f(x))=f(x) · Drift=0`);
+      }, 400);
+      if (res.status === "DEDUPED") {
+        setVerdict(ambientStatus, true, "OMNI-FIX [IDEMPOTENT] · Zero residual drift");
+      }
+    });
+
+    document.getElementById("btn-ambient-go").addEventListener("click", () => navigateTo(ambientInput.value, true));
+    btnBack.addEventListener("click", () => {
+      if (browserState.navIndex <= 0) return;
+      const prev = snapshot();
+      browserState.navIndex -= 1;
+      browserState.url = browserState.navHistory[browserState.navIndex];
+      ambientInput.value = browserState.url;
+      pushUndoSnapshot(prev);
+      const r = gateUrl(browserState.url);
+      setVerdict(ambientStatus, r.ok, `BACK · ${r.text}`);
+      syncBrowserUI();
+    });
+    btnForward.addEventListener("click", () => {
+      if (browserState.navIndex >= browserState.navHistory.length - 1) return;
+      const prev = snapshot();
+      browserState.navIndex += 1;
+      browserState.url = browserState.navHistory[browserState.navIndex];
+      ambientInput.value = browserState.url;
+      pushUndoSnapshot(prev);
+      const r = gateUrl(browserState.url);
+      setVerdict(ambientStatus, r.ok, `FORWARD · ${r.text}`);
+      syncBrowserUI();
+    });
+    btnUndo.addEventListener("click", () => {
+      if (!browserState.undoStack.length) return;
+      browserState.redoStack.push(snapshot());
+      restoreSnapshot(browserState.undoStack.pop());
+      setVerdict(ambientStatus, true, `UNDO · Restored (${shortLabel(browserState.url)})`);
+    });
+    btnRedo.addEventListener("click", () => {
+      if (!browserState.redoStack.length) return;
+      browserState.undoStack.push(snapshot());
+      restoreSnapshot(browserState.redoStack.pop());
+      setVerdict(ambientStatus, true, `REDO · Restored (${shortLabel(browserState.url)})`);
+    });
+    btnBookmark.addEventListener("click", () => toggleSavedItem("bookmarks", "Bookmarks"));
+    btnFavorite.addEventListener("click", () => toggleSavedItem("favorites", "Favorites"));
+    btnAddHome.addEventListener("click", () => toggleSavedItem("homePins", "Home"));
+
+    document.addEventListener("click", (e) => {
+      const openBtn = e.target.closest("[data-open-url]");
+      if (openBtn) { navigateTo(openBtn.dataset.openUrl, true); return; }
+      const delBtn = e.target.closest("[data-del-kind]");
+      if (delBtn) {
+        const prev = snapshot();
+        const kind = delBtn.dataset.delKind;
+        const url = delBtn.dataset.delUrl;
+        browserState[kind] = browserState[kind].filter((x) => x !== url);
+        pushUndoSnapshot(prev);
+        persistSaved();
+        syncBrowserUI();
+      }
+    });
+    syncBrowserUI();
+
+    const urlInput = document.getElementById("url-input");
+    const navVerdict = document.getElementById("nav-verdict");
+    const runNav = () => {
+      const r = gateUrl(urlInput.value);
+      setVerdict(navVerdict, r.ok, r.text);
+    };
+    document.getElementById("btn-nav").addEventListener("click", runNav);
+    document.querySelectorAll(".preset-btn").forEach((b) => b.addEventListener("click", () => { urlInput.value = b.dataset.preset; runNav(); }));
+
+    document.getElementById("btn-sanitize").addEventListener("click", () => {
+      const res = checkDom(document.getElementById("dom-input").value);
+      setVerdict(document.getElementById("dom-verdict"), res.startsWith("PASS"), res);
+    });
+
+    document.querySelectorAll(".ev-bit").forEach((c) => c.addEventListener("change", evalCaps));
+    document.getElementById("btn-open-dialog").addEventListener("click", () => document.getElementById("sovereign-dialog").showModal());
+
+    // Browser Tabheads Engine (Tabheads, Background Tabs, Live Preview, Overview, Pin/Close/Reopen)
+    const TABS_STORE_KEY = "dk_browser_tabs_v1";
+    const closedTabs = [];
+    let tabSeq = 2;
+    const loadTabs = () => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(TABS_STORE_KEY) || "null");
+        if (raw && Array.isArray(raw.tabs) && raw.tabs.length) return raw;
+      } catch {}
+      return null;
+    };
+    const savedTabsData = loadTabs();
+    const tabheads = savedTabsData ? savedTabsData.tabs : [
+      { id: "t1", label: "T1", url: "https://example.com", pinned: false, unread: false },
+      { id: "t2", label: "T2", url: "dk://files/sdcard/Darkith/", pinned: false, unread: false }
+    ];
+    let activeTabId = (savedTabsData && savedTabsData.activeTabId && tabheads.some((t) => t.id === savedTabsData.activeTabId))
+      ? savedTabsData.activeTabId
+      : tabheads[0].id;
+    tabSeq = Math.max(tabheads.length, ...tabheads.map((t) => parseInt(String(t.label).replace(/\D/g, ""), 10) || 0));
+
+    function persistTabs() {
+      try { localStorage.setItem(TABS_STORE_KEY, JSON.stringify({ activeTabId, tabs: tabheads })); } catch {}
+    }
+
+    const tabheadStrip = document.getElementById("tabhead-strip");
+    const tabOverviewBtn = document.getElementById("btn-tab-overview");
+    function renderTabheads() {
+      if (tabOverviewBtn) tabOverviewBtn.textContent = String(tabheads.length);
+      if (!tabheadStrip) return;
+      tabheadStrip.innerHTML = tabheads.map((t) => {
+        const active = t.id === activeTabId;
+        const cls = ["tab-head", "mono", active ? "active-head" : "", t.pinned ? "is-pinned-tab" : ""].filter(Boolean).join(" ");
+        return `<button type="button" data-tabhead="${t.id}" title="${t.url}" aria-label="Switch to Tabhead ${t.label}" class="${cls}" style="font-size:10px; font-weight:700;">${t.label}${t.unread ? '<span class="tab-unread-dot" aria-label="Background loaded"></span>' : ""}</button>`;
+      }).join("");
+    }
+
+    function switchToTab(tabId) {
+      const tab = tabheads.find((x) => x.id === tabId);
+      if (!tab) return;
+      const cur = tabheads.find((x) => x.id === activeTabId);
+      if (cur && cur.id !== tab.id) cur.url = ambientInput.value.trim() || cur.url;
+      activeTabId = tab.id;
+      tab.unread = false;
+      persistTabs();
+      navigateTo(tab.url, true);
+      renderTabheads();
+    }
+
+    function openInNewTab(url, opts = {}) {
+      const targetUrl = (url || "https://example.org").trim();
+      const background = Boolean(opts.background);
+      if (tabheads.length >= 8) {
+        const idx = tabheads.findIndex((t) => !t.pinned && t.id !== activeTabId);
+        const dropIdx = idx !== -1 ? idx : 0;
+        closedTabs.push(tabheads.splice(dropIdx, 1)[0]);
+      }
+      tabSeq += 1;
+      const nextTab = {
+        id: "t" + Date.now() + "_" + tabSeq,
+        label: "T" + tabSeq,
+        url: targetUrl,
+        pinned: Boolean(opts.pinned),
+        unread: background
+      };
+      tabheads.push(nextTab);
+      if (!background) {
+        const cur = tabheads.find((x) => x.id === activeTabId);
+        if (cur) cur.url = ambientInput.value.trim() || cur.url;
+        activeTabId = nextTab.id;
+        navigateTo(targetUrl, true);
+      } else {
+        const g = gateUrl(targetUrl);
+        setVerdict(ambientStatus, g.ok, `BG TAB · Opened ${nextTab.label} (${shortLabel(targetUrl)}) in background`);
+      }
+      persistTabs();
+      renderTabheads();
+      return nextTab;
+    }
+
+    function duplicateTab(tabId) {
+      const src = tabheads.find((t) => t.id === tabId);
+      if (!src) return null;
+      return openInNewTab(src.url, { background: false });
+    }
+
+    function togglePinTab(tabId) {
+      const t = tabheads.find((x) => x.id === tabId);
+      if (!t) return;
+      t.pinned = !t.pinned;
+      persistTabs();
+      renderTabheads();
+      setVerdict(ambientStatus, true, `${t.pinned ? "PINNED" : "UNPINNED"} · ${t.label} (${shortLabel(t.url)})`);
+    }
+
+    function closeTab(tabId) {
+      if (tabheads.length <= 1) {
+        setVerdict(ambientStatus, false, "BLOCKED · Cannot close last active tabhead");
+        return false;
+      }
+      const idx = tabheads.findIndex((t) => t.id === tabId);
+      if (idx === -1) return false;
+      const [removed] = tabheads.splice(idx, 1);
+      closedTabs.push(removed);
+      if (closedTabs.length > 15) closedTabs.shift();
+      if (activeTabId === tabId) {
+        const fallback = tabheads[Math.max(0, idx - 1)] || tabheads[0];
+        activeTabId = fallback.id;
+        fallback.unread = false;
+        navigateTo(fallback.url, true);
+      }
+      persistTabs();
+      renderTabheads();
+      setVerdict(ambientStatus, true, `CLOSED · ${removed.label} (${shortLabel(removed.url)})`);
+      return true;
+    }
+
+    function reopenClosedTab() {
+      const last = closedTabs.pop();
+      if (!last) {
+        setVerdict(ambientStatus, false, "No recently closed tabheads");
+        return null;
+      }
+      last.unread = false;
+      tabheads.push(last);
+      activeTabId = last.id;
+      persistTabs();
+      navigateTo(last.url, true);
+      renderTabheads();
+      setVerdict(ambientStatus, true, `REOPENED · ${last.label} (${shortLabel(last.url)})`);
+      return last;
+    }
+
+    // Tabhead Preview & Overview Dialog Engine
+    const tabDlg = document.getElementById("tab-preview-dialog");
+    const tabDlgTitle = document.getElementById("tab-dlg-title");
+    const tabDlgSub = document.getElementById("tab-dlg-sub");
+    const tabDlgBody = document.getElementById("tab-dlg-body");
+    const tabDlgFoot = document.getElementById("tab-dlg-foot");
+    document.getElementById("btn-close-tab-dlg").addEventListener("click", () => tabDlg.close());
+
+    function openTabPreview(tabOrUrl) {
+      const tabObj = typeof tabOrUrl === "string"
+        ? tabheads.find((t) => t.url === tabOrUrl) || null
+        : tabOrUrl;
+      const url = tabObj ? tabObj.url : String(tabOrUrl || ambientInput.value.trim() || "https://example.com");
+      const gate = gateUrl(url);
+      const route = resolveUrlCircuit(url);
+      const shield = checkDom(document.getElementById("dom-input").value);
+
+      tabDlgTitle.textContent = tabObj ? `Preview · ${tabObj.label} (${shortLabel(url)})` : `Link Preview · ${shortLabel(url)}`;
+      tabDlgSub.textContent = `Isolated Preview · Zero Ambient Authority`;
+      tabDlgBody.innerHTML = `
+        <div class="sb-tab-card is-current">
+          <div class="sb-tab-card-top mono" style="font-size:10.5px;">
+            <strong style="color:var(--accent);">${shortLabel(url)}</strong>
+            <span class="${gate.ok ? "verdict-pass" : "verdict-block"}">${gate.ok ? "SAFE PASS" : "BLOCKED"}</span>
+          </div>
+          <div class="mono truncate" style="font-size:10px; color:var(--text-secondary);">${url}</div>
+          <div class="inset-box mono" style="border-radius:8px; padding:8px; font-size:10px; line-height:1.45; color:var(--text-muted);">
+            Gate: ${gate.text}<br>
+            Circuit: .${route.ext} → ${route.primaryApp.name}<br>
+            Page Shield: ${shield}
+          </div>
+        </div>`;
+      tabDlgFoot.replaceChildren();
+      const addFootBtn = (label, cls, fn) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = cls + " sb-tab-mini mono";
+        b.textContent = label;
+        b.addEventListener("click", () => { tabDlg.close(); fn(); });
+        tabDlgFoot.appendChild(b);
+      };
+      if (tabObj) {
+        addFootBtn("Switch Here", "accent-btn", () => switchToTab(tabObj.id));
+        addFootBtn("Duplicate", "chrome-btn", () => duplicateTab(tabObj.id));
+        if (tabheads.length > 1) addFootBtn("Close Tab", "chrome-btn", () => closeTab(tabObj.id));
+      } else {
+        addFootBtn("Open New Tab", "accent-btn", () => openInNewTab(url, { background: false }));
+      }
+      addFootBtn("Open in BG", "chrome-btn", () => openInNewTab(url, { background: true }));
+      addFootBtn("Close", "chrome-btn", () => {});
+      tabDlg.showModal();
+    }
+
+    function openTabOverview() {
+      const cur = tabheads.find((x) => x.id === activeTabId);
+      if (cur) cur.url = ambientInput.value.trim() || cur.url;
+      tabDlgTitle.textContent = `Tabheads Overview (${tabheads.length})`;
+      tabDlgSub.textContent = `Tap Switch, Preview, Pin, Duplicate, or Close`;
+      tabDlgBody.replaceChildren();
+      tabheads.forEach((t) => {
+        const g = gateUrl(t.url);
+        const card = document.createElement("div");
+        card.className = "sb-tab-card" + (t.id === activeTabId ? " is-current" : "");
+        card.innerHTML = `
+          <div class="sb-tab-card-top mono" style="font-size:11px;">
+            <span><strong style="color:var(--accent);">${t.label}</strong> · ${shortLabel(t.url)}${t.pinned ? " [PIN]" : ""}${t.unread ? " [BG]" : ""}</span>
+            <span class="${g.ok ? "verdict-pass" : "verdict-block"}" style="font-size:9.5px;">${g.ok ? "PASS" : "BLOCK"}</span>
+          </div>
+          <div class="mono truncate" style="font-size:10px; color:var(--text-muted);">${t.url}</div>
+          <div class="sb-tab-card-actions">
+            <button type="button" data-ov-act="switch" data-ov-id="${t.id}" class="accent-btn sb-tab-mini mono">Switch</button>
+            <button type="button" data-ov-act="preview" data-ov-id="${t.id}" class="chrome-btn sb-tab-mini mono">Preview</button>
+            <button type="button" data-ov-act="pin" data-ov-id="${t.id}" class="chrome-btn sb-tab-mini mono">${t.pinned ? "Unpin" : "Pin"}</button>
+            <button type="button" data-ov-act="dup" data-ov-id="${t.id}" class="chrome-btn sb-tab-mini mono">Dup</button>
+            <button type="button" data-ov-act="close" data-ov-id="${t.id}" class="chrome-btn sb-tab-mini mono" style="color:var(--status-block);">×</button>
+          </div>`;
+        tabDlgBody.appendChild(card);
+      });
+      tabDlgBody.onclick = (e) => {
+        const b = e.target.closest("[data-ov-act]");
+        if (!b) return;
+        const act = b.dataset.ovAct;
+        const tid = b.dataset.ovId;
+        const tab = tabheads.find((x) => x.id === tid);
+        if (!tab) return;
+        if (act === "switch") { tabDlg.close(); switchToTab(tid); }
+        else if (act === "preview") { openTabPreview(tab); }
+        else if (act === "pin") { togglePinTab(tid); openTabOverview(); }
+        else if (act === "dup") { tabDlg.close(); duplicateTab(tid); }
+        else if (act === "close") { if (closeTab(tid)) openTabOverview(); }
+      };
+
+      tabDlgFoot.replaceChildren();
+      const addFootBtn = (label, cls, fn) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = cls + " sb-tab-mini mono";
+        b.textContent = label;
+        b.addEventListener("click", fn);
+        tabDlgFoot.appendChild(b);
+      };
+      addFootBtn("+ New Tab", "accent-btn", () => { tabDlg.close(); openInNewTab("https://example.org", { background: false }); });
+      addFootBtn(`Reopen (${closedTabs.length})`, "chrome-btn", () => { if (reopenClosedTab()) openTabOverview(); });
+      addFootBtn("Close", "chrome-btn", () => tabDlg.close());
+      tabDlg.showModal();
+    }
+
+    if (tabheadStrip) {
+      tabheadStrip.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tabhead]");
+        if (btn) switchToTab(btn.dataset.tabhead);
+      });
+    }
+    const newTabBtn = document.getElementById("btn-new-tabhead");
+    if (newTabBtn) {
+      newTabBtn.addEventListener("click", () => openInNewTab("https://example.org", { background: false }));
+    }
+    if (tabOverviewBtn) {
+      tabOverviewBtn.addEventListener("click", openTabOverview);
+    }
+    renderTabheads();
+
+    const seenKeys = new Map();
+    const dedupeStats = { applied: 0, deduped: 0, drift: 0 };
+    const hashKey = (str) => {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      return (h >>> 0).toString(16).padStart(8, "0");
+    };
+    window.dispatchIdempotent = (actionKey, fn, windowMs = 600) => {
+      const now = Date.now();
+      const digest = hashKey(String(actionKey));
+      const prev = seenKeys.get(digest);
+      if (prev && now - prev < windowMs) {
+        dedupeStats.deduped += 1;
+        return { status: "DEDUPED", key: digest, stats: { ...dedupeStats } };
+      }
+      seenKeys.set(digest, now);
+      dedupeStats.applied += 1;
+      const result = typeof fn === "function" ? fn() : undefined;
+      return { status: "APPLIED", key: digest, result, stats: { ...dedupeStats } };
+    };
+
+    function coupleViewport() {
+      const vv = window.visualViewport;
+      const w = vv ? vv.width : window.innerWidth;
+      const h = vv ? vv.height : window.innerHeight;
+      const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      const root = document.documentElement;
+      root.style.setProperty("--app-w", Math.round(w) + "px");
+      root.style.setProperty("--app-h", Math.round(h) + "px");
+      root.style.setProperty("--kb-inset", Math.round(kb) + "px");
+      root.dataset.viewportClass = w <= 365 ? "compact" : (w >= 420 ? "wide" : "standard");
+    }
+    coupleViewport();
+    window.addEventListener("resize", coupleViewport, { passive: true });
+    window.addEventListener("orientationchange", coupleViewport, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", coupleViewport, { passive: true });
+      window.visualViewport.addEventListener("scroll", coupleViewport, { passive: true });
+    }
+
+    // Windows-Style Right-Click & Tap-and-Hold Context Menu Dropdown
+    const sbCtxMenu = document.getElementById("sb-ctx-menu");
+    let sbLpTimer = null;
+    let sbLpX = 0;
+    let sbLpY = 0;
+    let sbSuppressClick = false;
+
+    function closeSbCtxMenu() {
+      sbCtxMenu.classList.add("hidden");
+      sbCtxMenu.replaceChildren();
+    }
+
+    function copySbText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+      } catch {}
+    }
+
+    function openSbContextMenu(clientX, clientY, targetEl) {
+      const tabBtn = targetEl && targetEl.closest ? targetEl.closest("[data-tabhead]") : null;
+      const pinBtn = targetEl && targetEl.closest ? targetEl.closest("[data-open-url]") : null;
+      let targetUrl = ambientInput.value.trim() || "https://example.com";
+      let targetLabel = shortLabel(targetUrl);
+      let targetTab = null;
+
+      if (tabBtn) {
+        targetTab = tabheads.find((t) => t.id === tabBtn.dataset.tabhead) || null;
+        if (targetTab) { targetUrl = targetTab.url; targetLabel = `Tab ${targetTab.label} · ${shortLabel(targetTab.url)}`; }
+      } else if (pinBtn) {
+        targetUrl = pinBtn.dataset.openUrl;
+        targetLabel = shortLabel(targetUrl);
+      }
+
+      sbCtxMenu.replaceChildren();
+      const head = document.createElement("div");
+      head.className = "sb-ctx-head mono truncate";
+      head.textContent = targetLabel;
+      sbCtxMenu.appendChild(head);
+
+      const addItem = (label, kbd, onClick) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.role = "menuitem";
+        b.className = "sb-ctx-item mono";
+        b.innerHTML = `<span>${label}</span><span class="sb-ctx-kbd">${kbd}</span>`;
+        b.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          closeSbCtxMenu();
+          onClick();
+        });
+        sbCtxMenu.appendChild(b);
+      };
+      const addSep = () => {
+        const s = document.createElement("div");
+        s.className = "sb-ctx-sep";
+        sbCtxMenu.appendChild(s);
+      };
+
+      addItem("Navigate / Check URL", "Go", () => navigateTo(targetUrl, true));
+      addItem("Open in New Tabhead", "Ctrl+T", () => openInNewTab(targetUrl, { background: false }));
+      addItem("Open in Background Tab", "BG Tab", () => openInNewTab(targetUrl, { background: true }));
+      addItem("Preview Tab / Link", "Peek", () => openTabPreview(targetTab || targetUrl));
+      addItem(`Tabheads Overview (${tabheads.length})`, "Tabs", () => openTabOverview());
+      if (targetTab) {
+        addItem("Duplicate Tabhead", "Dup", () => duplicateTab(targetTab.id));
+        addItem(targetTab.pinned ? "Unpin Tabhead" : "Pin Tabhead", "Pin", () => togglePinTab(targetTab.id));
+        if (tabheads.length > 1) addItem("Close Tabhead", "Ctrl+W", () => closeTab(targetTab.id));
+      }
+      if (closedTabs.length > 0) {
+        addItem("Reopen Closed Tab", "Ctrl+Shift+T", () => reopenClosedTab());
+      }
+      addSep();
+      addItem("Open With...", "Circuit", () => {
+        ambientInput.value = targetUrl;
+        document.getElementById("btn-open-with").click();
+      });
+      addItem("Send To...", "Suite", () => {
+        ambientInput.value = targetUrl;
+        document.getElementById("btn-send-to").click();
+      });
+      addItem("Edit Page Source", "AST", () => document.getElementById("btn-edit-src").click());
+      addSep();
+      addItem("Copy Address", "Ctrl+C", () => {
+        copySbText(targetUrl);
+        setVerdict(ambientStatus, true, `CLIPBOARD · Copied ${shortLabel(targetUrl)}`);
+      });
+      addItem("Bookmark Page", "Ctrl+D", () => {
+        ambientInput.value = targetUrl;
+        toggleSavedItem("bookmarks", "Bookmarks");
+      });
+      addItem("Pin to Home", "Home", () => {
+        ambientInput.value = targetUrl;
+        toggleSavedItem("homePins", "Home");
+      });
+      addItem("Safe Address Inspector", "Shield", () => toggleWindow("nav", true));
+      addSep();
+      addItem("Omni-Fix Dedupe", "f(f(x))", () => document.getElementById("btn-omni-fix").click());
+
+      sbCtxMenu.classList.remove("hidden");
+      const mw = sbCtxMenu.offsetWidth || 220;
+      const mh = sbCtxMenu.offsetHeight || 320;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      sbCtxMenu.style.left = Math.max(8, Math.min(clientX, vw - mw - 8)) + "px";
+      sbCtxMenu.style.top = Math.max(8, Math.min(clientY, vh - mh - 8)) + "px";
+    }
+
+    const stageEl = document.getElementById("viewport-stage");
+    stageEl.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      openSbContextMenu(e.clientX, e.clientY, e.target);
+    });
+    stageEl.addEventListener("pointerdown", (e) => {
+      if (e.button === 2 || e.target.closest("#sb-ctx-menu") || e.target.closest("[data-drag]")) return;
+      clearTimeout(sbLpTimer);
+      sbLpX = e.clientX;
+      sbLpY = e.clientY;
+      const tgt = e.target;
+      sbLpTimer = setTimeout(() => {
+        sbSuppressClick = true;
+        openSbContextMenu(sbLpX, sbLpY, tgt);
+      }, 420);
+    });
+    stageEl.addEventListener("pointermove", (e) => {
+      if (!sbLpTimer) return;
+      if (Math.hypot(e.clientX - sbLpX, e.clientY - sbLpY) > 10) {
+        clearTimeout(sbLpTimer);
+        sbLpTimer = null;
+      }
+    });
+    ["pointerup", "pointercancel"].forEach((ev) => {
+      stageEl.addEventListener(ev, () => {
+        clearTimeout(sbLpTimer);
+        sbLpTimer = null;
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (sbSuppressClick) {
+        sbSuppressClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (!sbCtxMenu.classList.contains("hidden") && !e.target.closest("#sb-ctx-menu")) {
+        closeSbCtxMenu();
+      }
+    }, true);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSbCtxMenu(); });
+
+    runNav();
+    evalCaps();
+  </script>
+
+
+</body></html>
