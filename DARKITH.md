@@ -11,8 +11,8 @@
 ```yaml
 schema: darkith-policy
 schema_version: 1
-source_sha256: 122ee0b3bfec6b3798d52b0713a248ec14f87429d4eadd8615fb7a0676ad7736
-law_count: 99
+source_sha256: b3f72a5501f20329299e41a1b5075749d5a3197381d654d4f5a733dd6deeb33d
+law_count: 101
 laws:
   - id: "SPI-1"
     title: "NO GRADLE"
@@ -804,6 +804,22 @@ laws:
     precedence: 99
     gate: "tools/thesis_gate.py"
     failure: "gate tools/thesis_gate.py exits non-zero"
+    acceptance: "gate exits zero"
+    status: active
+  - id: "NEVER #32"
+    title: "NO SURFACE SHIPPED UNBOOTED \u2014 THE BLIND-SURFACE LAW"
+    scope: "document-order-100"
+    precedence: 100
+    gate: "tools/boot_integrity_gate.py"
+    failure: "gate tools/boot_integrity_gate.py exits non-zero"
+    acceptance: "gate exits zero"
+    status: active
+  - id: "MUST #51"
+    title: "EVERY SURFACE IS BOOTED AND EVERY APP OPENS BY EVERY KEY \u2014 THE BOOT-AND-OPEN LAW"
+    scope: "document-order-101"
+    precedence: 101
+    gate: "tools/boot_integrity_gate.py"
+    failure: "gate tools/boot_integrity_gate.py exits non-zero"
     acceptance: "gate exits zero"
     status: active
 ```

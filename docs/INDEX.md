@@ -20,11 +20,11 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `.plugin/skills/bridge-contract-law.md` | 1,977 | `9a68776c0a4a` | --- |
 | `.plugin/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
 | `AGENTS.md` | 100,753 | `39a556d073bf` | AGENTS.md — Darkith |
-| `DARKITH.md` | 169,107 | `d98020f91743` | DARKITH — THE SINGLE SOURCE OF TRUTH |
+| `DARKITH.md` | 172,729 | `86bed640ea83` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
 | `README.md` | 87,533 | `e344605d8c20` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
-| `TASKS.md` | 31,753 | `c7347fb98255` | TASKS — the durable board |
+| `TASKS.md` | 35,811 | `eb9cff44e8b7` | TASKS — the durable board |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
 
@@ -39,7 +39,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/BLACK-AND-WHITEPAPER-2026-11-23.md` | 7,519 | `9cbfbeb13fbb` | THE BLACK & WHITEPAPER — Three Tongues, Zero Hedges |
 | `docs/DARKITH-OMEGA-README.html` | 68,526 | `bd13537fb359` | The Invariant — A Constant Parameter Formulary |
 | `docs/DARKITH-OMEGA-repo.txt` | 120,500 | `40e583a08a9c` | Repository: An Invariant Decomposition Across Eleven Attested Senses a |
-| `docs/FAILURE-MODE-LEDGER.md` | 13,929 | `32df29806df9` | DARKITH — FAILURE MODE LEDGER |
+| `docs/FAILURE-MODE-LEDGER.md` | 15,296 | `393e21b5223b` | DARKITH — FAILURE MODE LEDGER |
 | `docs/FOREMAN-DELEGATION-SPI40-2026-11-23.md` | 5,542 | `6244c12d14d8` | FOREMAN DELEGATION — SPI-40 WORK QUEUE (2026-11-23) |
 | `docs/FOREMAN-DISPATCH-2026-11-23.md` | 2,999 | `fe95975a5dcd` | FOREMAN DISPATCH — 2026-11-23 |
 | `docs/GITHUB-CICD-AGENTS-KB.md` | 70,065 | `759522f608b4` | GITHUB, CI/CD, AGENTS.md & THE DARKITH REPO — A KNOWLEDGE BASE FROM ZE |
@@ -113,18 +113,18 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `app/src/main/assets/darkith-omega-clock.html` | 18,082 | `36855cd22a42` | DARKITH Ω — clock |
 | `app/src/main/assets/darkith-omega-contacts.html` | 14,256 | `c6d386c47677` | DARKITH Ω — contacts |
 | `app/src/main/assets/darkith-omega-diamondkeep-ledger.html` | 605,842 | `6d22b4af2320` | Darkith Omega — DiamondKeep-Styled Gate Console |
-| `app/src/main/assets/darkith-omega-diamondkeep.html` | 115,741 | `132db61a48d5` | Diamond Arkith — Sovereign Browser |
-| `app/src/main/assets/darkith-omega-file-commander.html` | 92,368 | `07e81f49e4c1` | Files — Total Exec Commander |
+| `app/src/main/assets/darkith-omega-diamondkeep.html` | 118,254 | `44da159dce9c` | Diamond Arkith — Sovereign Browser |
+| `app/src/main/assets/darkith-omega-file-commander.html` | 92,913 | `69252390f5e2` | Files — Total Exec Commander |
 | `app/src/main/assets/darkith-omega-files.html` | 33,225 | `ec814dccd76a` | DARKITH Ω — files |
 | `app/src/main/assets/darkith-omega-homekeeper.html` | 53,777 | `a054f221ffc0` | Homekeeper — Sovereign Launcher |
 | `app/src/main/assets/darkith-omega-media-player.html` | 65,357 | `8fa4059929da` | DARKITH Ω — media player |
 | `app/src/main/assets/darkith-omega-messages.html` | 13,791 | `c43b0d8585ce` | DARKITH Ω — messages |
-| `app/src/main/assets/darkith-omega-omni-player.html` | 107,399 | `1739fd1af94a` | OCP-1 Omniversal Media Player — Darkith Ω |
+| `app/src/main/assets/darkith-omega-omni-player.html` | 107,944 | `62630816091c` | OCP-1 Omniversal Media Player — Darkith Ω |
 | `app/src/main/assets/darkith-omega-phone.html` | 12,478 | `2bccb0ab5978` | DARKITH Ω — phone |
-| `app/src/main/assets/darkith-omega-termkit.html` | 94,761 | `a7918d6b7fa5` | TermKit 2.0 — Omega Shell &amp; Task Manager |
+| `app/src/main/assets/darkith-omega-termkit.html` | 95,306 | `fa6f9a273511` | TermKit 2.0 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,387,935 | `e01b06e56d7e` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,387,803 | `d3700b067568` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |

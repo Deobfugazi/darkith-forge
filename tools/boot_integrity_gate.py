@@ -120,6 +120,9 @@ def selftest() -> int:
             "document.getElementById('missing').addEventListener('click',()=>{});\n"
             "</script></body></html>", encoding="utf-8")
         passed, note = check_surface(broken)
+        if note.startswith("SKIP"):
+            print(f"  selftest broken surface -> UNMEASURED  ({note})")
+            return 3
         print(f"  selftest broken surface -> {'FAIL as required' if not passed else 'DID NOT FIRE'}  ({note})")
         ok &= not passed
 
@@ -129,6 +132,11 @@ def selftest() -> int:
             "var el=document.getElementById('missing'); if(el)el.addEventListener('click',()=>{});\n"
             "</script></body></html>", encoding="utf-8")
         passed, note = check_surface(clean)
+        # A SKIP is not a false positive: jsdom absent means nothing was measured.
+        # Reporting SKIP as FAIL is the crying-wolf defect this gate exists to catch.
+        if note.startswith("SKIP"):
+            print(f"  selftest guarded surface -> UNMEASURED  ({note})")
+            return 3
         print(f"  selftest guarded surface -> {'PASS as required' if passed else 'FALSE POSITIVE'}  ({note})")
         ok &= passed
     print("  selftest: " + ("PASS" if ok else "FAIL"))
@@ -143,13 +151,13 @@ def main() -> int:
     if not shutil.which("node"):
         print("boot_integrity_gate: SKIP - node is absent, boot cannot be proven")
         print("  (SKIP is not PASS. Install node or run where it exists.)")
-        return 1
+        return 3
     try:
         subprocess.run(["node", "-e", "require('jsdom')"], capture_output=True,
                        check=True, cwd=str(ROOT), timeout=60)
     except Exception:
         print("boot_integrity_gate: SKIP - jsdom is absent, boot cannot be proven")
-        return 1
+        return 3
 
     targets = [pathlib.Path(a) for a in args] if args else [ASSETS / s for s in SURFACES]
     failures = 0

@@ -33,10 +33,10 @@
       "sha256": "39a556d073bffba012d63a4344537ce26bb998007830fa9a96ec8dd98e771a02"
     },
     {
-      "bytes": 169107,
+      "bytes": 172729,
       "path": "DARKITH.md",
       "register": "A-apparatus",
-      "sha256": "d98020f9174339b19679c7b6d8a494a31ab3da2f1006b7680301e624f153aa42"
+      "sha256": "86bed640ea839a7e1e185a01e72b5214b295220e054e17f0702ec27a97ab77fc"
     },
     {
       "bytes": 4315,
@@ -57,10 +57,10 @@
       "sha256": "5d4a031b466b4f185b20e2a5f333373902abe3421c1b08fd4b2937e0f1f27b3e"
     },
     {
-      "bytes": 31753,
+      "bytes": 35811,
       "path": "TASKS.md",
       "register": "A-apparatus",
-      "sha256": "c7347fb982557d532846ed01c7e7cc886be305d82c4f4c0a1cdcb3668c23ec94"
+      "sha256": "eb9cff44e8b711733cd8db7a170248bcee6aebf91c0ec62ddb5f7634dc7a5202"
     },
     {
       "bytes": 817,
@@ -117,10 +117,10 @@
       "sha256": "40e583a08a9ca06d14987821a526cb3f4e4a2bbc8ce927368ced6fa34860f7bd"
     },
     {
-      "bytes": 13929,
+      "bytes": 15296,
       "path": "docs/FAILURE-MODE-LEDGER.md",
       "register": "B-knowledge",
-      "sha256": "32df29806df9315c46362aad0a8627eaa8829d958a94f7e533935a8ecd9bd18f"
+      "sha256": "393e21b5223b5614f4e3c4ce8115dd1a5d162b5af02b4f29e4a27f8a0928e4c1"
     },
     {
       "bytes": 5542,
@@ -501,16 +501,16 @@
       "sha256": "6d22b4af23208d6b5f137fed7cd270a97b6f7efbd2bcf6a3fef29a41ffc98bbf"
     },
     {
-      "bytes": 115741,
+      "bytes": 118254,
       "path": "app/src/main/assets/darkith-omega-diamondkeep.html",
       "register": "D-asset",
-      "sha256": "132db61a48d5e498212dc435e9a7f661f0f3711c74336b1367ef30bbc8a374e0"
+      "sha256": "44da159dce9c53ecf1715ba9a5b87902465eb71d5ded395d3a89e52a5d2496f9"
     },
     {
-      "bytes": 92368,
+      "bytes": 92913,
       "path": "app/src/main/assets/darkith-omega-file-commander.html",
       "register": "D-asset",
-      "sha256": "07e81f49e4c170293ed936f637a58932aff4667f807352ead674d01160da2a0d"
+      "sha256": "69252390f5e2072a0a82e07372b9da99e13b8ec57fa94e5fc5af0505cad720c2"
     },
     {
       "bytes": 33225,
@@ -537,10 +537,10 @@
       "sha256": "c43b0d8585cef56133abf6e6b6bde9fa92010dd6fc9c8d50943b0a0680f63122"
     },
     {
-      "bytes": 107399,
+      "bytes": 107944,
       "path": "app/src/main/assets/darkith-omega-omni-player.html",
       "register": "D-asset",
-      "sha256": "1739fd1af94af545a21e776f0bdffc3c67c5ef2a781eb5290bd3fbe4bec633b0"
+      "sha256": "62630816091c92bb4b094400486d2fb26edd86b7f1e2b8607f6a2c6fd94a2c18"
     },
     {
       "bytes": 12478,
@@ -549,10 +549,10 @@
       "sha256": "2bccb0ab5978142e3811988700e93691efb0e1a5e50b1f61d94ae4d8a3b1936a"
     },
     {
-      "bytes": 94761,
+      "bytes": 95306,
       "path": "app/src/main/assets/darkith-omega-termkit.html",
       "register": "D-asset",
-      "sha256": "a7918d6b7fa57540f22749e748d43d2e1f18dad128be9dc9051307ada80820f4"
+      "sha256": "fa6f9a273511eac0c758bd49944e5c06305882f4939c1e52194d91a52a22d438"
     },
     {
       "bytes": 279277,
@@ -567,10 +567,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1387935,
+      "bytes": 1387803,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "e01b06e56d7e60051bff5ca03af83df6492166b918ff13d3f8af0bcf37ec6d14"
+      "sha256": "d3700b0675689ea5a1c796099147ae1061bc9676cfc06f519aee1dd43e7289fd"
     },
     {
       "bytes": 96790,

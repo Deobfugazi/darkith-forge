@@ -1,5 +1,5 @@
 {
-  "count": 99,
+  "count": 101,
   "criteria": [
     {
       "acceptance": "absent build.gradle",
@@ -495,8 +495,18 @@
       "acceptance": "gate exits zero",
       "gate": "tools/thesis_gate.py",
       "id": "MUST #50"
+    },
+    {
+      "acceptance": "gate exits zero",
+      "gate": "tools/boot_integrity_gate.py",
+      "id": "NEVER #32"
+    },
+    {
+      "acceptance": "gate exits zero",
+      "gate": "tools/boot_integrity_gate.py",
+      "id": "MUST #51"
     }
   ],
   "schema": "darkith-acceptance-set",
-  "sha256": "684d63d42f1357ff0900adbd911f6b0b8ae89c64a70c03047a8ab81d0e6a06db"
+  "sha256": "a313ab7e683701042c50a87b55e65c9c65865ce8d2b0242243bd1159982b454e"
 }

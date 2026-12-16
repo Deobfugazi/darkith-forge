@@ -2,8 +2,8 @@
   "declared_count": 129,
   "drifted": [
     {
-      "bytes_declared": 31753,
-      "bytes_on_disk": 37994,
+      "bytes_declared": 35811,
+      "bytes_on_disk": 42052,
       "delta": 6241,
       "path": "TASKS.md"
     }
