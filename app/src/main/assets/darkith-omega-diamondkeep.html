@@ -1334,6 +1334,10 @@ window.HKB = (function () {
       const r = gateUrl(nextUrl);
       const route = resolveUrlCircuit(nextUrl);
       setVerdict(ambientStatus, r.ok, r.ok ? `${r.text} · → ${route.primaryApp.name}` : r.text);
+      /* A verdict is not a page. Hand the URL to the native WebView through the
+         shell; if there is no bridge (page opened outside the APK) the verdict
+         above is all the user gets, and it must not look like a load. */
+      if (r.ok) openNative(nextUrl);
       if (recordHistory && browserState.navHistory[browserState.navIndex] !== nextUrl) {
         browserState.navHistory = browserState.navHistory.slice(0, browserState.navIndex + 1);
         browserState.navHistory.push(nextUrl);
@@ -1341,6 +1345,28 @@ window.HKB = (function () {
         pushUndoSnapshot(prev);
       }
       syncBrowserUI();
+    }
+
+    function openNative(url) {
+      /* dk:// names a local suite app, not a page: send it through the nav
+         circuit so it opens in its own window instead of a WebView. */
+      if (/^dk:\/\//i.test(url)) {
+        const key = (resolveUrlCircuit(url).primaryApp || {}).key;
+        if (key && window.HKNav) HKNav.go(key, "?url=" + encodeURIComponent(url));
+        return;
+      }
+      if (!/^https?:\/\//i.test(url)) return;
+      const b = window.darkith || window.darkithNative;
+      if (b && typeof b.browserOpen === "function") {
+        try {
+          const res = String(b.browserOpen(url) || "");
+          if (res.indexOf("ERROR") === 0) setVerdict(ambientStatus, false, res);
+        } catch (e) {
+          setVerdict(ambientStatus, false, "browserOpen threw: " + ((e && e.message) || e));
+        }
+        return;
+      }
+      try { parent.postMessage({ __hk: "open", url: url }, "*"); } catch (_) {}
     }
 
     function toggleSavedItem(field, label) {

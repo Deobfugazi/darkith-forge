@@ -268,6 +268,22 @@ async function testShell() {
     !App.winList().some((w) => /javascript:/.test(w.uri || "")),
     App.winList().map((w) => w.uri).join(" | ")
   );
+
+  /* The browser app asks the shell to open a page. The shell is the only place
+     that can reach the native WebView, and it must refuse anything that is not
+     http(s) or aegis, or a hostile frame could launch an intent. */
+  const webview = [];
+  window.darkith = { browserOpen: (u) => { webview.push(u); return "OK"; } };
+  send({ __hk: "open", url: "https://example.com/page" });
+  check("open: http(s) reaches the native browser", webview.length === 1 && webview[0] === "https://example.com/page", JSON.stringify(webview));
+
+  webview.length = 0;
+  for (const bad of ["javascript:alert(1)", "file:///sdcard/secret", "intent://x#Intent;end", "data:text/html,<script>", "", null, undefined]) {
+    send({ __hk: "open", url: bad });
+  }
+  send({ __hk: "open" });
+  send({ __hk: "open", url: 42 });
+  check("open: every hostile or empty url is refused", webview.length === 0, JSON.stringify(webview));
   dom.window.close();
 }
 
@@ -310,6 +326,44 @@ function testBridgeCalls() {
     check("openWith arg 2 is the mime type", /route\.mime/.test(args[1]), args[1]);
     check("openWith arg 3 is the package", /appKey/.test(args[2]), args[2]);
   }
+}
+
+/* --------------------------------------- 4b. the browser actually loads a page
+   A verdict banner is not a page. The browser app used to validate the URL,
+   paint PASS, and never call the native WebView, so nothing ever loaded. These
+   checks fail if that regression comes back. */
+function testBrowserLoadsPages() {
+  section("[4b] browser hands URLs to the native WebView");
+  const src = fs.readFileSync(path.join(ASSETS, "darkith-omega-diamondkeep.html"), "utf8");
+
+  check("browser references browserOpen", /browserOpen/.test(src));
+  check("browser has a postMessage fallback for the shell", /__hk:\s*"open"/.test(src));
+  check("navigateTo calls openNative", /function navigateTo[\s\S]{0,900}?openNative\(/.test(src));
+
+  const { dom, window } = loadApp("darkith-omega-diamondkeep");
+  const calls = [];
+  window.darkith = { browserOpen: (u) => { calls.push(u); return "OK"; } };
+
+  const input = window.document.querySelector("#ambient-url");
+  check("browser has a URL bar", !!input);
+  if (input) {
+    input.value = "https://example.com";
+    window.eval("navigateTo('https://example.com')");
+    check("navigateTo reaches browserOpen", calls.length === 1, "calls=" + calls.length);
+    check("browserOpen gets the URL", calls[0] === "https://example.com", String(calls[0]));
+
+    calls.length = 0;
+    window.eval("navigateTo('javascript:alert(1)')");
+    check("a dangerous URL never reaches the WebView", calls.length === 0, "calls=" + calls.length);
+  }
+
+  // Without a bridge the page must ask the shell rather than silently no-op.
+  window.__sent.length = 0;
+  delete window.darkith;
+  window.eval("navigateTo('https://example.org')");
+  const opened = window.__sent.filter((m) => m && m.__hk === "open");
+  check("no bridge: asks the shell to open", opened.length === 1, JSON.stringify(window.__sent));
+  dom.window.close();
 }
 
 /* ------------------------------------------------------------- 5. structure */
@@ -472,6 +526,7 @@ async function testGeneratedState() {
   await testNavControls();
   await testShell();
   testBridgeCalls();
+  testBrowserLoadsPages();
   testStructure();
   await testGeneratedState();
   await testShellWiring();

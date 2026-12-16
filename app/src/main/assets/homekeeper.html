@@ -1173,7 +1173,19 @@ const App={
   bindAppNav(){
     window.addEventListener('message',e=>{
       const d=e.data;
-      if(!d||typeof d!=='object'||d.__hk!=='nav')return;
+      if(!d||typeof d!=='object')return;
+      /* A suite app asking to open a URL. Without this the browser app can only
+         paint a verdict: it has no way to reach the native WebView. Only http(s)
+         and aegis are honoured, so a hostile frame cannot launch an intent. */
+      if(d.__hk==='open'){
+        const url=String(d.url||'').trim();
+        if(!/^(https?:\/\/|aegis:\/\/)/i.test(url)){this.log('open refused: '+url,'err');return}
+        const nb=bcall('browserOpen',url);
+        if(nb.ok){this.log('browser → '+url,'sys');this.minimizeViewer()}
+        else this.log('native browser failed: '+nb.err,'err');
+        return;
+      }
+      if(d.__hk!=='nav')return;
       const key=String(d.key||'').toLowerCase();
       if(key==='home'){const top=this.winList().filter(w=>!w.min).pop();if(top)this.winClose(top.id);return}
       if(!APP_ASSETS[key]){UI.toast('Not installed: '+(d.key||'?'));this.log('nav refused: '+d.key,'err');return}
