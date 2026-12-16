@@ -9,7 +9,7 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**119 readable files across 8 registers.**
+**122 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
@@ -17,6 +17,8 @@ content (B), one retrieval surface (C), one canonical copy (D).
 |---|---|---|---|
 | `.agents/skills/bridge-contract-law.md` | 1,977 | `9a68776c0a4a` | --- |
 | `.agents/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
+| `.plugin/skills/bridge-contract-law.md` | 1,977 | `9a68776c0a4a` | --- |
+| `.plugin/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
 | `AGENTS.md` | 93,514 | `5c6ab24598c7` | AGENTS.md — Darkith |
 | `DARKITH.md` | 169,107 | `d98020f91743` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
@@ -134,6 +136,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `proof/KOTLIN-COMMENT-PROOF.txt` | 2,158 | `a428f3236402` | KOTLIN COMMENT DEFECT — PHYSICAL PROOF |
 | `proof/NT_RECONCILIATION.md` | 7,185 | `fa523afa5914` | NT CORPUS RECONCILIATION — the SAVF run and the absolution |
 | `proof/ORCHESTRATION_PROCEDURES.md` | 18,036 | `eb4078cc8c0b` | Orchestration procedures that are now unlocked — measured, hand-rolled |
+| `proof/SPEC_DEFECTS_FOUND.md` | 3,254 | `2d70eebaff7d` | Defects found in the merged ORCHESTRATION_PROCEDURES spec before imple |
 | `proof/apps_port/REPORT.md` | 3,359 | `c14d7c1d9137` | Four uploaded apps, ported onto the real bridge |
 | `proof/apps_port/SERVED_DELIVERY.md` | 2,755 | `00fd3c9a6022` | Served delivery — verification log |
 | `proof/burden-uplift/E2E-REHEARSAL-2026-11-24/06_expected_root.txt` | 168 | `f6ab85268b43` | expected_root=e14350baf18719f1e1f7ddb79cccd0a6ce416eb4143b037fa40436a3 |
@@ -176,6 +179,8 @@ content (B), one retrieval surface (C), one canonical copy (D).
 - `omega-reader.html` == `darkith-omega-homekeeper/src/reader-shell.html`
 - `docs/03-RESOLUTION-captured.txt` == `proof/invariant-resolution/CAPTURED.txt`
 - `docs/06_expected_root.txt` == `proof/burden-uplift/E2E-REHEARSAL-2026-11-24/06_expected_root.txt`
+- `.agents/skills/bridge-contract-law.md` == `.plugin/skills/bridge-contract-law.md`
+- `.agents/skills/raw-chain-build-law.md` == `.plugin/skills/raw-chain-build-law.md`
 
 ## The laws this index enforces
 

@@ -439,3 +439,99 @@ CLAIM_GATE_TEXT="All tests pass." python3 .openhands/hooks/claim_gate.py
 
 **Evidence files:** `proof/orchestration_gate.log`, `proof/apk_parity.log`,
 `proof/orchestration_ledger.jsonl`, `proof/hkb_harness.log`, `proof/tests_suite.log`.
+
+---
+
+## 11. THE KERNEL — merged, corrected, and harness-proofed
+
+The merged spec (`claim.py`, `guard.py`, `wombat`, `land.py`, `batch_gate.py`,
+`receipt.py`, `.claude/settings.json`, `.plugin/`) was **not transcribed**. Seven
+defects were found in it and reproduced against the interpreter before any of it was
+written to disk. Full detail: `proof/SPEC_DEFECTS_FOUND.md`.
+
+### The defects, and what each one would have done
+
+| id | defect | what it would have done |
+|---|---|---|
+| S1 | `claim.py` filtered out the **previous holder of the same resource** before the conflict scan | a second `acquire forge-build` always succeeded; mutual exclusion was imaginary |
+| S2 | the "corrected" build.sh passed `.` as the wrapped command | `PermissionError`; the build never starts and the lease looks healthy |
+| S3 | `receipt.py` hardcoded `"gate_exit": 0` | a receipt asserting a green gate it never ran |
+| S4 | `assert author != verifier` | `python -O` deletes it; self-certification allowed |
+| S5 | `glob.fnmatch` | works only as an import side effect |
+| S6 | `\bzip\b`, `\bgit\s+stash\b` blocked anywhere | false-blocks `grep zip build.sh`, `git stash list`, `python3 -m zipfile` |
+| S7 | `realpath(scope).startswith()` | cannot match a glob scope; a claim on `src/**` never authorises `src/app.py` |
+
+Three more were found by the kernel's own harness while proving it:
+
+| id | defect | how it surfaced |
+|---|---|---|
+| S8 | `land.py` ran `rebase` with `check=False` and gated the **pre-rebase** tree | behavioural test: a conflicting branch must bounce *without* the gate running |
+| S9 | `land.py` passed a bare branch name to `git update-ref` | `fatal: cannot lock ref 'staging': unable to resolve reference` (exit 128), misreported as a lost CAS |
+| S10 | `_live()` used `TTL valid **OR** holder alive` | a SIGKILLed holder kept its claim for the full 600 s TTL |
+
+S10 is the instructive one. It is not a typo: it is one rule trying to serve two
+different claim lifetimes. A `claim.py acquire` is owned by a *logical agent* whose
+pid exits immediately, so validity must be its TTL. A `claim.py run` is owned by a
+*live process*, so validity must be liveness — otherwise a killed build wedges the
+tree. The kernel now records `mode: detached|held` and applies the matching rule.
+A record with **no** mode is bound to liveness, because the dangerous failure
+direction is a dead holder holding the lock.
+
+### Measured, end to end
+
+Two real builds, 8 s apart, under the kernel:
+
+```
+=== A ===
+== LEASE: serialising the work tree (forge-build)
+1/7 aapt2 compile  ok
+...
+DONE: ./app-signed.apk            <- 146,989,255 bytes, Verifies: true
+
+=== B ===
+== LEASE: serialising the work tree (forge-build)
+DENIED forge-build: already held by runtime-ztisaoehlcyoilix-98c6595c-wk8vr
+  (pid 41911, gen 1, 'build.sh . Darkith com.darkith.transliaison')
+```
+
+Ledger:
+
+```json
+{"event":"acquire","generation":1,"scopes":["/workspace/project/darkith-forge"],"ttl":7200}
+{"event":"deny","held_gen":1,"reason":"same-resource"}
+{"event":"release","generation":1}
+```
+
+### The whole apparatus, one command
+
+```
+$ bash tools/orchestration/gate.sh
+LEASE: ALL PASS
+CLAIM GATE: ALL PASS
+HOOKS: ALL PASS
+KERNEL: ALL PASS
+APK PARITY: ALL PASS
+ORCHESTRATION GATE: PASS          # 112 checks, exit 0
+```
+
+`KERNEL: ALL PASS` is 42 assertions: the ten properties the spec asked for, plus a
+regression for every one of S1–S10. Two of them (S8, S9) are **behavioural** — they
+build a throwaway git repo and drive the real tool — because grepping source for a
+string is precisely the "check that did not look" pattern this apparatus exists to kill.
+
+### Cross-harness, proven rather than declared
+
+One `guard.py`, registered in `.openhands/hooks.json` (snake_case) and
+`.claude/settings.json` (PascalCase), because the wire contract is the same: JSON on
+stdin, exit 2 to block. The plugin package in `.plugin/` is **copied to a temp
+directory and executed from there** with `PLUGIN_ROOT` set, and the test asserts it
+still blocks `gradle` and still blocks an unbacked PASS. A plugin whose paths do not
+resolve is decoration; this one is executed from a relocated copy before it is trusted.
+
+### What is still BLOCKED
+
+Unchanged and not softened: `git push` (empty `OH_GIT_CREDENTIAL_ACCESS_TOKEN_GITHUB`,
+helper prompts, `EXIT=143`), and `DEVICE_RAN` (no phone). Everything above is
+`SANDBOX_RAN`. The kernel makes two conversations on one `owner_instance_id`
+**serial, not independent** — true isolation needs a separate workspace per
+conversation, which is a platform decision, not a repo one.

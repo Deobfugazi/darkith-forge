@@ -78,6 +78,13 @@ MIRRORS = [
     ("docs/03-RESOLUTION-captured.txt", "proof/invariant-resolution/CAPTURED.txt"),
     ("docs/06_expected_root.txt",
      "proof/burden-uplift/E2E-REHEARSAL-2026-11-24/06_expected_root.txt"),
+    # The plugin bundle ships its own skills directory so it installs self-contained
+    # (plugin.json declares "skills": "skills"). Those files are the same operating law
+    # the repo injects from .agents/skills/. Declared as a mirror so the bundle cannot
+    # drift from the law the rest of the tree obeys: a divergence fails the gate instead
+    # of being silenced by deleting one copy.
+    (".agents/skills/bridge-contract-law.md", ".plugin/skills/bridge-contract-law.md"),
+    (".agents/skills/raw-chain-build-law.md", ".plugin/skills/raw-chain-build-law.md"),
 ]
 
 REGISTERS = [
@@ -109,9 +116,10 @@ def tracked() -> list[str]:
 def register_of(path: str) -> str | None:
     if path in GOVERNANCE:
         return "A-apparatus"
-    if path.startswith(".agents/skills/"):
+    if path.startswith((".agents/skills/", ".plugin/skills/")):
         # Injected operating law for the apparatus, same class as GOVERNANCE: it binds
         # what the next agent may do to build.sh and the bridge, not what the app says.
+        # .plugin/ carries the same law for the installable bundle.
         return "A-apparatus"
     if path.startswith("docs/"):
         return "B-knowledge"
