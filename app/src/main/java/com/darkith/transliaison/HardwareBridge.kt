@@ -204,7 +204,7 @@ class HardwareBridge(private val host: HomekeeperActivity) {
             }
             nsd.discoverServices(t, NsdManager.PROTOCOL_DNS_SD, dl)
             Thread.sleep(clampS(seconds, 4) * 1000L)
-            try { nsd.stopServiceDiscovery(dl) } catch (ignored: Throwable) {}
+            try { nsd.stopServiceDiscovery(dl) } catch (_: Throwable) {}
             if (failed != 0 && found.isEmpty()) return "ERROR: service discovery failed (code $failed)"
             val arr = JSONArray()
             val snapshot = ArrayList(found)
@@ -221,7 +221,7 @@ class HardwareBridge(private val host: HomekeeperActivity) {
                         }
                     })
                     got.await(2, TimeUnit.SECONDS)
-                } catch (ignored: Throwable) { }
+                } catch (_: Throwable) { }
                 arr.put(row)
             }
             JSONObject().put("type", t).put("count", snapshot.size).put("services", arr).toString()
@@ -302,7 +302,7 @@ class HardwareBridge(private val host: HomekeeperActivity) {
         for (d in um.deviceList.values) {
             val o = JSONObject().put("path", d.deviceName).put("vendorId", d.vendorId).put("productId", d.productId)
                 .put("class", d.deviceClass).put("permission", um.hasPermission(d))
-            try { o.put("product", d.productName ?: JSONObject.NULL) } catch (ignored: Throwable) { o.put("product", JSONObject.NULL) }
+            try { o.put("product", d.productName ?: JSONObject.NULL) } catch (e: Throwable) { o.put("product", JSONObject.NULL) }
             arr.put(o)
         }
         JSONObject().put("count", arr.length()).put("devices", arr).toString()
@@ -349,7 +349,7 @@ class HardwareBridge(private val host: HomekeeperActivity) {
     private fun isDangerous(p: String): Boolean = try {
         val info = host.packageManager.getPermissionInfo(p, 0)
         (info.protectionLevel and PermissionInfo.PROTECTION_MASK_BASE) == PermissionInfo.PROTECTION_DANGEROUS
-    } catch (ignored: Throwable) { false }
+    } catch (e: Throwable) { false }
 
     fun permCensus(): String = try {
         val arr = JSONArray()

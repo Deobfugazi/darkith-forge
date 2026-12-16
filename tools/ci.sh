@@ -790,31 +790,31 @@ printf '\n=== exec core (the shipped ExecCore.kt, compiled and run on a plain JV
 # Real processes: deadline, output cap, streaming order, stdin, signals, UTF-8, session limit, honest caps.
 # Self-skips (exit 0, says so) when no kotlinc is available, like the other toolchain-dependent gates.
 if [ -f tools/exec_core_test.sh ]; then
-  KT="$(ls .tools/*/bin/kotlinc .tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
+  KT="$(ls "$PWD"/.tools/*/bin/kotlinc "$PWD"/.tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
   KOTLINC="${KT:-$(command -v kotlinc || true)}" run "exec core" bash tools/exec_core_test.sh
 fi
 
 printf '\n=== keyboard logic (the shipped Elrp.kt + ImeLogic.kt, compiled and run on a plain JVM) ===\n'
 if [ -f tools/ime_logic_test.sh ]; then
-  KT="$(ls .tools/*/bin/kotlinc .tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
+  KT="$(ls "$PWD"/.tools/*/bin/kotlinc "$PWD"/.tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
   KOTLINC="${KT:-$(command -v kotlinc || true)}" run "keyboard logic" bash tools/ime_logic_test.sh
 fi
 
 printf '\n=== keyboard layout (the shipped KeyLayout.kt: reachability, hit-testing, shift/popup state machines) ===\n'
 if [ -f tools/ime_layout_test.sh ]; then
-  KT="$(ls .tools/*/bin/kotlinc .tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
+  KT="$(ls "$PWD"/.tools/*/bin/kotlinc "$PWD"/.tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
   KOTLINC="${KT:-$(command -v kotlinc || true)}" run "keyboard layout" bash tools/ime_layout_test.sh
 fi
 
 printf '\n=== git sync + net core (the shipped GitSync.kt against a local mock of the GitHub REST API) ===\n'
 if [ -f tools/git_sync_test.sh ]; then
-  KT="$(ls .tools/*/bin/kotlinc .tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
+  KT="$(ls "$PWD"/.tools/*/bin/kotlinc "$PWD"/.tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
   KOTLINC="${KT:-$(command -v kotlinc || true)}" run "git sync" bash tools/git_sync_test.sh
 fi
 
 printf '\n=== blob/data download core (the shipped BlobCore.kt) ===\n'
 if [ -f tools/blob_download_test.sh ]; then
-  KT="$(ls .tools/*/bin/kotlinc .tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
+  KT="$(ls "$PWD"/.tools/*/bin/kotlinc "$PWD"/.tools/kotlinc/bin/kotlinc 2>/dev/null | head -n1)"
   KOTLINC="${KT:-$(command -v kotlinc || true)}" run "blob download" bash tools/blob_download_test.sh
 fi
 
