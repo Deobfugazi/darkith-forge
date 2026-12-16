@@ -53,7 +53,11 @@ DETECTORS = [
 # Explicit, justified exceptions. A hit here is printed as an ALLOW note (visible, not hidden),
 # never counted as a failure. Keep this list empty unless a real placeholder needs it.
 ALLOW: list[tuple[str, str, str]] = [
-    # (path_substring, detector_name, reason)
+    # A fake token is a test vector when the test asserts it is never echoed. The harness
+    # at run.js:65 feeds `git token set ghp_0123...` to prove the bridge stores the token
+    # without writing it to stdout/stderr, so the string must be present to be exercised.
+    ("tools/termkit_harness/run.js", "github-token",
+     "placeholder test vector: the harness asserts the token is never echoed back"),
 ]
 
 # Files whose bytes are not text a credential can usefully hide in (checked for the
