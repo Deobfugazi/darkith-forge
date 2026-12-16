@@ -1,33 +1,20 @@
 {
-  "declared_count": 106,
+  "declared_count": 129,
   "drifted": [
     {
-      "bytes_declared": 90288,
-      "bytes_on_disk": 93389,
-      "delta": 3101,
-      "path": "AGENTS.md"
-    },
-    {
-      "bytes_declared": 16639,
-      "bytes_on_disk": 27819,
-      "delta": 11180,
+      "bytes_declared": 31753,
+      "bytes_on_disk": 37994,
+      "delta": 6241,
       "path": "TASKS.md"
-    },
-    {
-      "bytes_declared": 420568,
-      "bytes_on_disk": 424960,
-      "delta": 4392,
-      "path": "app/src/main/assets/darkith-omega-clearvest.html"
-    },
-    {
-      "bytes_declared": 1370957,
-      "bytes_on_disk": 1377604,
-      "delta": 6647,
-      "path": "app/src/main/assets/homekeeper.html"
     }
   ],
-  "entries": 106,
+  "entries": 129,
   "matched": [
+    ".agents/skills/bridge-contract-law.md",
+    ".agents/skills/raw-chain-build-law.md",
+    ".plugin/skills/bridge-contract-law.md",
+    ".plugin/skills/raw-chain-build-law.md",
+    "AGENTS.md",
     "DARKITH.md",
     "DEFICITS.json",
     "README.md",
@@ -62,6 +49,7 @@
     "docs/UPDATES.md",
     "docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md",
     "docs/WHY-YOUR-PHONE-FIGHTS-YOU.md",
+    "docs/claims/conformance-integration-claims.md",
     "docs/darkith-skillset.md",
     "docs/evidence/NODAL-ZIP-VS-OURS.md",
     "docs/evidence/SECTOR-PAIN-LEDGER.md",
@@ -99,22 +87,40 @@
     "savf.html",
     "app/src/main/assets/darkith-omega-apps.html",
     "app/src/main/assets/darkith-omega-camera.html",
+    "app/src/main/assets/darkith-omega-clearvest.html",
     "app/src/main/assets/darkith-omega-clock.html",
     "app/src/main/assets/darkith-omega-contacts.html",
+    "app/src/main/assets/darkith-omega-diamondkeep-ledger.html",
+    "app/src/main/assets/darkith-omega-diamondkeep.html",
+    "app/src/main/assets/darkith-omega-file-commander.html",
     "app/src/main/assets/darkith-omega-files.html",
+    "app/src/main/assets/darkith-omega-homekeeper.html",
     "app/src/main/assets/darkith-omega-media-player.html",
     "app/src/main/assets/darkith-omega-messages.html",
+    "app/src/main/assets/darkith-omega-omni-player.html",
     "app/src/main/assets/darkith-omega-phone.html",
+    "app/src/main/assets/darkith-omega-termkit.html",
     "app/src/main/assets/darkith_ui.html",
     "app/src/main/assets/games/garden-duel.html",
+    "app/src/main/assets/homekeeper.html",
     "app/src/main/assets/savf_core.html",
     "omega-app/src/main/assets/github_console.html",
     "omega-app/src/main/assets/omega_studio.html",
+    "proof/BUILD_RECEIPT.md",
+    "proof/COMMENT_BLOCK_INTEGRITY.md",
     "proof/FIELD_REPORT_THIS_TAB.md",
     "proof/KOTLIN-COMMENT-PROOF.txt",
+    "proof/LATEST_PUSH_2026-12-16.md",
     "proof/NT_RECONCILIATION.md",
+    "proof/ORCHESTRATION_PROCEDURES.md",
+    "proof/S12_S13_DEFECTS.md",
+    "proof/SESSION_HANDOVER.md",
+    "proof/SPEC_DEFECTS_FOUND.md",
+    "proof/apps_port/REPORT.md",
+    "proof/apps_port/SERVED_DELIVERY.md",
     "proof/burden-uplift/E2E-REHEARSAL-2026-11-24/06_expected_root.txt",
     "proof/comment_19files_proof.txt",
+    "proof/comment_balance/kotlinc_comment_scan.txt",
     "proof/comment_premise_check.txt",
     "proof/invariant-resolution/CAPTURED.txt",
     "proof/kt_compile_proof.txt",
@@ -122,6 +128,7 @@
     "proof/offline_oneshot_proof.txt",
     "proof/oneshot_proof.txt",
     "proof/session_findings.txt",
+    "proof/termkit_git/REPORT.md",
     "releases/keyboard-omega-2.1.0/DELIVERY-RECEIPT.md",
     "releases/keyboard-omega-2.1.0/SHA256SUMS.txt",
     "requirements-dev.txt",
@@ -129,15 +136,12 @@
     "tools/fractures.txt",
     "kit/COORDINASYNC.md",
     "darkith-omega-homekeeper/README.md",
-    "darkith-omega-homekeeper/src/reader-shell.html"
+    "darkith-omega-homekeeper/src/reader-shell.html",
+    "HANDOFF-prime-directive-20261216.md"
   ],
   "missing": [],
   "registers": 8,
-  "undeclared_drift": [
-    "AGENTS.md",
-    "app/src/main/assets/darkith-omega-clearvest.html",
-    "app/src/main/assets/homekeeper.html"
-  ],
+  "undeclared_drift": [],
   "undeclared_missing": [],
-  "verdict": "RECONCILIATION_INCOMPLETE"
+  "verdict": "RECONCILED"
 }

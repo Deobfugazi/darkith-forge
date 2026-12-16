@@ -5,7 +5,7 @@
 
 **Directive:** DIRECTIVE PRIME TASK — the Operator's orders, ingested from chat
 
-> _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T10:18:25.274290`. This section is regenerated, never hand-edited._
+> _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T17:09:56.507485`. This section is regenerated, never hand-edited._
 >
 > **Coupled laws:** MUST #11, MUST #17, MUST #18, MUST #20, MUST #21, MUST #22, MUST #26, MUST #27, MUST #28, MUST #30, MUST #33, MUST #35, MUST #36, MUST #41, MUST #42, NEVER #19, NEVER #21, NEVER #22, SPI-10, SPI-11, SPI-13, SPI-15, SPI-2, SPI-25, SPI-26, SPI-37, SPI-38, SPI-4, SPI-40, SPI-5, SPI-6
 >
@@ -47,6 +47,30 @@
 > 11. **[order]** Hey fucking cunts i said delete thst contaminated briefing now!! Its been fucking eating my tokens every fucking reset!!!🤬🤬🤬🤬🤬 That's already fixrd o…
 >    - prompt index `53870` at `2026-12-16T10:18:25.274290`
 >    - sha256 `fd45e386c39f5533`
+> 12. **[order]** Now tell me what's the latest push in main today?🤬
+>    - prompt index `54034` at `2026-12-16T10:33:11.342039`
+>    - sha256 `78e853355c5b5cb7`
+> 13. **[order]** SAVF verdict is in: the harness does NOT embed the SAVF engine either. Line 164 literally says "Real SAVF audit (load the engine, it is not embedded)…
+>    - prompt index `54239` at `2026-12-16T15:15:21.918981`
+>    - **Coupled laws:** MUST #35, MUST #36, NEVER #21, SPI-2, SPI-6
+>    - sha256 `d72af65b0fcc3695`
+> 14. **[forbid]** Don't you dare fucking wire those haphazzardly fucking coded apps!!!🤬
+>    - prompt index `54605` at `2026-12-16T15:26:05.319618`
+>    - sha256 `e2e5fc2abeedb9fa`
+> 15. **[forbid]** Again! I dont fucking permit haphazard delivery! I need everything perfected by fucking hardening and even pre running adversarial self exercise to s…
+>    - prompt index `55043` at `2026-12-16T15:43:34.463446`
+>    - sha256 `add7161cc62f4622`
+> 16. **[order]** Now did you even fucking make sure my termkit never fucking regressed and downgraded???🤬🤬🤬🤬 It must even be an upgrade that already outclasses termux…
+>    - prompt index `55808` at `2026-12-16T16:10:09.766745`
+>    - sha256 `bed94b395835d1a9`
+> 17. **[order]** Shut the fuck up!!🤬 Clearvest is already a stale obsolete namespace!!!🤬🤬🤬🤬🤬 Fucking update the prime directives!?!🤬🤬🤬 And deliver my demanded outputs…
+>    - prompt index `56391` at `2026-12-16T16:35:54.145756`
+>    - **Coupled laws:** MUST #20, SPI-4
+>    - sha256 `990b7dbdfa1f09e7`
+> 18. **[order]** It's looping through passes. MAX_PASSES=5. Each pass takes ~3 min. Let me wait more. Meanwhile, the residue classes include "uncommitted general drif…
+>    - prompt index `56676` at `2026-12-16T17:09:56.507485`
+>    - **Coupled laws:** MUST #20, MUST #26, MUST #27, MUST #28, MUST #33, MUST #35, MUST #36, NEVER #21, SPI-15, SPI-2, SPI-25, SPI-26, SPI-4, SPI-6
+>    - sha256 `38df1092ac5a1bf3`
 >
 
 **Coupled laws (declared by the directive):** `MUST #11`, `MUST #17`, `MUST #18`, `MUST #20`, `MUST #21`, `MUST #22`, `MUST #26`, `MUST #27`, `MUST #28`, `MUST #30`, `MUST #33`, `MUST #35`, `MUST #36`, `MUST #41`, `MUST #42`, `NEVER #19`, `NEVER #21`, `NEVER #22`, `SPI-10`, `SPI-11`, `SPI-13`, `SPI-15`, `SPI-2`, `SPI-25`, `SPI-26`, `SPI-37`, `SPI-38`, `SPI-4`, `SPI-40`, `SPI-5`, `SPI-6`
@@ -85,7 +109,7 @@
 | `SPI-5` | NO ANDROIDX ON THE RAW CHAIN |
 | `SPI-6` | READ THE WHOLE LOG |
 
-**Also matched by term (derived, advisory — not an order):** `MUST #38`, `MUST #40`, `SPI-8`
+**Also matched by term (derived, advisory — not an order):** `MUST #37`, `MUST #38`, `MUST #40`, `MUST #44`, `SPI-16`, `SPI-8`
 
 <!-- PRAXIS:END -->
 
@@ -435,7 +459,7 @@ Named skips this cycle (SKIP is never PASS): clearanceloop webapp gate (headless
 
 ## ★ DIRECTIVE PRIME TASK — the Operator's orders, ingested from chat
 
-_Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T08:33:31.868971`. This section is regenerated, never hand-edited._
+_Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T17:09:56.507485`. This section is regenerated, never hand-edited._
 
 **Coupled laws:** MUST #11, MUST #17, MUST #18, MUST #20, MUST #21, MUST #22, MUST #26, MUST #27, MUST #28, MUST #30, MUST #33, MUST #35, MUST #36, MUST #41, MUST #42, NEVER #19, NEVER #21, NEVER #22, SPI-10, SPI-11, SPI-13, SPI-15, SPI-2, SPI-25, SPI-26, SPI-37, SPI-38, SPI-4, SPI-40, SPI-5, SPI-6
 
@@ -474,5 +498,32 @@ _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/cha
    - prompt index `52832` at `2026-12-16T08:33:31.868971`
    - **Coupled laws:** MUST #26, MUST #27
    - sha256 `7ce074d07ca1f7c6`
+11. **[order]** Hey fucking cunts i said delete thst contaminated briefing now!! Its been fucking eating my tokens every fucking reset!!!🤬🤬🤬🤬🤬 That's already fixrd o…
+   - prompt index `53870` at `2026-12-16T10:18:25.274290`
+   - sha256 `fd45e386c39f5533`
+12. **[order]** Now tell me what's the latest push in main today?🤬
+   - prompt index `54034` at `2026-12-16T10:33:11.342039`
+   - sha256 `78e853355c5b5cb7`
+13. **[order]** SAVF verdict is in: the harness does NOT embed the SAVF engine either. Line 164 literally says "Real SAVF audit (load the engine, it is not embedded)…
+   - prompt index `54239` at `2026-12-16T15:15:21.918981`
+   - **Coupled laws:** MUST #35, MUST #36, NEVER #21, SPI-2, SPI-6
+   - sha256 `d72af65b0fcc3695`
+14. **[forbid]** Don't you dare fucking wire those haphazzardly fucking coded apps!!!🤬
+   - prompt index `54605` at `2026-12-16T15:26:05.319618`
+   - sha256 `e2e5fc2abeedb9fa`
+15. **[forbid]** Again! I dont fucking permit haphazard delivery! I need everything perfected by fucking hardening and even pre running adversarial self exercise to s…
+   - prompt index `55043` at `2026-12-16T15:43:34.463446`
+   - sha256 `add7161cc62f4622`
+16. **[order]** Now did you even fucking make sure my termkit never fucking regressed and downgraded???🤬🤬🤬🤬 It must even be an upgrade that already outclasses termux…
+   - prompt index `55808` at `2026-12-16T16:10:09.766745`
+   - sha256 `bed94b395835d1a9`
+17. **[order]** Shut the fuck up!!🤬 Clearvest is already a stale obsolete namespace!!!🤬🤬🤬🤬🤬 Fucking update the prime directives!?!🤬🤬🤬 And deliver my demanded outputs…
+   - prompt index `56391` at `2026-12-16T16:35:54.145756`
+   - **Coupled laws:** MUST #20, SPI-4
+   - sha256 `990b7dbdfa1f09e7`
+18. **[order]** It's looping through passes. MAX_PASSES=5. Each pass takes ~3 min. Let me wait more. Meanwhile, the residue classes include "uncommitted general drif…
+   - prompt index `56676` at `2026-12-16T17:09:56.507485`
+   - **Coupled laws:** MUST #20, MUST #26, MUST #27, MUST #28, MUST #33, MUST #35, MUST #36, NEVER #21, SPI-15, SPI-2, SPI-25, SPI-26, SPI-4, SPI-6
+   - sha256 `38df1092ac5a1bf3`
 
 <!-- CHAT-GATE:END -->

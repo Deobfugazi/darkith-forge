@@ -9,7 +9,7 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**128 readable files across 8 registers.**
+**129 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
@@ -24,7 +24,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
 | `README.md` | 87,533 | `e344605d8c20` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
-| `TASKS.md` | 27,554 | `c673e8d504d1` | TASKS — the durable board |
+| `TASKS.md` | 31,753 | `c7347fb98255` | TASKS — the durable board |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
 
@@ -86,7 +86,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `clearanceloop.html` | 98,859 | `ae16a99a055e` | ClearanceLoop — Homeokinetic Debt Ratchet |
 | `d-arkith-omega.html` | 1,576,441 | `a2f41fb071d6` | DARKITH Ω — terminal + local assistant |
 | `darkith code studio.html` | 601,576 | `5cd553c1653f` | darkith · audit-studio v1.1 |
-| `darkith home forge.html` | 1,471,908 | `877e35c5d3d1` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `darkith home forge.html` | 1,472,362 | `af7bf89a7c76` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `darkith-inscriber.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `darkith-omega-apps.html` | 7,073 | `428a803bf151` | DARKITH Ω — apps |
 | `darkith-omega-camera.html` | 10,016 | `425678dcb574` | DARKITH Ω — camera |
@@ -178,6 +178,12 @@ content (B), one retrieval surface (C), one canonical copy (D).
 |---|---|---|---|
 | `darkith-omega-homekeeper/README.md` | 2,479 | `beea5851ef25` | Darkith Omega Homekeeper |
 | `darkith-omega-homekeeper/src/reader-shell.html` | 24,606 | `03d97349bb43` | Repository — A Unit in Four Registers |
+
+## UNFILED — a defect
+
+| file | bytes | sha256 |
+|---|---|---|
+| `HANDOFF-prime-directive-20261216.md` | 15,648 | `3aba55f84260` |
 
 ## Declared mirrors (one surface, two names — kept byte-identical)
 

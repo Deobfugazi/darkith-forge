@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 128,
+  "count": 129,
   "files": [
     {
       "bytes": 1977,
@@ -57,10 +57,10 @@
       "sha256": "5d4a031b466b4f185b20e2a5f333373902abe3421c1b08fd4b2937e0f1f27b3e"
     },
     {
-      "bytes": 27554,
+      "bytes": 31753,
       "path": "TASKS.md",
       "register": "A-apparatus",
-      "sha256": "c673e8d504d116462d3f805ef7d2ab4011563d71d18fa0abfcd2400957c65b69"
+      "sha256": "c7347fb982557d532846ed01c7e7cc886be305d82c4f4c0a1cdcb3668c23ec94"
     },
     {
       "bytes": 817,
@@ -369,10 +369,10 @@
       "sha256": "5cd553c1653f01a6c66bde2745a0e6cdd07fb04510cb8f05c6bc7c55e87e1780"
     },
     {
-      "bytes": 1471908,
+      "bytes": 1472362,
       "path": "darkith home forge.html",
       "register": "C-skillbase",
-      "sha256": "877e35c5d3d17689f4dba8f9fcf673bc0982fe1dd208c9967116c3e7a56dcd96"
+      "sha256": "af7bf89a7c76d486b0628c1c6b4c43695c524ea45cd6f103fc0562ef565d90f0"
     },
     {
       "bytes": 279277,
@@ -769,6 +769,12 @@
       "path": "darkith-omega-homekeeper/src/reader-shell.html",
       "register": "H-homekeeper-app",
       "sha256": "03d97349bb43d516623e93d703ad5eedf8e0516c40e7de2b5e35e20f407bbd06"
+    },
+    {
+      "bytes": 15648,
+      "path": "HANDOFF-prime-directive-20261216.md",
+      "register": "UNFILED",
+      "sha256": "3aba55f84260fdd8374ecc83d0936050fb8402f91389cb86c428c59206785462"
     }
   ],
   "mirrors": [
