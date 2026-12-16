@@ -1448,6 +1448,6 @@ the isolated rehearsal tree where node/jsdom are absent):
 Do not "simplify" either back to the literal form. `tools/test_suite_apps.js` also carries
 14 hostile-key checks; if you add an app, add it to the table and to that list.
 
-Related: `docs/_site/` is Pages build output, regenerated from `README.md` by the
-workflow. It is gitignored on purpose. Committing it makes a second copy of source that
+Related: the Pages build output directory is regenerated from `README.md` by
+`.github/workflows/pages.yml` on every publish, so it is gitignored on purpose. Committing it makes a second copy of source that
 drifts from the first, which is what fork singularity (NEVER #11) catches.
