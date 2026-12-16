@@ -96,7 +96,11 @@ if have python3; then
   # A hit is not just a red line: push the dedup'd device alert so the Operator learns
   # at once (MUST #31). The gate stays the source of truth for pass/fail; the alert is
   # best-effort and never masks the failure (the gate's own exit code still governs).
-  if ! python3 tools/secret_gate.py; then
+  if python3 tools/secret_gate.py; then
+    printf -- '--- secret gate: PASS\n'
+  else
+    rc=$?
+    printf -- '--- secret gate: FAIL (exit %s)\n' "$rc"
     python3 tools/security_alert.py push --severity critical \
       --finding-id "committed-credential" \
       --title "SECURITY: a credential-shaped string is committed to the tree" \
@@ -1065,6 +1069,11 @@ if [ "${REVITALIZATION_BOOTSTRAP:-0}" != "1" ] && [ -f tools/ci_receipts.py ] &&
   python3 tools/ci_receipts.py --verify || true
 elif [ "${REVITALIZATION_BOOTSTRAP:-0}" = "1" ]; then
   echo "INACTIVE: CI receipt emitter deferred until the sealed cycle is available"
+fi
+
+# Required checks that did not execute are incomplete evidence, never a green suite.
+if [ "$SKIPPED" -gt 0 ]; then
+  FAILED=1
 fi
 
 printf '\nCI: %s (%d skipped)\n' "$([ "$FAILED" -eq 0 ] && echo PASS || echo FAIL)" "$SKIPPED"
