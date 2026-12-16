@@ -916,6 +916,13 @@ def tree_of(f):
     # are copies of the root equivalents; treating them as one tree reports a fork
     # between two unrelated documents.
     return head if head in ("app","omega-app","darkith-omega-homekeeper") else ""
+# Harness adapter manifests: the SAME filename names a DIFFERENT schema per host.
+# .openhands/hooks.json is the OpenHands native schema (stop / pre_tool_use /
+# post_tool_use); .plugin/hooks/hooks.json is the agent-plugin schema (PreToolUse /
+# PostToolUse / Stop, ${PLUGIN_ROOT} paths). plugin.json requires the file to be
+# called hooks.json, so the name cannot be changed to dodge the check. They can
+# never share bytes; declaring them here keeps every other basename under the gate.
+HARNESS_ADAPTERS = {"hooks.json"}
 by = collections.defaultdict(list)
 for f in files:
     # EXEMPT Android resource-qualifier dirs: the SAME basename in different
@@ -923,6 +930,8 @@ for f in files:
     # to differ — that is what the qualifier means. A false positive here trains
     # people to ignore the gate.
     if "/res/" in f:
+        continue
+    if f.rsplit("/", 1)[-1] in HARNESS_ADAPTERS:
         continue
     by[(tree_of(f), f.rsplit("/",1)[-1])].append(f)
 divergent, mirrors = {}, {}
