@@ -8,12 +8,12 @@
   "results": [
     {
       "evidence": {
-        "docs/kb-reconcile.json": "da7f4a412643c64c95e40196693770cc095613c5845316501faf69fb8661409f",
-        "proof/kb-reconcile.json": "da7f4a412643c64c95e40196693770cc095613c5845316501faf69fb8661409f"
+        "docs/kb-reconcile.json": "48873ff9b69201eedfa3332bfe8c26d864398590ca52503d3438371331cd1005",
+        "proof/kb-reconcile.json": "48873ff9b69201eedfa3332bfe8c26d864398590ca52503d3438371331cd1005"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "35892e822815ab438776463d1207771080f204bff6808dfefc5f23e88199c5d6",
+      "first_tree_sha256": "1b029ef89c52b16fa778e508ee5c990b05aa26a2587e768d5c2413f1452e8ad9",
       "fixed_point": true,
       "owns": [
         "docs/kb-reconcile.json",
@@ -21,7 +21,7 @@
       ],
       "producer": "kb_reconcile",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "35892e822815ab438776463d1207771080f204bff6808dfefc5f23e88199c5d6",
+      "second_tree_sha256": "1b029ef89c52b16fa778e508ee5c990b05aa26a2587e768d5c2413f1452e8ad9",
       "verdict": "CARRIAGE_REQUIRED",
       "why": "rewrite is a fixed point but has left the system: docs/kb-reconcile.json, proof/kb-reconcile.json",
       "wrote": [
@@ -31,12 +31,12 @@
     },
     {
       "evidence": {
-        "docs/INDEX.md": "dc8393c7ac8d5962d70c28cdb9e5ae15b4bbf529332671ff05ca5da74cb9eaed",
-        "docs/kb_manifest.json": "a85422b5bae2180e0cd4730d5e5999ccab3953c42212b8395f21f54c4258ce83"
+        "docs/INDEX.md": "54811098b47191956aad929d6de1aa7b51db3e1d646ee888e36b6eeb7de9103f",
+        "docs/kb_manifest.json": "beba032df78487ca2d75d68fa19811f69d69c3fc9426c6865a7793edfbeca8c7"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "c30b38f10d4bec50afa057982b30cf258d9f9d5d9a6c88ba548eb92c866ecf3e",
+      "first_tree_sha256": "1b029ef89c52b16fa778e508ee5c990b05aa26a2587e768d5c2413f1452e8ad9",
       "fixed_point": true,
       "owns": [
         "docs/INDEX.md",
@@ -44,25 +44,22 @@
       ],
       "producer": "kb_index",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "c30b38f10d4bec50afa057982b30cf258d9f9d5d9a6c88ba548eb92c866ecf3e",
-      "verdict": "CARRIAGE_REQUIRED",
-      "why": "rewrite is a fixed point but has left the system: docs/INDEX.md, docs/kb_manifest.json",
-      "wrote": [
-        "docs/INDEX.md",
-        "docs/kb_manifest.json"
-      ]
+      "second_tree_sha256": "1b029ef89c52b16fa778e508ee5c990b05aa26a2587e768d5c2413f1452e8ad9",
+      "verdict": "ABSOLVED",
+      "why": "fixed point, and every byte it owns is carried by git",
+      "wrote": []
     },
     {
       "evidence": {
-        "TASKS.md": "d6341e0662f81c63771804ee0df95940bd356df9fd34a47d24ec6bc00726c7ef",
+        "TASKS.md": "9b67335a61615e77f34fa442c6a6c7fc01d4bfedb5a6062973fd09c35a2b85c0",
         "proof/chat_gatekeeper.json": "c5384ddf0f014e9ea6226b7562494677b32656c48ed469aa4165b5de05b1d588",
         "proof/chat_pings.json": null,
         "proof/chat_watermark.json": "83a2c66c1be8f00d5b5ca9262b07c9844bd33cca01bef2587555bb53ff6ac276"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "c30b38f10d4bec50afa057982b30cf258d9f9d5d9a6c88ba548eb92c866ecf3e",
-      "fixed_point": true,
+      "first_tree_sha256": "1b029ef89c52b16fa778e508ee5c990b05aa26a2587e768d5c2413f1452e8ad9",
+      "fixed_point": false,
       "owns": [
         "TASKS.md",
         "proof/chat_gatekeeper.json",
@@ -71,10 +68,12 @@
       ],
       "producer": "chat_gatekeeper",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "c30b38f10d4bec50afa057982b30cf258d9f9d5d9a6c88ba548eb92c866ecf3e",
-      "verdict": "ABSOLVED",
-      "why": "fixed point, and every byte it owns is carried by git",
-      "wrote": []
+      "second_tree_sha256": "32f02e9a5bced01d7e348b24749e951829d67984e9eec0f5c9b17acfad0a6a42",
+      "verdict": "FAIL",
+      "why": "unmarked write outside declared outputs: proof/admission/20261216T205243Z.log",
+      "wrote": [
+        "proof/admission/20261216T205243Z.log"
+      ]
     }
   ],
   "skipped": 0
