@@ -872,3 +872,194 @@
 {"at": "2026-12-16T09:28:01Z", "command": "git add -A", "event": "block", "hook": "guard.py", "reason": "a whole-tree add sweeps a neighbouring agent's edits into your commit. Stage explicit paths: git add <path>..."}
 {"at": "2026-12-16T09:28:01Z", "command": "git reset --hard HEAD~3", "event": "block", "hook": "guard.py", "reason": "git reset --hard discards another agent's uncommitted work irrecoverably."}
 {"at": "2026-12-16T09:28:01Z", "command": "rm -rf .claims", "event": "block", "hook": "guard.py", "reason": "deleting .leases/.claims removes the lock inode; a waiting build then acquires a fresh one and runs concurrently. Use cl"}
+{"at": "2026-12-16T10:17:37Z", "event": "acquire", "generation": 57, "note": "first", "resource": "kernel-12192-A", "scopes": ["/workspace/project/darkith-forge/src/**"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-A", "held_scope": "/workspace/project/darkith-forge/src/**", "reason": "scope-overlap", "resource": "kernel-12192-B", "scope": "/workspace/project/darkith-forge/src/app.py", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "release", "generation": "57", "resource": "kernel-12192-A", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "acquire", "generation": 58, "note": "racer 1", "resource": "kernel-12192-C", "scopes": ["/workspace/project/darkith-forge/docs/race.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "deny", "held_by": "kernel-12192-C", "held_gen": 58, "reason": "same-resource", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "release", "generation": "58", "resource": "kernel-12192-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:37Z", "event": "acquire", "generation": 59, "note": "victim", "resource": "kernel-12192-D", "scopes": ["/workspace/project/darkith-forge/docs/kill.md"], "tool": "claim.py", "ttl": 600}
+{"at": "2026-12-16T10:17:39Z", "event": "acquire", "generation": 60, "note": "survivor", "resource": "kernel-12192-E", "scopes": ["/workspace/project/darkith-forge/docs/kill.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:17:39Z", "event": "release", "generation": "60", "resource": "kernel-12192-E", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:39Z", "event": "acquire", "generation": 61, "note": "holder", "resource": "kernel-12192-F", "scopes": ["/workspace/project/darkith-forge/docs/wipe.md"], "tool": "claim.py", "ttl": 60}
+{"at": "2026-12-16T10:17:41Z", "event": "deny", "held_by": "kernel-12192-F", "held_scope": "/workspace/project/darkith-forge/docs/wipe.md", "reason": "scope-overlap", "resource": "kernel-12192-G", "scope": "/workspace/project/darkith-forge/docs/wipe.md", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:44Z", "event": "release", "generation": 61, "resource": "kernel-12192-F", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:44Z", "command": "gradle assemble", "event": "block", "hook": "guard.py", "reason": "SPI-1: Gradle is forbidden. The NT IX raw chain only (aapt2 -> kotlinc -> d8 -> zip -> zipalign -> apksigner)."}
+{"at": "2026-12-16T10:17:44Z", "command": "rm -rf .leases", "event": "block", "hook": "guard.py", "reason": "deleting .leases/.claims removes the lock inode; a waiting build then acquires a fresh one and runs concurrently. Use cl"}
+{"at": "2026-12-16T10:17:44Z", "event": "acquire", "generation": 62, "note": "gen owner", "resource": "kernel-12192-H", "scopes": ["/workspace/project/darkith-forge/docs/fence.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:17:45Z", "event": "release", "generation": "62", "resource": "kernel-12192-H", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:45Z", "event": "acquire", "generation": 63, "note": "newer", "resource": "kernel-12192-H", "scopes": ["/workspace/project/darkith-forge/docs/fence.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:17:45Z", "event": "fence", "generation": "62", "high_water": 63, "resource": "kernel-12192-H", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:45Z", "event": "release", "generation": "63", "resource": "kernel-12192-H", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:45Z", "event": "acquire", "generation": 64, "note": "first", "resource": "kernel-12192-S1", "scopes": ["/workspace/project/darkith-forge/docs/s1.md"], "tool": "claim.py", "ttl": 60}
+{"at": "2026-12-16T10:17:45Z", "event": "deny", "held_by": "kernel-12192-S1", "held_gen": 64, "reason": "same-resource", "resource": "kernel-12192-S1", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:45Z", "event": "release", "generation": "64", "resource": "kernel-12192-S1", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:45Z", "event": "acquire", "generation": 65, "note": "", "resource": "kernel-12192-S2", "scopes": [], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:17:45Z", "cmd": ".", "error": "[Errno 13] Permission denied: '.'", "event": "exec-fail", "resource": "kernel-12192-S2", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:45Z", "event": "release", "generation": 65, "resource": "kernel-12192-S2", "tool": "claim.py"}
+{"at": "2026-12-16T10:17:45Z", "command": "grep -n zip build.sh", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:17:45Z", "command": "git stash list", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:17:45Z", "command": "python3 -m zipfile -l x.zip", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:17:45Z", "command": "git log --oneline -5", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:17:45Z", "command": "bash build.sh . Darkith com.darkith.transliaison", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:17:45Z", "command": "unzip -l app.apk", "event": "block", "hook": "guard.py", "reason": "unzip does not exist on the target (Termux). Use python3 -c 'import zipfile' or the shipped zipalign.py."}
+{"at": "2026-12-16T10:17:46Z", "command": "gradle assemble", "event": "block", "hook": "guard.py", "reason": "SPI-1: Gradle is forbidden. The NT IX raw chain only (aapt2 -> kotlinc -> d8 -> zip -> zipalign -> apksigner)."}
+{"at": "2026-12-16T10:17:46Z", "command": "git add -A", "event": "block", "hook": "guard.py", "reason": "a whole-tree add sweeps a neighbouring agent's edits into your commit. Stage explicit paths: git add <path>..."}
+{"at": "2026-12-16T10:17:46Z", "command": "git reset --hard HEAD~3", "event": "block", "hook": "guard.py", "reason": "git reset --hard discards another agent's uncommitted work irrecoverably."}
+{"at": "2026-12-16T10:17:46Z", "command": "rm -rf .claims", "event": "block", "hook": "guard.py", "reason": "deleting .leases/.claims removes the lock inode; a waiting build then acquires a fresh one and runs concurrently. Use cl"}
+{"at": "2026-12-16T10:18:41Z", "event": "acquire", "generation": 1, "host": "runtime-ztisaoehlcyoilix-98c6595c-8xfwd", "note": "test", "pid": 13340, "resource": "selftest-13338", "ttl_s": 60}
+{"at": "2026-12-16T10:18:41Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-8xfwd", "held_by_note": "test", "held_by_pid": 13340, "resource": "selftest-13338", "since": "2026-12-16T10:18:41Z", "waited_s": 0.3}
+{"at": "2026-12-16T10:18:44Z", "event": "acquire", "generation": 2, "host": "runtime-ztisaoehlcyoilix-98c6595c-8xfwd", "note": "patient", "pid": 13353, "resource": "selftest-13338", "ttl_s": 60}
+{"at": "2026-12-16T10:18:44Z", "caller_gen": 1, "current_gen": 2, "event": "stale", "resource": "selftest-13338"}
+{"at": "2026-12-16T10:18:44Z", "event": "release", "generation": 2, "resource": "selftest-13338"}
+{"at": "2026-12-16T10:18:44Z", "event": "acquire", "generation": 3, "mode": "run", "note": "", "pid": 13384, "resource": "selftest-13338"}
+{"at": "2026-12-16T10:18:45Z", "event": "acquire", "generation": 4, "host": "runtime-ztisaoehlcyoilix-98c6595c-8xfwd", "note": "after-crash", "pid": 13388, "resource": "selftest-13338", "ttl_s": 60}
+{"at": "2026-12-16T10:18:45Z", "event": "release", "generation": 4, "resource": "selftest-13338"}
+{"at": "2026-12-16T10:18:45Z", "event": "acquire", "generation": 5, "mode": "run", "note": "", "pid": 13390, "resource": "selftest-13338"}
+{"at": "2026-12-16T10:18:45Z", "event": "release", "generation": 5, "mode": "run", "rc": 7, "resource": "selftest-13338"}
+{"at": "2026-12-16T10:18:45Z", "event": "acquire", "generation": 6, "mode": "run", "note": "", "pid": 13394, "resource": "selftest-13338"}
+{"at": "2026-12-16T10:18:47Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-8xfwd", "held_by_note": "", "held_by_pid": 13394, "resource": "selftest-13338", "since": "2026-12-16T10:18:45Z", "waited_s": 0.3}
+{"at": "2026-12-16T10:18:49Z", "event": "release", "generation": 6, "mode": "run", "rc": 0, "resource": "selftest-13338"}
+{"at": "2026-12-16T10:18:49Z", "event": "acquire", "generation": 7, "mode": "run", "note": "", "pid": 13426, "resource": "selftest-13338"}
+{"at": "2026-12-16T10:18:49Z", "event": "release", "generation": 7, "mode": "run", "rc": 0, "resource": "selftest-13338"}
+{"at": "2026-12-16T10:18:50Z", "count": 1, "event": "block", "hook": "claim_gate", "unbacked": ["I delivered everything. All tests pass. The APK is complete and verified."]}
+{"at": "2026-12-16T10:18:50Z", "claims": 2, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T10:18:50Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T10:18:50Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T10:18:50Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T10:18:50Z", "count": 1, "event": "block", "hook": "claim_gate", "unbacked": ["Everything else is complete and verified."]}
+{"at": "2026-12-16T10:18:50Z", "event": "skip", "hook": "claim_gate", "reason": "no assistant text visible to the hook"}
+{"at": "2026-12-16T10:18:50Z", "event": "acquire", "generation": 66, "note": "first", "resource": "kernel-13440-A", "scopes": ["/workspace/project/darkith-forge/src/**"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-A", "held_scope": "/workspace/project/darkith-forge/src/**", "reason": "scope-overlap", "resource": "kernel-13440-B", "scope": "/workspace/project/darkith-forge/src/app.py", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "release", "generation": "66", "resource": "kernel-13440-A", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "acquire", "generation": 67, "note": "racer 1", "resource": "kernel-13440-C", "scopes": ["/workspace/project/darkith-forge/docs/race.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:50Z", "event": "deny", "held_by": "kernel-13440-C", "held_gen": 67, "reason": "same-resource", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:51Z", "event": "release", "generation": "67", "resource": "kernel-13440-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:51Z", "event": "acquire", "generation": 68, "note": "victim", "resource": "kernel-13440-D", "scopes": ["/workspace/project/darkith-forge/docs/kill.md"], "tool": "claim.py", "ttl": 600}
+{"at": "2026-12-16T10:18:52Z", "event": "acquire", "generation": 69, "note": "survivor", "resource": "kernel-13440-E", "scopes": ["/workspace/project/darkith-forge/docs/kill.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:18:52Z", "event": "release", "generation": "69", "resource": "kernel-13440-E", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:52Z", "event": "acquire", "generation": 70, "note": "holder", "resource": "kernel-13440-F", "scopes": ["/workspace/project/darkith-forge/docs/wipe.md"], "tool": "claim.py", "ttl": 60}
+{"at": "2026-12-16T10:18:54Z", "event": "deny", "held_by": "kernel-13440-F", "held_scope": "/workspace/project/darkith-forge/docs/wipe.md", "reason": "scope-overlap", "resource": "kernel-13440-G", "scope": "/workspace/project/darkith-forge/docs/wipe.md", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:58Z", "event": "release", "generation": 70, "resource": "kernel-13440-F", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:58Z", "command": "gradle assemble", "event": "block", "hook": "guard.py", "reason": "SPI-1: Gradle is forbidden. The NT IX raw chain only (aapt2 -> kotlinc -> d8 -> zip -> zipalign -> apksigner)."}
+{"at": "2026-12-16T10:18:58Z", "command": "rm -rf .leases", "event": "block", "hook": "guard.py", "reason": "deleting .leases/.claims removes the lock inode; a waiting build then acquires a fresh one and runs concurrently. Use cl"}
+{"at": "2026-12-16T10:18:58Z", "event": "acquire", "generation": 71, "note": "gen owner", "resource": "kernel-13440-H", "scopes": ["/workspace/project/darkith-forge/docs/fence.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:18:58Z", "event": "release", "generation": "71", "resource": "kernel-13440-H", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:58Z", "event": "acquire", "generation": 72, "note": "newer", "resource": "kernel-13440-H", "scopes": ["/workspace/project/darkith-forge/docs/fence.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:18:58Z", "event": "fence", "generation": "71", "high_water": 72, "resource": "kernel-13440-H", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:58Z", "event": "release", "generation": "72", "resource": "kernel-13440-H", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:58Z", "event": "acquire", "generation": 73, "note": "first", "resource": "kernel-13440-S1", "scopes": ["/workspace/project/darkith-forge/docs/s1.md"], "tool": "claim.py", "ttl": 60}
+{"at": "2026-12-16T10:18:59Z", "event": "deny", "held_by": "kernel-13440-S1", "held_gen": 73, "reason": "same-resource", "resource": "kernel-13440-S1", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:59Z", "event": "release", "generation": "73", "resource": "kernel-13440-S1", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:59Z", "event": "acquire", "generation": 74, "note": "", "resource": "kernel-13440-S2", "scopes": [], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:18:59Z", "cmd": ".", "error": "[Errno 13] Permission denied: '.'", "event": "exec-fail", "resource": "kernel-13440-S2", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:59Z", "event": "release", "generation": 74, "resource": "kernel-13440-S2", "tool": "claim.py"}
+{"at": "2026-12-16T10:18:59Z", "command": "grep -n zip build.sh", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:18:59Z", "command": "git stash list", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:18:59Z", "command": "python3 -m zipfile -l x.zip", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:18:59Z", "command": "git log --oneline -5", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:18:59Z", "command": "bash build.sh . Darkith com.darkith.transliaison", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:18:59Z", "command": "unzip -l app.apk", "event": "block", "hook": "guard.py", "reason": "unzip does not exist on the target (Termux). Use python3 -c 'import zipfile' or the shipped zipalign.py."}
+{"at": "2026-12-16T10:18:59Z", "command": "gradle assemble", "event": "block", "hook": "guard.py", "reason": "SPI-1: Gradle is forbidden. The NT IX raw chain only (aapt2 -> kotlinc -> d8 -> zip -> zipalign -> apksigner)."}
+{"at": "2026-12-16T10:18:59Z", "command": "git add -A", "event": "block", "hook": "guard.py", "reason": "a whole-tree add sweeps a neighbouring agent's edits into your commit. Stage explicit paths: git add <path>..."}
+{"at": "2026-12-16T10:18:59Z", "command": "git reset --hard HEAD~3", "event": "block", "hook": "guard.py", "reason": "git reset --hard discards another agent's uncommitted work irrecoverably."}
+{"at": "2026-12-16T10:19:00Z", "command": "rm -rf .claims", "event": "block", "hook": "guard.py", "reason": "deleting .leases/.claims removes the lock inode; a waiting build then acquires a fresh one and runs concurrently. Use cl"}
+{"at": "2026-12-16T10:19:31Z", "event": "acquire", "generation": 1, "host": "runtime-ztisaoehlcyoilix-98c6595c-8xfwd", "note": "test", "pid": 15006, "resource": "selftest-15003", "ttl_s": 60}
+{"at": "2026-12-16T10:19:31Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-8xfwd", "held_by_note": "test", "held_by_pid": 15006, "resource": "selftest-15003", "since": "2026-12-16T10:19:31Z", "waited_s": 0.3}
+{"at": "2026-12-16T10:19:34Z", "event": "acquire", "generation": 2, "host": "runtime-ztisaoehlcyoilix-98c6595c-8xfwd", "note": "patient", "pid": 15042, "resource": "selftest-15003", "ttl_s": 60}
+{"at": "2026-12-16T10:19:34Z", "caller_gen": 1, "current_gen": 2, "event": "stale", "resource": "selftest-15003"}
+{"at": "2026-12-16T10:19:34Z", "event": "release", "generation": 2, "resource": "selftest-15003"}
+{"at": "2026-12-16T10:19:34Z", "event": "acquire", "generation": 3, "mode": "run", "note": "", "pid": 15071, "resource": "selftest-15003"}
+{"at": "2026-12-16T10:19:35Z", "event": "acquire", "generation": 4, "host": "runtime-ztisaoehlcyoilix-98c6595c-8xfwd", "note": "after-crash", "pid": 15076, "resource": "selftest-15003", "ttl_s": 60}
+{"at": "2026-12-16T10:19:35Z", "event": "release", "generation": 4, "resource": "selftest-15003"}
+{"at": "2026-12-16T10:19:35Z", "event": "acquire", "generation": 5, "mode": "run", "note": "", "pid": 15078, "resource": "selftest-15003"}
+{"at": "2026-12-16T10:19:35Z", "event": "release", "generation": 5, "mode": "run", "rc": 7, "resource": "selftest-15003"}
+{"at": "2026-12-16T10:19:35Z", "event": "acquire", "generation": 6, "mode": "run", "note": "", "pid": 15082, "resource": "selftest-15003"}
+{"at": "2026-12-16T10:19:37Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-8xfwd", "held_by_note": "", "held_by_pid": 15082, "resource": "selftest-15003", "since": "2026-12-16T10:19:35Z", "waited_s": 0.3}
+{"at": "2026-12-16T10:19:39Z", "event": "release", "generation": 6, "mode": "run", "rc": 0, "resource": "selftest-15003"}
+{"at": "2026-12-16T10:19:39Z", "event": "acquire", "generation": 7, "mode": "run", "note": "", "pid": 15216, "resource": "selftest-15003"}
+{"at": "2026-12-16T10:19:39Z", "event": "release", "generation": 7, "mode": "run", "rc": 0, "resource": "selftest-15003"}
+{"at": "2026-12-16T10:19:39Z", "count": 1, "event": "block", "hook": "claim_gate", "unbacked": ["I delivered everything. All tests pass. The APK is complete and verified."]}
+{"at": "2026-12-16T10:19:39Z", "claims": 2, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T10:19:39Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T10:19:40Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T10:19:40Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T10:19:40Z", "count": 1, "event": "block", "hook": "claim_gate", "unbacked": ["Everything else is complete and verified."]}
+{"at": "2026-12-16T10:19:40Z", "event": "skip", "hook": "claim_gate", "reason": "no assistant text visible to the hook"}
+{"at": "2026-12-16T10:19:40Z", "event": "acquire", "generation": 75, "note": "first", "resource": "kernel-15250-A", "scopes": ["/workspace/project/darkith-forge/src/**"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-A", "held_scope": "/workspace/project/darkith-forge/src/**", "reason": "scope-overlap", "resource": "kernel-15250-B", "scope": "/workspace/project/darkith-forge/src/app.py", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "release", "generation": "75", "resource": "kernel-15250-A", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "acquire", "generation": 76, "note": "racer 4", "resource": "kernel-15250-C", "scopes": ["/workspace/project/darkith-forge/docs/race.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "deny", "held_by": "kernel-15250-C", "held_gen": 76, "reason": "same-resource", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "release", "generation": "76", "resource": "kernel-15250-C", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:40Z", "event": "acquire", "generation": 77, "note": "victim", "resource": "kernel-15250-D", "scopes": ["/workspace/project/darkith-forge/docs/kill.md"], "tool": "claim.py", "ttl": 600}
+{"at": "2026-12-16T10:19:42Z", "event": "acquire", "generation": 78, "note": "survivor", "resource": "kernel-15250-E", "scopes": ["/workspace/project/darkith-forge/docs/kill.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:19:42Z", "event": "release", "generation": "78", "resource": "kernel-15250-E", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:42Z", "event": "acquire", "generation": 79, "note": "holder", "resource": "kernel-15250-F", "scopes": ["/workspace/project/darkith-forge/docs/wipe.md"], "tool": "claim.py", "ttl": 60}
+{"at": "2026-12-16T10:19:43Z", "event": "deny", "held_by": "kernel-15250-F", "held_scope": "/workspace/project/darkith-forge/docs/wipe.md", "reason": "scope-overlap", "resource": "kernel-15250-G", "scope": "/workspace/project/darkith-forge/docs/wipe.md", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:47Z", "event": "release", "generation": 79, "resource": "kernel-15250-F", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:47Z", "command": "gradle assemble", "event": "block", "hook": "guard.py", "reason": "SPI-1: Gradle is forbidden. The NT IX raw chain only (aapt2 -> kotlinc -> d8 -> zip -> zipalign -> apksigner)."}
+{"at": "2026-12-16T10:19:47Z", "command": "rm -rf .leases", "event": "block", "hook": "guard.py", "reason": "deleting .leases/.claims removes the lock inode; a waiting build then acquires a fresh one and runs concurrently. Use cl"}
+{"at": "2026-12-16T10:19:47Z", "event": "acquire", "generation": 80, "note": "gen owner", "resource": "kernel-15250-H", "scopes": ["/workspace/project/darkith-forge/docs/fence.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:19:47Z", "event": "release", "generation": "80", "resource": "kernel-15250-H", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:47Z", "event": "acquire", "generation": 81, "note": "newer", "resource": "kernel-15250-H", "scopes": ["/workspace/project/darkith-forge/docs/fence.md"], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:19:47Z", "event": "fence", "generation": "80", "high_water": 81, "resource": "kernel-15250-H", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:47Z", "event": "release", "generation": "81", "resource": "kernel-15250-H", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:47Z", "event": "acquire", "generation": 82, "note": "first", "resource": "kernel-15250-S1", "scopes": ["/workspace/project/darkith-forge/docs/s1.md"], "tool": "claim.py", "ttl": 60}
+{"at": "2026-12-16T10:19:47Z", "event": "deny", "held_by": "kernel-15250-S1", "held_gen": 82, "reason": "same-resource", "resource": "kernel-15250-S1", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:48Z", "event": "release", "generation": "82", "resource": "kernel-15250-S1", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:48Z", "event": "acquire", "generation": 83, "note": "", "resource": "kernel-15250-S2", "scopes": [], "tool": "claim.py", "ttl": 1800}
+{"at": "2026-12-16T10:19:48Z", "cmd": ".", "error": "[Errno 13] Permission denied: '.'", "event": "exec-fail", "resource": "kernel-15250-S2", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:48Z", "event": "release", "generation": 83, "resource": "kernel-15250-S2", "tool": "claim.py"}
+{"at": "2026-12-16T10:19:48Z", "command": "grep -n zip build.sh", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:19:48Z", "command": "git stash list", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:19:48Z", "command": "python3 -m zipfile -l x.zip", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:19:48Z", "command": "git log --oneline -5", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:19:48Z", "command": "bash build.sh . Darkith com.darkith.transliaison", "event": "allow", "hook": "guard.py"}
+{"at": "2026-12-16T10:19:48Z", "command": "unzip -l app.apk", "event": "block", "hook": "guard.py", "reason": "unzip does not exist on the target (Termux). Use python3 -c 'import zipfile' or the shipped zipalign.py."}
+{"at": "2026-12-16T10:19:48Z", "command": "gradle assemble", "event": "block", "hook": "guard.py", "reason": "SPI-1: Gradle is forbidden. The NT IX raw chain only (aapt2 -> kotlinc -> d8 -> zip -> zipalign -> apksigner)."}
+{"at": "2026-12-16T10:19:48Z", "command": "git add -A", "event": "block", "hook": "guard.py", "reason": "a whole-tree add sweeps a neighbouring agent's edits into your commit. Stage explicit paths: git add <path>..."}
+{"at": "2026-12-16T10:19:48Z", "command": "git reset --hard HEAD~3", "event": "block", "hook": "guard.py", "reason": "git reset --hard discards another agent's uncommitted work irrecoverably."}
+{"at": "2026-12-16T10:19:48Z", "command": "rm -rf .claims", "event": "block", "hook": "guard.py", "reason": "deleting .leases/.claims removes the lock inode; a waiting build then acquires a fresh one and runs concurrently. Use cl"}

@@ -242,7 +242,9 @@ try:
     def g(*a, cwd=_tmp):
         return subprocess.run(["git"] + list(a), cwd=cwd, capture_output=True, text=True)
     g("init", "-q", "-b", "main")
-    g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "root")
+    g("config", "user.name", "t")
+    g("config", "user.email", "t@t")
+    g("commit", "-q", "--allow-empty", "-m", "root")
     open(os.path.join(_tmp, "f.txt"), "w").write("base\n")
     g("add", "f.txt"); g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "base")
     g("checkout", "-q", "-b", "side")
@@ -271,6 +273,11 @@ try:
     def g2(*a):
         return subprocess.run(["git"] + list(a), cwd=_tmp2, capture_output=True, text=True)
     g2("init", "-q", "-b", "main")
+    # land.py runs `git rebase` internally; a throwaway repo has no identity and the
+    # rebase aborts with "unable to auto-detect email address". Pin it in the repo so
+    # the test measures land.py, not the ambient environment.
+    g2("config", "user.name", "t")
+    g2("config", "user.email", "t@t")
     open(os.path.join(_tmp2, "a.txt"), "w").write("a\n")
     g2("add", "a.txt")
     g2("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "root")
