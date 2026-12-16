@@ -1,0 +1,69 @@
+{"at": "2026-12-16T08:51:55Z", "event": "acquire", "generation": 1, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "test", "pid": 28684, "resource": "selftest-28679", "ttl_s": 60}
+{"at": "2026-12-16T08:51:55Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "held_by_note": "test", "held_by_pid": 28684, "resource": "selftest-28679", "since": "2026-12-16T08:51:55Z", "waited_s": 0.3}
+{"at": "2026-12-16T08:51:58Z", "event": "acquire", "generation": 2, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "patient", "pid": 28698, "resource": "selftest-28679", "ttl_s": 60}
+{"at": "2026-12-16T08:52:00Z", "event": "acquire", "generation": 1, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "test", "pid": 28884, "resource": "selftest-28881", "ttl_s": 60}
+{"at": "2026-12-16T08:52:01Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "held_by_note": "test", "held_by_pid": 28884, "resource": "selftest-28881", "since": "2026-12-16T08:52:00Z", "waited_s": 0.3}
+{"at": "2026-12-16T08:52:03Z", "event": "acquire", "generation": 2, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "patient", "pid": 28899, "resource": "selftest-28881", "ttl_s": 60}
+{"at": "2026-12-16T08:52:03Z", "caller_gen": 1, "current_gen": 2, "event": "stale", "resource": "selftest-28881"}
+{"at": "2026-12-16T08:52:03Z", "event": "release", "generation": 2, "resource": "selftest-28881"}
+{"at": "2026-12-16T08:52:03Z", "event": "acquire", "generation": 3, "mode": "run", "note": "", "pid": 28914, "resource": "selftest-28881"}
+{"at": "2026-12-16T08:52:03Z", "event": "release", "generation": 3, "mode": "run", "rc": 127, "resource": "selftest-28881"}
+{"at": "2026-12-16T08:52:05Z", "event": "acquire", "generation": 4, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "after-crash", "pid": 28973, "resource": "selftest-28881", "ttl_s": 60}
+{"at": "2026-12-16T08:52:05Z", "event": "release", "generation": 4, "resource": "selftest-28881"}
+{"at": "2026-12-16T08:52:05Z", "event": "acquire", "generation": 5, "mode": "run", "note": "", "pid": 28981, "resource": "selftest-28881"}
+{"at": "2026-12-16T08:52:05Z", "event": "release", "generation": 5, "mode": "run", "rc": 7, "resource": "selftest-28881"}
+{"at": "2026-12-16T08:52:18Z", "count": 3, "event": "block", "hook": "claim_gate", "unbacked": ["I delivered everything.", "All tests pass.", "The APK is complete and verified."]}
+{"at": "2026-12-16T08:52:24Z", "claims": 2, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:52:24Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:52:24Z", "count": 1, "event": "block", "hook": "claim_gate", "unbacked": ["The APK is verified."]}
+{"at": "2026-12-16T08:52:24Z", "event": "skip", "hook": "claim_gate", "reason": "no assistant text visible to the hook"}
+{"at": "2026-12-16T08:52:32Z", "count": 1, "event": "block", "hook": "claim_gate", "unbacked": ["I delivered everything. All tests pass. The APK is complete and verified."]}
+{"at": "2026-12-16T08:52:32Z", "claims": 2, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:52:32Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:52:33Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:52:33Z", "event": "skip", "hook": "claim_gate", "reason": "no assistant text visible to the hook"}
+{"at": "2026-12-16T08:52:43Z", "event": "acquire", "generation": 1, "mode": "run", "note": "", "pid": 29417, "resource": "forge-build"}
+{"at": "2026-12-16T08:52:43Z", "event": "release", "generation": 1, "mode": "run", "rc": 127, "resource": "forge-build"}
+{"at": "2026-12-16T08:52:46Z", "event": "acquire", "generation": 2, "mode": "run", "note": "", "pid": 29468, "resource": "forge-build"}
+{"at": "2026-12-16T08:52:46Z", "event": "release", "generation": 2, "mode": "run", "rc": 127, "resource": "forge-build"}
+{"at": "2026-12-16T08:53:23Z", "event": "acquire", "generation": 1, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "test", "pid": 29841, "resource": "selftest-29838", "ttl_s": 60}
+{"at": "2026-12-16T08:53:23Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "held_by_note": "test", "held_by_pid": 29841, "resource": "selftest-29838", "since": "2026-12-16T08:53:23Z", "waited_s": 0.3}
+{"at": "2026-12-16T08:53:26Z", "event": "acquire", "generation": 2, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "patient", "pid": 29854, "resource": "selftest-29838", "ttl_s": 60}
+{"at": "2026-12-16T08:53:26Z", "caller_gen": 1, "current_gen": 2, "event": "stale", "resource": "selftest-29838"}
+{"at": "2026-12-16T08:53:26Z", "event": "release", "generation": 2, "resource": "selftest-29838"}
+{"at": "2026-12-16T08:53:26Z", "event": "acquire", "generation": 3, "mode": "run", "note": "", "pid": 29864, "resource": "selftest-29838"}
+{"at": "2026-12-16T08:53:26Z", "event": "release", "generation": 3, "mode": "run", "rc": 127, "resource": "selftest-29838"}
+{"at": "2026-12-16T08:53:27Z", "event": "acquire", "generation": 4, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "after-crash", "pid": 29868, "resource": "selftest-29838", "ttl_s": 60}
+{"at": "2026-12-16T08:53:27Z", "event": "release", "generation": 4, "resource": "selftest-29838"}
+{"at": "2026-12-16T08:53:27Z", "event": "acquire", "generation": 5, "mode": "run", "note": "", "pid": 29870, "resource": "selftest-29838"}
+{"at": "2026-12-16T08:53:27Z", "event": "release", "generation": 5, "mode": "run", "rc": 7, "resource": "selftest-29838"}
+{"at": "2026-12-16T08:53:27Z", "event": "acquire", "generation": 6, "mode": "run", "note": "", "pid": 29874, "resource": "selftest-29838"}
+{"at": "2026-12-16T08:53:27Z", "event": "release", "generation": 6, "mode": "run", "rc": 127, "resource": "selftest-29838"}
+{"at": "2026-12-16T08:53:28Z", "event": "acquire", "generation": 7, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "", "pid": 29880, "resource": "selftest-29838", "ttl_s": 10}
+{"at": "2026-12-16T08:53:32Z", "event": "acquire", "generation": 1, "mode": "run", "note": "", "pid": 29946, "resource": "diag-29943"}
+{"at": "2026-12-16T08:53:32Z", "event": "release", "generation": 1, "mode": "run", "rc": 127, "resource": "diag-29943"}
+{"at": "2026-12-16T08:53:33Z", "event": "acquire", "generation": 2, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "", "pid": 29962, "resource": "diag-29943", "ttl_s": 10}
+{"at": "2026-12-16T08:53:43Z", "event": "acquire", "generation": 1, "mode": "run", "note": "", "pid": 30051, "resource": "diag2-30047"}
+{"at": "2026-12-16T08:53:43Z", "event": "release", "generation": 1, "mode": "run", "rc": 127, "resource": "diag2-30047"}
+{"at": "2026-12-16T08:54:04Z", "event": "acquire", "generation": 1, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "test", "pid": 30215, "resource": "selftest-30211", "ttl_s": 60}
+{"at": "2026-12-16T08:54:04Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "held_by_note": "test", "held_by_pid": 30215, "resource": "selftest-30211", "since": "2026-12-16T08:54:04Z", "waited_s": 0.3}
+{"at": "2026-12-16T08:54:07Z", "event": "acquire", "generation": 2, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "patient", "pid": 30228, "resource": "selftest-30211", "ttl_s": 60}
+{"at": "2026-12-16T08:54:07Z", "caller_gen": 1, "current_gen": 2, "event": "stale", "resource": "selftest-30211"}
+{"at": "2026-12-16T08:54:07Z", "event": "release", "generation": 2, "resource": "selftest-30211"}
+{"at": "2026-12-16T08:54:07Z", "event": "acquire", "generation": 3, "mode": "run", "note": "", "pid": 30263, "resource": "selftest-30211"}
+{"at": "2026-12-16T08:54:08Z", "event": "acquire", "generation": 4, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "after-crash", "pid": 30268, "resource": "selftest-30211", "ttl_s": 60}
+{"at": "2026-12-16T08:54:08Z", "event": "release", "generation": 4, "resource": "selftest-30211"}
+{"at": "2026-12-16T08:54:08Z", "event": "acquire", "generation": 5, "mode": "run", "note": "", "pid": 30270, "resource": "selftest-30211"}
+{"at": "2026-12-16T08:54:08Z", "event": "release", "generation": 5, "mode": "run", "rc": 7, "resource": "selftest-30211"}
+{"at": "2026-12-16T08:54:08Z", "event": "acquire", "generation": 6, "mode": "run", "note": "", "pid": 30274, "resource": "selftest-30211"}
+{"at": "2026-12-16T08:54:10Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "held_by_note": "", "held_by_pid": 30274, "resource": "selftest-30211", "since": "2026-12-16T08:54:08Z", "waited_s": 0.3}
+{"at": "2026-12-16T08:54:12Z", "event": "release", "generation": 6, "mode": "run", "rc": 0, "resource": "selftest-30211"}
+{"at": "2026-12-16T08:54:12Z", "event": "acquire", "generation": 7, "mode": "run", "note": "", "pid": 30313, "resource": "selftest-30211"}
+{"at": "2026-12-16T08:54:12Z", "event": "release", "generation": 7, "mode": "run", "rc": 0, "resource": "selftest-30211"}
+{"at": "2026-12-16T08:54:40Z", "event": "acquire", "generation": 1, "mode": "run", "note": "build.sh . Darkith com.darkith.transliaison", "pid": 30504, "resource": "forge-build"}
+{"at": "2026-12-16T08:54:48Z", "event": "deny", "held_by_pid": 30504, "resource": "forge-build", "waited_s": 0.0}
+{"at": "2026-12-16T08:55:00Z", "event": "release", "generation": 1, "mode": "run", "rc": 0, "resource": "forge-build"}
+{"at": "2026-12-16T08:55:28Z", "command": "rm -rf .leases", "event": "block", "hook": "lease_guard", "reason": "Deleting .leases removes the lock inode; a waiting build would then acquire a fresh one and run concurrently. Use `pytho"}
+{"at": "2026-12-16T08:55:28Z", "command": "DARKITH_LEASE_HELD=1 bash build.sh", "event": "block", "hook": "lease_guard", "reason": "Setting DARKITH_LEASE_HELD makes build.sh skip its own exclusive acquire, so two builds can share .forge_work and corrup"}
+{"at": "2026-12-16T08:55:28Z", "command": "bash build.sh . Darkith com.darkith.transliaison", "event": "allow", "hook": "lease_guard"}
+{"at": "2026-12-16T08:55:28Z", "command": "rm -rf /tmp/scratch", "event": "allow", "hook": "lease_guard"}

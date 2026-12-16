@@ -14,6 +14,25 @@ SKIP_ASSETS="${SKIP_ASSETS:-}"
 say(){ printf '%s\n' "$*"; }
 die(){ printf 'ANCHOR: %s\n' "$*" >&2; exit 1; }
 
+# ── 0. SERIALISE THE WORK TREE ────────────────────────────────────────────────
+# Measured defect, 2026-12-16: two agent conversations on one workspace carried the
+# same owner_instance_id/pid/host and both ran this script against the same
+# .forge_work/. Step 3 below starts with `rm -rf "$WORK"`, so the second run deleted
+# the first run's intermediates while kotlinc was still writing them. Nothing warned.
+# Re-exec once under an exclusive lease so the entire chain is serialised; a second
+# caller waits (or is refused with the holder named) instead of corrupting the first.
+if [ -z "${DARKITH_LEASE_HELD:-}" ]; then
+  _LD="$(cd "$(dirname "$0")" && pwd)"
+  if [ -r "$_LD/tools/orchestration/lease.py" ] && command -v python3 >/dev/null 2>&1; then
+    export DARKITH_LEASE_HELD=1
+    say "== LEASE: serialising the work tree (forge-build)"
+    exec python3 "$_LD/tools/orchestration/lease.py" run forge-build \
+      --ttl "${DARKITH_LEASE_TTL:-7200}" --wait "${DARKITH_LEASE_WAIT:-0}" \
+      --note "build.sh $*" -- bash "$0" "$@"
+  fi
+  say "== LEASE: skipped (no python3 or no lease.py) - two concurrent builds WILL corrupt $ROOT/.forge_work"
+fi
+
 # ── 1. AUTO-DISCOVERY ─────────────────────────────────────────────────────────
 # Prefer the canonical Homekeeper app tree. A legacy omega-app manifest also exists;
 # filesystem traversal order is not an authority and previously selected the wrong package

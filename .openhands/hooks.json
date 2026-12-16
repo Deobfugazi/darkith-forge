@@ -1,0 +1,18 @@
+{
+  "stop": [
+    {
+      "matcher": "*",
+      "hooks": [
+        { "type": "command", "command": "python3 .openhands/hooks/claim_gate.py", "timeout": 30 }
+      ]
+    }
+  ],
+  "pre_tool_use": [
+    {
+      "matcher": "terminal",
+      "hooks": [
+        { "type": "command", "command": "python3 .openhands/hooks/lease_guard.py", "timeout": 15 }
+      ]
+    }
+  ]
+}

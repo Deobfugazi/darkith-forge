@@ -74,3 +74,4 @@ package-lock.json
 prerun-out/
 .forge_cache/
 tools/conformance-evidence.json
+.leases/

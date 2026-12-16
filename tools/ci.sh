@@ -890,7 +890,15 @@ def tree_of(f):
         rest = f.split("/", 3)
         if len(rest) == 4 and rest[2] != "":
             return "proof/revitalization/" + rest[2]
-    head = f.split("/",1)[0]
+    # proof/<topic>/ and tools/<harness>/ follow the same rule as the cycles above:
+    # each is a self-contained record or harness with its own REPORT.md, run.sh and
+    # test_files.js. Those share a basename because the naming convention is shared,
+    # not because one is a copy of the other, so comparing them reports a fork between
+    # two unrelated documents. Scope them per topic directory.
+    parts = f.split("/")
+    if len(parts) > 2 and parts[0] in ("proof","tools"):
+        return parts[0] + "/" + parts[1]
+    head = parts[0]
     # A nested project directory is its own tree, exactly like app/ and omega-app/.
     # The homekeeper Node app has its own README, package.json and src/, none of which
     # are copies of the root equivalents; treating them as one tree reports a fork

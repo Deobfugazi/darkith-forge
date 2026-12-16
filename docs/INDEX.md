@@ -9,18 +9,18 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**106 readable files across 8 registers.**
+**116 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
 | file | bytes | sha256 | what it is |
 |---|---|---|---|
-| `AGENTS.md` | 90,288 | `4c3bab9295cd` | AGENTS.md — Darkith |
+| `AGENTS.md` | 93,514 | `5c6ab24598c7` | AGENTS.md — Darkith |
 | `DARKITH.md` | 169,107 | `d98020f91743` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
 | `README.md` | 87,533 | `e344605d8c20` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
-| `TASKS.md` | 16,639 | `dc4f0c6e9a2b` | TASKS — the durable board |
+| `TASKS.md` | 21,578 | `4bae3b85e231` | TASKS — the durable board |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
 
@@ -56,6 +56,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/UPDATES.md` | 2,729 | `b0b742d733fe` | Sovereign upliftment tracking — the integrated client-coupling update  |
 | `docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md` | 6,534 | `a7eb4ee5d433` | Verification Appendix — WHY YOUR PHONE FIGHTS YOU (v3.3, frozen) |
 | `docs/WHY-YOUR-PHONE-FIGHTS-YOU.md` | 23,279 | `9957dd93116f` | WHY YOUR PHONE FIGHTS YOU — AND WHO PROFITS FROM THAT FIGHT |
+| `docs/claims/conformance-integration-claims.md` | 1,367 | `3d42d7650111` | CLAIMS RECORD — Conformance Harness Integration (supplements commit da |
 | `docs/darkith-skillset.md` | 3,565 | `d22ed498aa98` | --- |
 | `docs/evidence/NODAL-ZIP-VS-OURS.md` | 4,950 | `7b45fe6a3cf2` | nodal.zip vs the nodal/ already in this repo |
 | `docs/evidence/SECTOR-PAIN-LEDGER.md` | 5,077 | `9d6b452e87d8` | Sector pain ledger — primary-source observations |
@@ -103,16 +104,21 @@ content (B), one retrieval surface (C), one canonical copy (D).
 |---|---|---|---|
 | `app/src/main/assets/darkith-omega-apps.html` | 11,603 | `ebf426cad7c8` | DARKITH Ω — apps |
 | `app/src/main/assets/darkith-omega-camera.html` | 14,408 | `df105012ee67` | DARKITH Ω — camera |
-| `app/src/main/assets/darkith-omega-clearvest.html` | 420,568 | `aaad8fd6ba81` | Darkith Omega — ClearVest-Styled Gate Console |
+| `app/src/main/assets/darkith-omega-clearvest.html` | 424,960 | `e0972261e2d3` | Darkith Omega — ClearVest-Styled Gate Console |
 | `app/src/main/assets/darkith-omega-clock.html` | 18,082 | `36855cd22a42` | DARKITH Ω — clock |
 | `app/src/main/assets/darkith-omega-contacts.html` | 14,256 | `c6d386c47677` | DARKITH Ω — contacts |
+| `app/src/main/assets/darkith-omega-diamondkeep.html` | 113,459 | `6ebb3f901eff` | Diamond Arkith — Sovereign Browser |
+| `app/src/main/assets/darkith-omega-file-commander.html` | 89,322 | `baf85059709f` | Files — Total Exec Commander |
 | `app/src/main/assets/darkith-omega-files.html` | 33,225 | `ec814dccd76a` | DARKITH Ω — files |
+| `app/src/main/assets/darkith-omega-homekeeper.html` | 54,276 | `c1e53796b65b` | Homekeeper — Sovereign Launcher |
 | `app/src/main/assets/darkith-omega-media-player.html` | 65,357 | `8fa4059929da` | DARKITH Ω — media player |
 | `app/src/main/assets/darkith-omega-messages.html` | 13,791 | `c43b0d8585ce` | DARKITH Ω — messages |
+| `app/src/main/assets/darkith-omega-omni-player.html` | 104,610 | `51a23e94b88b` | OCP-1 Omniversal Media Player — Darkith Ω |
 | `app/src/main/assets/darkith-omega-phone.html` | 12,478 | `2bccb0ab5978` | DARKITH Ω — phone |
+| `app/src/main/assets/darkith-omega-termkit.html` | 90,448 | `0beef6c5b2ec` | TermKit 2.0 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,370,957 | `74e13b6bfe10` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,377,604 | `660138599fb7` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
@@ -121,9 +127,12 @@ content (B), one retrieval surface (C), one canonical copy (D).
 
 | file | bytes | sha256 | what it is |
 |---|---|---|---|
+| `proof/BUILD_RECEIPT.md` | 1,990 | `51b30e1585c4` | BUILD RECEIPT — APK that actually contains the ported pages |
 | `proof/FIELD_REPORT_THIS_TAB.md` | 11,203 | `bd7589bc3d93` | DARKITH — byte-measured field report (this tab) |
 | `proof/KOTLIN-COMMENT-PROOF.txt` | 2,158 | `a428f3236402` | KOTLIN COMMENT DEFECT — PHYSICAL PROOF |
 | `proof/NT_RECONCILIATION.md` | 7,185 | `fa523afa5914` | NT CORPUS RECONCILIATION — the SAVF run and the absolution |
+| `proof/apps_port/REPORT.md` | 3,359 | `c14d7c1d9137` | Four uploaded apps, ported onto the real bridge |
+| `proof/apps_port/SERVED_DELIVERY.md` | 2,755 | `00fd3c9a6022` | Served delivery — verification log |
 | `proof/burden-uplift/E2E-REHEARSAL-2026-11-24/06_expected_root.txt` | 168 | `f6ab85268b43` | expected_root=e14350baf18719f1e1f7ddb79cccd0a6ce416eb4143b037fa40436a3 |
 | `proof/comment_19files_proof.txt` | 1,214 | `eb65d81efeb4` | file                       brief  open close  line-N bytes (SPI-2) |
 | `proof/comment_premise_check.txt` | 2,819 | `f4110f2272d7` | === DARKITH COMMENT-DEFECT AUDIT (SPI-2/4/6) === |
@@ -133,6 +142,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `proof/offline_oneshot_proof.txt` | 1,780 | `fce363ef10fd` | DARKITH OFFLINE ONE-SHOT — VERIFICATION PROOF (SPI-2/4/6) |
 | `proof/oneshot_proof.txt` | 1,556 | `dcda10db485e` | PROOF — one-shot installer + native-lib packaging (SPI-2/4/6) |
 | `proof/session_findings.txt` | 1,768 | `b4571adf757e` | DARKITH EVIDENCE SNAPSHOT 2026-11-20T03:44:32Z |
+| `proof/termkit_git/REPORT.md` | 5,325 | `2db8ae3a5e62` | Termkit had no git, and `cd` could not work |
 | `releases/keyboard-omega-2.1.0/DELIVERY-RECEIPT.md` | 2,500 | `b388f8db2468` | Darkith Keyboard Omega 2.1.0 — delivery receipt |
 | `releases/keyboard-omega-2.1.0/SHA256SUMS.txt` | 93 | `393d732c77cc` | 2814522667384dcc2301f61dddb1c6792a707915b7c1712a6f858b77345aa07a  dark |
 

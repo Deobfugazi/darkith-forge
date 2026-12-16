@@ -1282,10 +1282,12 @@ mock, so every file action ran against a JS object, changed nothing on the devic
 logged PASS. A page can be error-free, pass a prerunner, and still do nothing: "no page
 errors" says the code ran, not that the device did anything.
 
-`vendor/hkb.js` (carried inline in each ported page) is now the only place that talks to
-the device. It resolves `darkith`/`Homekeeper`/`AndroidBridge`, and it distinguishes three
-outcomes: the device did it, the device refused, there is no bridge. Anything that cannot
-be read is reported as BLOCKED with the reason, never as a plausible number.
+The `HKB` adapter (carried inline in each ported page between the `HKB:BEGIN` and
+`HKB:END` markers, not as a separate vendored file) is now the only place that talks to
+the device. It resolves `darkith` then `darkithNative` -- the two names the activities
+actually register -- and it distinguishes three outcomes: the device did it, the device
+refused, there is no bridge. Anything that cannot be read is reported as BLOCKED with the
+reason, never as a plausible number.
 
 Two traps found while porting, both worth checking for in any new page:
 

@@ -1,16 +1,33 @@
 {
-  "declared_count": 104,
+  "declared_count": 106,
   "drifted": [
     {
-      "bytes_declared": 14662,
-      "bytes_on_disk": 20903,
-      "delta": 6241,
+      "bytes_declared": 90288,
+      "bytes_on_disk": 93389,
+      "delta": 3101,
+      "path": "AGENTS.md"
+    },
+    {
+      "bytes_declared": 16639,
+      "bytes_on_disk": 27819,
+      "delta": 11180,
       "path": "TASKS.md"
+    },
+    {
+      "bytes_declared": 420568,
+      "bytes_on_disk": 424960,
+      "delta": 4392,
+      "path": "app/src/main/assets/darkith-omega-clearvest.html"
+    },
+    {
+      "bytes_declared": 1370957,
+      "bytes_on_disk": 1377604,
+      "delta": 6647,
+      "path": "app/src/main/assets/homekeeper.html"
     }
   ],
-  "entries": 104,
+  "entries": 106,
   "matched": [
-    "AGENTS.md",
     "DARKITH.md",
     "DEFICITS.json",
     "README.md",
@@ -29,6 +46,7 @@
     "docs/FOREMAN-DISPATCH-2026-11-23.md",
     "docs/GITHUB-CICD-AGENTS-KB.md",
     "docs/GITHUB-STUDIO-MANUAL.md",
+    "docs/HANDOFF-AND-PRONOUNCEMENT-20261210.md",
     "docs/KEYBOARD-DK-SIC-001.md",
     "docs/MISCOMMUNICATION-AND-WAR.html",
     "docs/NT-XII-IN-THE-OPEN.md",
@@ -44,7 +62,6 @@
     "docs/UPDATES.md",
     "docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md",
     "docs/WHY-YOUR-PHONE-FIGHTS-YOU.md",
-    "docs/_site/index.html",
     "docs/darkith-skillset.md",
     "docs/evidence/NODAL-ZIP-VS-OURS.md",
     "docs/evidence/SECTOR-PAIN-LEDGER.md",
@@ -89,7 +106,7 @@
     "app/src/main/assets/darkith-omega-messages.html",
     "app/src/main/assets/darkith-omega-phone.html",
     "app/src/main/assets/darkith_ui.html",
-    "app/src/main/assets/homekeeper.html",
+    "app/src/main/assets/games/garden-duel.html",
     "app/src/main/assets/savf_core.html",
     "omega-app/src/main/assets/github_console.html",
     "omega-app/src/main/assets/omega_studio.html",
@@ -116,7 +133,11 @@
   ],
   "missing": [],
   "registers": 8,
-  "undeclared_drift": [],
+  "undeclared_drift": [
+    "AGENTS.md",
+    "app/src/main/assets/darkith-omega-clearvest.html",
+    "app/src/main/assets/homekeeper.html"
+  ],
   "undeclared_missing": [],
-  "verdict": "RECONCILED"
+  "verdict": "RECONCILIATION_INCOMPLETE"
 }
