@@ -24,7 +24,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
 | `README.md` | 87,533 | `e344605d8c20` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
-| `TASKS.md` | 35,811 | `eb9cff44e8b7` | TASKS — the durable board |
+| `TASKS.md` | 39,715 | `899d1ba407e0` | TASKS — the durable board |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
 
