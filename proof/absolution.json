@@ -8,12 +8,12 @@
   "results": [
     {
       "evidence": {
-        "docs/kb-reconcile.json": "4fda06879894f5380c9591351fa02cc21d1052049bd4f81ab6457a01b42c5361",
-        "proof/kb-reconcile.json": "4fda06879894f5380c9591351fa02cc21d1052049bd4f81ab6457a01b42c5361"
+        "docs/kb-reconcile.json": "48873ff9b69201eedfa3332bfe8c26d864398590ca52503d3438371331cd1005",
+        "proof/kb-reconcile.json": "48873ff9b69201eedfa3332bfe8c26d864398590ca52503d3438371331cd1005"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "10eb3feb9ba81e1a1c06b9ba35ab01976bffa6160869a38e4a78ae281d518165",
+      "first_tree_sha256": "242462fa3ee509e510f1182fa2620b9e45b912ddd8e769b908ed1b6183cc94d7",
       "fixed_point": true,
       "owns": [
         "docs/kb-reconcile.json",
@@ -21,19 +21,19 @@
       ],
       "producer": "kb_reconcile",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "10eb3feb9ba81e1a1c06b9ba35ab01976bffa6160869a38e4a78ae281d518165",
+      "second_tree_sha256": "242462fa3ee509e510f1182fa2620b9e45b912ddd8e769b908ed1b6183cc94d7",
       "verdict": "ABSOLVED",
       "why": "fixed point, and every byte it owns is carried by git",
       "wrote": []
     },
     {
       "evidence": {
-        "docs/INDEX.md": "f5387e9c86956718423ad580055df3f984304df95d09e52278af136e1e0ab6ea",
-        "docs/kb_manifest.json": "64a52c2bb28ce1339058a3540497c0bd07e412b0a76ff28e16300cef51b825df"
+        "docs/INDEX.md": "476e951bb097646b7cbc90574fa3e39e9875a3985332575e09c3753cb912d823",
+        "docs/kb_manifest.json": "9c618b0bbdd3a9c246b3161460484d50c220a03d9918594c07bbe615516a6ab5"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "10eb3feb9ba81e1a1c06b9ba35ab01976bffa6160869a38e4a78ae281d518165",
+      "first_tree_sha256": "242462fa3ee509e510f1182fa2620b9e45b912ddd8e769b908ed1b6183cc94d7",
       "fixed_point": true,
       "owns": [
         "docs/INDEX.md",
@@ -41,7 +41,7 @@
       ],
       "producer": "kb_index",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "10eb3feb9ba81e1a1c06b9ba35ab01976bffa6160869a38e4a78ae281d518165",
+      "second_tree_sha256": "242462fa3ee509e510f1182fa2620b9e45b912ddd8e769b908ed1b6183cc94d7",
       "verdict": "ABSOLVED",
       "why": "fixed point, and every byte it owns is carried by git",
       "wrote": []
@@ -55,7 +55,7 @@
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "10eb3feb9ba81e1a1c06b9ba35ab01976bffa6160869a38e4a78ae281d518165",
+      "first_tree_sha256": "242462fa3ee509e510f1182fa2620b9e45b912ddd8e769b908ed1b6183cc94d7",
       "fixed_point": true,
       "owns": [
         "TASKS.md",
@@ -65,7 +65,7 @@
       ],
       "producer": "chat_gatekeeper",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "10eb3feb9ba81e1a1c06b9ba35ab01976bffa6160869a38e4a78ae281d518165",
+      "second_tree_sha256": "242462fa3ee509e510f1182fa2620b9e45b912ddd8e769b908ed1b6183cc94d7",
       "verdict": "ABSOLVED",
       "why": "fixed point, and every byte it owns is carried by git",
       "wrote": []
