@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 130,
+  "count": 129,
   "files": [
     {
       "bytes": 1977,
@@ -27,10 +27,10 @@
       "sha256": "64d5bc043fe4db03a3066edfd719f76f66fcfa22759537cc379e3c0942672886"
     },
     {
-      "bytes": 100753,
+      "bytes": 102023,
       "path": "AGENTS.md",
       "register": "A-apparatus",
-      "sha256": "39a556d073bffba012d63a4344537ce26bb998007830fa9a96ec8dd98e771a02"
+      "sha256": "9133030d49fd895c1ca046b609b1cea6a7cea3cbbf31bb78ecaf9924c8ec15db"
     },
     {
       "bytes": 172729,
@@ -247,12 +247,6 @@
       "path": "docs/WHY-YOUR-PHONE-FIGHTS-YOU.md",
       "register": "B-knowledge",
       "sha256": "9957dd93116f6496f3d63c73d3a5b7c9bdc21473386d273af696e0e6bbd30b34"
-    },
-    {
-      "bytes": 117414,
-      "path": "docs/_site/index.html",
-      "register": "B-knowledge",
-      "sha256": "d2ff9c69e99b3738c4a4b753c9f1dd53714fc8d849dae5bca741ad9ae16361ab"
     },
     {
       "bytes": 1367,

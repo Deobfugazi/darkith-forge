@@ -9,7 +9,7 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**130 readable files across 8 registers.**
+**129 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
@@ -19,7 +19,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `.agents/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
 | `.plugin/skills/bridge-contract-law.md` | 1,977 | `9a68776c0a4a` | --- |
 | `.plugin/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
-| `AGENTS.md` | 100,753 | `39a556d073bf` | AGENTS.md — Darkith |
+| `AGENTS.md` | 102,023 | `9133030d49fd` | AGENTS.md — Darkith |
 | `DARKITH.md` | 172,729 | `86bed640ea83` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
 | `README.md` | 87,969 | `be7ce1dac09d` | DARKITH — The Forge of Verifiable Sovereignty |
@@ -61,7 +61,6 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/UPDATES.md` | 2,729 | `b0b742d733fe` | Sovereign upliftment tracking — the integrated client-coupling update  |
 | `docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md` | 6,534 | `a7eb4ee5d433` | Verification Appendix — WHY YOUR PHONE FIGHTS YOU (v3.3, frozen) |
 | `docs/WHY-YOUR-PHONE-FIGHTS-YOU.md` | 23,279 | `9957dd93116f` | WHY YOUR PHONE FIGHTS YOU — AND WHO PROFITS FROM THAT FIGHT |
-| `docs/_site/index.html` | 117,414 | `d2ff9c69e99b` | Darkith Forge — Interactive Field Guide |
 | `docs/claims/conformance-integration-claims.md` | 1,367 | `3d42d7650111` | CLAIMS RECORD — Conformance Harness Integration (supplements commit da |
 | `docs/darkith-skillset.md` | 3,565 | `d22ed498aa98` | --- |
 | `docs/evidence/NODAL-ZIP-VS-OURS.md` | 4,950 | `7b45fe6a3cf2` | nodal.zip vs the nodal/ already in this repo |
