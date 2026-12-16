@@ -1,0 +1,1072 @@
+kotlinc: /workspace/project/darkith-forge/.tools/kotlinc/bin/kotlinc
+files:   19
+date:    2026-12-16T10:04:47Z
+
+=== bytes at each declared comment start ===
+AxmlWriter.kt                                        first /* at line 7: /**
+EntryPointRewriter.kt                                first /* at line 10: /**
+DarkithChainReader.kt                                first /* at line 5: /**
+DarkithContentStore.kt                               first /* at line 5: /**
+DarkithEVMKit.kt                                     first /* at line 3: /**
+DarkithRuntimeHost.kt                                first /* at line 5: /**
+DarkithAlpineGuest.kt                                first /* at line 5: /**
+DarkithSolidityCompiler.kt                           first /* at line 5: /**
+HomekeeperBridge.kt                                  NO /* IN FIRST 12 LINES
+LayoutNode.kt                                        first /* at line 3: /**
+TransliaisonEngine.kt                                first /* at line 3: /**
+AutofillCorrector.kt                                 first /* at line 3: /** One thing the Healer could not repair, in words the Operator can act on (NT X Part 9, right 3). */
+SubstrateIngestor.kt                                 NO /* IN FIRST 12 LINES
+CssLite.kt                                           first /* at line 3: /*
+HtmlDom.kt                                           first /* at line 3: /** Minimal DOM node. Text nodes have tag "#text". script/style/textarea/title keep their raw content in [text]. */
+SelfTest.kt                                          first /* at line 3: /**
+Allocation.kt                                        first /* at line 3: /**
+AutophagicAllocator.kt                               first /* at line 5: /**
+MemoryGovernor.kt                                    first /* at line 5: /**
+
+=== kotlinc (full tree, one compile) ===
+app/src/main/java/com/darkith/transliaison/DarkithAlpineGuest.kt:16:47: error: unresolved reference: android
+class DarkithAlpineGuest(private val context: android.content.Context) {
+                                              ^
+app/src/main/java/com/darkith/transliaison/DarkithAlpineGuest.kt:44:13: error: unresolved reference: BoundedExec
+            BoundedExec.run(
+            ^
+app/src/main/java/com/darkith/transliaison/DarkithChainReader.kt:10:47: error: unresolved reference: android
+class DarkithChainReader(private val context: android.content.Context) {
+                                              ^
+app/src/main/java/com/darkith/transliaison/DarkithContentStore.kt:10:48: error: unresolved reference: android
+class DarkithContentStore(private val context: android.content.Context) {
+                                               ^
+app/src/main/java/com/darkith/transliaison/DarkithEVMKit.kt:8:42: error: unresolved reference: android
+class DarkithEVMKit(private val context: android.content.Context) {
+                                         ^
+app/src/main/java/com/darkith/transliaison/DarkithRuntimeHost.kt:18:47: error: unresolved reference: android
+class DarkithRuntimeHost(private val context: android.content.Context) {
+                                              ^
+app/src/main/java/com/darkith/transliaison/DarkithRuntimeHost.kt:55:21: error: unresolved reference: json
+    fun caps(): org.json.JSONObject {
+                    ^
+app/src/main/java/com/darkith/transliaison/DarkithRuntimeHost.kt:56:23: error: unresolved reference: json
+        val arr = org.json.JSONArray()
+                      ^
+app/src/main/java/com/darkith/transliaison/DarkithRuntimeHost.kt:59:25: error: unresolved reference: json
+            arr.put(org.json.JSONObject()
+                        ^
+app/src/main/java/com/darkith/transliaison/DarkithRuntimeHost.kt:67:20: error: unresolved reference: json
+        return org.json.JSONObject().put("tier", "native").put("runtimes", arr)
+                   ^
+app/src/main/java/com/darkith/transliaison/DarkithRuntimeHost.kt:76:13: error: unresolved reference: BoundedExec
+            BoundedExec.run(ProcessBuilder(bin.absolutePath, script.absolutePath).redirectErrorStream(true), timeoutSecs)
+            ^
+app/src/main/java/com/darkith/transliaison/DarkithSolidityCompiler.kt:10:52: error: unresolved reference: android
+class DarkithSolidityCompiler(private val context: android.content.Context) {
+                                                   ^
+app/src/main/java/com/darkith/transliaison/EntryPointRewriter.kt:3:8: error: unresolved reference: android
+import android.content.Context
+       ^
+app/src/main/java/com/darkith/transliaison/EntryPointRewriter.kt:15:47: error: unresolved reference: Context
+class EntryPointRewriter(private val context: Context) {
+                                              ^
+app/src/main/java/com/darkith/transliaison/EntryPointRewriter.kt:46:76: error: unresolved reference: it
+            context.assets.open("receptacle/template-manifest.axml").use { it.readBytes() }
+                                                                           ^
+app/src/main/java/com/darkith/transliaison/EntryPointRewriter.kt:70:68: error: unresolved reference: it
+            context.assets.open("receptacle/receptacle.dex").use { it.readBytes() }
+                                                                   ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:3:8: error: unresolved reference: android
+import android.content.ClipData
+       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:4:38: error: unresolved reference: NativeForgeBuilder
+import com.darkith.transliaison.core.NativeForgeBuilder
+                                     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:5:8: error: unresolved reference: android
+import android.content.ClipboardManager
+       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:6:8: error: unresolved reference: android
+import android.content.Context
+       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:7:8: error: unresolved reference: android
+import android.content.Intent
+       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:8:8: error: unresolved reference: android
+import android.net.Uri
+       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:9:8: error: unresolved reference: android
+import android.os.Build
+       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:10:8: error: unresolved reference: android
+import android.os.Environment
+       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:11:8: error: unresolved reference: android
+import android.webkit.JavascriptInterface
+       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:12:12: error: unresolved reference: json
+import org.json.JSONArray
+           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:13:12: error: unresolved reference: json
+import org.json.JSONObject
+           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:16:42: error: unresolved reference: HomekeeperActivity
+class HomekeeperBridge(private val host: HomekeeperActivity) {
+                                         ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:22:13: error: unresolved reference: Environment
+            Environment.getExternalStorageDirectory().absolutePath)
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:30:42: error: unresolved reference: Uri
+        if (s.startsWith("file://")) s = Uri.decode(s.removePrefix("file://"))
+                                         ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:37:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun version(): String = VERSION
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:40:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun apkVersion(): String = try {
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:42:24: error: unresolved reference: Build
+        val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else pi.versionCode.toLong()
+                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:45:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun storageGranted(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager() else true
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:45:62: error: unresolved reference: Build
+    @JavascriptInterface fun storageGranted(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager() else true
+                                                             ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:45:87: error: unresolved reference: Build
+    @JavascriptInterface fun storageGranted(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager() else true
+                                                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:45:110: error: unresolved reference: Environment
+    @JavascriptInterface fun storageGranted(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager() else true
+                                                                                                             ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:46:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun requestStorage(): String { host.runOnUiThread { host.askAllFiles() }; return "OK" }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:48:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun fileList(path: String?): String {
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:52:27: error: unresolved reference: JSONArray
+                val arr = JSONArray()
+                          ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:54:29: error: unresolved reference: JSONObject
+                    arr.put(JSONObject().apply { put("name", f.name); put("type", if (f.isDirectory) "dir" else "file"); put("bytes", if (f.isDirectory) 0L else f.length()); put("mtime", f.lastModified()) })
+                            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:54:50: error: unresolved reference: put
+                    arr.put(JSONObject().apply { put("name", f.name); put("type", if (f.isDirectory) "dir" else "file"); put("bytes", if (f.isDirectory) 0L else f.length()); put("mtime", f.lastModified()) })
+                                                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:54:71: error: unresolved reference: put
+                    arr.put(JSONObject().apply { put("name", f.name); put("type", if (f.isDirectory) "dir" else "file"); put("bytes", if (f.isDirectory) 0L else f.length()); put("mtime", f.lastModified()) })
+                                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:54:122: error: unresolved reference: put
+                    arr.put(JSONObject().apply { put("name", f.name); put("type", if (f.isDirectory) "dir" else "file"); put("bytes", if (f.isDirectory) 0L else f.length()); put("mtime", f.lastModified()) })
+                                                                                                                         ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:54:175: error: unresolved reference: put
+                    arr.put(JSONObject().apply { put("name", f.name); put("type", if (f.isDirectory) "dir" else "file"); put("bytes", if (f.isDirectory) 0L else f.length()); put("mtime", f.lastModified()) })
+                                                                                                                                                                              ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:61:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun fileRead(path: String?): String {
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:76:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun fileWrite(path: String?, content: String?): String {
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:82:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun fileDirs(path: String?): String = try { val d = File(norm(path)); if (d.isDirectory || d.mkdirs()) "OK" else "ERROR: mkdir failed" } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:84:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun fileRoots(): String = try {
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:86:15: error: unresolved reference: Environment
+        r.add(Environment.getExternalStorageDirectory().absolutePath)
+              ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:87:41: error: overload resolution ambiguity: 
+public inline fun <T> Iterable<TypeVariable(T)>.forEach(action: (TypeVariable(T)) -> Unit): Unit defined in kotlin.collections
+public inline fun <K, V> Map<out TypeVariable(K), TypeVariable(V)>.forEach(action: (Map.Entry<TypeVariable(K), TypeVariable(V)>) -> Unit): Unit defined in kotlin.collections
+        host.getExternalFilesDirs(null).forEach { it?.let { f -> r.add(f.absolutePath) } }
+                                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:87:51: error: unresolved reference: it
+        host.getExternalFilesDirs(null).forEach { it?.let { f -> r.add(f.absolutePath) } }
+                                                  ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:87:61: error: cannot infer a type for this parameter. Please specify it explicitly.
+        host.getExternalFilesDirs(null).forEach { it?.let { f -> r.add(f.absolutePath) } }
+                                                            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:90:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun fileMove(src: String?, dst: String?): String = try { val s = File(norm(src)); val d = File(norm(dst)); if (s.renameTo(d)) "OK" else "ERROR: move failed" } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:91:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun fileCopy(src: String?, dst: String?): String = try { val s = File(norm(src)); val d = File(norm(dst)); s.copyTo(d, overwrite = true); "OK" } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:92:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun fileDelete(path: String?): String = try { val f = File(norm(path)); if (f.deleteRecursively()) "OK" else "ERROR: delete failed" } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:94:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun fileStat(path: String?): String = try {
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:96:50: error: unresolved reference: JSONObject
+        if (!f.exists()) "ERROR: not found" else JSONObject().apply {
+                                                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:97:13: error: unresolved reference: put
+            put("name", f.name); put("path", f.path); put("type", if (f.isDirectory) "dir" else "file"); put("bytes", if (f.isDirectory) 0L else f.length()); put("mtime", f.lastModified())
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:97:34: error: unresolved reference: put
+            put("name", f.name); put("path", f.path); put("type", if (f.isDirectory) "dir" else "file"); put("bytes", if (f.isDirectory) 0L else f.length()); put("mtime", f.lastModified())
+                                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:97:55: error: unresolved reference: put
+            put("name", f.name); put("path", f.path); put("type", if (f.isDirectory) "dir" else "file"); put("bytes", if (f.isDirectory) 0L else f.length()); put("mtime", f.lastModified())
+                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:97:106: error: unresolved reference: put
+            put("name", f.name); put("path", f.path); put("type", if (f.isDirectory) "dir" else "file"); put("bytes", if (f.isDirectory) 0L else f.length()); put("mtime", f.lastModified())
+                                                                                                         ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:97:159: error: unresolved reference: put
+            put("name", f.name); put("path", f.path); put("type", if (f.isDirectory) "dir" else "file"); put("bytes", if (f.isDirectory) 0L else f.length()); put("mtime", f.lastModified())
+                                                                                                                                                              ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:104:38: error: property delegate must have a 'getValue(HomekeeperBridge, KProperty<*>)' method. None of the following functions is suitable: 
+public inline operator fun <T> Lazy<String>.getValue(thisRef: Any?, property: KProperty<*>): String defined in kotlin
+    private val shellHome: String by lazy {
+                                     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:105:31: error: unresolved reference: Environment
+        val sd = java.io.File(Environment.getExternalStorageDirectory(), "Darkith")
+                              ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:114:28: error: overload resolution ambiguity: 
+public constructor File(p0: File!, p1: String!) defined in java.io.File
+public constructor File(p0: String!, p1: String!) defined in java.io.File
+        val bash = java.io.File(nativeDir, "libbash.so")
+                           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:139:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:149:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:154:13: error: unresolved reference: BoundedExec
+            BoundedExec.run(startShell(c), 30)
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:159:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:165:13: error: unresolved reference: BoundedExec
+            BoundedExec.run(startShell(c), t)
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:172:29: error: property delegate must have a 'getValue(HomekeeperBridge, KProperty<*>)' method. None of the following functions is suitable: 
+public inline operator fun <T> Lazy<???>.getValue(thisRef: Any?, property: KProperty<*>): ??? defined in kotlin
+    private val netPrefs by lazy { host.getSharedPreferences("dk_net", android.content.Context.MODE_PRIVATE) }
+                            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:172:72: error: unresolved reference: android
+    private val netPrefs by lazy { host.getSharedPreferences("dk_net", android.content.Context.MODE_PRIVATE) }
+                                                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:173:33: error: unresolved reference: TokenVault
+    private val vault by lazy { TokenVault(netPrefs) }
+                                ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:174:45: error: unresolved reference. None of the following candidates is applicable because of receiver type mismatch: 
+public operator fun MatchGroupCollection.get(name: String): MatchGroup? defined in kotlin.text
+    private fun netToken(): String? = vault.get()
+                                            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:179:26: error: unresolved reference: Environment
+            c.startsWith(Environment.getExternalStorageDirectory().canonicalPath + "/")
+                         ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:182:158: error: unresolved reference: MiniJson
+        "{\"ok\":true" + kv.joinToString("") { ",\"" + it.first + "\":" + (if (it.second.startsWith("\u0000raw:")) it.second.removePrefix("\u0000raw:") else MiniJson.quote(it.second)) } + "}"
+                                                                                                                                                             ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:183:75: error: unresolved reference: MiniJson
+    private fun netFail(msg: String): String = "{\"ok\":false,\"err\":" + MiniJson.quote(msg) + "}"
+                                                                          ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:186:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:188:17: error: unresolved reference: MiniJson
+        val a = MiniJson.obj(MiniJson.parse(argsJson ?: "{}"))
+                ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:188:30: error: unresolved reference: MiniJson
+        val a = MiniJson.obj(MiniJson.parse(argsJson ?: "{}"))
+                             ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:194:34: error: unresolved reference: put
+                    else { vault.put(v); netOk("out" to "saved") }
+                                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:196:36: error: unresolved reference. None of the following candidates is applicable because of receiver type mismatch: 
+public fun kotlin.text.StringBuilder /* = java.lang.StringBuilder */.clear(): kotlin.text.StringBuilder /* = java.lang.StringBuilder */ defined in kotlin.text
+                "clear" -> { vault.clear(); netOk("out" to "cleared") }
+                                   ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:206:29: error: unresolved reference: NetCore
+                    val r = NetCore.request((a["method"] as? String ?: "GET").uppercase(), a["url"] as String, hdr, (a["data"] as? String)?.toByteArray(),
+                            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:207:25: error: unresolved reference: NetCore
+                        NetCore.Config(token = netToken()))
+                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:208:74: error: unresolved reference: MiniJson
+                    val hj = "{" + r.headers.entries.joinToString(",") { MiniJson.quote(it.key) + ":" + MiniJson.quote(it.value) } + "}"
+                                                                         ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:208:89: error: unresolved reference: it
+                    val hj = "{" + r.headers.entries.joinToString(",") { MiniJson.quote(it.key) + ":" + MiniJson.quote(it.value) } + "}"
+                                                                                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:208:105: error: unresolved reference: MiniJson
+                    val hj = "{" + r.headers.entries.joinToString(",") { MiniJson.quote(it.key) + ":" + MiniJson.quote(it.value) } + "}"
+                                                                                                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:208:120: error: unresolved reference: it
+                    val hj = "{" + r.headers.entries.joinToString(",") { MiniJson.quote(it.key) + ":" + MiniJson.quote(it.value) } + "}"
+                                                                                                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:214:40: error: unresolved reference: it
+                        if (head.any { it.toInt() == 0 }) netFail("binary response (${r.body.size} bytes) — use curl -o FILE")
+                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:220:25: error: unresolved reference: GitSync
+                val g = GitSync(netToken())
+                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:224:137: error: unresolved reference: GitSync
+                    fun root(): java.io.File { var d: java.io.File? = dir; var n = 0; while (d != null && n < 10) { if (java.io.File(d, GitSync.META).isFile) return d; d = d.parentFile; n++ }; throw GitSync.GitError("not inside a synced repo — git clone owner/repo first") }
+                                                                                                                                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:224:200: error: unresolved reference: GitSync
+                    fun root(): java.io.File { var d: java.io.File? = dir; var n = 0; while (d != null && n < 10) { if (java.io.File(d, GitSync.META).isFile) return d; d = d.parentFile; n++ }; throw GitSync.GitError("not inside a synced repo — git clone owner/repo first") }
+                                                                                                                                                                                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:232:71: error: unresolved reference: GitSync
+                        "doctor" -> g.doctor(try { root() } catch (e: GitSync.GitError) { null })
+                                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:233:39: error: unresolved reference: GitSync
+                        else -> throw GitSync.GitError("unsupported git command")
+                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:240:17: error: unresolved reference: GitSync
+    } catch (e: GitSync.GitError) { netFail(e.message ?: "git error") }
+                ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:241:15: error: unresolved reference: NetCore
+    catch (e: NetCore.NetError) { netFail(e.message ?: "network error") }
+              ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:245:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:247:9: error: unresolved reference: ExecCore
+        ExecCore.caps(java.io.File(host.applicationInfo.nativeLibraryDir), java.io.File(host.filesDir, "proot"),
+        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:248:13: error: unresolved reference: Build
+            Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown")
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:254:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:258:47: error: unresolved reference: JSONObject
+            val o = if (opts.isNullOrBlank()) JSONObject() else JSONObject(opts)
+                                              ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:258:65: error: unresolved reference: JSONObject
+            val o = if (opts.isNullOrBlank()) JSONObject() else JSONObject(opts)
+                                                                ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:262:47: error: cannot infer a type for this parameter. Please specify it explicitly.
+                o.optJSONObject("env")?.let { e -> e.keys().forEach { k -> if (Regex("[A-Za-z_][A-Za-z0-9_]*").matches(k)) envMap[k] = e.getString(k) } }
+                                              ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:262:61: error: overload resolution ambiguity: 
+public inline fun <T> Iterable<TypeVariable(T)>.forEach(action: (TypeVariable(T)) -> Unit): Unit defined in kotlin.collections
+public inline fun <K, V> Map<out TypeVariable(K), TypeVariable(V)>.forEach(action: (Map.Entry<TypeVariable(K), TypeVariable(V)>) -> Unit): Unit defined in kotlin.collections
+                o.optJSONObject("env")?.let { e -> e.keys().forEach { k -> if (Regex("[A-Za-z_][A-Za-z0-9_]*").matches(k)) envMap[k] = e.getString(k) } }
+                                                            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:262:71: error: cannot infer a type for this parameter. Please specify it explicitly.
+                o.optJSONObject("env")?.let { e -> e.keys().forEach { k -> if (Regex("[A-Za-z_][A-Za-z0-9_]*").matches(k)) envMap[k] = e.getString(k) } }
+                                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:265:17: error: unresolved reference: ExecCore
+                ExecCore.begin(startShell(c, cwd, envMap), c, if (o.has("stdin")) o.getString("stdin") else null, o.optBoolean("closeStdin", false))
+                ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:271:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun execRead(id: String?): String = try { ExecCore.read(id) } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:271:68: error: unresolved reference: ExecCore
+    @JavascriptInterface fun execRead(id: String?): String = try { ExecCore.read(id) } catch (e: Throwable) { err(e) }
+                                                                   ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:272:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun execWrite(id: String?, data: String?): String = try { ExecCore.write(id, data) } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:272:84: error: unresolved reference: ExecCore
+    @JavascriptInterface fun execWrite(id: String?, data: String?): String = try { ExecCore.write(id, data) } catch (e: Throwable) { err(e) }
+                                                                                   ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:274:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun execSignal(id: String?, sig: String?): String = try { ExecCore.signalSession(id, sig) } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:274:84: error: unresolved reference: ExecCore
+    @JavascriptInterface fun execSignal(id: String?, sig: String?): String = try { ExecCore.signalSession(id, sig) } catch (e: Throwable) { err(e) }
+                                                                                   ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:275:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun execList(): String = try { ExecCore.list() } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:275:57: error: unresolved reference: ExecCore
+    @JavascriptInterface fun execList(): String = try { ExecCore.list() } catch (e: Throwable) { err(e) }
+                                                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:277:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:286:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:299:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:302:21: error: unresolved reference: JSONObject
+            val e = JSONObject()
+                    ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:308:13: error: unresolved reference: JSONObject
+            JSONObject().apply { put("cwd", shellCwd.get()); put("env", e) }.toString()
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:308:34: error: unresolved reference: put
+            JSONObject().apply { put("cwd", shellCwd.get()); put("env", e) }.toString()
+                                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:308:62: error: unresolved reference: put
+            JSONObject().apply { put("cwd", shellCwd.get()); put("env", e) }.toString()
+                                                             ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:312:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:315:23: error: unresolved reference: JSONArray
+            val arr = JSONArray()
+                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:322:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:326:21: error: unresolved reference: android
+            val q = android.content.Intent(android.content.Intent.ACTION_MAIN)
+                    ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:326:44: error: unresolved reference: android
+            val q = android.content.Intent(android.content.Intent.ACTION_MAIN)
+                                           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:327:27: error: unresolved reference: android
+            q.addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+                          ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:329:27: error: unresolved reference: json
+            val arr = org.json.JSONArray()
+                          ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:333:29: error: unresolved reference: json
+                val o = org.json.JSONObject()
+                            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:342:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:347:23: error: unresolved reference: android
+            val bmp = android.graphics.Bitmap.createBitmap(sz, sz, android.graphics.Bitmap.Config.ARGB_8888)
+                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:347:68: error: unresolved reference: android
+            val bmp = android.graphics.Bitmap.createBitmap(sz, sz, android.graphics.Bitmap.Config.ARGB_8888)
+                                                                   ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:348:21: error: unresolved reference: android
+            val c = android.graphics.Canvas(bmp)
+                    ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:352:26: error: unresolved reference: android
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, bos)
+                         ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:353:40: error: unresolved reference: android
+            "data:image/png;base64," + android.util.Base64.encodeToString(bos.toByteArray(), android.util.Base64.NO_WRAP)
+                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:353:94: error: unresolved reference: android
+            "data:image/png;base64," + android.util.Base64.encodeToString(bos.toByteArray(), android.util.Base64.NO_WRAP)
+                                                                                             ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:357:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:364:28: error: unresolved reference: android
+                i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:372:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:375:44: error: unresolved reference: android
+            val am = host.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+                                           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:375:89: error: unresolved reference: android
+            val am = host.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+                                                                                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:376:22: error: unresolved reference: android
+            val mi = android.app.ActivityManager.MemoryInfo()
+                     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:378:58: error: unresolved reference: android
+            val pss = am.getProcessMemoryInfo(intArrayOf(android.os.Process.myPid()))[0].totalPss
+                                                         ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:383:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:388:27: error: unresolved reference: json
+            val arr = org.json.JSONArray(pathsJson)
+                          ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:411:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:440:35: error: unresolved reference: android
+    private fun hkUri(p: String): android.net.Uri? = HkFileProvider.uriFor(norm(p))
+                                  ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:440:54: error: unresolved reference: HkFileProvider
+    private fun hkUri(p: String): android.net.Uri? = HkFileProvider.uriFor(norm(p))
+                                                     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:442:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:446:21: error: unresolved reference: android
+            val i = android.content.Intent(android.content.Intent.ACTION_VIEW)
+                    ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:446:44: error: unresolved reference: android
+            val i = android.content.Intent(android.content.Intent.ACTION_VIEW)
+                                           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:448:24: error: unresolved reference: android
+            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:448:81: error: unresolved reference: android
+            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                                                ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:450:88: error: unresolved reference: android
+            host.runOnUiThread { try { host.startActivity(i) } catch (ex: Exception) { android.util.Log.w("Darkith", "open-with launch failed", ex) } }
+                                                                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:455:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:458:27: error: unresolved reference: json
+            val arr = org.json.JSONArray(pathsJson)
+                          ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:459:34: error: unresolved reference: android
+            val uris = ArrayList<android.net.Uri>()
+                                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:460:85: error: unresolved reference: it
+            for (k in 0 until arr.length()) hkUri(arr.getString(k))?.let { uris.add(it) }
+                                                                                    ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:462:21: error: unresolved reference: android
+            val i = android.content.Intent(if (uris.size == 1) android.content.Intent.ACTION_SEND else android.content.Intent.ACTION_SEND_MULTIPLE)
+                    ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:462:64: error: unresolved reference: android
+            val i = android.content.Intent(if (uris.size == 1) android.content.Intent.ACTION_SEND else android.content.Intent.ACTION_SEND_MULTIPLE)
+                                                               ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:462:104: error: unresolved reference: android
+            val i = android.content.Intent(if (uris.size == 1) android.content.Intent.ACTION_SEND else android.content.Intent.ACTION_SEND_MULTIPLE)
+                                                                                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:463:44: error: unresolved reference: android
+            if (uris.size == 1) i.putExtra(android.content.Intent.EXTRA_STREAM, uris[0])
+                                           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:464:48: error: unresolved reference: android
+            else i.putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, uris)
+                                               ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:465:15: error: variable expected
+            i.type = "*/*"
+              ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:466:22: error: unresolved reference: android
+            val cd = android.content.ClipData.newRawUri("files", uris[0])
+                     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:467:48: error: unresolved reference: android
+            for (u in uris.drop(1)) cd.addItem(android.content.ClipData.Item(u))
+                                               ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:468:15: error: variable expected
+            i.clipData = cd
+              ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:469:24: error: unresolved reference: android
+            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:470:22: error: unresolved reference: android
+            val ch = android.content.Intent.createChooser(i, "Share")
+                     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:471:25: error: unresolved reference: android
+            ch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:472:89: error: unresolved reference: android
+            host.runOnUiThread { try { host.startActivity(ch) } catch (ex: Exception) { android.util.Log.w("Darkith", "share launch failed", ex) } }
+                                                                                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:477:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:481:16: error: unresolved reference: addFlags
+            li.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+               ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:481:25: error: unresolved reference: android
+            li.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:484:52: error: unresolved reference: android
+                    val cm = host.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                                   ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:484:98: error: unresolved reference: android
+                    val cm = host.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                                                                                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:485:39: error: unresolved reference: android
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("path", path))
+                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:487:43: error: unresolved reference: android
+                } catch (ex: Exception) { android.util.Log.w("Darkith", "open-folder launch failed", ex) }
+                                          ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:493:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun installApkNative(path: String?): String {
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:494:73: error: unresolved reference: ApkInstaller
+        return try { if (path.isNullOrBlank()) "ERROR: empty path" else ApkInstaller(host).install(java.io.File(path)) } catch (e: Throwable) { "ERROR: installApkNative: ${e.message}" }
+                                                                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:504:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:516:36: error: overload resolution ambiguity: 
+public constructor File(p0: File!, p1: String!) defined in java.io.File
+public constructor File(p0: String!, p1: String!) defined in java.io.File
+            val unsigned = java.io.File(work, "unsigned.apk")
+                                   ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:517:13: error: unresolved reference: SelfRepack
+            SelfRepack.rewrite(base, unsigned, "assets/homekeeper.html", bytes)
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:518:35: error: overload resolution ambiguity: 
+public constructor File(p0: File!, p1: String!) defined in java.io.File
+public constructor File(p0: String!, p1: String!) defined in java.io.File
+            val aligned = java.io.File(work, "aligned.apk")
+                                  ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:519:13: error: unresolved reference: NativeTools
+            NativeTools.zipalign(host, unsigned, aligned)
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:520:34: error: overload resolution ambiguity: 
+public constructor File(p0: File!, p1: String!) defined in java.io.File
+public constructor File(p0: String!, p1: String!) defined in java.io.File
+            val signed = java.io.File(work, "signed.apk")
+                                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:521:13: error: unresolved reference: ApkSignerRunner
+            ApkSignerRunner(host).sign(aligned, signed)
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:546:55: error: unresolved reference: json
+    private fun omegaRecord(kind: String, detail: org.json.JSONObject): Boolean {
+                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:548:25: error: unresolved reference: json
+            val o = org.json.JSONObject()
+                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:575:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:587:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:634:31: error: unresolved reference: json
+                val rec = org.json.JSONObject()
+                              ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:638:40: error: unresolved reference: json
+                rec.put("actions", org.json.JSONArray(out.actions))
+                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:639:54: error: unresolved reference: json
+                rec.put("recalledFromSubstrate", org.json.JSONObject(recalled as Map<*, *>))
+                                                     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:650:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:659:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun forgeChimera(donorsJson: String, html: String, appName: String, pkgName: String): String {
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:660:16: error: unresolved reference: ChimeraBuilder
+        return ChimeraBuilder(host).forgeChimera(donorsJson, html, appName, pkgName)
+               ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:669:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:675:13: error: unresolved reference: ChimeraBuilder
+            ChimeraBuilder(host).forgeChimera("[]", html, name, pkg)
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:685:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:688:13: error: unresolved reference: NativeForgeBuilder
+            NativeForgeBuilder(host).execute(html, appName, pkgName)
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:695:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:697:28: error: unresolved reference: Intent
+        host.startActivity(Intent(host, com.darkith.transliaison.core.OmegaActivity::class.java)
+                           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:697:71: error: unresolved reference: OmegaActivity
+        host.startActivity(Intent(host, com.darkith.transliaison.core.OmegaActivity::class.java)
+                                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:698:23: error: unresolved reference: Intent
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:703:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun openExternal(url: String?): String = try { host.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); "OK" } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:703:92: error: unresolved reference: Intent
+    @JavascriptInterface fun openExternal(url: String?): String = try { host.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); "OK" } catch (e: Throwable) { err(e) }
+                                                                                           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:703:99: error: unresolved reference: Intent
+    @JavascriptInterface fun openExternal(url: String?): String = try { host.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); "OK" } catch (e: Throwable) { err(e) }
+                                                                                                  ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:703:119: error: unresolved reference: Uri
+    @JavascriptInterface fun openExternal(url: String?): String = try { host.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); "OK" } catch (e: Throwable) { err(e) }
+                                                                                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:703:144: error: unresolved reference: Intent
+    @JavascriptInterface fun openExternal(url: String?): String = try { host.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); "OK" } catch (e: Throwable) { err(e) }
+                                                                                                                                               ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:704:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun copyText(text: String?): String = try { host.runOnUiThread { (host.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("d", text)) }; "OK" } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:704:114: error: unresolved reference: Context
+    @JavascriptInterface fun copyText(text: String?): String = try { host.runOnUiThread { (host.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("d", text)) }; "OK" } catch (e: Throwable) { err(e) }
+                                                                                                                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:704:144: error: unresolved reference: ClipboardManager
+    @JavascriptInterface fun copyText(text: String?): String = try { host.runOnUiThread { (host.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("d", text)) }; "OK" } catch (e: Throwable) { err(e) }
+                                                                                                                                               ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:704:177: error: unresolved reference: ClipData
+    @JavascriptInterface fun copyText(text: String?): String = try { host.runOnUiThread { (host.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("d", text)) }; "OK" } catch (e: Throwable) { err(e) }
+                                                                                                                                                                                ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:705:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun browserOpen(url: String?): String = try { host.runOnUiThread { host.showBrowser(url) }; "OK" } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:706:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun browserClose(): String = try { host.runOnUiThread { host.hideBrowser() }; "OK" } catch (e: Throwable) { err(e) }
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:714:24: error: unresolved reference: Build
+        val sigs = if (Build.VERSION.SDK_INT >= 28)
+                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:715:66: error: unresolved reference: android
+            host.packageManager.getPackageInfo(host.packageName, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo?.apkContentsSigners
+                                                                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:716:67: error: unresolved reference: android
+        else host.packageManager.getPackageInfo(host.packageName, android.content.pm.PackageManager.GET_SIGNATURES).signatures
+                                                                  ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:723:18: error: unresolved reference: android
+        val id = android.provider.Settings.Secure.getString(host.contentResolver, android.provider.Settings.Secure.ANDROID_ID)
+                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:723:83: error: unresolved reference: android
+        val id = android.provider.Settings.Secure.getString(host.contentResolver, android.provider.Settings.Secure.ANDROID_ID)
+                                                                                  ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:735:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:741:9: error: unresolved reference: JSONObject
+        JSONObject().apply {
+        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:742:13: error: unresolved reference: put
+            put("signer", digest)
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:743:13: error: unresolved reference: put
+            put("device", dev)
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:744:13: error: unresolved reference: put
+            put("nonce", nonce.toString())
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:745:13: error: unresolved reference: put
+            put("sig", sig)
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:746:13: error: unresolved reference: put
+            put("algo", "HmacSHA256(signerDigest)")
+            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:751:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:762:31: error: unresolved reference: DeviceBridge
+    private val dev by lazy { DeviceBridge(host) }
+                              ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:764:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun deviceVersion(): String = dev.version()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:764:60: error: unresolved reference: version
+    @JavascriptInterface fun deviceVersion(): String = dev.version()
+                                                           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:765:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun deviceResult(id: String?): String = dev.deviceResult(id)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:765:70: error: unresolved reference: deviceResult
+    @JavascriptInterface fun deviceResult(id: String?): String = dev.deviceResult(id)
+                                                                     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:768:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun sysInfo(): String = dev.sysInfo()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:768:54: error: unresolved reference: sysInfo
+    @JavascriptInterface fun sysInfo(): String = dev.sysInfo()
+                                                     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:769:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun sysPermissions(): String = dev.sysPermissions()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:769:61: error: unresolved reference: sysPermissions
+    @JavascriptInterface fun sysPermissions(): String = dev.sysPermissions()
+                                                            ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:770:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun sysRequest(perms: String?): String = dev.sysRequest(perms ?: "")
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:770:71: error: unresolved reference: sysRequest
+    @JavascriptInterface fun sysRequest(perms: String?): String = dev.sysRequest(perms ?: "")
+                                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:773:30: error: unresolved reference: HardwareBridge
+    private val hw by lazy { HardwareBridge(host) }
+                             ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:774:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwCaps(): String = hw.caps()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:774:52: error: unresolved reference: caps
+    @JavascriptInterface fun hwCaps(): String = hw.caps()
+                                                   ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:775:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwBtScan(seconds: Int): String = hw.btScan(seconds)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:775:66: error: unresolved reference: btScan
+    @JavascriptInterface fun hwBtScan(seconds: Int): String = hw.btScan(seconds)
+                                                                 ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:776:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwBtBonded(): String = hw.btBonded()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:776:56: error: unresolved reference: btBonded
+    @JavascriptInterface fun hwBtBonded(): String = hw.btBonded()
+                                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:777:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwLanDiscover(type: String?, seconds: Int): String = hw.lanDiscover(type, seconds)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:777:86: error: unresolved reference: lanDiscover
+    @JavascriptInterface fun hwLanDiscover(type: String?, seconds: Int): String = hw.lanDiscover(type, seconds)
+                                                                                     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:778:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwLanInfo(): String = hw.lanInfo()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:778:55: error: unresolved reference: lanInfo
+    @JavascriptInterface fun hwLanInfo(): String = hw.lanInfo()
+                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:779:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwSensors(): String = hw.sensors()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:779:55: error: unresolved reference: sensors
+    @JavascriptInterface fun hwSensors(): String = hw.sensors()
+                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:780:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwSensorRead(which: String?, ms: Int): String = hw.sensorRead(which, ms)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:780:81: error: unresolved reference: sensorRead
+    @JavascriptInterface fun hwSensorRead(which: String?, ms: Int): String = hw.sensorRead(which, ms)
+                                                                                ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:781:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwNfc(): String = hw.nfc()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:781:51: error: unresolved reference: nfc
+    @JavascriptInterface fun hwNfc(): String = hw.nfc()
+                                                  ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:782:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwUsb(): String = hw.usb()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:782:51: error: unresolved reference: usb
+    @JavascriptInterface fun hwUsb(): String = hw.usb()
+                                                  ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:783:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwOpen(what: String?): String = hw.open(what)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:783:65: error: unresolved reference: open
+    @JavascriptInterface fun hwOpen(what: String?): String = hw.open(what)
+                                                                ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:784:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwPermCensus(): String = hw.permCensus()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:784:58: error: unresolved reference: permCensus
+    @JavascriptInterface fun hwPermCensus(): String = hw.permCensus()
+                                                         ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:785:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun hwPermRequest(mode: String?): String = hw.permRequest(mode)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:785:72: error: unresolved reference: permRequest
+    @JavascriptInterface fun hwPermRequest(mode: String?): String = hw.permRequest(mode)
+                                                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:789:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun dialNumber(number: String?): String = dev.dialNumber(number)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:789:72: error: unresolved reference: dialNumber
+    @JavascriptInterface fun dialNumber(number: String?): String = dev.dialNumber(number)
+                                                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:790:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun dialCall(number: String?): String = dev.dialCall(number)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:790:70: error: unresolved reference: dialCall
+    @JavascriptInterface fun dialCall(number: String?): String = dev.dialCall(number)
+                                                                     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:791:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun dialTelephony(): String = dev.dialTelephony()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:791:60: error: unresolved reference: dialTelephony
+    @JavascriptInterface fun dialTelephony(): String = dev.dialTelephony()
+                                                           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:794:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun smsSend(number: String?, text: String?): String = dev.smsSend(number, text)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:794:84: error: unresolved reference: smsSend
+    @JavascriptInterface fun smsSend(number: String?, text: String?): String = dev.smsSend(number, text)
+                                                                                   ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:795:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun smsCompose(number: String?, text: String?): String = dev.smsCompose(number, text)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:795:87: error: unresolved reference: smsCompose
+    @JavascriptInterface fun smsCompose(number: String?, text: String?): String = dev.smsCompose(number, text)
+                                                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:796:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun smsInbox(limit: Int): String = dev.smsInbox(limit)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:796:65: error: unresolved reference: smsInbox
+    @JavascriptInterface fun smsInbox(limit: Int): String = dev.smsInbox(limit)
+                                                                ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:799:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun contactsList(limit: Int): String = dev.contactsList(limit)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:799:69: error: unresolved reference: contactsList
+    @JavascriptInterface fun contactsList(limit: Int): String = dev.contactsList(limit)
+                                                                    ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:800:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun contactsSearch(q: String?): String = dev.contactsSearch(q)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:800:71: error: unresolved reference: contactsSearch
+    @JavascriptInterface fun contactsSearch(q: String?): String = dev.contactsSearch(q)
+                                                                      ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:801:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun contactsAdd(name: String?, number: String?, email: String?): String = dev.contactsAdd(name, number, email)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:801:104: error: unresolved reference: contactsAdd
+    @JavascriptInterface fun contactsAdd(name: String?, number: String?, email: String?): String = dev.contactsAdd(name, number, email)
+                                                                                                       ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:804:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun cameraList(): String = dev.cameraList()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:804:57: error: unresolved reference: cameraList
+    @JavascriptInterface fun cameraList(): String = dev.cameraList()
+                                                        ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:805:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun cameraCapture(): String = dev.cameraCapture()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:805:60: error: unresolved reference: cameraCapture
+    @JavascriptInterface fun cameraCapture(): String = dev.cameraCapture()
+                                                           ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:806:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun cameraPickImage(): String = dev.cameraPickImage()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:806:62: error: unresolved reference: cameraPickImage
+    @JavascriptInterface fun cameraPickImage(): String = dev.cameraPickImage()
+                                                             ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:809:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun clockSetAlarm(h: Int, m: Int, label: String?, skipUi: Boolean): String = dev.clockSetAlarm(h, m, label, skipUi)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:809:107: error: unresolved reference: clockSetAlarm
+    @JavascriptInterface fun clockSetAlarm(h: Int, m: Int, label: String?, skipUi: Boolean): String = dev.clockSetAlarm(h, m, label, skipUi)
+                                                                                                          ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:810:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun clockTimer(seconds: Int, label: String?): String = dev.clockTimer(seconds, label)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:810:85: error: unresolved reference: clockTimer
+    @JavascriptInterface fun clockTimer(seconds: Int, label: String?): String = dev.clockTimer(seconds, label)
+                                                                                    ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:811:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun clockShowAlarms(): String = dev.clockShowAlarms()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:811:62: error: unresolved reference: clockShowAlarms
+    @JavascriptInterface fun clockShowAlarms(): String = dev.clockShowAlarms()
+                                                             ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:814:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun mediaList(kind: String?, limit: Int): String = dev.mediaList(kind, limit)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:814:81: error: unresolved reference: mediaList
+    @JavascriptInterface fun mediaList(kind: String?, limit: Int): String = dev.mediaList(kind, limit)
+                                                                                ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:817:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun notifPost(title: String?, body: String?): String = dev.notifPost(title, body)
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:817:85: error: unresolved reference: notifPost
+    @JavascriptInterface fun notifPost(title: String?, body: String?): String = dev.notifPost(title, body)
+                                                                                    ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:818:6: error: unresolved reference: JavascriptInterface
+    @JavascriptInterface fun notifCancelAll(): String = dev.notifCancelAll()
+     ^
+app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt:818:61: error: unresolved reference: notifCancelAll
+    @JavascriptInterface fun notifCancelAll(): String = dev.notifCancelAll()
+                                                            ^
+app/src/main/java/com/darkith/transliaison/core/AutophagicAllocator.kt:26:44: error: unresolved reference: IRBuilder
+    private val BYTES_PER_VERTEX: Double = IRBuilder.VERTEX_STRIDE_FLOATS * 4.0
+                                           ^
+app/src/main/java/com/darkith/transliaison/core/SelfTest.kt:80:13: error: unresolved reference: IRAuditor
+            IRAuditor.healAndAudit(mutable)
+            ^
+app/src/main/java/com/darkith/transliaison/core/SelfTest.kt:84:25: error: unresolved reference: IRBuilder
+            val verts = IRBuilder(4096).build(res.nodes, 1080f, 1920f, 0xFF000000L)
+                        ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:3:12: error: unresolved reference: json
+import org.json.JSONArray
+           ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:4:12: error: unresolved reference: json
+import org.json.JSONObject
+           ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:38:19: error: unresolved reference: JSONObject
+    fun toJson(): JSONObject {
+                  ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:39:17: error: unresolved reference: JSONObject
+        val o = JSONObject()
+                ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:54:19: error: unresolved reference: JSONObject
+    fun toJson(): JSONObject {
+                  ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:55:17: error: unresolved reference: JSONObject
+        val o = JSONObject()
+                ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:75:17: error: unresolved reference: JSONObject
+        val o = JSONObject()
+                ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:77:19: error: unresolved reference: JSONArray
+        val arr = JSONArray()
+                  ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:80:17: error: unresolved reference: JSONArray
+        val d = JSONArray()
+                ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:82:21: error: unresolved reference: JSONObject
+            val e = JSONObject()
+                    ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:172:26: error: unresolved reference: JSONObject
+    private fun rawOf(o: JSONObject, key: String): String {
+                         ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:175:16: error: unresolved reference: JSONObject
+            is JSONObject -> v.optString("raw", "")
+               ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:238:24: error: unresolved reference: JSONObject
+            val hits = JSONObject(body).optJSONObject("hits")?.optJSONArray("hits")
+                       ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:241:36: error: unresolved reference: length
+            for (i in 0 until hits.length()) {
+                                   ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:242:30: error: unresolved reference: optJSONObject
+                val h = hits.optJSONObject(i) ?: continue
+                             ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:261:27: error: unresolved reference: JSONObject
+            val results = JSONObject(body).optJSONArray("results")
+                          ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:264:39: error: unresolved reference: length
+            for (i in 0 until results.length()) {
+                                      ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:265:33: error: unresolved reference: optJSONObject
+                val r = results.optJSONObject(i) ?: continue
+                                ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:270:34: error: unresolved reference: keys
+                val keys = lines.keys()
+                                 ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:273:63: error: unresolved reference: optString
+                    rows.add(Pair(k.toIntOrNull() ?: 0, lines.optString(k, "")))
+                                                              ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:295:23: error: unresolved reference: JSONArray
+            val arr = JSONArray(body)
+                      ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:318:25: error: unresolved reference: JSONObject
+            val items = JSONObject(body).optJSONArray("items")
+                        ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:321:37: error: unresolved reference: length
+            for (i in 0 until items.length()) {
+                                    ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:322:33: error: unresolved reference: optJSONObject
+                val it0 = items.optJSONObject(i) ?: continue
+                                ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:411:35: error: unresolved reference: JSONObject
+    private fun readCache(): List<JSONObject> {
+                                  ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:414:29: error: unresolved reference: JSONObject
+        val out = ArrayList<JSONObject>()
+                            ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:417:27: error: unresolved reference: JSONObject
+            try { out.add(JSONObject(line)) } catch (_: Exception) {}
+                          ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:432:20: error: unresolved reference: optString
+                bo.optString("state"), bo.optString("property"), bo.optString("capacity"), bo.optString("function"),
+                   ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:432:43: error: unresolved reference: optString
+                bo.optString("state"), bo.optString("property"), bo.optString("capacity"), bo.optString("function"),
+                                          ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:432:69: error: unresolved reference: optString
+                bo.optString("state"), bo.optString("property"), bo.optString("capacity"), bo.optString("function"),
+                                                                    ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:432:95: error: unresolved reference: optString
+                bo.optString("state"), bo.optString("property"), bo.optString("capacity"), bo.optString("function"),
+                                                                                              ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:433:20: error: unresolved reference: optString
+                bo.optString("boundary"), bo.optString("language"), bo.optString("dialect"), bo.optString("version"),
+                   ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:433:46: error: unresolved reference: optString
+                bo.optString("boundary"), bo.optString("language"), bo.optString("dialect"), bo.optString("version"),
+                                             ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:433:72: error: unresolved reference: optString
+                bo.optString("boundary"), bo.optString("language"), bo.optString("dialect"), bo.optString("version"),
+                                                                       ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:433:97: error: unresolved reference: optString
+                bo.optString("boundary"), bo.optString("language"), bo.optString("dialect"), bo.optString("version"),
+                                                                                                ^
+app/src/main/java/com/darkith/transliaison/core/SubstrateIngestor.kt:434:20: error: unresolved reference: optString
+                bo.optString("sourceSha256")
+                   ^
+kotlinc exit=1
+
+=== defect signatures ===
+unclosed comment .............. 0
+expecting a top level decl .... 0
+
+COMMENT BALANCE: PASS -- 0 unclosed-comment and 0 stray-prose errors in 19 files
