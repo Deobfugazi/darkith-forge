@@ -426,12 +426,17 @@ class HomekeeperActivity : Activity() {
     private fun browserGo(raw: String) {
         val t = raw.trim()
         if (t.isEmpty()) return
-        val target = if (t.startsWith("http://", true) || t.startsWith("https://", true)) {
-            t
-        } else if (t.contains(" ") || !t.contains(".")) {
-            "https://duckduckgo.com/?q=" + Uri.encode(t)
-        } else {
-            "https://" + t
+        val low = t.lowercase()
+        val target = when {
+            // A local asset, a file, or an internal aegis:// route is not a search
+            // term. Prepending https:// turned every suite page into
+            // https://file:///android_asset/... and every aegis:// route into
+            // https://aegis://..., so neither could ever load.
+            low.startsWith("file://") || low.startsWith("about:") || low.startsWith("content://") -> t
+            low.startsWith("aegis://") -> t
+            low.startsWith("http://") || low.startsWith("https://") -> t
+            t.contains(" ") || !t.contains(".") -> "https://duckduckgo.com/?q=" + Uri.encode(t)
+            else -> "https://" + t
         }
         browserView?.loadUrl(target)
     }

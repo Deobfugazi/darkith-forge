@@ -290,5 +290,29 @@ one defect into N red lines and a hunt for a culprit.
 | FM-07 | lost output, event-log only | releases + device watchdog | **closed; log held back by design** |
 | FM-08 | the stall | NEVER #21 | **closed** |
 | FM-09 | verified on disk, never landed | NEVER #22 + tree_invariant + autophagy class | **closed** |
+| FM-10 | surface shipped that throws on load; app "not installed" because one lookup key was strict | NEVER #32 + MUST #51 (`tools/boot_integrity_gate.py`, `tools/test_suite_apps.js`) | **closed** |
 
 A failure not in this file is a defect in this file. Add it.
+
+---
+
+## FM-10 — the surface that was read but never booted
+
+**What was reported.** The four Ω suite apps were wired to the shell. The evidence offered was
+source text: tiles existed, routes existed, asset names existed.
+
+**What was measured.** Booting each page in a real DOM threw on load, and the Omni app answered
+"not installed" to a caller that passed `omni` because its tile id is `app_omni` while its asset
+key is `media`.
+
+**Why the checks missed it.** Every check read text. Execution order is not text. A lookup that
+runs before its element exists is invisible to grep, and a strict key match is invisible to a
+tile-count assertion.
+
+**The guard.** `tools/boot_integrity_gate.py` boots every surface and fails on an uncaught error,
+self-testing against a deliberately broken fixture so the gate is proven to fire.
+`tools/test_suite_apps.js` opens every app by every key form a caller can pass and asserts each
+one lands in-frame rather than in the bridge-less native WebView.
+
+**The lesson, stated plainly.** Reading a surface is not running it. A page is delivered when it
+boots, and an app is installed when it opens from every name a caller can use.

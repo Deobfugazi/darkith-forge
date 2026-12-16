@@ -21,8 +21,22 @@ def extract(html, kt):
     # DOUBLE quotes, so the single-quote patterns above matched nothing on the ported pages and
     # this audit printed "UI methods called: 0 ... contract complete" - a false PASS on the exact
     # surface it exists to check. Match both quote styles.
-    ui |= set(re.findall(r"\b(?:call|has)\(\s*\"([A-Za-z0-9_]+)\"", html))
-    ui |= set(re.findall(r"\b(?:call|has)\(\s*'([A-Za-z0-9_]+)'", html))
+    # A local adapter is only a BRIDGE adapter if its own body reaches the bridge
+    # (window.darkith / HKB / raw()[m]). Assuming the name `call` audited the symbolic
+    # differentiator's AST helper call("sin", inner) as six phantom bridge methods
+    # (cos exp log sin sqrt tan) — a gate that invents defects. Detect the adapters.
+    adapters = set()
+    for m in re.finditer(r"function\s+([A-Za-z0-9_$]+)\s*\(\s*[A-Za-z0-9_$]*", html):
+        body = html[m.end():m.end() + 400]
+        if re.search(r"HKB\.call|window\.darkith|raw\(\)\s*\[|typeof\s+b\[", body):
+            adapters.add(m.group(1))
+    for m in re.finditer(r"(?:const|let|var)\s+([A-Za-z0-9_$]+)\s*=\s*\([^)]*\)\s*=>\s*([^;\n]{0,200})", html):
+        if re.search(r"HKB\.call|window\.darkith", m.group(2)):
+            adapters.add(m.group(1))
+    for ad in adapters:
+        a = re.escape(ad)
+        ui |= set(re.findall(r"\b" + a + r"\(\s*\"([A-Za-z0-9_]+)\"", html))
+        ui |= set(re.findall(r"\b" + a + r"\(\s*'([A-Za-z0-9_]+)'", html))
     # The File Commander wraps the same dispatch as hkBridge("<method>", ...), which none of the
     # patterns above match - so a call to a method the bridge does not implement audited clean.
     # Any local alias of the form `const x = (m, ...a) => HKB.call(m, ...a)` must be covered.

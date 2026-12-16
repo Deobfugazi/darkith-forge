@@ -132,8 +132,13 @@ def pack() -> None:
     if os.path.exists(os.path.join(ROOT, "DARKITH.md")):
         shutil.copy(os.path.join(ROOT, "DARKITH.md"), os.path.join(DIST, "DARKITH.md"))
 
-    files = [apk_name, SOURCE_ZIP, "DARKITH.md",
-             "USER_PROMPTS_FULL.md"]  # never include SHA256SUMS.txt itself
+    # Enumerate what is actually in dist/ rather than a fixed list. The fixed list
+    # left real artifacts (the gameplan, the keyboard APK, the directive zip) sitting
+    # in dist/ with no row on the hub, so the "one surface" shipped three orphans.
+    files = [apk_name, SOURCE_ZIP, "DARKITH.md", "USER_PROMPTS_FULL.md"]
+    files += sorted(f for f in os.listdir(DIST)
+                    if f.endswith((".apk", ".zip", ".md", ".txt"))
+                    and f not in files and f != "SHA256SUMS.txt")
     present = [f for f in files if os.path.exists(os.path.join(DIST, f))]
     sums = "".join(f"{sha256(os.path.join(DIST, f))}  {f}\n" for f in present)
     open(os.path.join(DIST, "SHA256SUMS.txt"), "w").write(sums)
@@ -146,7 +151,11 @@ def pack() -> None:
               SOURCE_ZIP: "full source tree",
               "DARKITH.md": "the single source of truth (version + reconciliation + deficits + laws)",
               "USER_PROMPTS_FULL.md": "your full scrollback",
-              "SHA256SUMS.txt": "checksums"}
+              "SHA256SUMS.txt": "checksums",
+              "PRIME-DIRECTIVE-GAMEPLAN.md": "the standing prime directive — gameplan",
+              "PRIME-DIRECTIVE-GAMEPLAN.txt": "the standing prime directive — plain text",
+              "darkith-keyboard-omega.apk": "the Ω keyboard",
+              "darkith-prime-directive.zip": "the directive bundle"}
     def mb(n):
         return f"{n/1048576:.2f} MB" if n > 1e6 else f"{n/1024:.1f} KB"
     rows = "".join(

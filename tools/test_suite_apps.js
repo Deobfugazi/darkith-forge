@@ -364,6 +364,55 @@ function testBrowserLoadsPages() {
   const opened = window.__sent.filter((m) => m && m.__hk === "open");
   check("no bridge: asks the shell to open", opened.length === 1, JSON.stringify(window.__sent));
   dom.window.close();
+
+  /* aegis:// is this app's own router. It must never be handed to a WebView:
+     the native browser prefixed https:// and produced https://aegis://... */
+  const g = loadApp("darkith-omega-diamondkeep");
+  const gCalls = [];
+  g.window.darkith = { browserOpen: (u) => { gCalls.push(u); return "OK"; } };
+  g.window.eval("navigateTo('aegis://asset/darkith-omega-termkit.html')");
+  check("aegis:// never reaches the native WebView", gCalls.length === 0, JSON.stringify(gCalls));
+  const aegisSent = g.window.__sent.filter((m) => m && m.__hk === "open");
+  check(
+    "aegis:// is handed to the shell router instead",
+    aegisSent.length === 1 && /^aegis:\/\//.test(aegisSent[0].url),
+    JSON.stringify(g.window.__sent)
+  );
+  g.dom.window.close();
+}
+
+/* ------------------------------------- 4c. the bridge is reachable from a frame
+   The shell hosts every app in an iframe. If the page only looks at its own
+   window for the bridge it finds nothing, falls back to demo data, and every
+   file action is a silent no-op — which looks exactly like "the app does not
+   run". These checks fail if that regression comes back. */
+function testBridgeReachableFromFrame() {
+  section("[4c] every app finds the bridge when hosted in a frame");
+  for (const name of APPS) {
+    const src = fs.readFileSync(path.join(ASSETS, name + ".html"), "utf8");
+    const i = src.indexOf("/* HKB:BEGIN"), j = src.indexOf("/* HKB:END */");
+    check(name + ": has an HKB block", i >= 0 && j > i);
+    if (i < 0 || j < i) continue;
+
+    const vc = new VirtualConsole();
+    vc.on("jsdomError", () => {});
+    const dom = new JSDOM("<!doctype html><body></body>", {
+      runScripts: "dangerously", virtualConsole: vc, url: "file:///android_asset/x.html",
+    });
+    const w = dom.window;
+    const calls = [];
+    // The bridge lives on the PARENT only, exactly as it does inside the shell.
+    const parent = { darkith: { version: () => "9.9.9", fileList: (p) => { calls.push(p); return "[]"; } } };
+    w.parent = parent;
+    w.eval(src.slice(i, j));
+
+    check(name + ": HKB sees a parent-only bridge", w.HKB.live() === true);
+    const v = w.HKB.call("version");
+    check(name + ": a real call returns the device answer", v.ok && v.out === "9.9.9", JSON.stringify(v));
+    w.HKB.call("fileList", "/sdcard");
+    check(name + ": the call actually reached the bridge", calls.length === 1 && calls[0] === "/sdcard", JSON.stringify(calls));
+    dom.window.close();
+  }
 }
 
 /* ------------------------------------------------------------- 5. structure */
@@ -520,6 +569,47 @@ async function testGeneratedState() {
   }
 }
 
+/* Every suite app must open by every key a caller can pass, land in the in-frame
+   viewer (where window.darkith exists), and never be handed to the native WebView.
+   The Omni tile is app_omni while its asset key is "media"; a strict tile lookup
+   reported "not installed" for an app that ships in the APK. */
+async function testAllFourAppsOpen() {
+  section("all four suite apps open by every key form");
+  const { window } = loadShell();
+  const App = window.App;
+  const calls = [];
+  window.darkith = new Proxy({}, {
+    get: (_t, name) => (...a) => { calls.push(String(name)); return { ok: true, v: "" }; },
+    has: () => true,
+  });
+  const keys = [
+    ["termkit", "darkith-omega-termkit.html"],
+    ["browser", "darkith-omega-diamondkeep.html"],
+    ["files", "darkith-omega-file-commander.html"],
+    ["media", "darkith-omega-omni-player.html"],
+    ["omni", "darkith-omega-omni-player.html"],
+  ];
+  for (const [key, file] of keys) {
+    calls.length = 0;
+    /* Apps open as floating windows (the v5.5.9 layer replaces openTab), so the
+       proof is a window whose uri names the asset, not a viewer tab. */
+    App.winList().slice().forEach((w) => { try { App.winClose(w.id) } catch (_) {} });
+    try { App.closeDrawer() } catch (_) {}
+    await App.openSuiteApp(key);
+    const opened = App.winList().filter((w) => !w.bin);
+    check(
+      "openSuiteApp('" + key + "') opens " + file,
+      opened.length === 1 && String(opened[0].uri).indexOf(file) >= 0,
+      JSON.stringify(opened.map((w) => w.uri))
+    );
+    check(
+      "openSuiteApp('" + key + "') stays in-frame (never the native browser)",
+      calls.indexOf("browserOpen") < 0,
+      JSON.stringify(calls)
+    );
+  }
+}
+
 /* ------------------------------------------------------------------- driver */
 (async () => {
   testNoDeadLinks();
@@ -527,9 +617,11 @@ async function testGeneratedState() {
   await testShell();
   testBridgeCalls();
   testBrowserLoadsPages();
+  testBridgeReachableFromFrame();
   testStructure();
   await testGeneratedState();
   await testShellWiring();
+  await testAllFourAppsOpen();
 
   console.log("\n" + (failed ? failed + " FAILURES" : "ALL PASS") + " (" + total + " checks)");
   process.exit(failed ? 1 : 0);

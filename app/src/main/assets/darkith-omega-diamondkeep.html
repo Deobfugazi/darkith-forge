@@ -679,7 +679,20 @@ window.HKNav = (function () {
  * the device actually did the thing.
  */
 window.HKB = (function () {
-  var raw = function () { return window.darkith || window.darkithNative || null; };
+  /* The shell injects the bridge into the top window. A same-origin frame
+     inherits it, but an isolated frame does not, and reading a cross-origin
+     parent throws. Probe each level instead of assuming, or the page silently
+     falls back to demo data and every file action is a no-op. */
+  var raw = function () {
+    var seen = [window, window.parent, window.top];
+    for (var i = 0; i < seen.length; i++) {
+      try {
+        var w = seen[i];
+        if (w && (w.darkith || w.darkithNative)) return w.darkith || w.darkithNative;
+      } catch (_) { /* cross-origin: not ours to read */ }
+    }
+    return null;
+  };
   var isErr = function (s) { return typeof s === "string" && s.indexOf("ERROR") === 0; };
 
   function has(m) { var b = raw(); return !!b && typeof b[m] === "function"; }
@@ -1169,6 +1182,9 @@ window.HKB = (function () {
       const u = raw.trim();
       if (DANGEROUS_URI.test(u)) return { ok: false, text: "BLOCKED · Script or local-file link rejected" };
       if (u.startsWith("dk://")) return { ok: true, text: "PASS · Verified local app (AF_UNIX)" };
+      /* aegis:// is the shell's internal router — an app reference, not a network
+         fetch. The shell resolves it; this page only forwards it. */
+      if (/^aegis:\/\//i.test(u)) return { ok: true, text: "PASS · Shell route" };
       try {
         const p = new URL(u);
         if (p.protocol !== "https:") return { ok: false, text: "BLOCKED · Unencrypted link rejected" };
@@ -1353,6 +1369,13 @@ window.HKB = (function () {
       if (/^dk:\/\//i.test(url)) {
         const key = (resolveUrlCircuit(url).primaryApp || {}).key;
         if (key && window.HKNav) HKNav.go(key, "?url=" + encodeURIComponent(url));
+        return;
+      }
+      /* aegis:// is the shell's own router. Only the shell can act on it, so hand
+         it up rather than dropping it — a WebView cannot load it and prefixing
+         https:// produced https://aegis://... */
+      if (/^aegis:\/\//i.test(url)) {
+        try { parent.postMessage({ __hk: "open", url: url }, "*"); } catch (_) {}
         return;
       }
       if (!/^https?:\/\//i.test(url)) return;
@@ -1566,6 +1589,8 @@ window.HKB = (function () {
       pushUndoSnapshot(prev);
       const r = gateUrl(browserState.url);
       setVerdict(ambientStatus, r.ok, `BACK · ${r.text}`);
+      /* A verdict is not a page: the history entry must actually load. */
+      if (r.ok) openNative(browserState.url);
       syncBrowserUI();
     });
     btnForward.addEventListener("click", () => {
@@ -1577,6 +1602,7 @@ window.HKB = (function () {
       pushUndoSnapshot(prev);
       const r = gateUrl(browserState.url);
       setVerdict(ambientStatus, r.ok, `FORWARD · ${r.text}`);
+      if (r.ok) openNative(browserState.url);
       syncBrowserUI();
     });
     btnUndo.addEventListener("click", () => {

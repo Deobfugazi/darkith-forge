@@ -523,58 +523,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
     </div>
   </section>
 
-  <section class="view" id="view-files">
-    <div class="view-header"><div class="view-title">Files</div><div class="view-sub">Dual pane · tap a pane header to make it the paste target</div></div>
-    <div class="view-body">
-      <div class="fm-container" id="fm-container">
-        <div class="fm-pane fm-left-pane" data-pane="L"><div class="fm-header" data-act="fm-activate" data-pane="L"><div class="bc" id="fm-L-bc"></div><span class="chip" data-act="fm-new" data-pane="L">+ New</span></div><div class="fm-list" id="fm-L-list"></div></div>
-        <div class="fm-splitter" id="fm-splitter"></div>
-        <div class="fm-pane" data-pane="R"><div class="fm-header" data-act="fm-activate" data-pane="R"><div class="bc" id="fm-R-bc"></div><span class="chip" data-act="fm-new" data-pane="R">+ New</span></div><div class="fm-list" id="fm-R-list"></div></div>
-      </div>
-      <div class="fm-actions">
-        <button id="fm-open" data-act="fm-open" disabled>Open</button>
-        <button id="fm-copy" data-act="fm-copy" disabled>Copy</button>
-        <button id="fm-move" data-act="fm-move" disabled>Move</button>
-        <button id="fm-paste" class="on" data-act="fm-paste" style="display:none">Paste</button>
-        <button id="fm-edit" data-act="fm-edit" disabled>Edit</button>
-        <button id="fm-ren" data-act="fm-rename" disabled>Rename</button>
-        <button id="fm-del" data-act="fm-del" disabled>Delete</button>
-        <button data-act="fm-collapse">⇔</button>
-      </div>
-    </div>
-  </section>
-
   <section class="view" id="view-settings"><div id="settings-stack"></div></section>
 
   <section class="view" id="view-bookmarks">
     <div class="view-header"><div class="view-title">Bookmarks</div><div class="view-sub">Tap to open · long list scrolls</div></div>
     <div class="view-body" id="bm-body"></div>
-  </section>
-
-  <section class="view" id="view-term">
-    <div class="view-header">
-      <div class="view-title">Terminal</div>
-      <div class="view-sub" id="term-cwd">/sdcard</div>
-      <div class="hk-chiprow">
-        <button class="chip" id="term-sd" title="Device storage status">sdcard</button>
-        <button class="chip" id="term-ai" title="Open the Assistant">ai</button>
-        <button class="chip" id="term-env" title="Show the session environment">env</button>
-        <button class="chip" id="term-help" title="Command reference">help</button>
-        <button class="chip" id="term-tree" title="Filesystem tree">tree</button>
-        <button class="chip" id="term-selftest" title="Run the shell self-test">test</button>
-        <button class="chip" id="term-export" title="Export this session">save</button>
-        <button class="chip" id="term-clear" title="Clear the scrollback">Clear</button>
-      </div>
-    </div>
-    <div class="view-body" id="term-body">
-      <div id="term-out"></div>
-      <form id="term-form" autocomplete="off">
-        <span id="term-prompt">$</span><input id="term-input" type="text" spellcheck="false" autocapitalize="off"
-          autocorrect="off" enterkeyhint="send" aria-label="Shell command" placeholder="ls /sdcard/Darkith">
-      </form>
-      <div id="term-quick" aria-label="Quick keys"></div>
-      <div id="term-hint">Real userspace shell · VFS, pipes, redirection, control flow · Tab completes · ↑ history · Ctrl-R search · offline</div>
-    </div>
   </section>
 
   <section class="view" id="view-ai">
@@ -1179,7 +1132,10 @@ const App={
          and aegis are honoured, so a hostile frame cannot launch an intent. */
       if(d.__hk==='open'){
         const url=String(d.url||'').trim();
-        if(!/^(https?:\/\/|aegis:\/\/)/i.test(url)){this.log('open refused: '+url,'err');return}
+        /* aegis:// is this app's own router, not something a WebView can load.
+           Handing it to browserOpen produced https://aegis://... and a dead page. */
+        if(/^aegis:\/\//i.test(url)){this.resolve(url);return}
+        if(!/^https?:\/\//i.test(url)){this.log('open refused: '+url,'err');return}
         const nb=bcall('browserOpen',url);
         if(nb.ok){this.log('browser → '+url,'sys');this.minimizeViewer()}
         else this.log('native browser failed: '+nb.err,'err');
@@ -1412,7 +1368,7 @@ const App={
     if(t==='D'){
       const cmd=input.slice(1).trim();if(!cmd)return;
       if(/^[-:\/]/.test(cmd)){this.toggleLogs(true);this.log('hint: type the command right after ">" with no dash or slash, e.g. >ls /sdcard/','sys');return}
-      this.nav('term');if(window.TermKit)setTimeout(()=>TermKit.run(cmd),80);
+      this.openSuiteApp('termkit');if(window.TermKit)setTimeout(()=>TermKit.run(cmd),80);
       return;
     }
     if(t==='C'||t==='S'){
@@ -1424,7 +1380,7 @@ const App={
     if(t==='A'){
       const b=bridge();
       if(!b){UI.toast('Bridge needed for local files');this.log('local file needs bridge','err');return}
-      if(input.endsWith('/')){this.fm.L.path=input;this.fm.L.sel=this.fm.R.sel=null;this.fm.active='L';if(this.view==='files')this.renderFiles();else this.nav('files');return}
+      if(input.endsWith('/')){this.fm.L.path=input;this.fm.L.sel=this.fm.R.sel=null;this.fm.active='L';this.openSuiteApp('files');return}
       const r=bcall('fileRead',input);
       if(!r.ok||String(r.v).startsWith('ERROR:')){UI.toast('Read failed');this.log('read failed '+input+' '+(r.err||r.v),'err');return}
       this.openFileContent(input,String(r.v));return;
@@ -1436,7 +1392,10 @@ const App={
     if(m==='forge')return this.openUnifiedEditor(null);
     if(m==='omega')return this.openOmegaScreen();
     if(m==='ir'||m==='irrender')return this.forgeIrRender();
-    if(m==='term'||m==='terminal'||m==='shell')return this.nav('term');
+    /* The 4 Ω suite apps replace the old in-page Files and Terminal views.
+       Keep the routes alive for old bookmarks and links, but land on the real app. */
+    if(m==='term'||m==='terminal'||m==='shell')return this.openSuiteApp('termkit');
+    if(m==='files'||m==='fs')return this.openSuiteApp('files');
     if(m==='ai'||m==='assistant'||m==='omega-ai')return this.nav('ai');
     if(m==='settings'||m.startsWith('settings/')){this.nav('settings');const p=m.split('/')[1];if(p)setTimeout(()=>this.settingsGo(p),60);return}
     if(m==='spinner')return this.nav('spinner');
@@ -1459,7 +1418,7 @@ const App={
       this.openTab({uri,title,content:uri,isUrl:true});
       return;
     }
-    if(m.startsWith('fs/')||m==='fs'){const p='/sdcard/'+m.slice(3).replace(/^\/+/,'');this.fm.L.path=p;this.fm.L.sel=this.fm.R.sel=null;this.fm.active='L';return this.view==='files'?this.renderFiles():this.nav('files')}
+    if(m.startsWith('fs/')||m==='fs'){const p='/sdcard/'+m.slice(3).replace(/^\/+/,'');this.fm.L.path=p;this.fm.L.sel=this.fm.R.sel=null;this.fm.active='L';return this.openSuiteApp('files')}
     if(m.startsWith('app/')){
       const app=this.mintedApps.find(a=>a.action===input||a.id===m.slice(4).split(/[@?]/)[0]);
       if(!app){UI.toast('App not found');return}
@@ -1493,7 +1452,10 @@ if(m==='forgetest'){
 
   /* ------------------------------------------------------------ tabs / viewer / autophagy */
   openTab(o){
-    if(o.isUrl&&this.hasNative('browserOpen')){const nb=bcall('browserOpen',o.content);if(nb.ok){this.log('browser → '+o.content,'sys');this.minimizeViewer();return null}this.log('native browser failed: '+nb.err+' · using frame','err')}
+    /* Only real web pages go to the native browser. It has no javascript bridge
+       by design (it loads untrusted internet content), so sending a suite app
+       there stripped it of window.darkith and every file call became a no-op. */
+    if(o.isUrl&&this.hasNative('browserOpen')&&/^https?:\/\//i.test(o.content)){const nb=bcall('browserOpen',o.content);if(nb.ok){this.log('browser → '+o.content,'sys');this.minimizeViewer();return null}this.log('native browser failed: '+nb.err+' · using frame','err')}
     const ex=this.tabs.find(t=>t.uri===o.uri&&!t.bin&&o.isUrl);
     if(ex){this.showTab(ex.id);return ex.id}
     const t={id:'tab_'+(++this.tabSeq),uri:o.uri,title:o.title||'Tab',content:o.content,isUrl:!!o.isUrl,trusted:!!o.trusted,frame:null,bin:false,t:Date.now(),snap:null};
@@ -1813,6 +1775,10 @@ if(m==='forgetest'){
   },
   bindSplitter(){
     const sp=$('#fm-splitter'),c=$('#fm-container'),l=$('.fm-left-pane');let drag=false;
+    // The in-page file manager is gone (File Commander replaces it), so these
+    // nodes are absent. Bail out instead of throwing: an uncaught error here
+    // aborted bindAll and silently killed every binding after it.
+    if(!sp||!c||!l)return;
     sp.addEventListener('pointerdown',e=>{drag=true;c.classList.remove('collapsed');sp.setPointerCapture(e.pointerId)});
     sp.addEventListener('pointermove',e=>{if(!drag)return;const r=c.getBoundingClientRect(),mob=innerWidth<=600;
       const pc=clamp(mob?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,.12,.88)*100;l.style.flex='0 0 '+pc+'%'});
@@ -2196,6 +2162,24 @@ if(m==='forgetest'){
     const r=mode==='copy'?(this.hasNative('fileCopy')?bcall('fileCopy',src,dest):this.textCopy(src,dest)):bcall('fileMove',src,dest);
     if(!r.ok)return UI.alert((mode==='copy'?'Copy':'Move')+' failed: '+r.err);
     this.fm.L.sel=this.fm.R.sel=null;this.renderFiles();this.log(mode+' → '+dest,'ok');UI.toast(mode==='copy'?'Copied':'Moved');
+  },
+  /* One way to open a suite app: look up its tile action and hand it to resolve().
+     Used by the legacy aegis://files and aegis://term routes so they land on the
+     real app instead of the obsolete in-page view. */
+  openSuiteApp(id){
+    /* One way to open a suite app, and the key is forgiving. A caller may pass the
+       tile id ('termkit', 'omni'), the asset key ('media'), or the filename itself;
+       all three land on the same aegis://asset/ route. The Omni tile is app_omni
+       while its asset key is 'media', so a strict tile lookup said "not installed"
+       for an app that ships in this APK. */
+    const key=String(id||'').toLowerCase();
+    const byId=this.apps.find(x=>x.id==='app_'+key);
+    if(byId&&APP_ASSETS[key])return this.resolve(byId.action);
+    if(APP_ASSETS[key])return this.resolve('aegis://asset/'+APP_ASSETS[key]);
+    const byFile=Object.keys(APP_ASSETS).find(k=>APP_ASSETS[k]===key||APP_ASSETS[k]===key+'.html');
+    if(byFile)return this.resolve('aegis://asset/'+APP_ASSETS[byFile]);
+    if(byId)return this.resolve(byId.action);
+    UI.toast('Not installed: '+id);this.log('suite app missing: '+id,'err');
   },
   act(a,d,node,e){
     switch(a){
@@ -2770,7 +2754,7 @@ if(m==='forgetest'){
   /* ------------------------------------------------------------ self-test (real) */
   selfTest(){
     const T=[];const t=(n,f)=>T.push([n,f]);
-    ['view-home','view-codebase','view-files','view-settings','drawer','viewer','vault','omni','sphere','task-strip','dock'].forEach(id=>t('dom #'+id,()=>!!document.getElementById(id)));
+    ['view-home','view-codebase','view-settings','drawer','viewer','vault','omni','sphere','task-strip','dock'].forEach(id=>t('dom #'+id,()=>!!document.getElementById(id)));
     t('storage writable',()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true}catch(_){return false}});
     t('sha256("abc")',()=>sha256('abc')==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
     t('sha256("")',()=>sha256('')==='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
@@ -2846,8 +2830,8 @@ if(m==='forgetest'){
       return /cb-apk/.test(html)&&/Build APK/.test(html)&&/cb-save/.test(html)&&/cb-export/.test(html)&&/cb-versions/.test(html);
     });
     t('hk57 terminal kit exposed',()=>typeof TermKit==='object'&&['run','exec','render','install','clear','history'].every(k=>typeof TermKit[k]==='function'));
-    t('hk57 terminal view wired',()=>!!document.getElementById('view-term')&&!!document.getElementById('term-input')&&!!document.getElementById('term-out')&&!!document.getElementById('term-form'));
-    t('hk57 aegis term route',()=>{const before=App.view;let ok=false;try{App.nav('term');ok=(App.view==='term')}catch(_){ok=false}try{App.nav(before==='term'?'home':before,{back:true})}catch(_){}return ok});
+    t('hk57 terminal is the termkit app',()=>!!App.apps.find(a=>a.id==='app_termkit'&&/termkit/.test(a.action)));
+    t('hk57 aegis term route',()=>{let ok=false;try{ok=typeof App.openSuiteApp==='function'&&!!App.apps.find(a=>a.id==='app_termkit')}catch(_){ok=false}return ok});
     t('hk57 terminal help + history',()=>{
       const out=document.getElementById('term-out');if(!out)return false;
       const keep=out.innerHTML;
@@ -8772,7 +8756,7 @@ C.hotlist=async()=>{
 C.enter=()=>{const l=C.last;if(!l||l.it.type!=='dir')return UI.toast('Tap a folder first, then Enter');P(l.k).path=App.fmPath(P(l.k),l.it);P(l.k).sel=null;C.sel[l.k].clear();C.last=null;C.reload()};
 
 C.bar=()=>{
-  const fa=document.querySelector('#view-files .fm-actions');if(!fa||document.getElementById('tc-bar'))return;
+  const fa=document.querySelector('#view-files .fm-actions');if(!fa||document.getElementById('tc-bar'))return;  /* obsolete view removed: no-op */
   const bar=document.createElement('div');bar.id='tc-bar';
   const B=(id,l,t)=>'<button class="tc-b" data-tc="'+id+'"'+(t?' title="'+t+'"':'')+'>'+l+'</button>';
   bar.innerHTML='<div class="tc-row"><button class="tc-b" id="tc-selbtn" data-tc="mode">☑ Select</button><span id="tc-count" class="tc-cnt">—</span>'
@@ -8816,7 +8800,7 @@ const I={
     if(!go)return;
     if(html){const r=bcall('fileRead',L[0].path);if(r.ok){App.openUnifiedEditor(null);setTimeout(()=>{App.cbBuf['forge_new']=String(r.v);const t=document.getElementById('unified-editor-forge_new');if(t)t.value=String(r.v)},250);return}}
     const k=App.fm.active;P(k).path=L[0].path.slice(0,L[0].path.lastIndexOf('/')+1);P(k).sel=null;App.renderFiles();
-    if(typeof App.nav==='function')try{App.nav('files')}catch(e){}
+    if(typeof App.openSuiteApp==='function')try{App.openSuiteApp('files')}catch(e){}
   },
   install(){
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>I.check(),400)});
@@ -18028,7 +18012,10 @@ window.SAVF_STDATTRIB = (window.parent && window.parent !== window && window.par
   var _openTab=S.openTab;
   S.openTab=function(o){
     o=o||{};
-    if(o.isUrl && typeof this.hasNative==='function' && this.hasNative('browserOpen')){
+    /* Only internet pages go to the native browser. A suite app sent there loses
+       window.darkith (that WebView carries no javascript interface) and every
+       file call silently no-ops, which is why none of the apps ever ran. */
+    if(o.isUrl && /^https?:\/\//i.test(o.content||'') && typeof this.hasNative==='function' && this.hasNative('browserOpen')){
       var nb=bcall('browserOpen',o.content);
       if(nb && nb.ok){ this.log('browser \u2192 '+o.content,'sys'); if(this.minimizeViewer)this.minimizeViewer(); return null; }
       this.log('native browser failed: '+(nb&&nb.err||'')+' \u00b7 using window','err');

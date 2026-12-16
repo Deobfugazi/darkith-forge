@@ -692,6 +692,15 @@ fi
     fi
   fi
 
+  # NEVER #32 / MUST #51: every surface must BOOT, not merely read. Source review cannot
+  # see an unguarded lookup that runs before its element exists, so each page is executed
+  # in a real DOM and must reach ready with zero uncaught errors. The gate self-tests
+  # against a deliberately broken fixture, so a green run means the checker can fire.
+  if [ -f tools/boot_integrity_gate.py ]; then
+    run "boot integrity (every surface boots clean)" python3 tools/boot_integrity_gate.py --selftest
+    run "boot integrity (real surfaces)" python3 tools/boot_integrity_gate.py
+  fi
+
   # The TermKit dual-register manual (help beginner / help dev). The invariant debugger
   # extracts the REAL shell core from the canonical page and executes every fixture the
   # manual prints, so documentation can never drift from the engine. No browser needed.

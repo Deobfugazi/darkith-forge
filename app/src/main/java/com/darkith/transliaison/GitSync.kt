@@ -25,6 +25,9 @@ object NetCore {
 
     class Resp(val status: Int, val headers: Map<String, String>, val body: ByteArray)
 
+    /** A download that was written straight to disk: the body never entered the heap. */
+    class Saved(val status: Int, val headers: Map<String, String>, val bytes: Long, val path: String)
+
     class NetError(msg: String) : Exception(msg)
 
     /** [authHosts] / [allowHttp] are widened only by tests; production uses the defaults. */
@@ -70,6 +73,103 @@ object NetCore {
         }
     }
 
+    /**
+     * Download [url] to [dest] in 32 KiB chunks. The body is never held in memory, so an
+     * APK-sized file cannot exhaust the ~192 MB heap the way a buffered read does.
+     * The file is written to [dest].part and renamed only after the last byte lands, so an
+     * interrupted download never leaves a truncated file that looks complete.
+     */
+    fun download(
+        url: String, dest: java.io.File, headers: Map<String, String> = emptyMap(),
+        cfg: Config = Config(), onProgress: ((Long, Long) -> Unit)? = null
+    ): Saved {
+        val part = java.io.File(dest.parentFile, dest.name + ".part")
+        var attempt = 0
+        while (true) {
+            try {
+                return downloadOnce(url, dest, part, headers, cfg, onProgress)
+            } catch (e: NetError) { throw e
+            } catch (e: java.io.IOException) {
+                part.delete()
+                if (attempt < cfg.retries && e !is javax.net.ssl.SSLException) { attempt++; Thread.sleep(cfg.backoffMs * attempt); continue }
+                throw NetError(classify(e, try { URL(url).host } catch (x: Exception) { "the server" }))
+            }
+        }
+    }
+
+    private fun downloadOnce(
+        url: String, dest: java.io.File, part: java.io.File, headers: Map<String, String>,
+        cfg: Config, onProgress: ((Long, Long) -> Unit)?
+    ): Saved {
+        val t0 = System.currentTimeMillis()
+        var cur = url
+        for (hop in 0..5) {
+            if (System.currentTimeMillis() - t0 > cfg.deadlineMs) throw NetError("deadline exceeded")
+            val c = open("GET", cur, headers, null, cfg)
+            val code = c.responseCode
+            val hdr = HashMap<String, String>()
+            for ((k, v) in c.headerFields) if (k != null && v.isNotEmpty()) hdr[k.lowercase()] = v.last()
+            if (code in listOf(301, 302, 303, 307, 308) && hdr["location"] != null) {
+                cur = URL(URL(cur), hdr["location"]).toString()
+                c.disconnect(); continue
+            }
+            if (code >= 400) {
+                val msg = try { c.errorStream?.bufferedReader()?.use { it.readText() }?.take(300) } catch (e: Exception) { null }
+                c.disconnect(); part.delete()
+                throw NetError("HTTP $code from ${URL(cur).host}${if (msg.isNullOrBlank()) "" else ": $msg"}")
+            }
+            val total = hdr["content-length"]?.toLongOrNull() ?: -1L
+            var written = 0L
+            dest.parentFile?.mkdirs()
+            part.delete()
+            val stream = c.inputStream
+            java.io.FileOutputStream(part).use { out ->
+                val buf = ByteArray(32768)
+                stream.use {
+                    while (true) {
+                        val n = it.read(buf); if (n < 0) break
+                        out.write(buf, 0, n); written += n
+                        if (written > cfg.maxBody) { c.disconnect(); part.delete(); throw NetError("response larger than ${cfg.maxBody} bytes") }
+                        onProgress?.invoke(written, total)
+                    }
+                }
+                out.flush(); out.fd.sync()
+            }
+            c.disconnect()
+            if (total >= 0 && written != total) {
+                part.delete()
+                throw NetError("short read: got $written of $total bytes from ${URL(cur).host} — the file is NOT complete")
+            }
+            if (!part.renameTo(dest)) {
+                dest.delete()
+                if (!part.renameTo(dest)) { part.delete(); throw NetError("could not move the download into place at ${dest.path}") }
+            }
+            return Saved(code, hdr, written, dest.path)
+        }
+        throw NetError("too many redirects")
+    }
+
+    /** One connection, fully configured. Both request() and download() use this, so the
+     *  auth/TLS/redirect policy cannot drift between the buffered and streamed paths. */
+    private fun open(
+        method: String, url: String, headers: Map<String, String>, body: ByteArray?, cfg: Config
+    ): HttpURLConnection {
+        val u = try { URL(url) } catch (e: Exception) { throw NetError("bad url: $url") }
+        val https = u.protocol == "https"
+        if (!https && !(cfg.allowHttp && u.protocol == "http")) throw NetError("only https is allowed (got ${u.protocol})")
+        val c = u.openConnection() as HttpURLConnection
+        c.instanceFollowRedirects = false
+        c.connectTimeout = cfg.connectMs; c.readTimeout = cfg.readMs
+        // Android's HttpURLConnection accepts PATCH; a desktop JVM does not, so fall back to the override header.
+        try { c.requestMethod = method } catch (e: java.net.ProtocolException) { c.requestMethod = "POST"; c.setRequestProperty("X-HTTP-Method-Override", method) }
+        c.setRequestProperty("User-Agent", UA)
+        for ((k, v) in headers) if (!k.equals("authorization", true)) c.setRequestProperty(k, v)
+        val authed = cfg.token != null && u.host in cfg.authHosts && (https || cfg.allowHttp)
+        if (authed) c.setRequestProperty("Authorization", "Bearer " + cfg.token)
+        if (body != null) { c.doOutput = true; c.outputStream.use { it.write(body) } }
+        return c
+    }
+
     private fun requestOnce(
         method: String, url: String, headers: Map<String, String>, body: ByteArray?,
         cfg: Config, follow: Boolean
@@ -78,25 +178,12 @@ object NetCore {
         var cur = url; var m = method; var b = body
         for (hop in 0..5) {
             if (System.currentTimeMillis() - t0 > cfg.deadlineMs) throw NetError("deadline exceeded")
-            val u = try { URL(cur) } catch (e: Exception) { throw NetError("bad url: $cur") }
-            val https = u.protocol == "https"
-            if (!https && !(cfg.allowHttp && u.protocol == "http")) throw NetError("only https is allowed (got ${u.protocol})")
-            val c = u.openConnection() as HttpURLConnection
-            c.instanceFollowRedirects = false
-            c.connectTimeout = cfg.connectMs; c.readTimeout = cfg.readMs
-            // Android's HttpURLConnection accepts PATCH; a desktop JVM does not, so fall back to the override header.
-            try { c.requestMethod = m } catch (e: java.net.ProtocolException) { c.requestMethod = "POST"; c.setRequestProperty("X-HTTP-Method-Override", m) }
-            c.setRequestProperty("User-Agent", UA)
-            for ((k, v) in headers) if (!k.equals("authorization", true)) c.setRequestProperty(k, v)
-            val authed = cfg.token != null && u.host in cfg.authHosts && (https || cfg.allowHttp)
-            if (authed) c.setRequestProperty("Authorization", "Bearer " + cfg.token)
-            val payload = b
-            if (payload != null) { c.doOutput = true; c.outputStream.use { it.write(payload) } }
+            val c = open(m, cur, headers, b, cfg)
             val code = c.responseCode
             val hdr = HashMap<String, String>()
             for ((k, v) in c.headerFields) if (k != null && v.isNotEmpty()) hdr[k.lowercase()] = v.last()
             if (follow && code in listOf(301, 302, 303, 307, 308) && hdr["location"] != null) {
-                cur = URL(u, hdr["location"]).toString()
+                cur = URL(URL(cur), hdr["location"]).toString()
                 if (code == 303 || ((code == 301 || code == 302) && m == "POST")) { m = "GET"; b = null }
                 c.disconnect(); continue
             }

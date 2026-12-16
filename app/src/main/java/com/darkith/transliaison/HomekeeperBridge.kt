@@ -202,18 +202,21 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
                 val save = a["saveTo"] as? String
                 val saveFile = save?.let { java.io.File(it) }
                 if (saveFile != null && !underStorage(saveFile)) netFail("refusing to write outside shared storage")
-                else {
+                else if (saveFile != null) {
+                    /* Stream straight to disk. Buffering the body first is what killed
+                       `curl -L -o Homekeeper_OMEGA.apk`: the whole file had to fit in the
+                       ~192 MB heap alongside everything else, so an APK-sized download
+                       died with OutOfMemoryError. download() never holds the body. */
+                    val sv = NetCore.download(a["url"] as String, saveFile, hdr, NetCore.Config(token = netToken()))
+                    val hj = "{" + sv.headers.entries.joinToString(",") { MiniJson.quote(it.key) + ":" + MiniJson.quote(it.value) } + "}"
+                    netOk("status" to "\u0000raw:" + sv.status, "headers" to "\u0000raw:" + hj, "saved" to sv.path, "bytes" to "\u0000raw:" + sv.bytes)
+                } else {
                     val r = NetCore.request((a["method"] as? String ?: "GET").uppercase(), a["url"] as String, hdr, (a["data"] as? String)?.toByteArray(),
                         NetCore.Config(token = netToken()))
                     val hj = "{" + r.headers.entries.joinToString(",") { MiniJson.quote(it.key) + ":" + MiniJson.quote(it.value) } + "}"
-                    if (saveFile != null) {
-                        saveFile.parentFile?.mkdirs(); saveFile.writeBytes(r.body)
-                        netOk("status" to "\u0000raw:" + r.status, "headers" to "\u0000raw:" + hj, "saved" to saveFile.path, "bytes" to "\u0000raw:" + r.body.size)
-                    } else {
-                        val head = r.body.copyOf(minOf(4096, r.body.size))
-                        if (head.any { it.toInt() == 0 }) netFail("binary response (${r.body.size} bytes) — use curl -o FILE")
-                        else netOk("status" to "\u0000raw:" + r.status, "headers" to "\u0000raw:" + hj, "text" to String(r.body.copyOf(minOf(1_048_576, r.body.size)), Charsets.UTF_8))
-                    }
+                    val head = r.body.copyOf(minOf(4096, r.body.size))
+                    if (head.any { it.toInt() == 0 }) netFail("binary response (${r.body.size} bytes) — use curl -o FILE")
+                    else netOk("status" to "\u0000raw:" + r.status, "headers" to "\u0000raw:" + hj, "text" to String(r.body.copyOf(minOf(1_048_576, r.body.size)), Charsets.UTF_8))
                 }
             }
             "git" -> {

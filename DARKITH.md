@@ -3152,6 +3152,59 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
   Convergence bar: `python3 tools/thesis_gate.py` exits 0 and reports thesis claims total,
   claims advanced, and claims unwritten, with the unwritten ones named.
 
+─── NEVER #32 (NO SURFACE SHIPPED UNBOOTED — THE BLIND-SURFACE LAW) ───
+  GATE: tools/boot_integrity_gate.py
+
+  A PAGE THAT THROWS ON LOAD IS NOT DELIVERED, HOWEVER CORRECT ITS SOURCE READS.
+
+  Measured, this session. Four suite apps and the shell were reported as wired because the
+  HTML contained the right tiles, the right routes, and the right asset names. Reading the
+  source confirmed all three. Booting them did not: an unguarded element lookup ran before
+  the element existed, threw on load, and left the app dead on a blank screen. The source
+  review had no way to see it, because the defect was in execution order, not in text.
+
+  The same class produced the earlier "a verdict is not a page" defect: a handler updated the
+  address bar and the status line and never loaded anything, so every static check passed
+  while the Back and Forward buttons did nothing.
+
+  The law, in three parts:
+
+  1. EVERY SURFACE IS BOOTED, NOT READ. Each delivered HTML page is executed in a real DOM and
+     must reach its ready state with zero uncaught errors.
+
+  2. A SURFACE THAT CANNOT BE BOOTED IS REPORTED AS SKIPPED, NEVER AS PASSED. A missing test
+     dependency is not a green light; it is an unmeasured surface, and unmeasured is not passed.
+
+  3. THE GATE IS PROVEN TO FIRE. A checker that has never failed has not been shown to work, so
+     the gate self-tests against a deliberately broken surface and must report FAIL on it.
+
+  Self-test: `python3 tools/boot_integrity_gate.py --selftest` exits 0 only when the gate
+  FAILs the broken fixture and PASSes the guarded one; the plain run exits 0 only when every
+  surface boots clean.
+
+---
+
+─── MUST #51 (EVERY SURFACE IS BOOTED AND EVERY APP OPENS BY EVERY KEY — THE BOOT-AND-OPEN LAW) ───
+  GATE: tools/boot_integrity_gate.py
+
+  The structural half of NEVER #32:
+
+    1. BOOT IS A GATE, NOT A MANUAL STEP. `tools/boot_integrity_gate.py` runs in CI and fails
+       the build on any surface that throws during load.
+
+    2. EVERY SHIPPED APP IS OPENED BY EVERY KEY A CALLER CAN PASS. Tile id, asset key and
+       filename all resolve to the same route, and the proof is a test that opens each app
+       through each form. The Omni app was reported "not installed" for a whole session
+       because its tile is `app_omni` while its asset key is `media`; a single strict lookup
+       hid an app that ships in the APK.
+
+    3. AN APP OPENS IN-FRAME OR IT IS NOT OPENED. Only real internet pages may go to the
+       native WebView, which carries no javascript bridge. A suite app sent there loses
+       `window.darkith` and every file call silently no-ops.
+
+  Convergence bar: `python3 tools/boot_integrity_gate.py` exits 0 with every surface PASS, and
+  `node tools/test_suite_apps.js` exits 0 with every app opened by every key form.
+
 ---
 
 ## THE PAIRING TABLE
@@ -3167,6 +3220,7 @@ of the three columns is an orphan and `tools/delivery_law_gate.py` fails on it.
 | #27 | enforcing a gate against the author's own coinage | #46 | only attributed claims are grepped; the author's coinages are protected and must survive | `tools/citation_gate.py` |
 | #28 | a float in a verdict | #47 | verdict paths are rational; zero requires empty dimension vector | `tools/exactness_gate.py` |
 | #29 | an unreconciled coverage claim | #48 | reconcile runs in CI and fails on undeclared drift | `tools/burden/kb_reconcile.py` |
+| #32 | shipping a surface that throws on load | #51 | every page is booted in a real DOM and every app opened by every key form | `tools/boot_integrity_gate.py` |
 | #30 | a cross-domain transplant | #49 | every carrier closes independently before any sum | `tools/domain_bridge_gate.py` |
 | #31 | apparatus in place of the thesis | #50 | every delivery names its thesis and the gate counts thesis advance | `tools/thesis_gate.py` |
 

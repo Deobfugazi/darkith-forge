@@ -30,6 +30,33 @@ SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
 ARTIFACT_CHECKS=" L-02-apk-version L-04-artifact-built L-05-artifact-signed L-06-artifact-aligned L-09-asset-parity L-12-one-surface L-14-family-whole L-15-signer-identity L-16-arsc-stored L-17-native-tools "
 
 OPEN=0; SKIP=0
+
+# This repo does not ship `aapt`/`zipalign` on PATH: it ships `aapt2` under .tools/aapt2d
+# and a Python `zipalign.py`. Looking only for the PATH names reported three checks OPEN
+# for tools that are present and working - a gate that fails on its own missing lookup.
+AAPT_BIN="${AAPT_BIN:-}"
+if [ -z "$AAPT_BIN" ]; then
+  for c in "$SELF_DIR/../.tools/aapt2d/aapt2" "$ROOT/.tools/aapt2d/aapt2" aapt2 aapt; do
+    [ -x "$c" ] && { AAPT_BIN="$c"; break; }
+    command -v "$c" >/dev/null 2>&1 && { AAPT_BIN="$(command -v "$c")"; break; }
+  done
+fi
+ZIPALIGN_BIN="${ZIPALIGN_BIN:-}"
+if [ -z "$ZIPALIGN_BIN" ]; then
+  for c in "$SELF_DIR/../zipalign.py" "$ROOT/zipalign.py"; do
+    [ -f "$c" ] && { ZIPALIGN_BIN="$c"; break; }
+  done
+  [ -z "$ZIPALIGN_BIN" ] && command -v zipalign >/dev/null 2>&1 && ZIPALIGN_BIN="$(command -v zipalign)"
+fi
+# aapt2 has no `dump badging`; it prints badging via `aapt2 dump badging <apk>`.
+aapt_badging() { "$AAPT_BIN" dump badging "$1" 2>/dev/null; }
+aapt_list()    { "$AAPT_BIN" dump resources "$1" >/dev/null 2>&1; "$AAPT_BIN" dump badging "$1" >/dev/null 2>&1; }
+zipalign_check() {
+  case "$ZIPALIGN_BIN" in
+    *.py) python3 "$ZIPALIGN_BIN" -c 4 "$1" >/dev/null 2>&1 ;;
+    *)    "$ZIPALIGN_BIN" -c 4 "$1" >/dev/null 2>&1 ;;
+  esac
+}
 # absolute APK path: several checks cd into other dirs, so a relative path would break
 if [ -n "$APK" ] && [ -e "$APK" ]; then APK="$(cd "$(dirname "$APK")" && pwd)/$(basename "$APK")"; fi
 declare -a NAME STATUS NOTE
@@ -62,12 +89,12 @@ if [ -n "$MANIFEST" ] && grep -q 'android:versionCode' "$MANIFEST" && grep -q 'a
 else rec L-01-manifest-version OPEN "no versionCode/versionName in manifest"; fi
 
 # L-02 the APK's real version matches the manifest (badging is the truth)
-if [ -n "$APK" ] && [ -f "$APK" ] && command -v aapt >/dev/null 2>&1; then
+if [ -n "$APK" ] && [ -f "$APK" ] && [ -n "$AAPT_BIN" ]; then
   MV=$(grep -o 'versionName="[^"]*"' "$MANIFEST" | head -1 | cut -d'"' -f2)
-  AV=$(aapt dump badging "$APK" 2>/dev/null | grep -o "versionName='[^']*'" | head -1 | cut -d"'" -f2)
+  AV=$(aapt_badging "$APK" | grep -o "versionName='[^']*'" | head -1 | cut -d"'" -f2)
   if [ -n "$AV" ] && [ "$AV" = "$MV" ]; then rec L-02-apk-version CLOSED "apk=$AV == manifest=$MV"
   else rec L-02-apk-version OPEN "apk='$AV' != manifest='$MV'"; fi
-else rec L-02-apk-version OPEN "no apk or no aapt (cannot prove version)"; fi
+else rec L-02-apk-version OPEN "no apk or no aapt2 (cannot prove version)"; fi
 
 # L-03 the app can report its own installed version at runtime
 if [ -n "$SRC" ] && grep -rq 'fun apkVersion' "$SRC" && grep -rq 'const val VERSION' "$SRC"; then
@@ -85,10 +112,10 @@ if [ -n "$APK" ] && [ -f "$APK" ] && command -v apksigner >/dev/null 2>&1; then
 else rec L-05-artifact-signed OPEN "no apk or no apksigner"; fi
 
 # L-06 the artifact is zip-aligned
-if [ -n "$APK" ] && [ -f "$APK" ] && command -v zipalign >/dev/null 2>&1; then
-  if zipalign -c 4 "$APK" >/dev/null 2>&1; then rec L-06-artifact-aligned CLOSED "4-byte aligned"
+if [ -n "$APK" ] && [ -f "$APK" ] && [ -n "$ZIPALIGN_BIN" ]; then
+  if zipalign_check "$APK"; then rec L-06-artifact-aligned CLOSED "4-byte aligned"
   else rec L-06-artifact-aligned OPEN "not 4-byte aligned"; fi
-else rec L-06-artifact-aligned OPEN "no apk or no zipalign"; fi
+else rec L-06-artifact-aligned OPEN "no apk or no zipalign tool"; fi
 
 # L-07 one authoritative tree + no androidx/foreign symbols (the §19 gate).
 # The §19 gate is run ONCE here; L-10 reuses the same result (one compiler, one truth).
@@ -114,20 +141,43 @@ else
 fi
 
 # L-08 the UI<->bridge contract is complete (no phantom calls)
-UI=$(find "$ROOT" -maxdepth 4 -name '*.html' 2>/dev/null | grep -iE 'home forge|homekeeper' | head -1)
+# Audit EVERY surface, not `find | head -1`. Auditing one page and reporting the
+# whole app's contract as closed is a false PASS on the exact surface it exists to check.
+UIS=$(find "$ROOT" -maxdepth 4 -name '*.html' 2>/dev/null | grep -iE 'home forge|homekeeper|darkith-omega-' | sort -u)
 BR=$(find "$SRC" -name HomekeeperBridge.kt 2>/dev/null | head -1)
-if [ -n "$UI" ] && [ -n "$BR" ] && [ -f "$SELF_DIR/bridge_contract_audit.py" ]; then
-  if python3 "$SELF_DIR/bridge_contract_audit.py" "$UI" "$BR" 2>/dev/null | grep -q 'MISSING (UI needs, bridge lacks) -> NONE'; then
-    rec L-08-bridge-contract CLOSED "0 missing"
-  else rec L-08-bridge-contract OPEN "bridge contract has missing methods"; fi
+if [ -n "$UIS" ] && [ -n "$BR" ] && [ -f "$SELF_DIR/bridge_contract_audit.py" ]; then
+  L08BAD=""; L08N=0
+  # Read NUL-separated: a surface named "darkith home forge.html" word-splits under
+  # `for UI in $UIS` and audits three files that do not exist, reporting the real one missing.
+  while IFS= read -r -d '' UI; do
+    L08N=$((L08N+1))
+    python3 "$SELF_DIR/bridge_contract_audit.py" "$UI" "$BR" 2>/dev/null \
+      | grep -q 'MISSING (UI needs, bridge lacks) -> NONE' \
+      || L08BAD="$L08BAD $(basename "$UI")"
+  done < <(find "$ROOT" -maxdepth 4 -name '*.html' 2>/dev/null | grep -iE 'home forge|homekeeper|darkith-omega-' | sort -u | tr '\n' '\0')
+  if [ -z "$L08BAD" ]; then rec L-08-bridge-contract CLOSED "0 missing across $L08N surface(s)"
+  else rec L-08-bridge-contract OPEN "missing methods on:$L08BAD"; fi
 else rec L-08-bridge-contract OPEN "no UI/bridge/tool to audit"; fi
 
 # L-09 every tree asset ships inside the APK (no orphaned assets)
-if [ -n "$APK" ] && [ -f "$APK" ] && [ -d "$(dirname "$MANIFEST")/assets" ] && command -v aapt >/dev/null 2>&1; then
-  MISSING=$(cd "$(dirname "$MANIFEST")" && find assets -type f | while read -r f; do aapt list "$APK" 2>/dev/null | grep -q "^$f\$" || echo "$f"; done)
-  if [ -z "$MISSING" ]; then rec L-09-asset-parity CLOSED "all assets present"
+if [ -n "$APK" ] && [ -f "$APK" ] && [ -d "$(dirname "$MANIFEST")/assets" ]; then
+  # The APK is a zip, so read its index directly. `aapt list` is aapt v1 only; the repo
+  # ships aapt2, which has no `list`, so this check could never run with the real toolchain.
+  MISSING=$(python3 - "$APK" "$(dirname "$MANIFEST")" <<'PYEOF'
+import sys, zipfile, os
+apk, base = sys.argv[1], sys.argv[2]
+names = set(zipfile.ZipFile(apk).namelist())
+root = os.path.join(base, "assets")
+for dirpath, _dirs, files in os.walk(root):
+    for f in files:
+        rel = os.path.relpath(os.path.join(dirpath, f), base).replace(os.sep, "/")
+        if rel not in names:
+            print(rel)
+PYEOF
+)
+  if [ -z "$MISSING" ]; then rec L-09-asset-parity CLOSED "all tree assets present in apk"
   else rec L-09-asset-parity OPEN "not in apk: $(printf '%s ' $MISSING)"; fi
-else rec L-09-asset-parity OPEN "no apk/manifest/assets/aapt"; fi
+else rec L-09-asset-parity OPEN "no apk/manifest/assets dir"; fi
 
 # L-10 the tree compiles clean (currency is proven, not asserted) — same §19 result.
 if [ "$L19_PASS" = 1 ] && grep -q 'kotlinc clean' "$L19LOG"; then

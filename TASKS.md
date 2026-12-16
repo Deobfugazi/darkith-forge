@@ -5,7 +5,7 @@
 
 **Directive:** DIRECTIVE PRIME TASK — the Operator's orders, ingested from chat
 
-> _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T17:09:56.507485`. This section is regenerated, never hand-edited._
+> _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T18:46:52.925934`. This section is regenerated, never hand-edited._
 >
 > **Coupled laws:** MUST #11, MUST #17, MUST #18, MUST #20, MUST #21, MUST #22, MUST #26, MUST #27, MUST #28, MUST #30, MUST #33, MUST #35, MUST #36, MUST #41, MUST #42, NEVER #19, NEVER #21, NEVER #22, SPI-10, SPI-11, SPI-13, SPI-15, SPI-2, SPI-25, SPI-26, SPI-37, SPI-38, SPI-4, SPI-40, SPI-5, SPI-6
 >
@@ -71,6 +71,24 @@
 >    - prompt index `56676` at `2026-12-16T17:09:56.507485`
 >    - **Coupled laws:** MUST #20, MUST #26, MUST #27, MUST #28, MUST #33, MUST #35, MUST #36, NEVER #21, SPI-15, SPI-2, SPI-25, SPI-26, SPI-4, SPI-6
 >    - sha256 `38df1092ac5a1bf3`
+> 19. **[order]** I can't see your repo, so I can't tell you where the Homekeeper APK is or open it. GitHub blocks my fetcher, my sandbox has no network, and the log y…
+>    - prompt index `56980` at `2026-12-16T18:38:15.152202`
+>    - **Coupled laws:** MUST #20, SPI-2, SPI-4, SPI-6
+>    - sha256 `e1288c8228cecabb`
+> 20. **[forbid]** So you dont even know what you fucking push3d???🤬🤬🤬
+>    - prompt index `57029` at `2026-12-16T18:39:12.656005`
+>    - sha256 `3af21fa82f69889e`
+> 21. **[order]** Worked for 37s Boyd: not completely broken, but I would not call your CI/CD healthy. The evidence already separates two problems: * The `main` push a…
+>    - prompt index `57139` at `2026-12-16T18:42:22.086280`
+>    - **Coupled laws:** MUST #20, MUST #33, MUST #35, MUST #36, NEVER #21, SPI-15, SPI-2, SPI-4, SPI-6
+>    - sha256 `331c2f6b66ce39ee`
+> 22. **[forbid]** Dont fucking lie to me!!!🤬🤬🤬🤬
+>    - prompt index `57183` at `2026-12-16T18:43:45.743879`
+>    - sha256 `4c0d97176c29442b`
+> 23. **[order]** Worked for 37s Boyd: not completely broken, but I would not call your CI/CD healthy. The evidence already separates two problems: * The `main` push a…
+>    - prompt index `57276` at `2026-12-16T18:46:52.925934`
+>    - **Coupled laws:** MUST #20, MUST #33, MUST #35, MUST #36, NEVER #21, SPI-15, SPI-2, SPI-4, SPI-6
+>    - sha256 `db79e2c29d9301ab`
 >
 
 **Coupled laws (declared by the directive):** `MUST #11`, `MUST #17`, `MUST #18`, `MUST #20`, `MUST #21`, `MUST #22`, `MUST #26`, `MUST #27`, `MUST #28`, `MUST #30`, `MUST #33`, `MUST #35`, `MUST #36`, `MUST #41`, `MUST #42`, `NEVER #19`, `NEVER #21`, `NEVER #22`, `SPI-10`, `SPI-11`, `SPI-13`, `SPI-15`, `SPI-2`, `SPI-25`, `SPI-26`, `SPI-37`, `SPI-38`, `SPI-4`, `SPI-40`, `SPI-5`, `SPI-6`
@@ -109,7 +127,7 @@
 | `SPI-5` | NO ANDROIDX ON THE RAW CHAIN |
 | `SPI-6` | READ THE WHOLE LOG |
 
-**Also matched by term (derived, advisory — not an order):** `MUST #37`, `MUST #38`, `MUST #40`, `MUST #44`, `SPI-16`, `SPI-8`
+**Also matched by term (derived, advisory — not an order):** `MUST #31`, `MUST #37`, `MUST #38`, `MUST #40`, `MUST #44`, `NEVER #25`, `SPI-16`, `SPI-8`
 
 <!-- PRAXIS:END -->
 

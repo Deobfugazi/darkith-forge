@@ -1063,3 +1063,17 @@
 {"at": "2026-12-16T10:19:48Z", "command": "git add -A", "event": "block", "hook": "guard.py", "reason": "a whole-tree add sweeps a neighbouring agent's edits into your commit. Stage explicit paths: git add <path>..."}
 {"at": "2026-12-16T10:19:48Z", "command": "git reset --hard HEAD~3", "event": "block", "hook": "guard.py", "reason": "git reset --hard discards another agent's uncommitted work irrecoverably."}
 {"at": "2026-12-16T10:19:48Z", "command": "rm -rf .claims", "event": "block", "hook": "guard.py", "reason": "deleting .leases/.claims removes the lock inode; a waiting build then acquires a fresh one and runs concurrently. Use cl"}
+{"at": "2026-12-16T18:42:47Z", "event": "acquire", "generation": 84, "note": "build.sh . Darkith com.darkith.transliaison", "resource": "forge-build", "scopes": ["/workspace/project/darkith-forge"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-16T18:42:48Z", "event": "release", "generation": 84, "resource": "forge-build", "tool": "claim.py"}
+{"at": "2026-12-16T18:44:34Z", "event": "acquire", "generation": 85, "note": "build.sh . Darkith com.darkith.transliaison", "resource": "forge-build", "scopes": ["/workspace/project/darkith-forge"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-16T18:45:19Z", "event": "release", "generation": 85, "resource": "forge-build", "tool": "claim.py"}
+{"at": "2026-12-16T18:54:42Z", "event": "acquire", "generation": 86, "note": "build.sh . Darkith com.darkith.transliaison", "resource": "forge-build", "scopes": ["/workspace/project/darkith-forge"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-16T18:55:03Z", "event": "release", "generation": 86, "resource": "forge-build", "tool": "claim.py"}
+{"at": "2026-12-16T19:26:59Z", "event": "acquire", "generation": 87, "note": "build.sh . Homekeeper com.darkith.transliaison", "resource": "forge-build", "scopes": ["/workspace/project/darkith-forge"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-16T19:27:47Z", "event": "release", "generation": 87, "resource": "forge-build", "tool": "claim.py"}
+{"at": "2026-12-16T19:29:55Z", "event": "acquire", "generation": 88, "note": "build.sh . Homekeeper com.darkith.transliaison", "resource": "forge-build", "scopes": ["/workspace/project/darkith-forge"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-16T19:30:40Z", "event": "release", "generation": 88, "resource": "forge-build", "tool": "claim.py"}
+{"at": "2026-12-16T19:32:36Z", "event": "acquire", "generation": 89, "note": "build.sh . Homekeeper com.darkith.transliaison", "resource": "forge-build", "scopes": ["/workspace/project/darkith-forge"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-16T19:32:58Z", "event": "release", "generation": 89, "resource": "forge-build", "tool": "claim.py"}
+{"at": "2026-12-16T19:57:02Z", "event": "acquire", "generation": 90, "note": "build.sh . Homekeeper com.darkith.transliaison", "resource": "forge-build", "scopes": ["/workspace/project/darkith-forge"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-16T19:57:48Z", "event": "release", "generation": 90, "resource": "forge-build", "tool": "claim.py"}
