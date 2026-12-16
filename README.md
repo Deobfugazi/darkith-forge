@@ -1283,9 +1283,11 @@ Do not “fix” a mismatch by changing only the README or displayed label. Corr
 
 ## 18.13 The app requests a permission I did not expect
 
-Inspect `app/src/main/AndroidManifest.xml` and Android's per-app permission settings. A declared permission may support a surface that is not currently used; a granted permission does not prove active use.
+Inspect `app/src/main/AndroidManifest.xml` and Android's per-app permission settings. The manifest's permission and hardware-feature declarations are the Operator-defined capability envelope for the Homekeeper manufactory. They may intentionally cover present and future hardware surfaces; current non-use is not grounds to narrow that envelope.
 
-If a permission is unnecessary for a capability, the correct correction is to remove or gate the request and verify that the dependent feature still behaves honestly.
+Do not remove, reduce, or gate a declared permission or hardware feature merely to impose a least-privilege design preference. Preserve the complete Operator-specified Foreman declaration set (61 permission declarations and 15 optional hardware-feature declarations) unless the Operator explicitly directs a change. Reconcile any directed change against the canonical Foreman source before editing.
+
+A declaration is not a runtime grant, special-access approval, or proof that a feature works. Android's permission manager and device policy still determine effective access; the app must report those states accurately without silently rewriting the declared capability envelope.
 
 ## 18.14 I need to recover after a failed or interrupted session
 
