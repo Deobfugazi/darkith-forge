@@ -535,3 +535,135 @@ helper prompts, `EXIT=143`), and `DEVICE_RAN` (no phone). Everything above is
 `SANDBOX_RAN`. The kernel makes two conversations on one `owner_instance_id`
 **serial, not independent** — true isolation needs a separate workspace per
 conversation, which is a platform decision, not a repo one.
+---
+
+## 12. TACTICAL NOVELTIES — §11 and §12, corrected and harness-proofed
+
+Spec defects found in these two sections before implementing: `proof/S12_S13_DEFECTS.md`.
+Five, each measured.
+
+### 12.1 `shadow_snap.py` — per-step attribution at 0.073 s, with no object store
+
+**What it does.** A `PostToolUse` hook fires after every agent action. Whatever moved
+between two firings is exactly what that action touched. The result is a per-step audit
+trail: which step wrote which file.
+
+**The spec's version, measured, on this worktree** (1153 tracked files, 207 MB tracked,
+1904 files on disk):
+
+```
+first pass (populates the object store): 4.8 s, 146 MB written into .git
+every later pass:                        0.007 s
+```
+
+Steady state is fine, but the first pass copies the whole tree — 146 MB of memory
+pressure on a 4 GB phone. Three further defects:
+
+* **T1** it wrote `.shadow/steps.log` *inside* the snapshotted worktree, so the tool
+  reported itself as agent activity every step:
+  `step 1 attributed: ['.shadow/steps.log', 'a.txt']`
+* **T3** `git add -A` is content-addressed, so an agent that writes a file and writes it
+  back to identical bytes produces an **empty diff** — a real action attributed to nothing
+* **T4** no internal budget: a cold first pass can be killed mid-write by the 10 s hook
+  timeout, leaving a corrupt snapshot
+
+**This version.** State lives outside the worktree (`$TMPDIR/darkith-shadow/<hash>`),
+keyed on `(size, mtime_ns, inode)` so an unchanged file is never read and a
+rewritten-to-identical file still shows. Hard budget with a `degraded` flag, atomic
+state writes, and it never blocks the agent.
+
+Measured on the real tree:
+
+```
+cold first pass:        0.09 s, 1807 files, no object store
+steady-state snapshot:  0.073 s
+attributed:             {"changed": ["proof/.shadow_probe"], "removed": []}
+after deleting it:      {"changed": [], "removed": ["proof/.shadow_probe"]}
+```
+
+That is ~66x faster than the spec's first pass and ~53x less memory, with *better*
+attribution.
+
+**A bug its own harness caught:** the fingerprint was stored as a tuple, but JSON has
+no tuple type, so a freshly-read tuple never equalled the JSON-decoded list and
+`--check` reported `2 changed` immediately after a clean snapshot. Fixed to lists.
+This is the third time in this session that a gate caught its own author.
+
+### 12.2 `worktree.py` — isolation as a *verified property*, not a convention
+
+Spec §12 calls worktree isolation a feature but gives no mechanical check that a worker
+used its worktree. Given this project's history — two conversations sharing one
+worktree and corrupting each other's build — that is the defect, not the feature.
+
+So isolation is measured:
+
+1. a fresh worktree is created off a named base;
+2. the **main** checkout is fingerprinted (size, mtime_ns, inode per file);
+3. the worker runs with `cwd` set to the worktree and `WORKTREE_ROOT` / `DARKITH_MAIN`
+   exported;
+4. the main checkout is fingerprinted again;
+5. if anything moved, the run is **ESCAPED** and exits 5, keeping the worktree for
+   inspection.
+
+The worker's own diff and its escape status are reported as two different answers and
+never conflated.
+
+**The test that makes this real** hands the tool a worker that writes to the main
+checkout on purpose:
+
+```
+PASS  10a an escaping worker is caught with exit 5
+PASS  10b the escape is named on stderr
+PASS  10c the escape really happened (so 10a is not passing vacuously)
+```
+
+10c matters: without it, 10a could pass because the fingerprint never ran at all.
+
+### 12.3 `fanout.py` — bounded-concurrency map/reduce, where TIMEOUT is never PASS
+
+The portable equivalent of `map_agents` / `reduce_agent`: it runs in OpenHands, in CI,
+and from a Termux prompt with no daemon.
+
+The rule that makes high concurrency safe here: **workers never integrate.** They run
+read-only verification; only `land.py` moves a ref. That is what lets this be parallel
+without reintroducing the 2026-12-16 collision.
+
+Measured over the four harnesses:
+
+```
+$ fanout.py --parallel 4 -- lease:… kernel:… hooks:… shadow:…
+== fanout: 4 jobs, parallel 4, 60.7s ==
+  PASS     hooks    0.15s
+  PASS     kernel  60.65s
+  PASS     lease   33.41s
+  PASS     shadow   0.89s
+FANOUT: ALL PASS
+```
+
+And the property that matters:
+
+```
+  FAIL     bad     0.00s
+  PASS     ok      0.00s
+  TIMEOUT  slow    2.01s
+            exceeded 2s
+FANOUT: 2 of 3 did not pass (bad=FAIL, slow=TIMEOUT)     exit 1
+```
+
+A hang is `TIMEOUT`, an error is `FAIL`, and neither is ever `PASS`. The reduce is
+ordered by job name, not completion time, so two runs of the same set produce the same
+report.
+
+### 12.4 The whole arsenal, one command
+
+```
+$ bash tools/orchestration/gate.sh
+LEASE: ALL PASS            claim exclusion, fencing, crash release
+CLAIM GATE: ALL PASS       refuses an unevidenced PASS
+HOOKS: ALL PASS            every registration resolves; plugin runs relocated
+KERNEL: ALL PASS           claims, liveness, guard, wombat, receipt, land, batch
+SHADOW+WORKTREE: ALL PASS  attribution + a caught escaping worker
+FANOUT HARNESS: ALL PASS   bounded concurrency, TIMEOUT is never PASS
+APK PARITY: ALL PASS       the artifact matches the source
+ORCHESTRATION GATE: PASS   147 checks, exit 0
+```

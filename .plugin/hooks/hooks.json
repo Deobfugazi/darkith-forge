@@ -1,10 +1,39 @@
 {
   "PreToolUse": [
-    { "matcher": "Bash|terminal",
-      "hooks": [ { "type": "command", "command": "python3 \"${PLUGIN_ROOT}/tools/orchestration/guard.py\"", "timeout": 10 } ] }
+    {
+      "matcher": "Bash|terminal",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 \"${PLUGIN_ROOT}/tools/orchestration/guard.py\"",
+          "timeout": 10
+        }
+      ]
+    }
   ],
   "Stop": [
-    { "matcher": "*",
-      "hooks": [ { "type": "command", "command": "python3 \"${PLUGIN_ROOT}/hooks/claim_gate.py\"", "timeout": 30 } ] }
+    {
+      "matcher": "*",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 \"${PLUGIN_ROOT}/hooks/claim_gate.py\"",
+          "timeout": 30
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "file_editor|terminal",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 \"${PLUGIN_ROOT}/tools/orchestration/shadow_snap.py\"",
+          "timeout": 10,
+          "async": true
+        }
+      ]
+    }
   ]
 }

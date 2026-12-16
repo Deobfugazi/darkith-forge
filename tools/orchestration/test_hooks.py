@@ -37,6 +37,15 @@ for event, groups in cfg.items():
             ok(h.get("type", "command") == "command", "hook type is 'command'")
             cmd = h.get("command", "")
             ok(bool(cmd), "hook %r has a command" % event)
+            # A PostToolUse hook runs before the agent continues. If it is synchronous
+            # and slow it stalls the session, and if the timeout kills it mid-write it
+            # leaves a corrupt snapshot. The shadow snapshot MUST be async.
+            if event in ("post_tool_use", "PostToolUse"):
+                ok(h.get("async") is True,
+                   "hook %r is async (a sync post-hook stalls the agent)" % event,
+                   str(h.get("async")))
+                ok(int(h.get("timeout", 0)) >= 5,
+                   "hook %r allows at least 5s" % event, str(h.get("timeout")))
             for tok in cmd.split():
                 if tok.endswith(".py") or tok.endswith(".sh"):
                     p = os.path.join(ROOT, tok)

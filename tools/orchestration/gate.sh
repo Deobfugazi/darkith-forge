@@ -18,6 +18,10 @@ run "claim gate: refuses an unevidenced PASS" python3 tools/orchestration/test_c
 run "hooks.json is valid and references real scripts" python3 tools/orchestration/test_hooks.py
 run "kernel: claims, liveness, fencing, guard, wombat, receipt, land" \
   python3 tools/orchestration/test_kernel.py
+run "shadow attribution + verified worktree isolation" \
+  python3 tools/orchestration/test_shadow_worktree.py
+run "fanout: bounded concurrency, TIMEOUT is never PASS" \
+  python3 tools/orchestration/test_fanout.py
 
 if [ -f app-signed.apk ]; then
   run "apk parity: the artifact matches the source" \
