@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Darkith Omega — ClearVest-Styled Gate Console</title>
+  <title>Darkith Omega — DiamondKeep-Styled Gate Console</title>
   <style data-stitch-css-vh="fd96f617f8214e70===
-/* ClearVest Tailwind-subset — generated offline, zero external dependencies. Replaces cdn.tailwindcss.com. */
+/* DiamondKeep Tailwind-subset — generated offline, zero external dependencies. Replaces cdn.tailwindcss.com. */
 *,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e2e8f0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,&#34;Segoe UI&#34;,Roboto,Helvetica,Arial,sans-serif;line-height:1.5;color:#0f172a;background:#f5f7fa}
@@ -461,7 +461,7 @@ details&gt;summary{list-style:none}details&gt;summary::-webkit-details-marker{di
 .hover\:bg-emerald-500\/35:hover{background-color:#10B98159}
 .tabular-nums{font-variant-numeric:tabular-nums}
 ">
-/* ClearVest Tailwind-subset — generated offline, zero external dependencies. Replaces cdn.tailwindcss.com. */
+/* DiamondKeep Tailwind-subset — generated offline, zero external dependencies. Replaces cdn.tailwindcss.com. */
 *,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e2e8f0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;color:#0f172a;background:#f5f7fa}
@@ -996,7 +996,7 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
         <span id="trailer-track-badge">HOW IT WORKS</span>
         <span id="trailer-hw-badge">Auto-fit · 44px+</span>
         <span id="trailer-success-pill">✓ Proven</span>
-        <h2 id="trailer-card-title">ClearVest Solutions — Deterministic Client Trailers</h2>
+        <h2 id="trailer-card-title">DiamondKeep Solutions — Deterministic Client Trailers</h2>
         <p id="trailer-card-sub">Cinema Trailer</p>
         <div id="tr-pain-text"></div>
         <div id="tr-riddle-text"></div>
@@ -1720,7 +1720,7 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
         </div>
       </div>
 
-      <!-- Unified ClearVest Orchestrator & Falsifier Console (Deduplicated Single-File Core) -->
+      <!-- Unified DiamondKeep Orchestrator & Falsifier Console (Deduplicated Single-File Core) -->
       <div class="mt-10 rounded-2xl border border-white/15 bg-[#091122] p-5 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div class="min-w-0">
@@ -3455,7 +3455,7 @@ const TRAILER_PROSPECT_PROFILES = Object.freeze({
   domain: Object.freeze({ id: "domain", label: "3. CRO · The Domain Wall", audience: "Credit Repair Organization" }),
   unified: Object.freeze({ id: "unified", label: "4. Enterprise · The Unified Stack", audience: "Enterprise / ISO" })
 });
-function buildClearVestTrailerBeats(profileId = "gate", { ledger, goldenMatch } = {}) {
+function buildDiamondKeepTrailerBeats(profileId = "gate", { ledger, goldenMatch } = {}) {
   const l = ledger && ledger.verdict === "PASS" ? ledger : evaluateVendorReplacementLedger();
   const isGolden = goldenMatch !== undefined ? Boolean(goldenMatch) : selfCheck().digestMatchesGolden;
   const rentedStr = `${Number(l.rentedMonthlyUsd).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mo`;
@@ -3819,8 +3819,8 @@ function buildClearVestTrailerBeats(profileId = "gate", { ledger, goldenMatch } 
     }
   ];
 }
-function buildDefaultClearVestBeats(opts = {}) {
-  return buildClearVestTrailerBeats("gate", opts);
+function buildDefaultDiamondKeepBeats(opts = {}) {
+  return buildDiamondKeepTrailerBeats("gate", opts);
 }
 function compileTrailerManifest(rawBeats, fps = TRAILER_FPS) {
   if (!Array.isArray(rawBeats) || rawBeats.length === 0) {
@@ -3928,7 +3928,7 @@ window.__CV_ORCH_CORE__ = Object.freeze({
   sha256Hex, canonicalJson, Run, Governor, evidencePack, verifyAuditChain,
   selfCheck, evaluateVendorReplacementLedger, STAGES, TRANSITIONS, CV_ORCH_GOLDEN,
   TRAILER_FPS, TRAILER_ASPECT_PRESETS, TRAILER_PROSPECT_PROFILES, getTrailerAspectSpec, clamp01, easeOutCubic, easeInOutCubic,
-  createSeededRng, buildClearVestTrailerBeats, buildDefaultClearVestBeats, compileTrailerManifest, evalTrailerBeatAtFrame
+  createSeededRng, buildDiamondKeepTrailerBeats, buildDefaultDiamondKeepBeats, compileTrailerManifest, evalTrailerBeatAtFrame
 });
 })();
 </script>
@@ -4872,7 +4872,7 @@ window.__CV_ORCH_CORE__ = Object.freeze({
     };
     renderJourney();
 
-    // Unified ClearVest Orchestrator & Falsifier Console wired to window.__CV_ORCH_CORE__
+    // Unified DiamondKeep Orchestrator & Falsifier Console wired to window.__CV_ORCH_CORE__
     (() => {
       const CORE = window.__CV_ORCH_CORE__;
       if (!CORE) return;
@@ -5873,7 +5873,7 @@ window.__CV_ORCH_CORE__ = Object.freeze({
           })
         : undefined;
       const goldenMatch = typeof CV_CORE.selfCheck === "function" ? CV_CORE.selfCheck().digestMatchesGolden : true;
-      return CV_CORE.compileTrailerManifest(CV_CORE.buildClearVestTrailerBeats(synthProfileId, { ledger, goldenMatch }), CV_CORE.TRAILER_FPS);
+      return CV_CORE.compileTrailerManifest(CV_CORE.buildDiamondKeepTrailerBeats(synthProfileId, { ledger, goldenMatch }), CV_CORE.TRAILER_FPS);
     };
 
     const roundRectPath = (ctx, x, y, w, h, r) => {

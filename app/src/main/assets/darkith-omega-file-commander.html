@@ -631,6 +631,75 @@
     .tc-ctx-kbd { font-size: 9.5px; color: var(--text-muted); flex-shrink: 0; }
     .tc-ctx-sep { height: 1px; background: var(--border-subtle); margin: 3px 4px; }
   </style>
+<script>
+/* HKNav:START — in-app navigation for the four suite apps.
+ * These pages run inside a sandboxed iframe, so a relative link would 404 and
+ * an aegis:// link is never intercepted. Nav is therefore a message to the
+ * shell, which owns the installed-app allow-list and opens the window.
+ * Links carry data-hk-nav="<key>"; anything without a key is reported as not
+ * installed instead of silently doing nothing. */
+window.HKNav = (function () {
+  var KEY = {
+    home:    null,          /* the shell itself: close the window instead */
+    files:   "files",
+    browser: "browser",
+    termkit: "termkit",
+    media:   "media"
+  };
+  /* Suite apps that the shell does not ship. Named so the UI can say so. */
+  var ABSENT = {
+    code:   "Forge Codebase",
+    icons:  "Sign & Icon Forge",
+    studio: "Darkith Studio",
+    terms:  "Terminology Coupler",
+    pulse:  "Circadian Pulse",
+    clinic: "DarkDevOps Clinic",
+    perms:  "Homekeeper Perms"
+  };
+  function label(k) { return ABSENT[k] || k; }
+  function send(key, query) {
+    var msg = { __hk: "nav", key: key, query: query || "" };
+    try { parent.postMessage(msg, "*"); return true; }
+    catch (e) { return false; }
+  }
+  /* Navigate to a suite app. Returns a status string so callers can log it. */
+  function go(key, query) {
+    key = String(key || "").toLowerCase();
+    if (ABSENT[key]) return "not-installed: " + ABSENT[key];
+    if (key === "home") { send("home"); return "shell"; }
+    if (!KEY[key]) return "unknown: " + key;
+    return send(key, query) ? "opened: " + key : "blocked";
+  }
+  function bind(root) {
+    (root || document).querySelectorAll("[data-hk-nav]").forEach(function (el) {
+      // An <a> with no href is not focusable, so a nav tile that used to carry a
+      // dead link would drop out of the tab order. Restore both the tab stop and
+      // the activation key, and expose the state to assistive tech.
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+      if (!el.hasAttribute("role")) el.setAttribute("role", "link");
+      if (!el.hasAttribute("aria-disabled") && ABSENT[el.getAttribute("data-hk-nav")]) {
+        el.setAttribute("aria-disabled", "true");
+      }
+      el.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        activate(el);
+      });
+      el.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+        ev.preventDefault();
+        activate(el);
+      });
+    });
+  }
+  function activate(el) {
+    var st = go(el.getAttribute("data-hk-nav"), el.getAttribute("data-hk-query"));
+    if (/^(not-installed|unknown|blocked)/.test(st)) el.setAttribute("data-hk-state", st);
+    return st;
+  }
+  return { go: go, bind: bind, label: label, ABSENT: ABSENT };
+})();
+/* HKNav:END */
+</script>
 </head>
 <body>
 <script>
@@ -818,23 +887,23 @@ window.HKB = (function () {
 
     <footer class="tc-footer glass-hud">
       <nav aria-label="Homekeeper task strip" class="tc-nav">
-        <a href="../homekeeper-launcher/HomekeeperLauncher.html" class="tc-nav-item dk-card">
+        <a data-hk-nav="home" class="tc-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path></svg>
           <span class="truncate">Home</span>
         </a>
-        <a href="../sovereign-browser/SovereignBrowser.html" class="tc-nav-item dk-card">
+        <a data-hk-nav="browser" class="tc-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 21 9 12 22 3 9 12 2"></polygon></svg>
           <span class="truncate">Browser</span>
         </a>
-        <a href="../forge-codebase/ForgeCodebase.html" class="tc-nav-item dk-card">
+        <a data-hk-nav="code" class="tc-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
           <span class="truncate">Code</span>
         </a>
-        <a href="FilesCommander.html" aria-current="page" class="tc-nav-item is-active">
+        <a data-hk-nav="files" aria-current="page" class="tc-nav-item is-active">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
           <span class="truncate">Files</span>
         </a>
-        <a href="../termkit-shell/TermKitShell.html" class="tc-nav-item dk-card">
+        <a data-hk-nav="termkit" class="tc-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
           <span class="truncate">TermKit</span>
         </a>
@@ -855,7 +924,7 @@ window.HKB = (function () {
     <textarea id="dlg-editor" class="tc-src-edit dk-inset" style="display:none;"></textarea>
     <footer style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
       <button id="btn-save-src" type="button" class="tc-mini-btn dk-card" style="display:none; color: var(--status-pass); border-color: var(--status-pass);">Save Source</button>
-      <a id="dlg-launch-link" href="../forge-codebase/ForgeCodebase.html" class="tc-mini-btn dk-card" style="color: var(--accent);">Open in Codebase</a>
+      <a id="dlg-launch-link" data-hk-nav="code" class="tc-mini-btn dk-card" style="color: var(--accent);">Open in Codebase</a>
       <button id="btn-ok-dlg" type="button" class="tc-mini-btn" style="background: var(--accent); color: var(--accent-on);">Close</button>
     </footer>
   </dialog>
@@ -922,17 +991,17 @@ window.HKB = (function () {
       // Full Circuit Tree Virtual Filesystem (App Folders, Docs, Zips, Icons, Media, Code, Scripts, APKs)
       const TC_STORE_KEY = "dk_tc_state_v2";
       const SUITE_APPS = {
-        browser:  { name: "Sovereign Browser",     href: "../sovereign-browser/SovereignBrowser.html",   role: "Reader / Web Runner" },
-        code:     { name: "Forge Codebase",        href: "../forge-codebase/ForgeCodebase.html",         role: "Source Editor" },
-        termkit:  { name: "TermKit 2.0",           href: "../termkit-shell/TermKitShell.html",           role: "Shell Executor" },
-        media:    { name: "OCP-1 Media Engine",    href: "../ocp1-media-engine/OCP1MediaEngine.html",    role: "Media Player" },
-        icons:    { name: "Sign & Icon Forge",     href: "../sign-icon-forge/SignIconForge.html",       role: "Icon / Vector Editor" },
-        studio:   { name: "Darkith Studio (CAD)",  href: "../darkith-studio/DarkithStudio.html",         role: "CAD / 3D Runner" },
-        terms:    { name: "Terminology Coupler",   href: "../terminology-coupler/TerminologyCoupler.html", role: "Doc / Atlas Reader" },
-        pulse:    { name: "Circadian Pulse",       href: "../diagnostics-pulse/DiagnosticsPulse.html",   role: "Diagnostics Runner" },
-        clinic:   { name: "DarkDevOps Clinic",     href: "../darkdevops-clinic/DarkDevOpsClinic.html",   role: "Autophagy / Repair" },
-        perms:    { name: "Homekeeper Perms",      href: "../homekeeper-permissions/HomekeeperPermissions.html", role: "APK / Policy Gate" },
-        home:     { name: "Homekeeper Launcher",   href: "../homekeeper-launcher/HomekeeperLauncher.html", role: "OS Host" }
+        browser:  { name: "Sovereign Browser",     href: "darkith-omega-diamondkeep.html",   role: "Reader / Web Runner" },
+        code:     { name: "Forge Codebase",        href: "",         role: "Source Editor" },
+        termkit:  { name: "TermKit 2.0",           href: "darkith-omega-termkit.html",           role: "Shell Executor" },
+        media:    { name: "OCP-1 Media Engine",    href: "darkith-omega-omni-player.html",    role: "Media Player" },
+        icons:    { name: "Sign & Icon Forge",     href: "",       role: "Icon / Vector Editor" },
+        studio:   { name: "Darkith Studio (CAD)",  href: "",         role: "CAD / 3D Runner" },
+        terms:    { name: "Terminology Coupler",   href: "", role: "Doc / Atlas Reader" },
+        pulse:    { name: "Circadian Pulse",       href: "",   role: "Diagnostics Runner" },
+        clinic:   { name: "DarkDevOps Clinic",     href: "",   role: "Autophagy / Repair" },
+        perms:    { name: "Homekeeper Perms",      href: "", role: "APK / Policy Gate" },
+        home:     { name: "Homekeeper Launcher",   href: "homekeeper.html", role: "OS Host" }
       };
 
       const EXT_CIRCUIT_MAP = {
@@ -990,7 +1059,7 @@ window.HKB = (function () {
       const resolveCircuitRoute = (item) => {
         const ext = getExt(item);
         const route = EXT_CIRCUIT_MAP[ext] || { primary: "code", handlers: ["browser", "termkit"], verb: "INSPECT", mime: "application/octet-stream" };
-        const primaryApp = SUITE_APPS[route.primary] || { name: "Files Commander", href: "FilesCommander.html", role: "Directory Nav" };
+        const primaryApp = SUITE_APPS[route.primary] || { name: "Files Commander", href: "darkith-omega-file-commander.html", role: "Directory Nav" };
         const secondaryApps = route.handlers.map((k) => ({ key: k, ...(SUITE_APPS[k] || {}) })).filter((a) => a.name);
         return { ext, ...route, primaryApp, secondaryApps };
       };
@@ -1221,6 +1290,19 @@ window.HKB = (function () {
       const dlgEditor = document.getElementById("dlg-editor");
       const btnSaveSrc = document.getElementById("btn-save-src");
       const dlgLaunchLink = document.getElementById("dlg-launch-link");
+      /* The launch link used to carry an href into a suite app that this build
+         does not ship, so it opened a blank page. Route through HKNav instead,
+         and show it disabled with the reason when the target is absent. */
+      function setLaunchLink(key, label, query) {
+        const missing = !!(HKNav.ABSENT && HKNav.ABSENT[key]);
+        dlgLaunchLink.textContent = missing ? `${HKNav.label(key)} · not installed` : `Open in ${label}`;
+        dlgLaunchLink.style.display = "inline-flex";
+        dlgLaunchLink.setAttribute("aria-disabled", missing ? "true" : "false");
+        dlgLaunchLink.style.opacity = missing ? ".55" : "";
+        dlgLaunchLink.style.pointerEvents = missing ? "none" : "";
+        if (missing) { dlgLaunchLink.removeAttribute("href"); dlgLaunchLink.removeAttribute("data-hk-nav"); }
+        else { dlgLaunchLink.removeAttribute("href"); dlgLaunchLink.setAttribute("data-hk-nav", key); dlgLaunchLink.setAttribute("data-hk-query", query || ""); }
+      }
       let editingTarget = null;
 
       function resetDlgModes() {
@@ -1260,7 +1342,7 @@ window.HKB = (function () {
 
       function launchAppRoute(appKey, appObj, fullPath, item, modeLabel) {
         const route = resolveCircuitRoute(item);
-        hkBridge("openWith", fullPath, appKey, route.mime);
+        hkBridge("openWith", fullPath, route.mime, appKey);
         const query = `?file=${encodeURIComponent(fullPath)}&mime=${encodeURIComponent(route.mime)}&mode=${encodeURIComponent(modeLabel)}`;
         logMsg(`${modeLabel} · ${item.name} → ${appObj.name}`, "var(--status-pass)");
         if (appKey === "files" && item.dir) {
@@ -1269,7 +1351,11 @@ window.HKB = (function () {
           dlg.close();
           return;
         }
-        window.location.href = appObj.href + query;
+        var nav = HKNav.go(appKey, query);
+        if (/^(not-installed|unknown|blocked)/.test(nav)) {
+          logMsg(`${modeLabel} · ${item.name} → ${HKNav.label(appKey)} is not installed in this build`, "var(--status-fail, #f66)");
+          resetDlgModes(); dlg.close(); return;
+        }
       }
 
       function runOmniFixDedupe() {
@@ -1322,8 +1408,7 @@ window.HKB = (function () {
             dlgTitle.textContent = `F3 View · ${first.name}`;
             dlgBody.textContent = `Path: ${fullPath}\nMIME: ${route.mime} · Circuit: ${route.primaryApp.name}\nModified: ${first.mtime} · Size: ${fmtSize(first.bytes, first.dir)}\nPerms: ${first.perm}\n\n` +
               (r.ok ? r.out : `(not readable: ${r.live ? r.err : "no bridge"})`);
-            dlgLaunchLink.href = `${route.primaryApp.href}?file=${encodeURIComponent(fullPath)}`;
-            dlgLaunchLink.textContent = `Open in ${route.primaryApp.name}`;
+            setLaunchLink(route.primary, route.primaryApp.name, `?file=${encodeURIComponent(fullPath)}`);
             dlg.showModal();
             return;
           }
@@ -1404,8 +1489,7 @@ window.HKB = (function () {
             dlgEditor.value = r.out;
             dlgEditor.style.display = "block";
             btnSaveSrc.style.display = "inline-flex";
-            dlgLaunchLink.href = `${SUITE_APPS.code.href}?file=${encodeURIComponent(fullPath)}&mode=edit`;
-            dlgLaunchLink.textContent = "Forge Codebase";
+            setLaunchLink("code", "Forge Codebase", `?file=${encodeURIComponent(fullPath)}&mode=edit`);
             dlg.showModal();
             return;
           }
@@ -1726,8 +1810,6 @@ window.HKB = (function () {
   </script>
 
 
-<script>(function(){function tick(){var e=document.getElementById('omega-clock');if(e&&window.omegaTime)e.textContent=window.omegaTime.stamp();}tick();setInterval(tick,1000);})();</script>
-<span id="omega-clock" title="Operator time (Asia/Manila, UTC+8)" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:11px/1.2 ui-monospace,monospace;color:#E8C268;background:rgba(5,5,5,.82);border:1px solid rgba(232,194,104,.35);border-radius:6px;padding:3px 7px;pointer-events:none">--</span>
 <!-- BEGIN GENERATED synchrony (build/inject_synchrony.py) — DO NOT EDIT -->
 <script>
 /* omega-time — GENERATED by build/gen_synchrony.py. DO NOT HAND-EDIT.
@@ -1795,4 +1877,5 @@ window.HKB = (function () {
 <script>(function(){function tick(){var e=document.getElementById('omega-clock');if(e&&window.omegaTime)e.textContent=window.omegaTime.stamp();}tick();setInterval(tick,1000);})();</script>
 <span id="omega-clock" title="Operator time (Asia/Manila, UTC+8)" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:11px/1.2 ui-monospace,monospace;color:#E8C268;background:rgba(5,5,5,.82);border:1px solid rgba(232,194,104,.35);border-radius:6px;padding:3px 7px;pointer-events:none">--</span>
 <!-- END GENERATED synchrony -->
+<script>try{HKNav.bind()}catch(e){console.error("HKNav bind",e)}</script>
 </body></html>

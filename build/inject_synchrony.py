@@ -42,10 +42,32 @@ def block() -> str:
     return f"{BEGIN}\n<script>\n{js}</script>\n<script>{CLOCK_JS}</script>\n{CLOCK_HTML}\n{END}"
 
 
+# An earlier revision stamped the clock outside the markers, so surfaces carry a
+# second, orphaned copy: two fixed overlays stacked on each other and two 1 s
+# intervals running. The generator owns the clock, so it also removes the
+# strays; doing it here keeps re-running byte-identical (MUST #18).
+ORPHAN_CLOCK = re.compile(
+    r"\n?<script>\(function\(\)\{function tick\(\)\{var e=document\.getElementById\('omega-clock'\)"
+    r"[\s\S]*?</script>\n<span id=\"omega-clock\"[\s\S]*?</span>\n?"
+)
+
+
+def strip_orphans(html: str) -> str:
+    pattern = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END), re.DOTALL)
+    kept = []
+    cursor = 0
+    for m in pattern.finditer(html):
+        kept.append(ORPHAN_CLOCK.sub("\n", html[cursor:m.start()]))
+        kept.append(m.group(0))
+        cursor = m.end()
+    kept.append(ORPHAN_CLOCK.sub("\n", html[cursor:]))
+    return "".join(kept)
+
+
 def inject(html: str, payload: str) -> str:
     pattern = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END), re.DOTALL)
     if pattern.search(html):
-        return pattern.sub(lambda _: payload, html, count=1)
+        return strip_orphans(pattern.sub(lambda _: payload, html, count=1))
     # first injection: right before </body> (or </html>, or appended)
     for anchor in ("</body>", "</html>"):
         i = html.rfind(anchor)

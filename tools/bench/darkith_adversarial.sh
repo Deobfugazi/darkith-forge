@@ -10,6 +10,21 @@ FAIL=0
 SKIP=0
 FAILS=
 SKIPS=
+
+# `now -us` / `now --iso` are terminal builtins on the patched build. When this runs
+# under a plain sh (Android /system/bin/sh, or any host shell) they do not exist, and
+# every timing call would fail with "now: inaccessible" — which is not a test result.
+# Fall back to date(1) so the suite measures what it claims to measure.
+if ! now -us >/dev/null 2>&1; then
+  now() {
+    case "$1" in
+      -us) date +%s%6N 2>/dev/null || echo "$(date +%s)000000" ;;
+      --iso) date -u +%Y-%m-%dT%H:%M:%SZ ;;
+      *) date +%s ;;
+    esac
+  }
+fi
+
 T0=$(now -us)
 START=$PWD
 
@@ -49,8 +64,20 @@ echo "============================================================"
 echo " DARKITH ADVERSARIAL   $(now --iso)"
 echo "============================================================"
 
-mkdir -p /tmp/adv
-cd /tmp/adv
+# /tmp is not writable for an Android app (mkdir -> Permission denied), and a failed
+# cd left the suite running in /sdcard. Resolve a writable scratch dir, and if none
+# exists, say so and stop rather than testing the wrong directory.
+ADV=
+for cand in "${TMPDIR:-}" /data/local/tmp /tmp /sdcard/Darkith/.adv; do
+  [ -n "$cand" ] || continue
+  if mkdir -p "$cand/adv" 2>/dev/null && [ -w "$cand/adv" ]; then ADV="$cand/adv"; break; fi
+done
+if [ -z "$ADV" ]; then
+  echo "SKIP: no writable scratch directory (tried \$TMPDIR, /data/local/tmp, /tmp, /sdcard/Darkith/.adv)" >&2
+  echo "SKIP is not PASS: 0 tests ran." >&2
+  exit 3
+fi
+cd "$ADV" || { echo "SKIP: cannot cd to $ADV" >&2; exit 3; }
 
 echo
 echo "== A QUOTING AND EXPANSION: nested, empty, hostile =="
@@ -70,7 +97,9 @@ check "arithmetic inside substitution inside arithmetic" "$(( $(echo $((3*4))) +
 check "default expansion" "${undefined_var:-fallback}" fallback
 check "length expansion" "${#a}" 3
 check "escaped dollar in double quotes" "$(echo "\$n")" '$n'
-check "backslash-newline-free literal backslash" "$(echo 'a\b')" 'a\b'
+# echo's treatment of \b is unspecified by POSIX (dash/sh expand it, bash does not),
+# so this must measure quoting, not echo: printf passes the bytes through unchanged.
+check "backslash-newline-free literal backslash" "$(printf '%s' 'a\b')" 'a\b'
 check "double-quote inside single" "$(echo '"q"')" '"q"'
 check "single-quote inside double" "$(echo "it's")" "it's"
 check "adjacent quoting concatenates" "$(echo 'a'"b"'c')" abc
@@ -396,8 +425,8 @@ else
     sh "$ND/libwazero.so /nonexistent.wasm >/dev/null 2>&1"; r=$?
     check "wazero: refuses a missing module (non-zero, no crash)" "$([ $r -ne 0 ] && [ $r -lt 124 ] && echo y)" y
     W=/sdcard/Darkith/adv_hello.wasm
-    printf '%s' '\x00\x61\x73\x6d\x01\x00\x00\x00\x01\x10\x03\x60\x04\x7f\x7f\x7f\x7f\x01\x7f\x60\x01\x7f\x00\x60\x00\x00\x02\x46\x02\x16\x77\x61\x73\x69\x5f\x73\x6e\x61\x70\x73\x68\x6f\x74\x5f\x70\x72\x65\x76\x69\x65\x77\x31\x08\x66\x64\x5f\x77\x72\x69\x74\x65\x00\x00\x16\x77\x61\x73\x69\x5f\x73\x6e\x61\x70\x73\x68\x6f\x74\x5f\x70\x72\x65\x76\x69\x65\x77\x31\x09\x70\x72\x6f\x63\x5f\x65\x78\x69\x74\x00\x01\x03\x02\x01\x02\x05\x03\x01\x00\x01\x07\x13\x02\x06\x6d\x65\x6d\x6f\x72\x79\x02\x00\x06\x5f\x73\x74\x61\x72\x74\x00\x02\x0a\x13\x01\x11\x00\x41\x01\x41\x00\x41\x01\x41\x08\x10\x00\x1a\x41\x07\x10\x01\x0b\x0b\x1e\x02\x00\x41\x00\x0b\x08\x10\x00\x00\x00\x0b\x00\x00\x00\x00\x41\x10\x0b\x0b\x68\x65\x6c\x6c\x6f\x20\x77\x61\x73\x6d\x0a' > /tmp/adv/hello.esc
-    sh "printf '%b' '$(cat /tmp/adv/hello.esc)' > $W"
+    printf '%s' '\x00\x61\x73\x6d\x01\x00\x00\x00\x01\x10\x03\x60\x04\x7f\x7f\x7f\x7f\x01\x7f\x60\x01\x7f\x00\x60\x00\x00\x02\x46\x02\x16\x77\x61\x73\x69\x5f\x73\x6e\x61\x70\x73\x68\x6f\x74\x5f\x70\x72\x65\x76\x69\x65\x77\x31\x08\x66\x64\x5f\x77\x72\x69\x74\x65\x00\x00\x16\x77\x61\x73\x69\x5f\x73\x6e\x61\x70\x73\x68\x6f\x74\x5f\x70\x72\x65\x76\x69\x65\x77\x31\x09\x70\x72\x6f\x63\x5f\x65\x78\x69\x74\x00\x01\x03\x02\x01\x02\x05\x03\x01\x00\x01\x07\x13\x02\x06\x6d\x65\x6d\x6f\x72\x79\x02\x00\x06\x5f\x73\x74\x61\x72\x74\x00\x02\x0a\x13\x01\x11\x00\x41\x01\x41\x00\x41\x01\x41\x08\x10\x00\x1a\x41\x07\x10\x01\x0b\x0b\x1e\x02\x00\x41\x00\x0b\x08\x10\x00\x00\x00\x0b\x00\x00\x00\x00\x41\x10\x0b\x0b\x68\x65\x6c\x6c\x6f\x20\x77\x61\x73\x6d\x0a' > $ADV/hello.esc
+    sh "printf '%b' '$(cat $ADV/hello.esc)' > $W"
     check "wazero: hand-assembled WASI module is 181 bytes after the byte-exact write" "$(sh "wc -c < $W" | tr -d ' ')" 181
     check "wazero: WASI fd_write prints" "$(sh "$ND/libwazero.so $W")" "hello wasm"
     sh "$ND/libwazero.so $W >/dev/null"; check "wazero: proc_exit(7) propagates" "$?" 7
@@ -418,11 +447,11 @@ check "command substitution cannot move the parent's cwd" "$(P=$PWD; echo $(cd /
 x=$(false); check "assignment takes the status of its command substitution" "$?" 1
 ( nz=; : ${nz:?needed} ) 2>/dev/null; check "\${x:?} aborts its shell with 127 (bash 5.2)" "$?" 127
 check "\${x:?} aborted before the next command ran" "$( ( nz=; : ${nz:?needed}; echo post ) 2>/dev/null )" ""
-printf 'echo a\nreturn 4\necho b\n' > /tmp/adv/ret.sh
-check "return inside a sourced file stops it" "$(source /tmp/adv/ret.sh)" a
-source /tmp/adv/ret.sh >/dev/null; check "return N in a sourced file: status N" "$?" 4
-printf 'echo "never closed\n' > /tmp/adv/unt.sh
-source /tmp/adv/unt.sh >/dev/null 2>&1; check "unterminated quote at end of file: status 2, nothing executed" "$?" 2
+printf 'echo a\nreturn 4\necho b\n' > $ADV/ret.sh
+check "return inside a sourced file stops it" "$(source $ADV/ret.sh)" a
+source $ADV/ret.sh >/dev/null; check "return N in a sourced file: status N" "$?" 4
+printf 'echo "never closed\n' > $ADV/unt.sh
+source $ADV/unt.sh >/dev/null 2>&1; check "unterminated quote at end of file: status 2, nothing executed" "$?" 2
 set -- a "b c" d
 check "\"\$@\" keeps arguments whole" "$(for w in "$@"; do echo "<$w>"; done | tr '\n' ' ')" "<a> <b c> <d> "
 shift; check "shift drops one positional" "$# $1" "2 b c"
@@ -449,17 +478,17 @@ check "sed y///" "$(echo abc | sed 'y/abc/xyz/')" xyz
 printf 'a\nb' | sed -n p > /sdcard/Darkith/adv_nn.txt
 check "sed no trailing newline is preserved (native od)" "$(sh "od -An -c /sdcard/Darkith/adv_nn.txt" | tr -d ' ')" 'a\nb'
 rm -f /sdcard/Darkith/adv_nn.txt
-printf 'a\nb\nc\n' > /tmp/adv/sed.txt
-sed -i.bak 's/b/B/' /tmp/adv/sed.txt
-check "sed -i edits in place" "$(tr '\n' , < /tmp/adv/sed.txt)" "a,B,c,"
-check "sed -i.bak keeps the original" "$(tr '\n' , < /tmp/adv/sed.txt.bak)" "a,b,c,"
-sed 'k' /tmp/adv/sed.txt >/dev/null 2>&1; check "sed unknown command: non-zero, loud" "$([ $? -ne 0 ] && echo y)" y
-sed 'l' /tmp/adv/sed.txt >/dev/null 2>&1; check "sed unsupported command l is rejected, not ignored" "$([ $? -ne 0 ] && echo y)" y
+printf 'a\nb\nc\n' > $ADV/sed.txt
+sed -i.bak 's/b/B/' $ADV/sed.txt
+check "sed -i edits in place" "$(tr '\n' , < $ADV/sed.txt)" "a,B,c,"
+check "sed -i.bak keeps the original" "$(tr '\n' , < $ADV/sed.txt.bak)" "a,b,c,"
+sed 'k' $ADV/sed.txt >/dev/null 2>&1; check "sed unknown command: non-zero, loud" "$([ $? -ne 0 ] && echo y)" y
+sed 'l' $ADV/sed.txt >/dev/null 2>&1; check "sed unsupported command l is rejected, not ignored" "$([ $? -ne 0 ] && echo y)" y
 sed 's/a/b/' /nonexistent >/dev/null 2>&1; check "sed missing file: non-zero" "$([ $? -ne 0 ] && echo y)" y
 echo "  section M: $(ms $s) ms"
 
 cd $START
-rm -r /tmp/adv
+rm -r "$ADV"
 echo
 echo "== SUMMARY =="
 T=$(( ($(now -us) - T0) / 1000 ))

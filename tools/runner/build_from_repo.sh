@@ -2,6 +2,20 @@
 # Darkith canonical device build runner. User entrypoint:
 #   bash /sdcard/Download/build_from_repo.sh
 # Fail-closed: no destructive reset, no blind patch application, no APK signing-key assets.
+
+# This script needs bash. `source`d into Android's /system/bin/sh (mksh) it dies at
+# `set -E` with "unknown option", which reads like a build failure but is a wrong-shell
+# error. Re-exec under bash when one is reachable, and say so plainly when it is not.
+if [ -z "${BASH_VERSION:-}" ]; then
+  for b in /data/data/com.termux/files/usr/bin/bash /system/bin/bash bash; do
+    if command -v "$b" >/dev/null 2>&1; then exec "$b" "$0" "$@"; fi
+  done
+  printf '%s\n' "NOT DELIVERED: this script needs bash, and no bash was found." \
+    "  Run it as: bash $0" \
+    "  Sourced into sh it cannot work: 'set -Eeuo pipefail' is bash-only." >&2
+  return 1 2>/dev/null || exit 1
+fi
+
 set -Eeuo pipefail
 IFS=$'\n\t'
 umask 077

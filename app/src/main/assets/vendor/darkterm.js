@@ -453,6 +453,19 @@
 
   /* ================= arithmetic ================= */
   function arith(shell, expr) {
+    // bash arithmetic is 64-bit signed. JS numbers are exact only to 2^53, so the
+    // bit operators (which JS forces to 32 bits) and ** go through BigInt, then
+    // come back as numbers. Bitwise/shift results are wrapped to 64-bit two's
+    // complement the way bash does it.
+    function big(v) { return BigInt(Math.trunc(Number(v) || 0)); }
+    function back(b) {
+      var x = BigInt.asIntN(64, b);
+      if (x <= BigInt(Number.MAX_SAFE_INTEGER) && x >= BigInt(Number.MIN_SAFE_INTEGER)) return Number(x);
+      return x;
+    }
+    function shl(a, b) { return back(big(a) << big(b)); }
+    function shr(a, b) { return back(big(a) >> big(b)); }
+    function bitop(a, b, fn) { return back(fn(big(a), big(b))); }
     // bash expands command substitutions and $vars inside $((...))
     var s = String(expr)
       .replace(/\$\(\(/g, "$((")
@@ -473,12 +486,12 @@
     function parseTernary() { var c = parseOr(); if (peek() === "?") { i++; var a = parseAssign(); if (peek() === ":") i++; var b = parseAssign(); return c ? a : b; } return c; }
     function parseOr() { var l = parseAnd(); while (true) { ws(); if (s.substr(i, 2) === "||") { i += 2; var r = parseAnd(); l = (l || r) ? 1 : 0; } else return l; } }
     function parseAnd() { var l = parseBitOr(); while (true) { ws(); if (s.substr(i, 2) === "&&") { i += 2; var r = parseBitOr(); l = (l && r) ? 1 : 0; } else return l; } }
-    function parseBitOr() { var l = parseBitXor(); while (true) { ws(); if (s[i] === "|" && s[i + 1] !== "|") { i++; l = l | parseBitXor(); } else return l; } }
-    function parseBitXor() { var l = parseBitAnd(); while (true) { ws(); if (s[i] === "^") { i++; l = l ^ parseBitAnd(); } else return l; } }
-    function parseBitAnd() { var l = parseEq(); while (true) { ws(); if (s[i] === "&" && s[i + 1] !== "&") { i++; l = l & parseEq(); } else return l; } }
+    function parseBitOr() { var l = parseBitXor(); while (true) { ws(); if (s[i] === "|" && s[i + 1] !== "|") { i++; l = bitop(l, parseBitXor(), function (a, b) { return a | b; }); } else return l; } }
+    function parseBitXor() { var l = parseBitAnd(); while (true) { ws(); if (s[i] === "^") { i++; l = bitop(l, parseBitAnd(), function (a, b) { return a ^ b; }); } else return l; } }
+    function parseBitAnd() { var l = parseEq(); while (true) { ws(); if (s[i] === "&" && s[i + 1] !== "&") { i++; l = bitop(l, parseEq(), function (a, b) { return a & b; }); } else return l; } }
     function parseEq() { var l = parseRel(); while (true) { ws(); if (s.substr(i, 2) === "==") { i += 2; l = (l == parseRel()) ? 1 : 0; } else if (s.substr(i, 2) === "!=") { i += 2; l = (l != parseRel()) ? 1 : 0; } else return l; } }
     function parseRel() { var l = parseShift(); while (true) { ws(); if (s.substr(i, 2) === "<=") { i += 2; l = (l <= parseShift()) ? 1 : 0; } else if (s.substr(i, 2) === ">=") { i += 2; l = (l >= parseShift()) ? 1 : 0; } else if (s[i] === "<") { i++; l = (l < parseShift()) ? 1 : 0; } else if (s[i] === ">") { i++; l = (l > parseShift()) ? 1 : 0; } else return l; } }
-    function parseShift() { var l = parseAdd(); while (true) { ws(); if (s.substr(i, 2) === "<<") { i += 2; l = l << parseAdd(); } else if (s.substr(i, 2) === ">>") { i += 2; l = l >> parseAdd(); } else return l; } }
+    function parseShift() { var l = parseAdd(); while (true) { ws(); if (s.substr(i, 2) === "<<") { i += 2; l = shl(l, parseAdd()); } else if (s.substr(i, 2) === ">>") { i += 2; l = shr(l, parseAdd()); } else return l; } }
     function parseAdd() { var l = parseMul(); while (true) { ws(); if (s[i] === "+") { i++; l = l + parseMul(); } else if (s[i] === "-") { i++; l = l - parseMul(); } else return l; } }
     function parseMul() { var l = parseUnary(); while (true) { ws(); if (s[i] === "*" && s[i + 1] !== "*") { i++; l = l * parseUnary(); } else if (s[i] === "/") { i++; var d = parseUnary(); l = d === 0 ? 0 : Math.trunc(l / d); } else if (s[i] === "%") { i++; var d2 = parseUnary(); l = d2 === 0 ? 0 : (l % d2); } else return l; } }
     function parseUnary() {
@@ -486,12 +499,12 @@
       if (s[i] === "+") { i++; return +parseUnary(); }
       if (s[i] === "-") { i++; return -parseUnary(); }
       if (s[i] === "!") { i++; return parseUnary() ? 0 : 1; }
-      if (s[i] === "~") { i++; return ~parseUnary(); }
+      if (s[i] === "~") { i++; return back(~big(parseUnary())); }
       if (s.substr(i, 2) === "++") { i += 2; var nm = /^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(i))[0]; i += nm.length; var nv = +shell.getVar(nm) + 1; shell.setVar(nm, String(nv)); return nv; }
       if (s.substr(i, 2) === "--") { i += 2; var nm2 = /^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(i))[0]; i += nm2.length; var nv2 = +shell.getVar(nm2) - 1; shell.setVar(nm2, String(nv2)); return nv2; }
       return parsePower();
     }
-    function parsePower() { var b = parsePrimary(); ws(); if (s.substr(i, 2) === "**") { i += 2; return Math.pow(b, parseUnary()); } return b; }
+    function parsePower() { var b = parsePrimary(); ws(); if (s.substr(i, 2) === "**") { i += 2; var e2 = parseUnary(); return back(big(b) ** big(e2)); } return b; }
     function parsePrimary() {
       ws();
       if (s[i] === "(") { i++; var v = parseExpr(); ws(); if (s[i] === ")") i++; return v; }

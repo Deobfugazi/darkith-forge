@@ -597,6 +597,75 @@
     .sb-tab-card-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .sb-tab-mini { padding: 4px 8px; border-radius: 7px; font-size: 10px; font-weight: 600; }
   </style>
+<script>
+/* HKNav:START — in-app navigation for the four suite apps.
+ * These pages run inside a sandboxed iframe, so a relative link would 404 and
+ * an aegis:// link is never intercepted. Nav is therefore a message to the
+ * shell, which owns the installed-app allow-list and opens the window.
+ * Links carry data-hk-nav="<key>"; anything without a key is reported as not
+ * installed instead of silently doing nothing. */
+window.HKNav = (function () {
+  var KEY = {
+    home:    null,          /* the shell itself: close the window instead */
+    files:   "files",
+    browser: "browser",
+    termkit: "termkit",
+    media:   "media"
+  };
+  /* Suite apps that the shell does not ship. Named so the UI can say so. */
+  var ABSENT = {
+    code:   "Forge Codebase",
+    icons:  "Sign & Icon Forge",
+    studio: "Darkith Studio",
+    terms:  "Terminology Coupler",
+    pulse:  "Circadian Pulse",
+    clinic: "DarkDevOps Clinic",
+    perms:  "Homekeeper Perms"
+  };
+  function label(k) { return ABSENT[k] || k; }
+  function send(key, query) {
+    var msg = { __hk: "nav", key: key, query: query || "" };
+    try { parent.postMessage(msg, "*"); return true; }
+    catch (e) { return false; }
+  }
+  /* Navigate to a suite app. Returns a status string so callers can log it. */
+  function go(key, query) {
+    key = String(key || "").toLowerCase();
+    if (ABSENT[key]) return "not-installed: " + ABSENT[key];
+    if (key === "home") { send("home"); return "shell"; }
+    if (!KEY[key]) return "unknown: " + key;
+    return send(key, query) ? "opened: " + key : "blocked";
+  }
+  function bind(root) {
+    (root || document).querySelectorAll("[data-hk-nav]").forEach(function (el) {
+      // An <a> with no href is not focusable, so a nav tile that used to carry a
+      // dead link would drop out of the tab order. Restore both the tab stop and
+      // the activation key, and expose the state to assistive tech.
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+      if (!el.hasAttribute("role")) el.setAttribute("role", "link");
+      if (!el.hasAttribute("aria-disabled") && ABSENT[el.getAttribute("data-hk-nav")]) {
+        el.setAttribute("aria-disabled", "true");
+      }
+      el.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        activate(el);
+      });
+      el.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+        ev.preventDefault();
+        activate(el);
+      });
+    });
+  }
+  function activate(el) {
+    var st = go(el.getAttribute("data-hk-nav"), el.getAttribute("data-hk-query"));
+    if (/^(not-installed|unknown|blocked)/.test(st)) el.setAttribute("data-hk-state", st);
+    return st;
+  }
+  return { go: go, bind: bind, label: label, ABSENT: ABSENT };
+})();
+/* HKNav:END */
+</script>
 </head>
 <body>
 <script>
@@ -955,7 +1024,7 @@ window.HKB = (function () {
     <textarea id="circuit-dlg-src" class="inset-box sb-src-edit mono hidden"></textarea>
     <footer style="display:flex; justify-content:flex-end; gap:8px;">
       <button id="btn-circuit-apply" type="button" class="accent-btn hidden" style="padding:0 12px; min-height:36px; border-radius:10px; font-size:11px; font-weight:600;">Apply Sanitized Source</button>
-      <a id="btn-circuit-forge" href="../forge-codebase/ForgeCodebase.html" class="chrome-btn hidden" style="padding:0 12px; min-height:36px; border-radius:10px; font-size:11px; font-weight:600; display:inline-flex; align-items:center;">Forge Codebase</a>
+      <a id="btn-circuit-forge" data-hk-nav="code" class="chrome-btn hidden" style="padding:0 12px; min-height:36px; border-radius:10px; font-size:11px; font-weight:600; display:inline-flex; align-items:center;">Forge Codebase</a>
       <button id="btn-ok-circuit" type="button" class="chrome-btn" style="padding:0 12px; min-height:36px; border-radius:10px; font-size:11px; font-weight:600;">Close</button>
     </footer>
   </dialog>
@@ -1295,17 +1364,17 @@ window.HKB = (function () {
 
     // Full Circuit Tree Interconnecting Wirings & Extension Omni-Router
     const SUITE_APPS = {
-      files:   { name: "Files Commander",     href: "../files-commander/FilesCommander.html",     role: "Dual-Pane Exec" },
-      code:    { name: "Forge Codebase",      href: "../forge-codebase/ForgeCodebase.html",       role: "Source Editor" },
-      termkit: { name: "TermKit 2.0",         href: "../termkit-shell/TermKitShell.html",         role: "Shell Executor" },
-      media:   { name: "OCP-1 Media Engine",  href: "../ocp1-media-engine/OCP1MediaEngine.html",  role: "Media Player" },
-      icons:   { name: "Sign & Icon Forge",   href: "../sign-icon-forge/SignIconForge.html",     role: "Icon / Vector" },
-      studio:  { name: "Darkith Studio",      href: "../darkith-studio/DarkithStudio.html",       role: "CAD / 3D" },
-      terms:   { name: "Terminology Coupler", href: "../terminology-coupler/TerminologyCoupler.html", role: "Doc / Atlas" },
-      pulse:   { name: "Circadian Pulse",     href: "../diagnostics-pulse/DiagnosticsPulse.html", role: "Diagnostics" },
-      clinic:  { name: "DarkDevOps Clinic",   href: "../darkdevops-clinic/DarkDevOpsClinic.html", role: "Autophagy" },
-      perms:   { name: "Homekeeper Perms",    href: "../homekeeper-permissions/HomekeeperPermissions.html", role: "Policy Gate" },
-      home:    { name: "Homekeeper Launcher", href: "../homekeeper-launcher/HomekeeperLauncher.html", role: "OS Host" }
+      files:   { name: "Files Commander",     href: "darkith-omega-file-commander.html",     role: "Dual-Pane Exec" },
+      code:    { name: "Forge Codebase",      href: "",       role: "Source Editor" },
+      termkit: { name: "TermKit 2.0",         href: "darkith-omega-termkit.html",         role: "Shell Executor" },
+      media:   { name: "OCP-1 Media Engine",  href: "darkith-omega-omni-player.html",  role: "Media Player" },
+      icons:   { name: "Sign & Icon Forge",   href: "",     role: "Icon / Vector" },
+      studio:  { name: "Darkith Studio",      href: "",       role: "CAD / 3D" },
+      terms:   { name: "Terminology Coupler", href: "", role: "Doc / Atlas" },
+      pulse:   { name: "Circadian Pulse",     href: "", role: "Diagnostics" },
+      clinic:  { name: "DarkDevOps Clinic",   href: "", role: "Autophagy" },
+      perms:   { name: "Homekeeper Perms",    href: "", role: "Policy Gate" },
+      home:    { name: "Homekeeper Launcher", href: "homekeeper.html", role: "OS Host" }
     };
 
     // All device traffic goes through HKB (window.darkith).
@@ -1356,7 +1425,10 @@ window.HKB = (function () {
       // rather than reporting a clean hand-off that never happened.
       const note = r.ok ? "" : ` · device refused: ${r.err}`;
       setVerdict(ambientStatus, r.ok, `${mode} · ${shortLabel(targetUrl)} → ${appObj.name}${note}`);
-      window.location.href = `${appObj.href}?url=${encodeURIComponent(targetUrl)}&mode=${encodeURIComponent(mode)}`;
+      var nav = HKNav.go(appKey, `?url=${encodeURIComponent(targetUrl)}&mode=${encodeURIComponent(mode)}`);
+      if (/^(not-installed|unknown|blocked)/.test(nav)) {
+        setVerdict(ambientStatus, false, `${mode} · ${shortLabel(targetUrl)} → ${HKNav.label(appKey)} is not installed in this build`);
+      }
     }
 
     document.getElementById("btn-open-with").addEventListener("click", () => {
@@ -1414,7 +1486,8 @@ window.HKB = (function () {
       circuitSrc.classList.remove("hidden");
       btnCircuitApply.classList.remove("hidden");
       btnCircuitForge.classList.remove("hidden");
-      btnCircuitForge.href = `../forge-codebase/ForgeCodebase.html?url=${encodeURIComponent(cur)}&mode=edit`;
+      btnCircuitForge.setAttribute("data-hk-nav","code");
+      btnCircuitForge.setAttribute("data-hk-query",`?url=${encodeURIComponent(cur)}&mode=edit`);
       circuitDlg.showModal();
     });
 
@@ -1993,8 +2066,6 @@ window.HKB = (function () {
   </script>
 
 
-<script>(function(){function tick(){var e=document.getElementById('omega-clock');if(e&&window.omegaTime)e.textContent=window.omegaTime.stamp();}tick();setInterval(tick,1000);})();</script>
-<span id="omega-clock" title="Operator time (Asia/Manila, UTC+8)" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:11px/1.2 ui-monospace,monospace;color:#E8C268;background:rgba(5,5,5,.82);border:1px solid rgba(232,194,104,.35);border-radius:6px;padding:3px 7px;pointer-events:none">--</span>
 <!-- BEGIN GENERATED synchrony (build/inject_synchrony.py) — DO NOT EDIT -->
 <script>
 /* omega-time — GENERATED by build/gen_synchrony.py. DO NOT HAND-EDIT.
@@ -2062,4 +2133,5 @@ window.HKB = (function () {
 <script>(function(){function tick(){var e=document.getElementById('omega-clock');if(e&&window.omegaTime)e.textContent=window.omegaTime.stamp();}tick();setInterval(tick,1000);})();</script>
 <span id="omega-clock" title="Operator time (Asia/Manila, UTC+8)" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:11px/1.2 ui-monospace,monospace;color:#E8C268;background:rgba(5,5,5,.82);border:1px solid rgba(232,194,104,.35);border-radius:6px;padding:3px 7px;pointer-events:none">--</span>
 <!-- END GENERATED synchrony -->
+<script>try{HKNav.bind()}catch(e){console.error("HKNav bind",e)}</script>
 </body></html>

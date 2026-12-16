@@ -5,6 +5,23 @@
 
 PASS=0
 FAIL=0
+SKIP=0
+FAILS=
+SKIPS=
+
+# `now -us` / `now --iso` are terminal builtins on the patched build. Under a plain
+# sh (host, or Android /system/bin/sh) they do not exist, and every timing check
+# would report 0 ms - a measurement failure disguised as a test failure. Fall back
+# to date(1) so the suite measures what it claims to measure.
+if ! now -us >/dev/null 2>&1; then
+  now() {
+    case "$1" in
+      -us) date +%s%6N 2>/dev/null || echo "$(date +%s)000000" ;;
+      --iso) date -u +%Y-%m-%dT%H:%M:%SZ ;;
+      *) date +%s ;;
+    esac
+  }
+fi
 T0=$(now -us)
 
 ok() {
@@ -13,8 +30,23 @@ ok() {
 }
 bad() {
   FAIL=$((FAIL+1))
+  FAILS="$FAILS;$1 [$2]"
   echo "  FAIL  $1   [$2]"
 }
+
+# A check that cannot run here is not a pass and not a failure. It is a skip with
+# a reason, counted separately, so an absent toolchain never masquerades as either.
+skip() {
+  SKIP=$((SKIP+1))
+  SKIPS="$SKIPS;$1 [$2]"
+  echo "  SKIP  $1   [$2]"
+}
+
+# `have` asks the shell that will actually run the command, not the one asking.
+# `command -v` is not implemented in TermKit ("command: command not found"), which
+# would report every builtin as absent and skip checks that work. `type` exists in
+# both TermKit and a host sh.
+have() { type "$1" >/dev/null 2>&1; }
 check() {
   if [ "$2" = "$3" ]; then
     ok "$1"
@@ -124,7 +156,13 @@ check "sha256 file == sha256 stdin" "$h1" "$h2"
 check "sha256 has 64 hex chars" "$(echo $h1 | awk '{print length($0)}')" 64
 check "md5 of empty input" "$(printf '' | md5sum | cut -d' ' -f1)" d41d8cd98f00b204e9800998ecf8427e
 check "base64 round trip" "$(echo darkith | base64 | base64 -d)" darkith
-check "xxd round trip" "$(echo -n abc | xxd -p)" 616263
+# xxd is a Homekeeper terminal builtin (and a toybox binary on device), not a host
+# tool. Absent here means the check cannot run, not that it failed.
+if have xxd; then
+  check "xxd round trip" "$(echo -n abc | xxd -p)" 616263
+else
+  skip "xxd round trip" "xxd not in this shell (terminal builtin / toybox)"
+fi
 rm rows.txt
 echo "  section 3: $(ms $s) ms"
 
@@ -133,13 +171,21 @@ echo "== 4 SAVF: static audit as a gate =="
 s=$(now -us)
 printf 'import malicious_lib\ndef ghost_function():\n    pass\n' > bad.py
 printf 'import os\n\ndef add(a, b):\n    return a + b\n\nprint(add(1, 2), os.sep)\n' > good.py
-savf bad.py > bad.out
-check "bad.py is LIED" "$(head -n 1 bad.out | cut -d' ' -f1)" LIED
-check "phantom import found (phi2)" "$(grep -c PHANTOM_IMPORT bad.out)" 1
-check "stub function found (phi1)" "$(grep -c STUB bad.out)" 1
-savf good.py > good.out
-check "good.py is not LIED" "$(head -n 1 good.out | cut -d' ' -f1 | grep -c LIED)" 0
-rm bad.py good.py bad.out good.out
+if have savf; then
+  savf bad.py > bad.out
+  check "bad.py is LIED" "$(head -n 1 bad.out | cut -d' ' -f1)" LIED
+  check "phantom import found (phi2)" "$(grep -c PHANTOM_IMPORT bad.out)" 1
+  check "stub function found (phi1)" "$(grep -c STUB bad.out)" 1
+  savf good.py > good.out
+  check "good.py is not LIED" "$(head -n 1 good.out | cut -d' ' -f1 | grep -c LIED)" 0
+  rm bad.out good.out
+else
+  skip "bad.py is LIED" "savf not in this shell (terminal builtin)"
+  skip "phantom import found (phi2)" "savf not in this shell"
+  skip "stub function found (phi1)" "savf not in this shell"
+  skip "good.py is not LIED" "savf not in this shell"
+fi
+rm bad.py good.py
 echo "  section 4: $(ms $s) ms"
 
 echo
@@ -147,6 +193,33 @@ echo "== 5 FORGE: the arithmetic engine =="
 forge bench
 
 echo
+# Sections 6-8 exercise the patched build's `sh` session protocol: persistent
+# state across calls, exit-status pass-through, deadlines, --bg/--wait/--write.
+# A plain host `sh` is a different program with none of that, so running these
+# here would score a protocol mismatch as a defect. Probe once, skip honestly.
+# NB: `sh 'exit 7' && [ $? -eq 7 ]` can never be true - sh returns 7, so && short
+# circuits before the test runs and the probe silently reports "no session" even on
+# the patched build. Run it, then test $? on its own line.
+SH_SESSION=0
+sh 'exit 7' >/dev/null 2>&1
+[ $? -eq 7 ] && SH_SESSION=1
+
+if [ $SH_SESSION -eq 0 ]; then
+  echo "== 6-8 SKIPPED: needs the patched build's sh session protocol =="
+  skip "now -ms across 'sh sleep 1'" "no sh session (host shell)"
+  skip "export crosses into the native shell" "no sh session (host shell)"
+  skip "cd persists between sh calls" "no sh session (host shell)"
+  skip "exit status passes through" "no sh session (host shell)"
+  skip "sh false -> 1" "no sh session (host shell)"
+  skip "deadline kills at 2 s with status 124" "no sh session (host shell)"
+  skip "deadline elapsed" "no sh session (host shell)"
+  skip "unset clears it natively too" "no sh session (host shell)"
+  skip "bg job: status via --wait" "no sh session (host shell)"
+  skip "bg job: ordered output" "no sh session (host shell)"
+  skip "stdin round trip through a live session" "no sh session (host shell)"
+  skip "4 parallel jobs all reported" "no sh session (host shell)"
+  skip "4 x 1 s jobs wall time" "no sh session (host shell)"
+else
 echo "== 6 REAL CLOCK vs VIRTUAL CLOCK =="
 v1=$(date +%s)
 w1=$(now -ms)
@@ -218,12 +291,16 @@ between "4 x 1 s jobs wall time (ms): parallel < 3000" $e 900 2900
 sh --jobs
 
 cd $START
+fi
 echo
 echo "== SUMMARY =="
 T=$(( ($(now -us) - T0) / 1000 ))
-echo "  checks : $((PASS+FAIL))   pass: $PASS   fail: $FAIL"
+echo "  checks : $((PASS+FAIL))   pass: $PASS   fail: $FAIL   skip: $SKIP"
 echo "  elapsed: $T ms (real clock)"
-if [ $FAIL -eq 0 ]; then
+if [ $FAIL -eq 0 ] && [ $SKIP -gt 0 ]; then
+  echo "  RESULT : $PASS PASSED, $SKIP SKIPPED (not a pass - see SKIP lines)"
+  exit 0
+elif [ $FAIL -eq 0 ]; then
   echo "  RESULT : ALL $PASS CHECKS PASSED"
 else
   echo "  RESULT : $FAIL CHECK(S) FAILED  <- read the FAIL lines above"

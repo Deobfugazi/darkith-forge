@@ -140,6 +140,40 @@ python3 tools/autophagy.py --repair     # repair, then RE-RUN the detector to pr
    standalone script.** A tool outside the registry is a silo: nothing repairs it, nothing
    prevents it returning, and the next agent will rebuild it.
 
+**Having a caller is not the same as being able to fail.** `gate_coverage_gate.py` proves a
+gate is *invoked*. It cannot prove the gate *sees the thing it claims to check*. On
+2026-12-16 `tools/bridge_contract_audit.py` passed "contract complete" on File Commander while
+that page called a bridge method that does not exist: the audit matched `call(`, `has(` and
+`window.darkith.X(`, but the page dispatches through a local alias, `hkBridge(m, ...) => HKB.call(m, ...)`.
+Every call was invisible, so the gate reported an empty missing-set as agreement. It had
+already been patched once for the identical bug in a different spelling (single vs double
+quotes), with a comment saying so — which is the tell: when a gate is patched for a matching
+blind spot, assume the next alias will defeat it too and test the gate with a deliberate
+break. The repair resolves any local dispatch alias, and the proof is that a deliberately
+misspelled method now fails it.
+
+**A claim with no assertion is a claim.** On 2026-12-16 I reported the shell "absorbs all
+four apps" while my harness exercised the four apps and the hostile-input handler but never
+the resolver branch I had just written. Driving it for the first time found a live bug: the
+tab title lookup compared the whole uri including `?file=...`, so every handoff opened a tab
+named after the raw file. Two more claims were equally unsupported — the four home tiles had
+no assertion anywhere in the repo, and the "gesture suite" I cited lived only in `/tmp`,
+which dies with the container. The rule: when you state that a surface works, name the
+assertion that would go red if it stopped working. If there is no such assertion, you have
+not verified it, you have described it.
+
+The general form: **a gate is only as good as its negative test.** Before trusting a green
+gate, break the thing it guards and confirm it goes red. If it stays green, you have learned
+something about the gate, not about the code. This is why `tools/test_suite_apps.js` was
+mutation-tested against four reintroduced defects before it was trusted.
+
+**A generated surface is only fixed in its generator.** The duplicate `omega-clock` overlay in
+the four suite apps was pre-existing in HEAD and survived a hand edit to the HTML: the next
+`build/inject_synchrony.py` run put it back. The stray was stamped *outside* the generator's
+markers by an earlier revision, so the generator never saw it as its own. The fix belongs in
+the generator (`strip_orphans`), where re-running is self-healing and byte-identical. If a
+gate can regenerate a file, editing that file by hand is a temporary illusion.
+
 **The mechanical enforcement, so this is not advice:** `tools/gate_coverage_gate.py` fails CI
 on any `tools/*gate*.py` that CI never invokes. A gate with no caller cannot fail, and a gate
 that cannot fail is a comment. That gate is class "uncalled gate" in the registry above, and
@@ -1339,3 +1373,37 @@ process. A page that wants a persistent cwd must keep it itself and call
 bridge instead of printing fixed strings.
 
 Never print a command line containing a token. Redact `git token set <PAT>`.
+
+## Positioning: TermKit IS the Termux replacement — do not re-litigate it
+
+The Standing Progress prime directive §3.8 names it: **"Homekeeper / TermKit Termux
+Replacement"**, with the remaining work scoped as **T3** (cloud-compile + `proot` +
+Alpine rootfs) and **T4** (hardware bridges). Never assert that TermKit is "not a
+Termux replacement" or that it "competes on a different axis" — that is a positioning
+opinion the doctrine already settled, and inventing one is a false claim about the
+project's own architecture.
+
+`ClearVest` is a **retired namespace**. The canonical brand is **DiamondKeep**; the
+Tier 4 label in the Standing Progress prime directive no longer carries the old name.
+Do not reintroduce `ClearVest` in new code, docs, or asset filenames.
+
+### How to measure the shell honestly
+
+An in-page builtin count is the WRONG metric. A command is reachable through three
+tiers, and only a command reachable through none of them is a deficit:
+
+1. **T1** — in-page builtin (`def(...)` / `builtins[...]` in `homekeeper.html`).
+2. **T2** — `sh <cmd>` → Android toybox (`/system/bin`).
+3. **T3** — Alpine guest: `libproot.so` + `alpine.tar.gz` under `filesDir`, driven by
+   `graftAlpineExec` / `graftAlpineAdd`. This is where `tar`, `ssh`, `python3`, `git`
+   and the rest of the Alpine repo live. It is a real package manager (`apk add`).
+
+`python3 tools/termkit_deficit_audit.py` computes this from the shipped bytes and
+fails loudly if the T3 assets disappear. It found the real defect: the bridge exposed
+`graftAlpineAdd` (install) with **no exec entry point**, so packages could be
+installed but never run. `DarkithAlpineGuest.exec()` + `graftAlpineExec` + the
+`alpine` shell builtin close that. If you touch any of the three, run the audit.
+
+Unverified and must stay labelled that way: the in-page GGUF runtime (~4.4k lines,
+dequant for `Q4_K`/`Q5_K`/`Q6_K`/`IQ4_*`) has **no `.gguf` fixture and no test**.
+Do not claim it works until a real model loads.

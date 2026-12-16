@@ -9,7 +9,7 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**123 readable files across 8 registers.**
+**128 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
@@ -19,12 +19,12 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `.agents/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
 | `.plugin/skills/bridge-contract-law.md` | 1,977 | `9a68776c0a4a` | --- |
 | `.plugin/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
-| `AGENTS.md` | 93,514 | `5c6ab24598c7` | AGENTS.md — Darkith |
+| `AGENTS.md` | 99,099 | `727d1f58838f` | AGENTS.md — Darkith |
 | `DARKITH.md` | 169,107 | `d98020f91743` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
 | `README.md` | 87,533 | `e344605d8c20` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
-| `TASKS.md` | 21,578 | `4bae3b85e231` | TASKS — the durable board |
+| `TASKS.md` | 27,554 | `c673e8d504d1` | TASKS — the durable board |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
 
@@ -106,23 +106,24 @@ content (B), one retrieval surface (C), one canonical copy (D).
 
 | file | bytes | sha256 | what it is |
 |---|---|---|---|
-| `app/src/main/assets/darkith-omega-apps.html` | 11,603 | `ebf426cad7c8` | DARKITH Ω — apps |
+| `app/src/main/assets/darkith-omega-apps.html` | 11,611 | `7d1a2f1a1d8e` | DARKITH Ω — apps |
 | `app/src/main/assets/darkith-omega-camera.html` | 14,408 | `df105012ee67` | DARKITH Ω — camera |
-| `app/src/main/assets/darkith-omega-clearvest.html` | 424,960 | `e0972261e2d3` | Darkith Omega — ClearVest-Styled Gate Console |
+| `app/src/main/assets/darkith-omega-clearvest.html` | 424,984 | `be36c3056213` | Darkith Omega — DiamondKeep-Styled Gate Console |
 | `app/src/main/assets/darkith-omega-clock.html` | 18,082 | `36855cd22a42` | DARKITH Ω — clock |
 | `app/src/main/assets/darkith-omega-contacts.html` | 14,256 | `c6d386c47677` | DARKITH Ω — contacts |
-| `app/src/main/assets/darkith-omega-diamondkeep.html` | 113,459 | `6ebb3f901eff` | Diamond Arkith — Sovereign Browser |
-| `app/src/main/assets/darkith-omega-file-commander.html` | 89,322 | `baf85059709f` | Files — Total Exec Commander |
+| `app/src/main/assets/darkith-omega-diamondkeep-ledger.html` | 605,842 | `6d22b4af2320` | Darkith Omega — DiamondKeep-Styled Gate Console |
+| `app/src/main/assets/darkith-omega-diamondkeep.html` | 115,741 | `132db61a48d5` | Diamond Arkith — Sovereign Browser |
+| `app/src/main/assets/darkith-omega-file-commander.html` | 92,368 | `07e81f49e4c1` | Files — Total Exec Commander |
 | `app/src/main/assets/darkith-omega-files.html` | 33,225 | `ec814dccd76a` | DARKITH Ω — files |
-| `app/src/main/assets/darkith-omega-homekeeper.html` | 54,276 | `c1e53796b65b` | Homekeeper — Sovereign Launcher |
+| `app/src/main/assets/darkith-omega-homekeeper.html` | 53,777 | `a054f221ffc0` | Homekeeper — Sovereign Launcher |
 | `app/src/main/assets/darkith-omega-media-player.html` | 65,357 | `8fa4059929da` | DARKITH Ω — media player |
 | `app/src/main/assets/darkith-omega-messages.html` | 13,791 | `c43b0d8585ce` | DARKITH Ω — messages |
-| `app/src/main/assets/darkith-omega-omni-player.html` | 104,610 | `51a23e94b88b` | OCP-1 Omniversal Media Player — Darkith Ω |
+| `app/src/main/assets/darkith-omega-omni-player.html` | 107,399 | `1739fd1af94a` | OCP-1 Omniversal Media Player — Darkith Ω |
 | `app/src/main/assets/darkith-omega-phone.html` | 12,478 | `2bccb0ab5978` | DARKITH Ω — phone |
-| `app/src/main/assets/darkith-omega-termkit.html` | 90,448 | `0beef6c5b2ec` | TermKit 2.0 — Omega Shell &amp; Task Manager |
+| `app/src/main/assets/darkith-omega-termkit.html` | 94,761 | `a7918d6b7fa5` | TermKit 2.0 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,377,604 | `660138599fb7` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,387,935 | `e01b06e56d7e` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
@@ -132,16 +133,20 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | file | bytes | sha256 | what it is |
 |---|---|---|---|
 | `proof/BUILD_RECEIPT.md` | 1,990 | `51b30e1585c4` | BUILD RECEIPT — APK that actually contains the ported pages |
+| `proof/COMMENT_BLOCK_INTEGRITY.md` | 4,386 | `56cf5586b297` | Comment-block integrity: the 19 files, measured |
 | `proof/FIELD_REPORT_THIS_TAB.md` | 11,203 | `bd7589bc3d93` | DARKITH — byte-measured field report (this tab) |
 | `proof/KOTLIN-COMMENT-PROOF.txt` | 2,158 | `a428f3236402` | KOTLIN COMMENT DEFECT — PHYSICAL PROOF |
+| `proof/LATEST_PUSH_2026-12-16.md` | 4,569 | `18dd2ce7b6ac` | Latest push to main — 2026-12-16 |
 | `proof/NT_RECONCILIATION.md` | 7,185 | `fa523afa5914` | NT CORPUS RECONCILIATION — the SAVF run and the absolution |
 | `proof/ORCHESTRATION_PROCEDURES.md` | 27,871 | `472e15b2736f` | Orchestration procedures that are now unlocked — measured, hand-rolled |
 | `proof/S12_S13_DEFECTS.md` | 2,849 | `f6bc670783c9` | Defects found in spec §11 (shadow_snap) and §12 (worktree subagents) |
+| `proof/SESSION_HANDOVER.md` | 15,745 | `e3dd8ab79b8a` | OpenHands session handover — everything completed, measured, and deliv |
 | `proof/SPEC_DEFECTS_FOUND.md` | 3,254 | `2d70eebaff7d` | Defects found in the merged ORCHESTRATION_PROCEDURES spec before imple |
 | `proof/apps_port/REPORT.md` | 3,359 | `c14d7c1d9137` | Four uploaded apps, ported onto the real bridge |
 | `proof/apps_port/SERVED_DELIVERY.md` | 2,755 | `00fd3c9a6022` | Served delivery — verification log |
 | `proof/burden-uplift/E2E-REHEARSAL-2026-11-24/06_expected_root.txt` | 168 | `f6ab85268b43` | expected_root=e14350baf18719f1e1f7ddb79cccd0a6ce416eb4143b037fa40436a3 |
 | `proof/comment_19files_proof.txt` | 1,214 | `eb65d81efeb4` | file                       brief  open close  line-N bytes (SPI-2) |
+| `proof/comment_balance/kotlinc_comment_scan.txt` | 84,958 | `088e79f87070` | kotlinc: /workspace/project/darkith-forge/.tools/kotlinc/bin/kotlinc |
 | `proof/comment_premise_check.txt` | 2,819 | `f4110f2272d7` | === DARKITH COMMENT-DEFECT AUDIT (SPI-2/4/6) === |
 | `proof/invariant-resolution/CAPTURED.txt` | 7,701 | `543c899d3523` | === resolve_invariants.py === |
 | `proof/kt_compile_proof.txt` | 1,003 | `ca98b4c82cb3` | === §19 FORK-INTEGRITY GATE — COMPILE PROOF (SPI-2/4/6) === |

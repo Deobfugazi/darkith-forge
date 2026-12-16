@@ -677,11 +677,27 @@ fi
     run "device app tests" node tools/test_device_apps.js
   fi
 
+  # The four Ω suite apps and the shell that hosts them. These run inside a sandboxed
+  # iframe, so navigation is a postMessage the shell validates, not a link. Proves no
+  # element points at a file that does not ship, that the shell refuses hostile and
+  # malformed messages, that bridge calls match the Kotlin signatures and argument
+  # order, and that the generated clock exists exactly once.
+  if have node && [ -f tools/test_suite_apps.js ]; then
+    run "suite app tests (nav + bridge + generated state)" node tools/test_suite_apps.js
+  fi
+
   # The TermKit dual-register manual (help beginner / help dev). The invariant debugger
   # extracts the REAL shell core from the canonical page and executes every fixture the
   # manual prints, so documentation can never drift from the engine. No browser needed.
   if have node && [ -f tools/termkit_help_audit.mjs ]; then
     run "termkit help audit (dual register)" node tools/termkit_help_audit.mjs
+  fi
+
+  # The deficit inventory. Reports what Termux ships that TermKit does not, read from
+  # the page's own registry so it cannot drift. It is a report, not a threshold: the
+  # deficits are known and scoped, and inventing a pass/fail line would hide them.
+  if have python3 && [ -f tools/termkit_deficit_audit.py ]; then
+    run "termkit deficit inventory" python3 tools/termkit_deficit_audit.py
   fi
 
 

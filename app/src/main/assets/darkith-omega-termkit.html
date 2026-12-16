@@ -661,6 +661,75 @@
     }
     .tk-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
   </style>
+<script>
+/* HKNav:START — in-app navigation for the four suite apps.
+ * These pages run inside a sandboxed iframe, so a relative link would 404 and
+ * an aegis:// link is never intercepted. Nav is therefore a message to the
+ * shell, which owns the installed-app allow-list and opens the window.
+ * Links carry data-hk-nav="<key>"; anything without a key is reported as not
+ * installed instead of silently doing nothing. */
+window.HKNav = (function () {
+  var KEY = {
+    home:    null,          /* the shell itself: close the window instead */
+    files:   "files",
+    browser: "browser",
+    termkit: "termkit",
+    media:   "media"
+  };
+  /* Suite apps that the shell does not ship. Named so the UI can say so. */
+  var ABSENT = {
+    code:   "Forge Codebase",
+    icons:  "Sign & Icon Forge",
+    studio: "Darkith Studio",
+    terms:  "Terminology Coupler",
+    pulse:  "Circadian Pulse",
+    clinic: "DarkDevOps Clinic",
+    perms:  "Homekeeper Perms"
+  };
+  function label(k) { return ABSENT[k] || k; }
+  function send(key, query) {
+    var msg = { __hk: "nav", key: key, query: query || "" };
+    try { parent.postMessage(msg, "*"); return true; }
+    catch (e) { return false; }
+  }
+  /* Navigate to a suite app. Returns a status string so callers can log it. */
+  function go(key, query) {
+    key = String(key || "").toLowerCase();
+    if (ABSENT[key]) return "not-installed: " + ABSENT[key];
+    if (key === "home") { send("home"); return "shell"; }
+    if (!KEY[key]) return "unknown: " + key;
+    return send(key, query) ? "opened: " + key : "blocked";
+  }
+  function bind(root) {
+    (root || document).querySelectorAll("[data-hk-nav]").forEach(function (el) {
+      // An <a> with no href is not focusable, so a nav tile that used to carry a
+      // dead link would drop out of the tab order. Restore both the tab stop and
+      // the activation key, and expose the state to assistive tech.
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+      if (!el.hasAttribute("role")) el.setAttribute("role", "link");
+      if (!el.hasAttribute("aria-disabled") && ABSENT[el.getAttribute("data-hk-nav")]) {
+        el.setAttribute("aria-disabled", "true");
+      }
+      el.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        activate(el);
+      });
+      el.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+        ev.preventDefault();
+        activate(el);
+      });
+    });
+  }
+  function activate(el) {
+    var st = go(el.getAttribute("data-hk-nav"), el.getAttribute("data-hk-query"));
+    if (/^(not-installed|unknown|blocked)/.test(st)) el.setAttribute("data-hk-state", st);
+    return st;
+  }
+  return { go: go, bind: bind, label: label, ABSENT: ABSENT };
+})();
+/* HKNav:END */
+</script>
 </head>
 <body>
 <script>
@@ -806,10 +875,8 @@ window.HKB = (function () {
       <section id="view-shell" class="tk-view is-active">
         <div id="term-out" role="log" aria-live="polite" class="tk-out dk-inset selectable">
           <div class="tk-line" style="color: var(--text-muted);">Darkith Forge / Omega · TermKit 2.0 (arm64-v8a · text selectable · right-click/hold for menu)</div>
-          <div class="tk-line" style="color: var(--accent);">omega@bedrock:~$ tools/evidence_word.py --status</div>
-          <div class="tk-line tabular" style="color: var(--text-primary);">PROOF_MASK = 0b00010101 (SOURCE | SANDBOX_RAN | GATED)</div>
-          <div class="tk-line tabular" style="color: var(--status-pass);">[PASS] tools/termkit_harness/run.js: 122/122 (0 skips)</div>
-          <div class="tk-line tabular" style="color: var(--status-warn);">[UNSET] DEVICE_RAN, DEVICE_RECORDED — run on phone to set</div>
+          <div class="tk-line" style="color: var(--text-muted);">No transcript. This pane starts empty on purpose: a result you did not
+run here is not a result. Type a command, or 'vsm selftest' / 'help'.</div>
         </div>
 
         <div id="tk-quick-bar" role="toolbar" aria-label="Terminal quick commands" class="dk-collapsible tk-quick-bar">
@@ -935,23 +1002,23 @@ window.HKB = (function () {
     <!-- Unified Homekeeper Bottom Task Strip -->
     <footer class="tk-footer glass-hud">
       <nav aria-label="Homekeeper task strip" class="tk-nav">
-        <a href="../homekeeper-launcher/HomekeeperLauncher.html" class="tk-nav-item dk-card">
+        <a data-hk-nav="home" class="tk-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path></svg>
           <span class="truncate">Home</span>
         </a>
-        <a href="../sovereign-browser/SovereignBrowser.html" class="tk-nav-item dk-card">
+        <a data-hk-nav="browser" class="tk-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 21 9 12 22 3 9 12 2"></polygon></svg>
           <span class="truncate">Browser</span>
         </a>
-        <a href="../forge-codebase/ForgeCodebase.html" class="tk-nav-item dk-card">
+        <a data-hk-nav="code" class="tk-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
           <span class="truncate">Code</span>
         </a>
-        <a href="../files-commander/FilesCommander.html" class="tk-nav-item dk-card">
+        <a data-hk-nav="files" class="tk-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
           <span class="truncate">Files</span>
         </a>
-        <a href="TermKitShell.html" aria-current="page" class="tk-nav-item is-active">
+        <a data-hk-nav="termkit" aria-current="page" class="tk-nav-item is-active">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
           <span class="truncate">TermKit</span>
         </a>
@@ -1465,23 +1532,62 @@ window.HKB = (function () {
             appendLine(`TOTAL=${mb(m.total)} · AVAIL=${mb(m.avail)} · APP_PSS=${mb(m.pssKb * 1024)} · LOW=${m.low}`, "var(--status-pass)");
             return;
           }
-          if (cmd.startsWith("stat ") || cmd === "props") {
-            const p = cmd.startsWith("stat ") ? cmd.slice(5).trim() : $id("props-path-in").value.trim();
+          if (cmd === "stat" || cmd.startsWith("stat ") || cmd === "props") {
+            const rest = cmd.startsWith("stat ") ? cmd.slice(5).trim() : "";
+            if (cmd.startsWith("stat") && (rest === "--help" || rest === "-h" || rest === "help")) {
+              appendLine("usage: stat <path>", "var(--text-primary)");
+              appendLine("  shows memory + file properties for <path>; with no argument, uses the properties panel path", "var(--text-muted)");
+              return;
+            }
+            if (cmd === "stat") {
+              appendLine("stat: Needs 1 argument (see 'stat --help')", "var(--status-block)");
+              return;
+            }
+            if (rest.startsWith("-")) {
+              appendLine(`stat: unknown option '${rest}' (see 'stat --help')`, "var(--status-block)");
+              return;
+            }
+            const p = rest || $id("props-path-in").value.trim();
+            if (!p) { appendLine("stat: Needs 1 argument (see 'stat --help')", "var(--status-block)"); return; }
             $id("props-path-in").value = p;
             renderProps(p);
             [...$id("dl-file").querySelectorAll("dt")].forEach((dt) => appendLine(`${dt.textContent}: ${dt.nextElementSibling.textContent}`, "var(--text-primary)"));
             return;
           }
-          if (cmd === "uname -a") { appendLine("Linux darkith-arm64 6.1.75-android14 #1 SMP PREEMPT aarch64 GNU/Linux", "var(--status-pass)"); return; }
-          if (cmd === "id") { appendLine("uid=10248(u0_a248) gid=10248(u0_a248) context=u:r:untrusted_app:s0", "var(--text-primary)"); return; }
-          if (cmd === "evidence") {
-            appendLine("SOURCE=1 COMPILED=0 SANDBOX_RAN=1 GATED=1 DEVICE_RAN=0", "var(--text-primary)");
-            appendLine("allowed('works-on-device', proof) => FALSE (missing DEVICE_RAN)", "var(--status-warn)");
+          /* These used to print constants. `id` said u0_a248 on a device that is
+             u0_a477, and `ci` claimed 122/122 whether or not a suite existed. A value
+             that cannot be measured is reported as unmeasured, never invented. */
+          if (cmd === "uname -a" || cmd === "id" || cmd === "whoami") {
+            if (!HKB.live()) { appendLine(`BLOCKED · ${cmd}: needs the bridge to ask the kernel`, "var(--status-block)"); return; }
+            const r = HKB.sh(cmd, 15);
+            if (!r.ok) { appendLine(`BLOCKED · ${cmd}: ${r.err || "exit " + r.code}`, "var(--status-block)"); return; }
+            appendLine((r.out || "").trim() || "(no output)", "var(--text-primary)");
             return;
           }
-          if (cmd === "ci" || cmd === "ci.sh") { appendLine("[PASS] harness: 122/122 · [PASS] evidence_word · [SKIP] exec_core", "var(--status-pass)"); return; }
-          if (cmd === "omega") { appendLine("OMEGA_CONVERGED_PASS · contract: darkith.chca/v1 · phi_1..phi_7 OK", "var(--status-pass)"); return; }
-          if (cmd === "proot") { appendLine("Alpine rootfs arm64-v8a · awaiting T3 libproot.so device boot", "var(--status-warn)"); return; }
+          if (cmd === "evidence") {
+            /* A page cannot certify itself. Report what is absent instead of a mask. */
+            appendLine("BLOCKED · evidence: this page cannot measure its own evidence class.", "var(--status-block)");
+            appendLine("  DEVICE_RAN and DEVICE_RECORDED are unset by definition here — nothing ran on a device.", "var(--status-warn)");
+            appendLine("  the real mask comes from tools/evidence_word.py in the repo, on the device", "var(--text-muted)");
+            return;
+          }
+          if (cmd === "ci" || cmd === "ci.sh") {
+            appendLine("BLOCKED · ci: this page cannot run the repo's CI. Run it where the repo lives:", "var(--status-block)");
+            appendLine("  bash tools/ci.sh", "var(--text-muted)");
+            return;
+          }
+          if (cmd === "omega") {
+            appendLine("BLOCKED · omega: convergence is not measurable from this page.", "var(--status-block)");
+            appendLine("  the contract and the gate live in the repo; run tools/ci.sh there", "var(--text-muted)");
+            return;
+          }
+          if (cmd === "proot") {
+            if (!HKB.live()) { appendLine("BLOCKED · proot: needs the bridge to check for libproot.so", "var(--status-block)"); return; }
+            const rp = HKB.sh("ls -l /data/data/com.darkith.transliaison/files/libproot.so 2>&1", 15);
+            const present = rp.ok && !/No such file|not found/i.test(rp.out || "");
+            appendLine(present ? "proot: libproot.so present (path only; not started)" : "proot: NOT INSTALLED (no libproot.so)", present ? "var(--status-warn)" : "var(--status-block)");
+            return;
+          }
           appendLine(`sh: ${cmd}: command not in sandbox whitelist (type 'help')`, "var(--status-block)");
         });
         if (res.status === "DEDUPED") appendLine(`[DEDUPED] ${cmd} (${res.key})`, "var(--text-muted)");
@@ -1647,10 +1753,10 @@ window.HKB = (function () {
           switchView("props");
         } else if (act === "route-files") {
           if (!selectedSvc || !selectedSvc.path) { toast("BLOCKED · this process has no known path"); return; }
-          W.location.href = `../files-commander/FilesCommander.html?path=${encodeURIComponent(selectedSvc.path)}`;
+          route("files", `?path=${encodeURIComponent(selectedSvc.path)}`);
         } else if (act === "route-code") {
           if (!selectedSvc || !selectedSvc.path) { toast("BLOCKED · this process has no known path"); return; }
-          W.location.href = `../forge-codebase/ForgeCodebase.html?file=${encodeURIComponent(selectedSvc.path)}`;
+          route("code", `?file=${encodeURIComponent(selectedSvc.path)}`);
         } else if (act === "clear-term") {
           out.replaceChildren(); toast("Terminal cleared");
         }
@@ -1664,8 +1770,6 @@ window.HKB = (function () {
   </script>
 
 
-<script>(function(){function tick(){var e=document.getElementById('omega-clock');if(e&&window.omegaTime)e.textContent=window.omegaTime.stamp();}tick();setInterval(tick,1000);})();</script>
-<span id="omega-clock" title="Operator time (Asia/Manila, UTC+8)" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:11px/1.2 ui-monospace,monospace;color:#E8C268;background:rgba(5,5,5,.82);border:1px solid rgba(232,194,104,.35);border-radius:6px;padding:3px 7px;pointer-events:none">--</span>
 <!-- BEGIN GENERATED synchrony (build/inject_synchrony.py) — DO NOT EDIT -->
 <script>
 /* omega-time — GENERATED by build/gen_synchrony.py. DO NOT HAND-EDIT.
@@ -1733,4 +1837,8 @@ window.HKB = (function () {
 <script>(function(){function tick(){var e=document.getElementById('omega-clock');if(e&&window.omegaTime)e.textContent=window.omegaTime.stamp();}tick();setInterval(tick,1000);})();</script>
 <span id="omega-clock" title="Operator time (Asia/Manila, UTC+8)" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:11px/1.2 ui-monospace,monospace;color:#E8C268;background:rgba(5,5,5,.82);border:1px solid rgba(232,194,104,.35);border-radius:6px;padding:3px 7px;pointer-events:none">--</span>
 <!-- END GENERATED synchrony -->
+<script>
+function route(key,q){var st=HKNav.go(key,q||"");if(st.indexOf("not-installed")===0&&typeof toast==="function")toast("NOT INSTALLED · "+st.split(": ")[1]);}
+try{HKNav.bind()}catch(e){console.error("HKNav bind",e)}
+</script>
 </body></html>

@@ -23,6 +23,12 @@ def extract(html, kt):
     # surface it exists to check. Match both quote styles.
     ui |= set(re.findall(r"\b(?:call|has)\(\s*\"([A-Za-z0-9_]+)\"", html))
     ui |= set(re.findall(r"\b(?:call|has)\(\s*'([A-Za-z0-9_]+)'", html))
+    # The File Commander wraps the same dispatch as hkBridge("<method>", ...), which none of the
+    # patterns above match - so a call to a method the bridge does not implement audited clean.
+    # Any local alias of the form `const x = (m, ...a) => HKB.call(m, ...a)` must be covered.
+    for alias in set(re.findall(r"(?:const|let|var)\s+([A-Za-z0-9_$]+)\s*=\s*\([^)]*\)\s*=>\s*"
+                                r"(?:HKB|bridge|hk)\.?call\(", html)):
+        ui |= set(re.findall(r"\b" + re.escape(alias) + r"\(\s*[\"']([A-Za-z0-9_]+)[\"']", html))
     # the health panel's declared expectation array (last ms=[...] wins)
     dash = set()
     ms = re.findall(r"ms\s*=\s*\[([^\]]*)\]", html)

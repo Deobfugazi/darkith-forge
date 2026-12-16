@@ -349,6 +349,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 #viewer-title{flex:1;font-family:var(--mono);font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ibtn{width:44px;height:44px;border-radius:14px;background:var(--line);border:1px solid var(--line-bright);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .ibtn svg{width:22px;height:22px}
+/* Edge-swipe back. The iframe swallows touches, so the app pages get a 20px
+   strip on each edge, above the frame (z-index), that drives the same back()
+   as the hardware button. Drag follows the finger; release decides. */
+#edge-layer{position:fixed;inset:0;z-index:70;pointer-events:none}
+#edge-layer.idle .edge-back{pointer-events:none}
+.edge-back{position:absolute;top:0;bottom:0;width:20px;touch-action:none;background:transparent;pointer-events:auto}
+.edge-back.left{left:0}
+.edge-back.right{right:0}
+.edge-back::after{content:"";position:absolute;top:50%;width:4px;height:56px;margin-top:-28px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity .12s}
+.edge-back.left::after{left:2px}
+.edge-back.right::after{right:2px}
+.edge-back.on::after{opacity:.75}
+#edge-hint{position:absolute;top:0;bottom:0;left:0;width:56px;pointer-events:none;
+  background:linear-gradient(90deg,var(--accent-dim),transparent);opacity:0;transition:opacity .16s}
+#edge-hint.on{opacity:1}
 #viewer-note{font-size:11px;color:var(--dim);padding:6px 14px;background:var(--accent-dim);display:none}
 #viewer-frames{flex:1;position:relative;min-height:0}
 #viewer-frames iframe{position:absolute;inset:0;width:100%;height:100%;border:none;background:#fff;display:none}
@@ -608,6 +623,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 </div>
 
 <div id="wins"></div>
+<div id="edge-layer">
+  <div id="edge-hint"></div>
+  <div class="edge-back left" data-edge="left" aria-label="Swipe right to go back"></div>
+  <div class="edge-back right" data-edge="right" aria-label="Swipe left to go back"></div>
+</div>
 <div id="viewer">
   <div class="viewer-top">
     <button class="ibtn" data-act="viewer-min" aria-label="Minimize"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -721,6 +741,16 @@ function springEasing(k,c,m=1){
   o[o.length-1]=1;
   return{css:'linear('+o.map(v=>v.toFixed(3)).join(',')+')',dur:Math.max(.25,t),pts:o};
 }
+
+/* Apps that physically ship in this APK. Everything else is "not installed"
+   and must be reported as such rather than opening a blank page. */
+const APP_ASSETS={
+  termkit:'darkith-omega-termkit.html',
+  browser:'darkith-omega-diamondkeep.html',
+  media:'darkith-omega-omni-player.html',
+  files:'darkith-omega-file-commander.html'
+};
+const APP_ASSET_LIST=Object.keys(APP_ASSETS).map(k=>APP_ASSETS[k]);
 
 /* ---- input classifier (Aegis resolver types) ---- */
 function classify(s){
@@ -968,8 +998,6 @@ const App={
   apps:[
     {id:'sys1',label:'Forge',glyph:SVG.forge,action:'aegis://codebase',category:'System',count:0},
     {id:'sys2',label:'Settings',glyph:SVG.settings,action:'aegis://settings',category:'System',count:0},
-    {id:'sys3',label:'Files',glyph:SVG.files,action:'aegis://fs/',category:'System',count:0},
-    {id:'sys4',label:'Web',glyph:SVG.web,action:'https://search.marginalia.nu/',category:'Network',count:0},
     {id:'sys5',label:'Bookmarks',glyph:SVG.bookmark,action:'aegis://bookmarks',category:'System',count:0},
     {id:'sys6',label:'Spinner',glyph:SVG.spinner,action:'aegis://spinner',category:'System',count:0},
     {id:'sys7',label:'Vault',glyph:SVG.cpu,action:'aegis://vault',category:'System',count:0},
@@ -977,7 +1005,11 @@ const App={
     {id:'sys9',label:'Codebase',glyph:SVG.code,action:'aegis://codebase',category:'System',count:0},
     {id:'sys10',label:'Tasks',glyph:SVG.cpu,action:'aegis://tasks',category:'System',count:0},
     {id:'sys11',label:'Terminal',glyph:SVG.cpu,action:'aegis://term',category:'System',count:0},
-    {id:'sys12',label:'Assistant',glyph:SVG.cpu,action:'aegis://ai',category:'System',count:0}
+    {id:'sys12',label:'Assistant',glyph:SVG.cpu,action:'aegis://ai',category:'System',count:0},
+    {id:'app_termkit',label:'Omega TermKit',glyph:SVG.code,action:'aegis://asset/darkith-omega-termkit.html',category:'Apps',count:0},
+    {id:'app_browser',label:'DiamondKeep',glyph:SVG.web,action:'aegis://asset/darkith-omega-diamondkeep.html',category:'Apps',count:0},
+    {id:'app_omni',label:'Omni Player',glyph:SVG.file,action:'aegis://asset/darkith-omega-omni-player.html',category:'Apps',count:0},
+    {id:'app_files',label:'File Commander',glyph:SVG.files,action:'aegis://asset/darkith-omega-file-commander.html',category:'Apps',count:0}
   ],
   mintedApps:[], bookmarks:[], history:[], prefs:{}, order:[],
   DEF:{accent:'#e8c268',font:'system-ui',size:15,gyro:false,cols:4,dockIcons:5,trans:'spring',navStyle:'nav-dock',theme:'dark',
@@ -1127,6 +1159,82 @@ const App={
     if(m==='accordion')return{in:[{transform:'scaleY(.04)',transformOrigin:'50% 0',opacity:0},{transform:'none',transformOrigin:'50% 0',opacity:1}],out:[{transform:'none',transformOrigin:'50% 100%',opacity:1},{transform:'scaleY(.04)',transformOrigin:'50% 100%',opacity:0}],o:{d:420,e:'cubic-bezier(.16,1,.3,1)'}};
     return{in:[{transform:`translateX(${dir*38}%) scale(.94)`,opacity:0},{transform:'none',opacity:1}],out:[{transform:'none',opacity:1},{transform:`translateX(${-dir*22}%) scale(.96)`,opacity:0}],o:{}};
   },
+  /* Edge-swipe back for the app pages. The iframe gets the touches, not this
+     document, so the two edge strips sit above the frame and forward to back().
+     Right-swipe from the left edge and left-swipe from the right edge both
+     mean "back", matching Android's predictive-back gesture. */
+  /* The edge strips must be inert on the home screen, or a tap near the side of
+     the screen would be swallowed. They only arm while an app is on screen. */
+  /* Apps run in a sandboxed iframe, so their nav links cannot reach the shell
+     by navigation: aegis:// is only intercepted for aegis://fs/ by the native
+     layer, and a relative path would just 404 inside the frame. They post here
+     instead, and this handler is the single gate: it only honours keys from the
+     installed set, so a bad or hostile message cannot open anything. */
+  bindAppNav(){
+    window.addEventListener('message',e=>{
+      const d=e.data;
+      if(!d||typeof d!=='object'||d.__hk!=='nav')return;
+      const key=String(d.key||'').toLowerCase();
+      if(key==='home'){const top=this.winList().filter(w=>!w.min).pop();if(top)this.winClose(top.id);return}
+      if(!APP_ASSETS[key]){UI.toast('Not installed: '+(d.key||'?'));this.log('nav refused: '+d.key,'err');return}
+      const q=d.query&&typeof d.query==='string'&&d.query[0]==='?'?d.query:'';
+      this.log('nav → '+key+q,'sys');
+      this.resolve('aegis://asset/'+APP_ASSETS[key]+q);
+    });
+  },
+
+  passThroughTap(x,y){
+    const layer=$('#edge-layer');if(!layer||!document.elementFromPoint)return;
+    let under=null;
+    layer.style.display='none';
+    try{under=document.elementFromPoint(x,y)}catch(_){under=null}
+    finally{layer.style.display=''}
+    if(!under||under===layer)return;
+    under.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y,view:window}));
+  },
+
+  syncEdgeLayer(){
+    const layer=$('#edge-layer');if(!layer)return;
+    const live=(this.tabs||[]).some(t=>!t.bin);
+    const wins=(this.winList?this.winList():[]).some(w=>!w.bin&&!w.min);
+    const viewer=$('#viewer').classList.contains('on');
+    layer.classList.toggle('idle',!(live||wins||viewer));
+  },
+
+  bindEdgeBack(){
+    $$('.edge-back').forEach(zone=>{
+      const left=zone.dataset.edge==='left';
+      let st=null;
+      zone.addEventListener('pointerdown',e=>{
+        st={x:e.clientX,y:e.clientY,t:performance.now(),active:true};
+        zone.classList.add('on');$('#edge-hint').classList.add('on');
+        try{zone.setPointerCapture(e.pointerId)}catch(_){}
+      });
+      zone.addEventListener('pointermove',e=>{
+        if(!st||!st.active)return;
+        const dx=e.clientX-st.x,dy=e.clientY-st.y;
+        // A mostly-vertical drag belongs to the page, not to back.
+        if(Math.abs(dy)>Math.abs(dx)*1.4&&Math.abs(dy)>18){st.active=false;zone.classList.remove('on');$('#edge-hint').classList.remove('on')}
+      });
+      const end=e=>{
+        if(!st)return;
+        const dx=e.clientX-st.x,dy=e.clientY-st.y,dt=Math.max(1,performance.now()-st.t);
+        const dist=left?dx:-dx, vel=dist/dt;
+        // A tap or a small jitter near the edge must not navigate. Require a real
+        // travel distance, or a fast flick that covers a meaningful fraction.
+        const fired=st.active&&(dist>innerWidth*0.18||(vel>0.9&&dist>innerWidth*0.08));
+        const tapped=Math.hypot(dx,dy)<8&&performance.now()-st.t<400;
+        st=null;zone.classList.remove('on');$('#edge-hint').classList.remove('on');
+        if(fired){this.buzz(10);this.back();return}
+        // The strip sits above the app so it can see the swipe, which would also
+        // swallow taps near the edge. Replay a tap onto whatever is underneath.
+        if(tapped)this.passThroughTap(e.clientX,e.clientY);
+      };
+      zone.addEventListener('pointerup',end);
+      zone.addEventListener('pointercancel',()=>{st=null;zone.classList.remove('on');$('#edge-hint').classList.remove('on')});
+    });
+  },
+
   back(){
     if(this.menuOpen){this.closeMenu();return true}
     if(UI._res){UI._res(false);return true}
@@ -1184,6 +1292,7 @@ const App={
 
   /* ------------------------------------------------------------ live widgets */
   tick(){
+    this.syncEdgeLayer();
     const d=new Date();$('#clock').innerHTML=String(d.getHours()).padStart(2,'0')+'<b>:</b>'+String(d.getMinutes()).padStart(2,'0');
     this.tickWidgets();
   },
@@ -1326,6 +1435,18 @@ const App={
     if(m==='logs')return this.toggleLogs(true);
     if(m==='vault')return this.toggleVault(true);
     if(m==='home')return this.nav('home');
+    if(m.startsWith('asset/')){
+      const rest=m.slice(6).replace(/^\/+/,'');
+      const file=rest.split(/[?#]/)[0];
+      const query=rest.slice(file.length);   // keep ?file=… / ?url=… handoff
+      if(APP_ASSET_LIST.indexOf(file)<0){UI.toast('Not installed: '+file);this.log('asset refused: '+file,'err');return}
+      // Match on the file, not on `input`: input still carries ?file=… / ?url=…, so
+      // comparing the whole uri never matches and the tab fell back to a raw filename.
+      const title=(this.apps.find(a=>a.action==='aegis://asset/'+file)||{}).label||file;
+      const uri='file:///android_asset/'+file+query;
+      this.openTab({uri,title,content:uri,isUrl:true});
+      return;
+    }
     if(m.startsWith('fs/')||m==='fs'){const p='/sdcard/'+m.slice(3).replace(/^\/+/,'');this.fm.L.path=p;this.fm.L.sel=this.fm.R.sel=null;this.fm.active='L';return this.view==='files'?this.renderFiles():this.nav('files')}
     if(m.startsWith('app/')){
       const app=this.mintedApps.find(a=>a.action===input||a.id===m.slice(4).split(/[@?]/)[0]);
@@ -1831,7 +1952,7 @@ if(m==='forgetest'){
 
   /* ------------------------------------------------------------ bindings */
   bindAll(){
-    this.bindSphere();this.bindSplitter();Press.bind();
+    this.bindSphere();this.bindSplitter();this.bindEdgeBack();this.bindAppNav();Press.bind();
     document.addEventListener('click',e=>{
       const a=e.target.closest('[data-act]');if(!a)return;e.stopPropagation();this.act(a.dataset.act,a.dataset,a,e)});
     $('#omni').addEventListener('submit',e=>this.submitOmni(e));
@@ -2383,7 +2504,8 @@ if(m==='forgetest'){
     const w0 = Math.min(B.W - 16, 420), h0 = Math.min(B.H - 70, 520);
     const w = { id: 'win_' + (++this.tabSeq), key: o.key || null, title: o.title || 'Window', uri: o.uri || '', kind: o.kind, content: o.content,
       x: Math.max(4, Math.round((B.W - w0) / 2) + (n % 5) * 18), y: Math.max(4, 40 + (n % 5) * 22), w: w0, h: h0, min: false, max: false, prev: null, el: null, frame: null };
-    L.push(w); this.winMount(w); this.winShow(w.id); this.log('window open: ' + w.title, 'ok'); return w.id;
+    L.push(w); this.winMount(w); this.winShow(w.id); this.log('window open: ' + w.title, 'ok');
+    if(this.syncEdgeLayer)this.syncEdgeLayer(); return w.id;
   },
   winMount(w, remount) {
     if (w.el && !remount) return;
@@ -2482,6 +2604,7 @@ if(m==='forgetest'){
     const w = this.winGet(id); if (!w) return;
     this.winRemove(w);
     this.log('window closed: ' + w.title, 'sys'); this.renderTasks();
+    if(this.syncEdgeLayer)this.syncEdgeLayer();
   },
   winReload(id) { const w = this.winGet(id); if (w) this.winMount(w, true); },
   winGo(id) {
@@ -3495,6 +3618,61 @@ const PermKit=(()=>{
       return r.status;
     });
     builtins["native"] = builtins["sh"]; HELP["native"] = HELP["sh"];
+
+    /* ================== TIER 3: Alpine Linux guest (proot) ==================
+       `sh` reaches Android's toybox, which is small and version-dependent. The Alpine guest is
+       a real Linux userland (busybox + apk), so tar/ssh/python3/git exist there even when the
+       device shell lacks them. graftAlpineExec is the exec half; graftAlpineAdd installs.
+       Both return "exit=N\n<output>" so the status is the real one, never assumed. */
+    function alpineBridge() {
+      /* window.darkith is the APK bridge (graftAlpineExec lives here). window.DarkithBridge
+         is the in-page STUDIO bridge and has no alpine methods — picking it first made
+         every call report "not running inside the app" while the real bridge was present. */
+      var cands = [B_, window.darkith, window.DarkithBridge];
+      for (var i = 0; i < cands.length; i++) {
+        if (cands[i] && typeof cands[i].graftAlpineExec === "function") return cands[i];
+      }
+      return null;
+    }
+    function alpineCall(verb, arg, secs) {
+      var B2 = alpineBridge();
+      if (!B2) return { ok: false, err: "alpine: needs the APK bridge (graftAlpineExec) — this page is not running inside the app", status: 127 };
+      var raw;
+      try {
+        raw = verb === "add" ? String(B2.graftAlpineAdd(String(arg)))
+                             : String(B2.graftAlpineExec(String(arg), secs || 30));
+      } catch (e) { return { ok: false, err: "alpine: " + (e && e.message || e), status: 1 }; }
+      if (/^ERROR:/.test(raw)) return { ok: false, err: raw, status: 1 };
+      var m = /^exit=(-?\d+)\n/.exec(raw), status = m ? parseInt(m[1], 10) : 0;
+      return { ok: true, text: raw.replace(/^exit=-?\d+\n/, ""), status: status };
+    }
+    def("alpine", "alpine [<command…>] | alpine add <pkg> | alpine status — run a command in the Alpine Linux guest (proot + real busybox/apk: tar, ssh, python3, git). No command = status.", function (a) {
+      if (!a.length || a[0] === "status") {
+        var B3 = alpineBridge();
+        if (!B3) return err("alpine: needs the APK bridge (graftAlpineExec) — this page is not running inside the app", 127);
+        var st; try { st = String(B3.graftStatus ? B3.graftStatus() : ""); } catch (e) { st = ""; }
+        var g = ""; try { var o = JSON.parse(st); g = o && o.alpine ? String(o.alpine) : ""; } catch (e) {}
+        out("guest    : " + (g || "unknown (bridge did not report)"));
+        out("exec     : graftAlpineExec " + (typeof B3.graftAlpineExec === "function" ? "present" : "MISSING"));
+        out("install  : graftAlpineAdd " + (typeof B3.graftAlpineAdd === "function" ? "present" : "MISSING"));
+        out("note     : a command run with no output is not proof it ran; use `alpine <cmd>; echo rc=$?`.");
+        return 0;
+      }
+      if (a[0] === "add") {
+        if (!a[1]) return err("usage: alpine add <package>", 2);
+        var r = alpineCall("add", a.slice(1).join(" "), 60);
+        if (!r.ok) return err(r.err, r.status);
+        if (r.text) H.emitRaw(r.text.replace(/\r\n/g, "\n"));
+        return r.status;
+      }
+      var secs = 30;
+      if (a[0] === "-t" && /^\d+$/.test(a[1] || "")) { secs = parseInt(a[1], 10); a = a.slice(2); }
+      if (!a.length) return err("usage: alpine [-t SECONDS] <command…> | alpine add <pkg> | alpine status", 2);
+      var r2 = alpineCall("exec", a.join(" "), secs);
+      if (!r2.ok) return err(r2.err, r2.status);
+      if (r2.text) H.emitRaw(r2.text.replace(/\r\n/g, "\n"));
+      return r2.status;
+    });
 
     /* ================== ONLINE: curl / wget / git over the APK bridge (netRun) ==================
        Real HTTPS from the device (the pure-JS shell has no sockets). git here is a GitHub REST sync, not

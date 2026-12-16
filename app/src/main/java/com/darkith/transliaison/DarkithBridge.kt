@@ -244,6 +244,7 @@ class DarkithBridge(private val context: Context) {
     @JavascriptInterface fun graftEVMChains(): String = evmKit.supportedChains()
     @JavascriptInterface fun graftRuntimeRun(runtime: String, script: String): String = runtimeHost.run(runtime, script)
     @JavascriptInterface fun graftAlpineAdd(pkg: String): String = alpineGuest.apkAdd(pkg)
+    @JavascriptInterface fun graftAlpineExec(cmd: String, timeoutSecs: Int): String = alpineGuest.exec(cmd, timeoutSecs)
     @JavascriptInterface fun graftSolidityCompile(sol: String, outDir: String): String = solCompiler.compile(sol, outDir)
 
     @JavascriptInterface

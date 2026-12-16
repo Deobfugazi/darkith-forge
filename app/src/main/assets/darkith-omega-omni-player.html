@@ -571,6 +571,75 @@
     }
     .hk-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
   </style>
+<script>
+/* HKNav:START — in-app navigation for the four suite apps.
+ * These pages run inside a sandboxed iframe, so a relative link would 404 and
+ * an aegis:// link is never intercepted. Nav is therefore a message to the
+ * shell, which owns the installed-app allow-list and opens the window.
+ * Links carry data-hk-nav="<key>"; anything without a key is reported as not
+ * installed instead of silently doing nothing. */
+window.HKNav = (function () {
+  var KEY = {
+    home:    null,          /* the shell itself: close the window instead */
+    files:   "files",
+    browser: "browser",
+    termkit: "termkit",
+    media:   "media"
+  };
+  /* Suite apps that the shell does not ship. Named so the UI can say so. */
+  var ABSENT = {
+    code:   "Forge Codebase",
+    icons:  "Sign & Icon Forge",
+    studio: "Darkith Studio",
+    terms:  "Terminology Coupler",
+    pulse:  "Circadian Pulse",
+    clinic: "DarkDevOps Clinic",
+    perms:  "Homekeeper Perms"
+  };
+  function label(k) { return ABSENT[k] || k; }
+  function send(key, query) {
+    var msg = { __hk: "nav", key: key, query: query || "" };
+    try { parent.postMessage(msg, "*"); return true; }
+    catch (e) { return false; }
+  }
+  /* Navigate to a suite app. Returns a status string so callers can log it. */
+  function go(key, query) {
+    key = String(key || "").toLowerCase();
+    if (ABSENT[key]) return "not-installed: " + ABSENT[key];
+    if (key === "home") { send("home"); return "shell"; }
+    if (!KEY[key]) return "unknown: " + key;
+    return send(key, query) ? "opened: " + key : "blocked";
+  }
+  function bind(root) {
+    (root || document).querySelectorAll("[data-hk-nav]").forEach(function (el) {
+      // An <a> with no href is not focusable, so a nav tile that used to carry a
+      // dead link would drop out of the tab order. Restore both the tab stop and
+      // the activation key, and expose the state to assistive tech.
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+      if (!el.hasAttribute("role")) el.setAttribute("role", "link");
+      if (!el.hasAttribute("aria-disabled") && ABSENT[el.getAttribute("data-hk-nav")]) {
+        el.setAttribute("aria-disabled", "true");
+      }
+      el.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        activate(el);
+      });
+      el.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+        ev.preventDefault();
+        activate(el);
+      });
+    });
+  }
+  function activate(el) {
+    var st = go(el.getAttribute("data-hk-nav"), el.getAttribute("data-hk-query"));
+    if (/^(not-installed|unknown|blocked)/.test(st)) el.setAttribute("data-hk-state", st);
+    return st;
+  }
+  return { go: go, bind: bind, label: label, ABSENT: ABSENT };
+})();
+/* HKNav:END */
+</script>
 </head>
 <body>
 <script>
@@ -714,7 +783,7 @@ window.HKB = (function () {
         <span class="chip-mini"><span class="dot" id="d-bridge"></span>bridge</span>
         <span class="chip-mini"><span class="dot" id="d-pip"></span>pip</span>
         <span class="chip-mini"><span class="dot" id="d-cast"></span>cast</span>
-        <span id="omega-clock" class="mono" style="color:var(--accent);">--</span>
+        <span id="omni-status-clock" class="mono" style="color:var(--accent);">--</span>
       </div>
     </div>
 
@@ -840,23 +909,23 @@ window.HKB = (function () {
     <!-- Unified 5-Tab Homekeeper Native Bottom Strip -->
     <footer id="hk-footer" class="glass-hud">
       <nav aria-label="Homekeeper task strip" class="hk-nav">
-        <a href="../homekeeper-launcher/HomekeeperLauncher.html" class="hk-nav-item">
+        <a data-hk-nav="home" class="hk-nav-item">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path></svg>
           <span class="truncate">Home</span>
         </a>
-        <a href="../sovereign-browser/SovereignBrowser.html" class="hk-nav-item">
+        <a data-hk-nav="browser" class="hk-nav-item">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 21 9 12 22 3 9 12 2"></polygon></svg>
           <span class="truncate">Browser</span>
         </a>
-        <a href="../forge-codebase/ForgeCodebase.html" class="hk-nav-item">
+        <a data-hk-nav="code" class="hk-nav-item">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
           <span class="truncate">Code</span>
         </a>
-        <a href="../files-commander/FilesCommander.html" class="hk-nav-item">
+        <a data-hk-nav="files" class="hk-nav-item">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
           <span class="truncate">Files</span>
         </a>
-        <a href="../termkit-shell/TermKitShell.html" class="hk-nav-item">
+        <a data-hk-nav="termkit" class="hk-nav-item">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
           <span class="truncate">TermKit</span>
         </a>
@@ -899,7 +968,7 @@ window.HKB = (function () {
         since: (prior, d) => ((d ? d.getTime() : Date.now()) - ((prior instanceof Date) ? prior : new Date(prior)).getTime()) / 3600000,
         classify: function (d) { return { stamp: this.stamp(d), phase: this.phase(d), active: this.phase(d) === "wake/active" }; }
       };
-      const tickClock = () => { const el = $id("omega-clock"); if (el) el.textContent = W.omegaTime.stamp().slice(11, 16); };
+      const tickClock = () => { const el = $id("omni-status-clock"); if (el) el.textContent = W.omegaTime.stamp().slice(11, 16); };
       tickClock(); setInterval(tickClock, 1000);
 
       /* -------------------------------------------------------- Theme Synchronization */
@@ -1961,4 +2030,5 @@ window.HKB = (function () {
 <script>(function(){function tick(){var e=document.getElementById('omega-clock');if(e&&window.omegaTime)e.textContent=window.omegaTime.stamp();}tick();setInterval(tick,1000);})();</script>
 <span id="omega-clock" title="Operator time (Asia/Manila, UTC+8)" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:11px/1.2 ui-monospace,monospace;color:#E8C268;background:rgba(5,5,5,.82);border:1px solid rgba(232,194,104,.35);border-radius:6px;padding:3px 7px;pointer-events:none">--</span>
 <!-- END GENERATED synchrony -->
+<script>try{HKNav.bind()}catch(e){console.error("HKNav bind",e)}</script>
 </body></html>

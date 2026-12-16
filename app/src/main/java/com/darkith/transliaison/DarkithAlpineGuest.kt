@@ -36,6 +36,25 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
         else -> "not installed"
     }
 
+    /**
+     * Run a command inside the guest. Without this the guest is install-only: graftAlpineAdd
+     * can apk-add a package but nothing can ever execute it, so `tar`, `ssh`, `python3` and
+     * the rest of the Alpine repo stay unreachable from TermKit. BoundedExec keeps the same
+     * deadline/capture contract as apkAdd so a runaway guest process cannot wedge the app.
+     */
+    fun exec(cmd: String, timeoutSecs: Int = 30): String {
+        val proot = prootBin() ?: return "ERROR: alpine guest not installed"
+        if (!rootfs.isDirectory) return "ERROR: rootfs not installed"
+        if (cmd.isBlank()) return "ERROR: command required"
+        return try {
+            BoundedExec.run(
+                ProcessBuilder(proot.absolutePath, "-r", rootfs.absolutePath,
+                    "/bin/sh", "-lc", cmd)
+                    .redirectErrorStream(true),
+                timeoutSecs)
+        } catch (e: Exception) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
+    }
+
     fun apkAdd(pkg: String, timeoutSecs: Int = 60): String {
         val proot = prootBin() ?: return "ERROR: alpine guest not installed"
         if (pkg.isBlank()) return "ERROR: package name required"

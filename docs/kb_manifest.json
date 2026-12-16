@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 123,
+  "count": 128,
   "files": [
     {
       "bytes": 1977,
@@ -27,10 +27,10 @@
       "sha256": "64d5bc043fe4db03a3066edfd719f76f66fcfa22759537cc379e3c0942672886"
     },
     {
-      "bytes": 93514,
+      "bytes": 99099,
       "path": "AGENTS.md",
       "register": "A-apparatus",
-      "sha256": "5c6ab24598c748343f7c7a87759c9551f569c7c92707c85bf972af2171e6ed0d"
+      "sha256": "727d1f58838fecb719ac1642667f6f3d56f2c781935076ce7fe85f0b94dc601a"
     },
     {
       "bytes": 169107,
@@ -57,10 +57,10 @@
       "sha256": "5d4a031b466b4f185b20e2a5f333373902abe3421c1b08fd4b2937e0f1f27b3e"
     },
     {
-      "bytes": 21578,
+      "bytes": 27554,
       "path": "TASKS.md",
       "register": "A-apparatus",
-      "sha256": "4bae3b85e23176717a41034055d1e0538a77a02d41cf2818e65c84d3d048fbef"
+      "sha256": "c673e8d504d116462d3f805ef7d2ab4011563d71d18fa0abfcd2400957c65b69"
     },
     {
       "bytes": 817,
@@ -459,10 +459,10 @@
       "sha256": "e37837910ad5dbd0e1e472cb7ced1777758929a569139e61a4e6ed86b6787f1e"
     },
     {
-      "bytes": 11603,
+      "bytes": 11611,
       "path": "app/src/main/assets/darkith-omega-apps.html",
       "register": "D-asset",
-      "sha256": "ebf426cad7c8e43e063fa33935e84e68ddc8feabc4f91ba7d54f6bd1a47940ee"
+      "sha256": "7d1a2f1a1d8e0d259f2a5e5b314b839c69883d611f746fb2d8e92802ebec6b05"
     },
     {
       "bytes": 14408,
@@ -471,10 +471,10 @@
       "sha256": "df105012ee67e39138aac8bb67f5fe78a350ec0b00941d1c4eeaf79e2be73bdb"
     },
     {
-      "bytes": 424960,
+      "bytes": 424984,
       "path": "app/src/main/assets/darkith-omega-clearvest.html",
       "register": "D-asset",
-      "sha256": "e0972261e2d312b375a708abfe27e52ef63d9a40fa61f82965d0cc1a6be0a32a"
+      "sha256": "be36c305621365de588b2d4e0f93e9fd5162ee807818b76e590f281c561a7231"
     },
     {
       "bytes": 18082,
@@ -489,16 +489,22 @@
       "sha256": "c6d386c47677797d0678a5b68454addab83b108947c3de22d8368dc65e9878dc"
     },
     {
-      "bytes": 113459,
-      "path": "app/src/main/assets/darkith-omega-diamondkeep.html",
+      "bytes": 605842,
+      "path": "app/src/main/assets/darkith-omega-diamondkeep-ledger.html",
       "register": "D-asset",
-      "sha256": "6ebb3f901eff2f5d5622b87adef4dc1018efdeb51190aaf018c27e6a12cbaea7"
+      "sha256": "6d22b4af23208d6b5f137fed7cd270a97b6f7efbd2bcf6a3fef29a41ffc98bbf"
     },
     {
-      "bytes": 89322,
+      "bytes": 115741,
+      "path": "app/src/main/assets/darkith-omega-diamondkeep.html",
+      "register": "D-asset",
+      "sha256": "132db61a48d5e498212dc435e9a7f661f0f3711c74336b1367ef30bbc8a374e0"
+    },
+    {
+      "bytes": 92368,
       "path": "app/src/main/assets/darkith-omega-file-commander.html",
       "register": "D-asset",
-      "sha256": "baf85059709fb8bd66ec078986d4fabd2f895db25d642d13f3afe5476273c83f"
+      "sha256": "07e81f49e4c170293ed936f637a58932aff4667f807352ead674d01160da2a0d"
     },
     {
       "bytes": 33225,
@@ -507,10 +513,10 @@
       "sha256": "ec814dccd76adefdfbfca7ff076f1f9d6c7f6f3af7ff238afbb2ac1de3f03913"
     },
     {
-      "bytes": 54276,
+      "bytes": 53777,
       "path": "app/src/main/assets/darkith-omega-homekeeper.html",
       "register": "D-asset",
-      "sha256": "c1e53796b65be85ce061bd5f7be7cd34aaec6cef656dfc848d3d1f00a2ebecee"
+      "sha256": "a054f221ffc0fd1ecf7e48affa7ef3213d83483c736a5b5b4b3df8c719eacf7c"
     },
     {
       "bytes": 65357,
@@ -525,10 +531,10 @@
       "sha256": "c43b0d8585cef56133abf6e6b6bde9fa92010dd6fc9c8d50943b0a0680f63122"
     },
     {
-      "bytes": 104610,
+      "bytes": 107399,
       "path": "app/src/main/assets/darkith-omega-omni-player.html",
       "register": "D-asset",
-      "sha256": "51a23e94b88bd5718eb0115520a6a10a0616f01e334bdad88a45ec7c38b17cf7"
+      "sha256": "1739fd1af94af545a21e776f0bdffc3c67c5ef2a781eb5290bd3fbe4bec633b0"
     },
     {
       "bytes": 12478,
@@ -537,10 +543,10 @@
       "sha256": "2bccb0ab5978142e3811988700e93691efb0e1a5e50b1f61d94ae4d8a3b1936a"
     },
     {
-      "bytes": 90448,
+      "bytes": 94761,
       "path": "app/src/main/assets/darkith-omega-termkit.html",
       "register": "D-asset",
-      "sha256": "0beef6c5b2ec2d8d59ab535ebe6581e7a78b6ea0efcbc4d7a5f4c303193e5445"
+      "sha256": "a7918d6b7fa57540f22749e748d43d2e1f18dad128be9dc9051307ada80820f4"
     },
     {
       "bytes": 279277,
@@ -555,10 +561,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1377604,
+      "bytes": 1387935,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "660138599fb78cf2f4c609e1fe936cb090b46e55a08f753b1d8e834e141e9ae7"
+      "sha256": "e01b06e56d7e60051bff5ca03af83df6492166b918ff13d3f8af0bcf37ec6d14"
     },
     {
       "bytes": 96790,
@@ -585,6 +591,12 @@
       "sha256": "51b30e1585c4d0e0aecd1618d2054c387030137a85c7cee8bf95c49660b69e14"
     },
     {
+      "bytes": 4386,
+      "path": "proof/COMMENT_BLOCK_INTEGRITY.md",
+      "register": "E-evidence",
+      "sha256": "56cf5586b297a6628ea9b3032b2b61b07a4fd93403053fd55166c8958cad5125"
+    },
+    {
       "bytes": 11203,
       "path": "proof/FIELD_REPORT_THIS_TAB.md",
       "register": "E-evidence",
@@ -595,6 +607,12 @@
       "path": "proof/KOTLIN-COMMENT-PROOF.txt",
       "register": "E-evidence",
       "sha256": "a428f32364020f80d94c57ab430153d62f7e1c9660f84edb4943e47f89caa4d3"
+    },
+    {
+      "bytes": 4569,
+      "path": "proof/LATEST_PUSH_2026-12-16.md",
+      "register": "E-evidence",
+      "sha256": "18dd2ce7b6aca7aefcb04d66ee604cfdfa95abdcc62f9be7731dbff448f36b79"
     },
     {
       "bytes": 7185,
@@ -613,6 +631,12 @@
       "path": "proof/S12_S13_DEFECTS.md",
       "register": "E-evidence",
       "sha256": "f6bc670783c908e93f66d86a0a91a928d433a11dbeaf129a81236403bd7e1cef"
+    },
+    {
+      "bytes": 15745,
+      "path": "proof/SESSION_HANDOVER.md",
+      "register": "E-evidence",
+      "sha256": "e3dd8ab79b8ad954a8c74c940743c0798a8ea1910ad24473e616ff052ed6e8b7"
     },
     {
       "bytes": 3254,
@@ -643,6 +667,12 @@
       "path": "proof/comment_19files_proof.txt",
       "register": "E-evidence",
       "sha256": "eb65d81efeb4c4b24e0ca38bd23dcf6e3260ecac0d21fadf8cea0a991365d1e0"
+    },
+    {
+      "bytes": 84958,
+      "path": "proof/comment_balance/kotlinc_comment_scan.txt",
+      "register": "E-evidence",
+      "sha256": "088e79f870704cef03ac273369812f5a9572374bdc4a8c6d3a950070fab957aa"
     },
     {
       "bytes": 2819,
