@@ -1247,14 +1247,188 @@ window.HKB = (function () {
       }
 
       const history = [];
+
+      /* ---- git: GitHub REST through the bridge. Not the git binary: the app's
+       * PATH has no git, and `git am` needs one. This can clone, status, pull,
+       * push, sync, log and doctor, which is everything the device needs. ---- */
+      function runGit(a) {
+        const sub = a[0];
+        const say = (t, v) => appendLine(t, v || "var(--text-primary)");
+        if (!sub) { say("usage: git token|clone|status|pull|push|sync|log|doctor   (help git)", "var(--status-warn)"); return; }
+        if (sub === "token") {
+          const act = a[1];
+          if (act === "set" && a[2]) {
+            const r = netCall({ op: "token", action: "set", value: a[2] });
+            say(r.ok ? "token saved (app-private; sent only to GitHub hosts)" : "git: " + r.err, r.ok ? "var(--status-pass)" : "var(--status-block)");
+            return;
+          }
+          if (act === "clear") { const r = netCall({ op: "token", action: "clear" }); say(r.ok ? "token cleared" : "git: " + r.err, r.ok ? "var(--status-pass)" : "var(--status-block)"); return; }
+          if (act === "status" || !act) { const r = netCall({ op: "token", action: "status" }); say(r.ok ? r.out : "git: " + r.err, r.ok ? "var(--text-primary)" : "var(--status-block)"); return; }
+          say("usage: git token set <PAT> | clear | status", "var(--status-warn)"); return;
+        }
+        const o = { op: "git", sub: sub };
+        if (sub === "clone") {
+          let spec = a[1];
+          if (!spec) { say("usage: git clone owner/repo[@branch] [dir]", "var(--status-warn)"); return; }
+          spec = spec.replace(/^https:\/\/github\.com\//, "");
+          let br = null;
+          const at = spec.indexOf("@");
+          if (at > 0) { br = spec.slice(at + 1); spec = spec.slice(0, at); }
+          spec = spec.replace(/\/$/, "").replace(/\.git$/, "");
+          o.repo = spec;
+          if (br) o.branch = br;
+          o.dir = absPath(a[2] || ("/sdcard/Darkith/repos/" + spec.split("/").pop()));
+        } else if (["status", "pull", "push", "sync", "log", "doctor"].includes(sub)) {
+          o.dir = cwd;
+          for (let i = 1; i < a.length; i++) {
+            if (a[i] === "-m") o.message = a[++i];
+            else if (a[i] === "-n") o.n = parseInt(a[++i], 10) || 5;
+            else { say("git " + sub + ": unsupported option " + a[i], "var(--status-warn)"); return; }
+          }
+        } else { say("git: '" + sub + "' is not supported (token, clone, status, pull, push, sync, log, doctor)", "var(--status-warn)"); return; }
+        say("[git " + sub + " — talking to GitHub]", "var(--text-muted)");
+        const r = netCall(o);
+        if (!r.ok) { say("git: " + r.err, "var(--status-block)"); return; }
+        (r.out || "").split(/\r?\n/).forEach((ln) => { if (ln) say(ln); });
+      }
+
+      function runCurl(a) {
+        const o = { op: "curl", method: "GET", headers: {}, url: "" };
+        let save = null, inc = false, head = false;
+        for (let i = 0; i < a.length; i++) {
+          const t = a[i];
+          if (t === "-X") o.method = String(a[++i] || "GET").toUpperCase();
+          else if (t === "-H") { const h = String(a[++i] || ""), k = h.indexOf(":"); if (k > 0) o.headers[h.slice(0, k).trim()] = h.slice(k + 1).trim(); }
+          else if (t === "-d" || t === "--data") { o.data = String(a[++i] || ""); if (o.method === "GET") o.method = "POST"; }
+          else if (t === "-o") save = a[++i];
+          else if (t === "-O") save = "";
+          else if (t === "-i") inc = true;
+          else if (t === "-I") { head = true; o.method = "HEAD"; }
+          else if (t === "-s" || t === "-S" || t === "-L") { /* accepted, no effect */ }
+          else if (t.charAt(0) !== "-") o.url = t;
+          else { appendLine("curl: unsupported option " + t, "var(--status-warn)"); return; }
+        }
+        if (!o.url) { appendLine("usage: curl [-X M] [-H 'K: V'] [-d DATA] [-o FILE|-O] [-i] [-I] <https-url>", "var(--status-warn)"); return; }
+        if (save !== null) {
+          if (save === "") { const m = o.url.replace(/[?#].*$/, "").match(/\/([^\/]+)$/); save = m ? m[1] : "index.html"; }
+          o.saveTo = absPath(save);
+          if (!/^\/(sdcard|storage\/emulated\/0)(\/|$)/.test(o.saveTo)) { appendLine("curl: -o " + save + ": must be under /sdcard", "var(--status-block)"); return; }
+        }
+        const r = netCall(o);
+        if (!r.ok) { appendLine("curl: " + r.err, "var(--status-block)"); return; }
+        if (inc || head) {
+          appendLine("HTTP " + r.status);
+          Object.keys(r.headers || {}).sort().forEach((k) => appendLine(k + ": " + r.headers[k]));
+        }
+        if (r.saved) appendLine("saved " + r.bytes + " bytes -> " + r.saved, "var(--status-pass)");
+        else if (!head && r.text) (r.text || "").split(/\r?\n/).forEach((ln) => appendLine(ln));
+      }
+
+      function runWget(a) {
+        let url = "", name = null;
+        for (let i = 0; i < a.length; i++) { if (a[i] === "-O") name = a[++i]; else if (a[i].charAt(0) !== "-") url = a[i]; }
+        if (!url) { appendLine("usage: wget [-O FILE] <https-url>", "var(--status-warn)"); return; }
+        if (!name) { const m = url.replace(/[?#].*$/, "").match(/\/([^\/]+)$/); name = m ? m[1] : "index.html"; }
+        const target = absPath(name);
+        if (!/^\/(sdcard|storage\/emulated\/0)(\/|$)/.test(target)) { appendLine("wget: " + name + ": must be under /sdcard", "var(--status-block)"); return; }
+        const r = netCall({ op: "curl", method: "GET", headers: {}, url: url, saveTo: target });
+        if (!r.ok) { appendLine("wget: " + r.err, "var(--status-block)"); return; }
+        if (r.status >= 400) { appendLine("wget: server returned " + r.status, "var(--status-block)"); return; }
+        appendLine("saved " + r.bytes + " bytes -> " + r.saved, "var(--status-pass)");
+      }
+
+
+      /* Every shellExec is a fresh process at the bridge's own cwd, so `cd` cannot
+       * carry over on its own. The page keeps the cwd and pushes it to the bridge
+       * before each command that needs one. */
+      let cwd = "/sdcard";
+      function absPath(p) {
+        if (!p) return cwd;
+        if (p.charAt(0) !== "/") p = cwd.replace(/\/$/, "") + "/" + p;
+        const parts = [];
+        p.split("/").forEach((seg) => {
+          if (seg === "" || seg === ".") return;
+          if (seg === "..") parts.pop();
+          else parts.push(seg);
+        });
+        return "/" + parts.join("/");
+      }
+      function setCwd(target) {
+        const abs = absPath(target);
+        const r = HKB.call("shellSetCwd", abs);
+        if (!r.ok) return r.err || "cd: " + abs + ": not a directory";
+        cwd = abs;
+        return null;
+      }
+      /* Split a command line the way a shell would for the arguments we take:
+       * 'from phone' must stay one argument, or `git push -m 'from phone'`
+       * loses its message. */
+      function argv(line) {
+        const out = [];
+        let cur = "", q = null, has = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (q) {
+            if (ch === q) { q = null; }
+            else if (ch === "\\" && q === '"' && i + 1 < line.length) { cur += line[++i]; }
+            else cur += ch;
+          } else if (ch === "'" || ch === '"') { q = ch; has = true; }
+          else if (/\s/.test(ch)) { if (cur || has) { out.push(cur); cur = ""; has = false; } }
+          else cur += ch;
+        }
+        if (cur || has) out.push(cur);
+        return out;
+      }
+
+      /* A token typed at the prompt must not be printed back. */
+      function redact(cmd) {
+        return cmd.replace(/^(\s*git\s+token\s+set\s+)\S+/i, "$1********");
+      }
+
+      function netCall(o) {
+        if (!HKB.has("netRun")) return { ok: false, err: "needs the APK bridge (netRun) — this build has no network method" };
+        const r = HKB.call("netRun", JSON.stringify(o));
+        if (!r.ok) return { ok: false, err: r.err };
+        try { return JSON.parse(r.out); }
+        catch (e) { return { ok: false, err: "netRun returned non-JSON" }; }
+      }
+
       let histIdx = -1;
       function runCmd(raw) {
         const cmd = raw.trim();
         if (!cmd) return;
         history.push(cmd); histIdx = history.length;
         const res = W.dispatchIdempotent("cmd:" + cmd, () => {
-          appendLine(`Ω$ ${cmd}`, "var(--accent)");
+          appendLine(`Ω$ ${redact(cmd)}`, "var(--accent)");
           if (cmd === "clear") { out.replaceChildren(); return; }
+
+          /* cd is page state, not a process: a new shellExec would forget it. */
+          if (cmd === "cd" || cmd.startsWith("cd ")) {
+            const target = cmd.slice(2).trim() || "/sdcard";
+            if (!HKB.live()) { appendLine("BLOCKED · no bridge: the shell cannot change directory", "var(--status-block)"); return; }
+            const e = setCwd(target);
+            if (e) appendLine(e, "var(--status-block)");
+            return;
+          }
+
+          if (cmd === "git" || cmd.startsWith("git ")) { runGit(argv(cmd.slice(3))); return; }
+          if (cmd === "curl" || cmd.startsWith("curl ")) { runCurl(argv(cmd.slice(4))); return; }
+          if (cmd === "wget" || cmd.startsWith("wget ")) { runWget(argv(cmd.slice(4))); return; }
+
+          if (cmd === "pwd") { appendLine(cwd, "var(--text-primary)"); return; }
+          if (cmd === "ls" || cmd.startsWith("ls ")) {
+            if (!HKB.live()) { appendLine("BLOCKED · no bridge: cannot list " + cwd, "var(--status-block)"); return; }
+            const target = cmd.slice(2).trim() ? absPath(cmd.slice(2).trim()) : cwd;
+            const r = HKB.list(target);
+            if (!r.ok) { appendLine("ls: " + target + ": " + r.err, "var(--status-block)"); return; }
+            const names = r.items.map((it) => {
+              const n = it.name || String(it.path || "").split("/").pop();
+              return (it.isDirectory || it.dir) ? n + "/" : n;
+            });
+            if (!names.length) { appendLine("(empty)", "var(--text-muted)"); return; }
+            appendLine(names.join("  "));
+            return;
+          }
           if (HKB.live()) {
             const r = HKB.sh(cmd, 30);
             (r.out || "").split(/\r?\n/).forEach((ln) => {
@@ -1264,7 +1438,7 @@ window.HKB = (function () {
             return;
           }
           if (cmd === "help") {
-            appendLine("Commands: help | services | ps | mem | stat <path> | props | ls | pwd | uname -a | id | evidence | ci | omega | proot | clear", "var(--text-primary)");
+            appendLine("Commands: help | cd <dir> | pwd | ls [dir] | git … | curl … | wget … | services | ps | mem | stat <path> | props | uname -a | id | evidence | ci | omega | proot | clear", "var(--text-primary)");
             return;
           }
           if (cmd === "services" || cmd === "ps") {
@@ -1287,8 +1461,6 @@ window.HKB = (function () {
             [...$id("dl-file").querySelectorAll("dt")].forEach((dt) => appendLine(`${dt.textContent}: ${dt.nextElementSibling.textContent}`, "var(--text-primary)"));
             return;
           }
-          if (cmd === "pwd") { appendLine("/sdcard/Darkith", "var(--text-primary)"); return; }
-          if (cmd === "ls") { appendLine("homekeeper.html  evidence_ledger.json  results/  omega_gate.sh", "var(--text-primary)"); return; }
           if (cmd === "uname -a") { appendLine("Linux darkith-arm64 6.1.75-android14 #1 SMP PREEMPT aarch64 GNU/Linux", "var(--status-pass)"); return; }
           if (cmd === "id") { appendLine("uid=10248(u0_a248) gid=10248(u0_a248) context=u:r:untrusted_app:s0", "var(--text-primary)"); return; }
           if (cmd === "evidence") {

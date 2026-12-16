@@ -16,7 +16,7 @@ async function open(browser, ctxOpts) {
 (async () => {
   const srv = spawn("node", [path.join(__dirname, "server.js"), PAGE, String(PORT)], { stdio: "ignore", env: process.env });
   await new Promise((r) => setTimeout(r, 700));
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox"] } : {});
   try {
     let { pg, errs } = await open(browser);
     console.log("== page boot"); note(errs.length === 0, "no page errors at load", errs.join(" | "));

@@ -19,6 +19,9 @@ echo
 echo "== homekeeper, diamondkeep, termkit, omni player =="
 node "$DIR/test_rest.js" || fail=1
 echo
+echo "== termkit network commands (cd, git, curl, wget) =="
+node "$DIR/test_termkit_net.js" || fail=1
+echo
 echo "== aesthetics =="
 node "$DIR/aesthetic.js" || fail=1
 
