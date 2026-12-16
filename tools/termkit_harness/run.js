@@ -97,6 +97,7 @@ async function open(browser, ctxOpts) {
         hwPermRequest(w){B.__pr=w;return J({requested:["CAMERA","BLUETOOTH_SCAN"],note:"Android is showing its permission dialogs now; run perms again afterwards"});}
       });
       let r=run("hw caps");add("hw caps reports SDK and permission state",r.text.includes("android sdk 35")&&r.text.includes("NOT granted")&&r.status===0,r.text);
+      const oldCaps=B.hwCaps;B.hwCaps=function(){return J({bridge:"hardware-bridge-1",sdk:35,features:{bluetooth:true},bluetoothEnabled:null,wifiEnabled:true,nfcPresent:false,nfcEnabled:false,sensorCount:0,btScanPermission:"BLUETOOTH_SCAN",btScanGranted:true});};r=run("hw caps");add("Bluetooth state is reported unknown when CONNECT permission is absent",r.text.includes("bluetooth unknown")&&r.text.includes("BLUETOOTH_CONNECT"),r.text);B.hwCaps=oldCaps;
       r=run("hw bt 3");add("hw bt passes duration and lists discovered devices",B.__scan===3&&r.text.includes("AA:BB")&&r.text.includes("Tag1"),r.text);
       r=run("hw bonded");add("permission denial returns non-zero, not fabricated devices",r.status===1&&all(r).includes("BLUETOOTH_CONNECT"),all(r));
       r=run("hw lan");add("hw lan defaults to _http._tcp. and four seconds",B.__lan[0]==="_http._tcp."&&B.__lan[1]===4&&r.text.includes("192.168.1.20:631"),r.text);

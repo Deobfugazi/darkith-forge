@@ -4438,7 +4438,8 @@ const PermKit=(()=>{
         r = hwCall("hwCaps"); if (r.err) return err("hw: " + r.err, 1);
         var c = r.v; out("android sdk " + c.sdk + "   " + c.bridge);
         Object.keys(c.features).forEach(function (k) { out("  " + hwPad(k, 11) + (c.features[k] ? "yes" : "no")); });
-        out("bluetooth " + (c.bluetoothEnabled ? "on" : "off") + "   wifi " + (c.wifiEnabled ? "on" : "off") + "   nfc " + (c.nfcPresent ? (c.nfcEnabled ? "on" : "off") : "absent") + "   sensors " + c.sensorCount);
+        var btState = c.bluetoothEnabled === null ? "unknown (grant BLUETOOTH_CONNECT)" : (c.bluetoothEnabled ? "on" : "off");
+        out("bluetooth " + btState + "   wifi " + (c.wifiEnabled ? "on" : "off") + "   nfc " + (c.nfcPresent ? (c.nfcEnabled ? "on" : "off") : "absent") + "   sensors " + c.sensorCount);
         out("bt scan permission " + c.btScanPermission + ": " + (c.btScanGranted ? "granted" : "NOT granted (perms grant)"));
         return 0;
       }

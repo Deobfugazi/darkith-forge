@@ -98,11 +98,12 @@ class HardwareBridge(private val host: HomekeeperActivity) {
         val sm = host.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val wm = host.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val nfcA = NfcAdapter.getDefaultAdapter(host)
+        val btEnabled = if (Build.VERSION.SDK_INT >= 31 && !granted(btConnectPerm())) null else adapter()?.isEnabled
         JSONObject().apply {
             put("bridge", VERSION)
             put("sdk", Build.VERSION.SDK_INT)
             put("features", feats)
-            put("bluetoothEnabled", adapter()?.isEnabled ?: false)
+            put("bluetoothEnabled", btEnabled ?: JSONObject.NULL)
             put("wifiEnabled", wm.isWifiEnabled)
             put("nfcPresent", nfcA != null)
             put("nfcEnabled", nfcA?.isEnabled ?: false)
@@ -118,8 +119,8 @@ class HardwareBridge(private val host: HomekeeperActivity) {
     fun btScan(seconds: Int): String {
         return try {
             val a = adapter() ?: return "ERROR: this device has no Bluetooth adapter"
-            if (!a.isEnabled) return "ERROR: Bluetooth is off (hw open bluetooth)"
             if (!granted(btScanPerm())) return "ERROR: permission not granted: " + btScanPerm()
+            if ((Build.VERSION.SDK_INT < 31 || granted(btConnectPerm())) && !a.isEnabled) return "ERROR: Bluetooth is off (hw open bluetooth)"
             val scanner = a.bluetoothLeScanner ?: return "ERROR: Bluetooth LE scanner unavailable"
             val found = ConcurrentHashMap<String, JSONObject>()
             var failed = 0
