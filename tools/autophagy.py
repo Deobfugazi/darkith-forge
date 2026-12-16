@@ -270,7 +270,9 @@ def dirty(c):
 def heal(c, dry):
     if dry:
         return "would repair"
-    sh(c.repair)
+    repaired = sh(c.repair)
+    if repaired.returncode != 0:
+        return f"REPAIR COMMAND FAILED (exit {repaired.returncode})"
     state = probe(c)
     if state == "clean":
         return "repaired"
@@ -285,12 +287,14 @@ def probe_code(returncode):
     return "clean" if returncode == 0 else "dirty"
 
 
-def verdict(rows, passes, residue):
+def verdict(rows, passes, residue, repair_failures=()):
     skipped = [c for c, state in rows if state == "skipped"]
     print()
     print("=" * 78)
     if residue:
         headline = "DEFECTIVE — residue remains"
+    elif repair_failures:
+        headline = f"INCOMPLETE — {len(repair_failures)} repair command(s) failed"
     elif skipped:
         headline = f"INCOMPLETE — {len(skipped)} class(es) could not be examined"
     else:
@@ -307,8 +311,11 @@ def verdict(rows, passes, residue):
         print("  remaining:")
         for c, why in residue:
             print(f"    - {c.name}: {why}")
+    if repair_failures:
+        print("  repair command failures:")
+        for failure in repair_failures: print(f"    - {failure}")
     print("=" * 78)
-    if residue:
+    if residue or repair_failures:
         return 1
     return 3 if skipped else 0
 
@@ -335,6 +342,7 @@ def main():
     do_commit = "--commit" in sys.argv
 
     rows, passes, residue = [], 0, []
+    repair_failures = []
     for passes in range(1, MAX_PASSES + 1):
         statuses = {c: probe(c) for c in CLASSES}
         work = [c for c in CLASSES if statuses[c] == "dirty"]
@@ -344,6 +352,8 @@ def main():
         for c in work:
             state = heal(c, dry)
             statuses[c] = state
+            if state.startswith("REPAIR COMMAND FAILED"):
+                repair_failures.append(f"{c.name}: {state}")
             print(f"  [{passes}] {c.name}: {state}")
         if dry:
             rows = [(c, "would repair" if statuses[c] == "dirty" else statuses[c])
@@ -382,7 +392,7 @@ def main():
             else:
                 print(f"  committed the healed tree locally on '{branch}'; NOT pushed")
 
-    return verdict(rows or [(c, probe(c)) for c in CLASSES], passes, residue)
+    return verdict(rows or [(c, probe(c)) for c in CLASSES], passes, residue, repair_failures)
 
 
 if __name__ == "__main__":
