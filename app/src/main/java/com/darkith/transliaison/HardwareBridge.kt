@@ -1,0 +1,398 @@
+package com.darkith.transliaison
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanResult
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.PermissionInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.hardware.usb.UsbManager
+import android.net.Uri
+import android.net.nsd.NsdManager
+import android.net.nsd.NsdServiceInfo
+import android.net.wifi.WifiManager
+import android.nfc.NfcAdapter
+import android.os.Build
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.NetworkInterface
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+
+/**
+ * HardwareBridge: the device-hardware reach of the launcher (Bluetooth LE, local-network service discovery,
+ * sensors, NFC state, USB host list, Wi-Fi/IP info, cast and system panels, permission census and requests).
+ *
+ * SPI-13: raw android.* only (no androidx), so the raw chain compiles against android.jar alone.
+ * Every method returns a String: JSON on success, "ERROR: ..." on failure, never a fabricated reading.
+ * A permission that is not granted is reported as an error naming the permission; nothing is faked.
+ * Calls that wait for hardware (scan, discover, sensor) block the calling bridge thread for at most
+ * the bounded time given, then return what was actually observed.
+ */
+class HardwareBridge(private val host: HomekeeperActivity) {
+
+    companion object {
+        const val VERSION = "hardware-bridge-1"
+        const val REQ_PERMS = 0x0D77
+        private const val MAX_WAIT_S = 20
+    }
+
+    private fun granted(p: String): Boolean = host.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+    private fun err(e: Throwable): String = "ERROR: " + (e.message ?: e.javaClass.simpleName)
+    private fun clampS(s: Int, def: Int): Int = if (s <= 0) def else if (s > MAX_WAIT_S) MAX_WAIT_S else s
+
+    private fun btScanPerm(): String =
+        if (Build.VERSION.SDK_INT >= 31) Manifest.permission.BLUETOOTH_SCAN else Manifest.permission.ACCESS_FINE_LOCATION
+    private fun btConnectPerm(): String =
+        if (Build.VERSION.SDK_INT >= 31) Manifest.permission.BLUETOOTH_CONNECT else Manifest.permission.BLUETOOTH
+
+    private fun adapter(): BluetoothAdapter? =
+        (host.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+
+    /** Launch an intent on the UI thread and report whether it really started. */
+    private fun launch(i: Intent): String {
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val failure = AtomicReference<Throwable?>(null)
+        val done = CountDownLatch(1)
+        host.runOnUiThread {
+            try { host.startActivity(i) } catch (t: Throwable) { failure.set(t) } finally { done.countDown() }
+        }
+        if (!done.await(3, TimeUnit.SECONDS)) return "ERROR: the system did not answer"
+        val f = failure.get()
+        return if (f == null) "OK: opened" else "ERROR: this device has no such page (" + (f.message ?: f.javaClass.simpleName) + ")"
+    }
+
+    /* ------------------------------------------------------------------ caps */
+
+    fun caps(): String = try {
+        val pm = host.packageManager
+        val feats = JSONObject()
+        listOf(
+            "bluetooth" to PackageManager.FEATURE_BLUETOOTH,
+            "ble" to PackageManager.FEATURE_BLUETOOTH_LE,
+            "nfc" to PackageManager.FEATURE_NFC,
+            "usbHost" to PackageManager.FEATURE_USB_HOST,
+            "wifi" to PackageManager.FEATURE_WIFI,
+            "wifiDirect" to PackageManager.FEATURE_WIFI_DIRECT,
+            "wifiAware" to PackageManager.FEATURE_WIFI_AWARE,
+            "camera" to PackageManager.FEATURE_CAMERA_ANY,
+            "gps" to PackageManager.FEATURE_LOCATION_GPS
+        ).forEach { (k, f) -> feats.put(k, pm.hasSystemFeature(f)) }
+        val sm = host.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val wm = host.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        val nfcA = NfcAdapter.getDefaultAdapter(host)
+        JSONObject().apply {
+            put("bridge", VERSION)
+            put("sdk", Build.VERSION.SDK_INT)
+            put("features", feats)
+            put("bluetoothEnabled", adapter()?.isEnabled ?: false)
+            put("wifiEnabled", wm.isWifiEnabled)
+            put("nfcPresent", nfcA != null)
+            put("nfcEnabled", nfcA?.isEnabled ?: false)
+            put("sensorCount", sm.getSensorList(Sensor.TYPE_ALL).size)
+            put("btScanPermission", btScanPerm().removePrefix("android.permission."))
+            put("btScanGranted", granted(btScanPerm()))
+        }.toString()
+    } catch (e: Throwable) { err(e) }
+
+    /* ------------------------------------------------------------------ bluetooth */
+
+    @SuppressLint("MissingPermission")
+    fun btScan(seconds: Int): String {
+        return try {
+            val a = adapter() ?: return "ERROR: this device has no Bluetooth adapter"
+            if (!a.isEnabled) return "ERROR: Bluetooth is off (hw open bluetooth)"
+            if (!granted(btScanPerm())) return "ERROR: permission not granted: " + btScanPerm()
+            val scanner = a.bluetoothLeScanner ?: return "ERROR: Bluetooth LE scanner unavailable"
+            val found = ConcurrentHashMap<String, JSONObject>()
+            var failed = 0
+            val cb = object : ScanCallback() {
+                override fun onScanResult(callbackType: Int, r: ScanResult) {
+                    val addr = r.device.address ?: return
+                    val prev = found[addr]
+                    if (prev == null || r.rssi > prev.optInt("rssi", -999)) {
+                        val o = JSONObject()
+                        o.put("addr", addr)
+                        o.put("rssi", r.rssi)
+                        val rec = r.scanRecord
+                        o.put("name", rec?.deviceName ?: JSONObject.NULL)
+                        o.put("connectable", if (Build.VERSION.SDK_INT >= 26) r.isConnectable else JSONObject.NULL)
+                        o.put("uuids", JSONArray((rec?.serviceUuids ?: emptyList()).map { it.toString() }))
+                        found[addr] = o
+                    }
+                }
+                override fun onScanFailed(errorCode: Int) { failed = errorCode }
+            }
+            scanner.startScan(cb)
+            try { Thread.sleep(clampS(seconds, 5) * 1000L) }
+            finally { try { scanner.stopScan(cb) } catch (ignored: Throwable) { } }
+            if (failed != 0 && found.isEmpty()) return "ERROR: BLE scan failed (code $failed)"
+            val arr = JSONArray()
+            found.values.sortedByDescending { it.optInt("rssi", -999) }.forEach { arr.put(it) }
+            JSONObject().put("count", arr.length()).put("devices", arr).toString()
+        } catch (e: Throwable) { err(e) }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun btBonded(): String = try {
+        val a = adapter() ?: return "ERROR: this device has no Bluetooth adapter"
+        if (!granted(btConnectPerm())) return "ERROR: permission not granted: " + btConnectPerm()
+        val arr = JSONArray()
+        for (d in a.bondedDevices) {
+            arr.put(JSONObject().put("addr", d.address).put("name", d.name ?: JSONObject.NULL).put("type", d.type))
+        }
+        JSONObject().put("count", arr.length()).put("devices", arr).toString()
+    } catch (e: Throwable) { err(e) }
+
+    /* ------------------------------------------------------------------ local network */
+
+    fun lanInfo(): String = try {
+        val ips = JSONArray()
+        val ifs = NetworkInterface.getNetworkInterfaces()
+        while (ifs != null && ifs.hasMoreElements()) {
+            val ni = ifs.nextElement()
+            if (!ni.isUp || ni.isLoopback) continue
+            val addrs = ni.inetAddresses
+            while (addrs.hasMoreElements()) {
+                val ad = addrs.nextElement()
+                val h = ad.hostAddress ?: continue
+                ips.put(JSONObject().put("iface", ni.name).put("ip", h.substringBefore('%')).put("v6", h.contains(':')))
+            }
+        }
+        val wm = host.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        val o = JSONObject().put("addresses", ips).put("wifiEnabled", wm.isWifiEnabled)
+        @Suppress("DEPRECATION")
+        val ci = wm.connectionInfo
+        if (ci != null) { o.put("rssi", ci.rssi); o.put("linkMbps", ci.linkSpeed) }
+        o.toString()
+    } catch (e: Throwable) { err(e) }
+
+    fun lanDiscover(type: String?, seconds: Int): String {
+        return try {
+            var t = (type ?: "").trim()
+            if (t.isEmpty()) t = "_http._tcp."
+            if (!t.endsWith(".")) t += "."
+            val nsd = host.getSystemService(Context.NSD_SERVICE) as NsdManager
+            val found = java.util.Collections.synchronizedList(ArrayList<NsdServiceInfo>())
+            var failed = 0
+            val dl = object : NsdManager.DiscoveryListener {
+                override fun onDiscoveryStarted(serviceType: String) {}
+                override fun onServiceFound(s: NsdServiceInfo) { found.add(s) }
+                override fun onServiceLost(s: NsdServiceInfo) {}
+                override fun onDiscoveryStopped(serviceType: String) {}
+                override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) { failed = errorCode }
+                override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) {}
+            }
+            nsd.discoverServices(t, NsdManager.PROTOCOL_DNS_SD, dl)
+            try { Thread.sleep(clampS(seconds, 4) * 1000L) }
+            finally { try { nsd.stopServiceDiscovery(dl) } catch (ignored: Throwable) { } }
+            if (failed != 0 && found.isEmpty()) return "ERROR: service discovery failed (code $failed)"
+            val arr = JSONArray()
+            val snapshot = synchronized(found) { ArrayList(found) }
+            for (s in snapshot.take(12)) {
+                val row = JSONObject().put("name", s.serviceName).put("type", s.serviceType)
+                val got = CountDownLatch(1)
+                try {
+                    nsd.resolveService(s, object : NsdManager.ResolveListener {
+                        override fun onResolveFailed(si: NsdServiceInfo, errorCode: Int) { got.countDown() }
+                        override fun onServiceResolved(si: NsdServiceInfo) {
+                            row.put("host", si.host?.hostAddress ?: JSONObject.NULL)
+                            row.put("port", si.port)
+                            got.countDown()
+                        }
+                    })
+                    got.await(2, TimeUnit.SECONDS)
+                } catch (ignored: Throwable) { }
+                arr.put(row)
+            }
+            JSONObject().put("type", t).put("count", snapshot.size).put("services", arr).toString()
+        } catch (e: Throwable) { err(e) }
+    }
+
+    /* ------------------------------------------------------------------ sensors, nfc, usb */
+
+    fun sensors(): String = try {
+        val sm = host.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val arr = JSONArray()
+        for (s in sm.getSensorList(Sensor.TYPE_ALL)) {
+            arr.put(JSONObject().put("name", s.name).put("type", s.type).put("typeName", s.stringType ?: "")
+                .put("vendor", s.vendor).put("maxRange", s.maximumRange.toDouble()).put("powerMa", s.power.toDouble()))
+        }
+        JSONObject().put("count", arr.length()).put("sensors", arr).toString()
+    } catch (e: Throwable) { err(e) }
+
+    private fun sensorType(which: String): Int? {
+        val w = which.trim().lowercase()
+        w.toIntOrNull()?.let { return it }
+        return when (w) {
+            "accel", "accelerometer" -> Sensor.TYPE_ACCELEROMETER
+            "gyro", "gyroscope" -> Sensor.TYPE_GYROSCOPE
+            "mag", "magnetometer", "magnetic" -> Sensor.TYPE_MAGNETIC_FIELD
+            "light", "lux" -> Sensor.TYPE_LIGHT
+            "prox", "proximity" -> Sensor.TYPE_PROXIMITY
+            "pressure", "baro", "barometer" -> Sensor.TYPE_PRESSURE
+            "gravity" -> Sensor.TYPE_GRAVITY
+            "linear", "linearaccel" -> Sensor.TYPE_LINEAR_ACCELERATION
+            "rotation" -> Sensor.TYPE_ROTATION_VECTOR
+            "humidity" -> Sensor.TYPE_RELATIVE_HUMIDITY
+            "temperature", "temp" -> Sensor.TYPE_AMBIENT_TEMPERATURE
+            "steps", "stepcounter" -> Sensor.TYPE_STEP_COUNTER
+            "heart", "heartrate" -> Sensor.TYPE_HEART_RATE
+            else -> null
+        }
+    }
+
+    fun sensorRead(which: String?, ms: Int): String {
+        return try {
+            val type = sensorType(which ?: "") ?: return "ERROR: unknown sensor '" + (which ?: "") + "' (try: hw sensors)"
+            val sm = host.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+            val s = sm.getDefaultSensor(type) ?: return "ERROR: this device has no sensor of that type"
+            if (type == Sensor.TYPE_HEART_RATE && !granted("android.permission.BODY_SENSORS")) return "ERROR: permission not granted: android.permission.BODY_SENSORS"
+            if (type == Sensor.TYPE_STEP_COUNTER && Build.VERSION.SDK_INT >= 29 && !granted("android.permission.ACTIVITY_RECOGNITION")) return "ERROR: permission not granted: android.permission.ACTIVITY_RECOGNITION"
+            val got = AtomicReference<FloatArray?>(null)
+            val acc = AtomicReference(0)
+            val latch = CountDownLatch(1)
+            val l = object : SensorEventListener {
+                override fun onSensorChanged(e: SensorEvent) {
+                    if (got.compareAndSet(null, e.values.clone())) { acc.set(e.accuracy); latch.countDown() }
+                }
+                override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+            }
+            val waitMs = if (ms < 200) 200L else if (ms > 10000) 10000L else ms.toLong()
+            if (!sm.registerListener(l, s, SensorManager.SENSOR_DELAY_NORMAL, Handler(Looper.getMainLooper()))) {
+                return "ERROR: could not register the sensor listener"
+            }
+            latch.await(waitMs, TimeUnit.MILLISECONDS)
+            sm.unregisterListener(l)
+            val v = got.get() ?: return "ERROR: the sensor produced no reading in " + waitMs + " ms"
+            val arr = JSONArray()
+            for (x in v) arr.put(x.toDouble())
+            JSONObject().put("sensor", s.name).put("type", s.type).put("values", arr).put("accuracy", acc.get()).toString()
+        } catch (e: Throwable) { err(e) }
+    }
+
+    fun nfc(): String = try {
+        val a = NfcAdapter.getDefaultAdapter(host)
+        JSONObject().put("present", a != null).put("enabled", a?.isEnabled ?: false)
+            .put("note", "state only: reading tags is not implemented").toString()
+    } catch (e: Throwable) { err(e) }
+
+    fun usb(): String = try {
+        val um = host.getSystemService(Context.USB_SERVICE) as UsbManager
+        val arr = JSONArray()
+        for (d in um.deviceList.values) {
+            val o = JSONObject().put("path", d.deviceName).put("vendorId", d.vendorId).put("productId", d.productId)
+                .put("class", d.deviceClass).put("permission", um.hasPermission(d))
+            try { o.put("product", d.productName ?: JSONObject.NULL) } catch (ignored: Throwable) { o.put("product", JSONObject.NULL) }
+            arr.put(o)
+        }
+        JSONObject().put("count", arr.length()).put("devices", arr).toString()
+    } catch (e: Throwable) { err(e) }
+
+    /* ------------------------------------------------------------------ system pages */
+
+    private fun pkgUri(): Uri = Uri.parse("package:" + host.packageName)
+
+    fun open(what: String?): String {
+        return try {
+            val w = (what ?: "").trim().lowercase()
+            val i: Intent = when (w) {
+                "cast" -> Intent(Settings.ACTION_CAST_SETTINGS)
+                "bluetooth" -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+                "wifi" -> Intent(Settings.ACTION_WIFI_SETTINGS)
+                "nfc" -> Intent(Settings.ACTION_NFC_SETTINGS)
+                "app" -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri())
+                "unused" -> if (Build.VERSION.SDK_INT >= 30) Intent(Intent.ACTION_AUTO_REVOKE_PERMISSIONS, pkgUri()) else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri())
+                "allfiles" -> if (Build.VERSION.SDK_INT >= 30) Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, pkgUri()) else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri())
+                "install" -> Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, pkgUri())
+                "battery" -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkgUri())
+                "overlay" -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkgUri())
+                "writesettings" -> Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, pkgUri())
+                "alarms" -> if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkgUri()) else return "ERROR: not applicable below Android 12"
+                "dnd" -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+                "panel:internet" -> if (Build.VERSION.SDK_INT >= 29) Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY) else return "ERROR: panels need Android 10"
+                "panel:volume" -> if (Build.VERSION.SDK_INT >= 29) Intent(Settings.Panel.ACTION_VOLUME) else return "ERROR: panels need Android 10"
+                "panel:nfc" -> if (Build.VERSION.SDK_INT >= 29) Intent(Settings.Panel.ACTION_NFC) else return "ERROR: panels need Android 10"
+                "panel:wifi" -> if (Build.VERSION.SDK_INT >= 29) Intent(Settings.Panel.ACTION_WIFI) else return "ERROR: panels need Android 10"
+                else -> return "ERROR: unknown page '" + w + "' (cast bluetooth wifi nfc app unused allfiles install battery overlay writesettings alarms dnd panel:internet panel:volume panel:nfc panel:wifi)"
+            }
+            launch(i)
+        } catch (e: Throwable) { err(e) }
+    }
+
+    /* ------------------------------------------------------------------ permissions */
+
+    private fun requestedPerms(): List<String> {
+        val pi = host.packageManager.getPackageInfo(host.packageName, PackageManager.GET_PERMISSIONS)
+        return pi.requestedPermissions?.toList() ?: emptyList()
+    }
+
+    private fun isDangerous(p: String): Boolean = try {
+        val info = host.packageManager.getPermissionInfo(p, 0)
+        (info.protectionLevel and PermissionInfo.PROTECTION_MASK_BASE) == PermissionInfo.PROTECTION_DANGEROUS
+    } catch (ignored: Throwable) { false }
+
+    fun permCensus(): String = try {
+        val arr = JSONArray()
+        var danger = 0
+        var dangerGranted = 0
+        for (p in requestedPerms()) {
+            val d = isDangerous(p)
+            val g = granted(p)
+            if (d) { danger++; if (g) dangerGranted++ }
+            arr.put(JSONObject().put("name", p.removePrefix("android.permission.")).put("dangerous", d).put("granted", g))
+        }
+        val special = JSONObject()
+        if (Build.VERSION.SDK_INT >= 30) special.put("allfiles", Environment.isExternalStorageManager())
+        special.put("install", if (Build.VERSION.SDK_INT >= 26) host.packageManager.canRequestPackageInstalls() else true)
+        special.put("battery", (host.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(host.packageName))
+        special.put("overlay", Settings.canDrawOverlays(host))
+        special.put("writesettings", Settings.System.canWrite(host))
+        if (Build.VERSION.SDK_INT >= 31) special.put("alarms", (host.getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms())
+        special.put("notifications", (host.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).areNotificationsEnabled())
+        JSONObject().put("dangerousTotal", danger).put("dangerousGranted", dangerGranted)
+            .put("permissions", arr).put("special", special).toString()
+    } catch (e: Throwable) { err(e) }
+
+    /**
+     * mode "all": ask for every dangerous permission the manifest declares that is not yet granted, except
+     * background location (Android refuses to ask for it together with foreground location).
+     * mode "background": ask for background location only, once foreground location is granted.
+     * Android shows its own dialogs; a permission denied twice cannot be asked again, use `hw open app`.
+     */
+    fun permRequest(mode: String?): String = try {
+        val m = (mode ?: "all").trim().lowercase()
+        if (m != "all" && m != "background") return "ERROR: unknown permission request mode"
+        val bg = "android.permission.ACCESS_BACKGROUND_LOCATION"
+        val todo: List<String> = if (m == "background") {
+            if (!granted(Manifest.permission.ACCESS_FINE_LOCATION)) return "ERROR: grant location first (hw perms grant), then background"
+            requestedPerms().filter { it == bg && !granted(it) }
+        } else {
+            requestedPerms().filter { it != bg && isDangerous(it) && !granted(it) }
+        }
+        if (todo.isEmpty()) {
+            JSONObject().put("requested", JSONArray()).put("note", "nothing left to ask for in this group").toString()
+        } else {
+            host.runOnUiThread { host.requestPermissions(todo.toTypedArray(), REQ_PERMS) }
+            JSONObject().put("requested", JSONArray(todo.map { it.removePrefix("android.permission.") }))
+                .put("note", "Android is showing its permission dialogs now; run `perms` again afterwards").toString()
+        }
+    } catch (e: Throwable) { err(e) }
+}

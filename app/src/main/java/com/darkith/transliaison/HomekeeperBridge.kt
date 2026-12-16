@@ -757,6 +757,21 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     @JavascriptInterface fun sysInfo(): String = dev.sysInfo()
     @JavascriptInterface fun sysPermissions(): String = dev.sysPermissions()
     @JavascriptInterface fun sysRequest(perms: String?): String = dev.sysRequest(perms ?: "")
+    /* OMEGA-HARDWARE:BEGIN */
+    private val hw by lazy { HardwareBridge(host) }
+    @JavascriptInterface fun hwCaps(): String = hw.caps()
+    @JavascriptInterface fun hwBtScan(seconds: Int): String = hw.btScan(seconds)
+    @JavascriptInterface fun hwBtBonded(): String = hw.btBonded()
+    @JavascriptInterface fun hwLanDiscover(type: String?, seconds: Int): String = hw.lanDiscover(type, seconds)
+    @JavascriptInterface fun hwLanInfo(): String = hw.lanInfo()
+    @JavascriptInterface fun hwSensors(): String = hw.sensors()
+    @JavascriptInterface fun hwSensorRead(which: String?, ms: Int): String = hw.sensorRead(which, ms)
+    @JavascriptInterface fun hwNfc(): String = hw.nfc()
+    @JavascriptInterface fun hwUsb(): String = hw.usb()
+    @JavascriptInterface fun hwOpen(what: String?): String = hw.open(what)
+    @JavascriptInterface fun hwPermCensus(): String = hw.permCensus()
+    @JavascriptInterface fun hwPermRequest(mode: String?): String = hw.permRequest(mode)
+    /* OMEGA-HARDWARE:END */
 
     /* dial */
     @JavascriptInterface fun dialNumber(number: String?): String = dev.dialNumber(number)
