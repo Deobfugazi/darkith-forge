@@ -697,12 +697,12 @@ function springEasing(k,c,m=1){
 
 /* Apps that physically ship in this APK. Everything else is "not installed"
    and must be reported as such rather than opening a blank page. */
-const APP_ASSETS={
+const APP_ASSETS=Object.assign(Object.create(null),{
   termkit:'darkith-omega-termkit.html',
   browser:'darkith-omega-diamondkeep.html',
   media:'darkith-omega-omni-player.html',
   files:'darkith-omega-file-commander.html'
-};
+});
 const APP_ASSET_LIST=Object.keys(APP_ASSETS).map(k=>APP_ASSETS[k]);
 
 /* ---- input classifier (Aegis resolver types) ---- */
@@ -2172,7 +2172,8 @@ if(m==='forgetest'){
        all three land on the same aegis://asset/ route. The Omni tile is app_omni
        while its asset key is 'media', so a strict tile lookup said "not installed"
        for an app that ships in this APK. */
-    const key=String(id||'').toLowerCase();
+    if(typeof id!=='string'){UI.toast('Not installed: '+String(id));return}
+    const key=id.trim().toLowerCase();
     const byId=this.apps.find(x=>x.id==='app_'+key);
     if(byId&&APP_ASSETS[key])return this.resolve(byId.action);
     if(APP_ASSETS[key])return this.resolve('aegis://asset/'+APP_ASSETS[key]);

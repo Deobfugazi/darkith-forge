@@ -532,8 +532,16 @@ async function testGeneratedState() {
   // "../../etc/passwd" from being resolved as an asset. Every entry must name a
   // file that ships, and every suite app that ships should be reachable.
   const shell = fs.readFileSync(path.join(ASSETS, "homekeeper.html"), "utf8");
-  const table = shell.match(/const APP_ASSETS=\{([^}]*)\}/);
+  // Accept both the bare literal and the null-prototype form: the invariant is a
+  // declared allow-list, not the spelling that declares it.
+  const table = shell.match(/const APP_ASSETS\s*=\s*(?:Object\.assign\(\s*Object\.create\(null\)\s*,\s*)?\{([^}]*)\}/);
   check("shell declares an app allow-list", !!table);
+  /* A plain object inherits from Object.prototype, so APP_ASSETS["__proto__"] is
+     an object rather than undefined and the key "resolves" to a route nobody
+     declared. The allow-list must own exactly its four keys and nothing else. */
+  const nullProto = /const APP_ASSETS\s*=\s*Object\.assign\(\s*Object\.create\(null\)\s*,/.test(shell);
+  check("allow-list inherits no keys (null prototype)", nullProto,
+        nullProto ? "" : "APP_ASSETS is a plain object: __proto__/constructor resolve as apps");
   if (table) {
     const entries = [...table[1].matchAll(/(\w+)\s*:\s*["']([^"']+)["']/g)].map((m) => [m[1], m[2]]);
     const missing = entries.filter(([, f]) => !fs.existsSync(path.join(ASSETS, f)));
@@ -606,6 +614,28 @@ async function testAllFourAppsOpen() {
       "openSuiteApp('" + key + "') stays in-frame (never the native browser)",
       calls.indexOf("browserOpen") < 0,
       JSON.stringify(calls)
+    );
+  }
+
+  /* The allow-list is a lookup table, and a plain object inherits from
+     Object.prototype: APP_ASSETS["__proto__"] is not undefined, it is an object,
+     so the key "resolved" and opened aegis://asset/[object Object]. An inherited
+     key is not an installed app. Non-strings are refused outright, so an object
+     with a hostile toString cannot smuggle a key either. */
+  const hostile = ["__proto__", "constructor", "prototype", "toString", "valueOf",
+                   "hasOwnProperty", "../../etc/passwd", "<script>x</script>",
+                   { toString: () => "termkit" }, ["termkit"], null, undefined, 0, true];
+  for (const bad of hostile) {
+    calls.length = 0;
+    App.winList().slice().forEach((w) => { try { App.winClose(w.id) } catch (_) {} });
+    let threw = null;
+    try { await App.openSuiteApp(bad); } catch (e) { threw = e && e.message; }
+    const opened = App.winList().filter((w) => !w.bin);
+    const label = typeof bad === "string" ? JSON.stringify(bad) : Object.prototype.toString.call(bad);
+    check(
+      "openSuiteApp refuses inherited/foreign key " + label,
+      !threw && opened.length === 0,
+      (threw ? "threw " + threw : "") + " opened=" + JSON.stringify(opened.map((w) => w.uri))
     );
   }
 }

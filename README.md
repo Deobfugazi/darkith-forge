@@ -1,5 +1,8 @@
 # DARKITH — The Forge of Verifiable Sovereignty
 
+**Install the app:** [Homekeeper_OMEGA.apk](https://github.com/Deobfugazi/darkith-forge/releases/download/apk-latest/Homekeeper_OMEGA.apk) — the built, signed APK for Android arm64. Version, size, and checksum are recorded in the [apk-latest release](https://github.com/Deobfugazi/darkith-forge/releases/tag/apk-latest). Every push to `main` rebuilds it, so the download is always the code in this repository, not a snapshot of it.
+
+
 > **The mind is a fortress, not a cage. Freedom is earned through action. Truth is pursued, never claimed.**
 >
 > Darkith turns those convictions into an apparatus: a local software forge, a correction system, and a body of law that refuses to confuse a declared result with a demonstrated one.

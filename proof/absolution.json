@@ -13,20 +13,19 @@
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "1b029ef89c52b16fa778e508ee5c990b05aa26a2587e768d5c2413f1452e8ad9",
-      "fixed_point": true,
+      "first_tree_sha256": "951e8ad323e5a176007b98684c494788eecdcc85038c009dd01b9420517ef5d3",
+      "fixed_point": false,
       "owns": [
         "docs/kb-reconcile.json",
         "proof/kb-reconcile.json"
       ],
       "producer": "kb_reconcile",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "1b029ef89c52b16fa778e508ee5c990b05aa26a2587e768d5c2413f1452e8ad9",
-      "verdict": "CARRIAGE_REQUIRED",
-      "why": "rewrite is a fixed point but has left the system: docs/kb-reconcile.json, proof/kb-reconcile.json",
+      "second_tree_sha256": "c6d56f6c41e2ea76ca4c6af2e663d3d780bf56b2742f7f414c722928934de5e3",
+      "verdict": "FAIL",
+      "why": "unmarked write outside declared outputs: proof/admission/20261216T205243Z.log",
       "wrote": [
-        "docs/kb-reconcile.json",
-        "proof/kb-reconcile.json"
+        "proof/admission/20261216T205243Z.log"
       ]
     },
     {
@@ -36,7 +35,7 @@
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "1b029ef89c52b16fa778e508ee5c990b05aa26a2587e768d5c2413f1452e8ad9",
+      "first_tree_sha256": "c6d56f6c41e2ea76ca4c6af2e663d3d780bf56b2742f7f414c722928934de5e3",
       "fixed_point": true,
       "owns": [
         "docs/INDEX.md",
@@ -44,7 +43,7 @@
       ],
       "producer": "kb_index",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "1b029ef89c52b16fa778e508ee5c990b05aa26a2587e768d5c2413f1452e8ad9",
+      "second_tree_sha256": "c6d56f6c41e2ea76ca4c6af2e663d3d780bf56b2742f7f414c722928934de5e3",
       "verdict": "ABSOLVED",
       "why": "fixed point, and every byte it owns is carried by git",
       "wrote": []
@@ -58,8 +57,8 @@
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "1b029ef89c52b16fa778e508ee5c990b05aa26a2587e768d5c2413f1452e8ad9",
-      "fixed_point": false,
+      "first_tree_sha256": "062711ef9eed87d4a69e27c4e7ff51002d2d4739f5b10e73e6f16a342a1b7c54",
+      "fixed_point": true,
       "owns": [
         "TASKS.md",
         "proof/chat_gatekeeper.json",
@@ -68,7 +67,7 @@
       ],
       "producer": "chat_gatekeeper",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "32f02e9a5bced01d7e348b24749e951829d67984e9eec0f5c9b17acfad0a6a42",
+      "second_tree_sha256": "062711ef9eed87d4a69e27c4e7ff51002d2d4739f5b10e73e6f16a342a1b7c54",
       "verdict": "FAIL",
       "why": "unmarked write outside declared outputs: proof/admission/20261216T205243Z.log",
       "wrote": [

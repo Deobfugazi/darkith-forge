@@ -1,0 +1,1669 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light">
+<meta name="darkith-readme-sha256" content="be7ce1dac09df117d6ab36f038ffb852e9cae877040c2001d9307f046d9ba6c9"><meta name="darkith-readme-bytes" content="87969">
+<title>Darkith Forge — Interactive Field Guide</title>
+<style>
+:root{--bg:#0b0e12;--panel:#151a20;--text:#e9eef3;--muted:#aab6c2;--line:#34404c;--link:#a6ceff;--accent:#83d5c4;--size:1rem;--width:78ch}:root[data-theme=light]{--bg:#f5f7f9;--panel:#fff;--text:#18212a;--muted:#4e5c69;--line:#cbd4dc;--link:#075db5;--accent:#086b5a}:root[data-contrast=high]{--text:#fff;--muted:#e8edf2;--line:#fff;--link:#8bd0ff;--accent:#7dffdb}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:var(--size)/1.65 system-ui,sans-serif}a{color:var(--link)}button,input,select{font:inherit;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:.55rem;padding:.5rem .7rem}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3}.bar{max-width:1400px;margin:auto;padding:.7rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:.08em;margin-right:auto}.search{min-width:15rem;flex:1}.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:1rem;padding:1rem}nav{position:sticky;top:5rem;align-self:start;max-height:calc(100vh - 6rem);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:.8rem;padding:.7rem}nav a{display:block;padding:.3rem;color:var(--muted);text-decoration:none;font-size:.88rem}nav a.sub{padding-left:1rem}main{min-width:0}article{max-width:var(--width);margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:.8rem;padding:clamp(1rem,3vw,2.5rem);overflow-wrap:anywhere}h1,h2,h3{line-height:1.25;scroll-margin-top:6rem}h1{font-size:2rem}h2{font-size:1.55rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:2rem}h3{font-size:1.2rem;margin-top:1.5rem}strong{color:var(--accent)}code{font:.88em ui-monospace,monospace;background:#252d36;padding:.12em .3em;border-radius:.25em}pre{overflow:auto;background:#080a0d;padding:1rem;border-radius:.6rem;border:1px solid var(--line)}pre code{background:none;color:#e9eef3}table{border-collapse:collapse;display:block;overflow:auto;width:100%;margin:1rem 0}th,td{border:1px solid var(--line);padding:.5rem;text-align:left;vertical-align:top}details{border:1px solid var(--line);border-radius:.6rem;padding:.65rem;margin:1rem 0}summary{cursor:pointer;font-weight:700}hr{border:0;border-top:1px solid var(--line);margin:2rem 0}.status{color:var(--muted);font-size:.85rem;padding:.5rem}.hidden{display:none!important}.tip{border-bottom:1px dotted var(--accent);cursor:help}.toast{position:fixed;right:1rem;bottom:1rem;z-index:8;max-width:min(28rem,calc(100vw - 2rem));padding:.8rem 1rem;background:var(--panel);border:1px solid var(--accent);border-radius:.7rem;opacity:0;pointer-events:none}.toast.show{opacity:1}@media(max-width:850px){.layout{grid-template-columns:1fr;padding:.6rem}nav{position:static;max-height:15rem}.brand{width:100%}article{padding:1rem}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f5f7f9;--panel:#fff;--text:#18212a;--muted:#4e5c69;--line:#cbd4dc;--link:#075db5;--accent:#086b5a}}
+</style></head><body>
+<header><div class="bar"><div class="brand">DARKITH / INTERACTIVE FIELD GUIDE</div><input class="search" id="q" type="search" placeholder="Search this guide… ( / )" aria-label="Search"><button id="clear" type="button">Clear</button><select id="size" aria-label="Text size"><option value=".9">Small</option><option value="1" selected>Default</option><option value="1.15">Large</option><option value="1.3">XL</option></select><select id="theme" aria-label="Theme"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select><button id="contrast" type="button" aria-pressed="false">High contrast</button><button id="wide" type="button" aria-pressed="false">Wide</button><button id="expand" type="button" aria-expanded="false">Expand context</button></div></header>
+<div class="layout"><nav aria-label="Document navigation"><strong>CONTENTS</strong><div id="toc" class="status"></div></nav><main><div id="status" class="status" role="status" aria-live="polite">Complete canonical README embedded in this page.</div><article id="doc"><h1 id="darkith-the-forge-of-verifiable-sovereignty">DARKITH — The Forge of Verifiable Sovereignty</h1>
+<p><strong>Install the app:</strong> <a href="https://github.com/Deobfugazi/darkith-forge/releases/download/apk-latest/Homekeeper_OMEGA.apk">Homekeeper_OMEGA.apk</a> — the built, signed APK for Android arm64. Version, size, and checksum are recorded in the <a href="https://github.com/Deobfugazi/darkith-forge/releases/tag/apk-latest">apk-latest release</a>. Every push to <code>main</code> rebuilds it, so the download is always the code in this repository, not a snapshot of it.</p>
+<blockquote>
+<p><strong>The mind is a fortress, not a cage. Freedom is earned through action. Truth is pursued, never claimed.</strong></p>
+<p>Darkith turns those convictions into an apparatus: a local software forge, a correction system, and a body of law that refuses to confuse a declared result with a demonstrated one.</p>
+</blockquote>
+<h2 id="signature-prime-what-this-makes-impossible">SIGNATURE PRIME — WHAT THIS MAKES IMPOSSIBLE</h2>
+<p>False completion. False verification. False accounting. Silent extraction. Untraceable correction. Manufactured certainty. Symbol collisions mistaken for equivalent meaning. Arithmetic presented as empirical proof. Reused infrastructure relabeled as the capability it merely hosts. A descope reported as absolution. A machine-generated claim promoted to reality without evidence.</p>
+<p>Everything in this repository must synchronously serve that singular end. A displacement, duplicating noise, or defect is not an additional feature; it is something the system must detect and correct.</p>
+<p>This README is the public bridge into the work—and must practice the ergonomic invariant it sets. Its native GitHub presentation uses real anchors, source links, and expandable context rather than decorative controls. The companion reader in <a href="https://github.com/Deobfugazi/darkith-forge/blob/main/docs/index.html">docs/index.html</a> renders this same canonical README into an adjustable, searchable interface with persistent text/theme/contrast/width settings, contextual glossary toasts, keyboard navigation, expandable context, and an offline cache. The <a href="https://github.com/Deobfugazi/darkith-forge/blob/main/.github/workflows/pages.yml">Pages workflow</a> validates its inputs, copies this canonical README into the deployment, and publishes the reader through GitHub Actions. GitHub Pages is configured for Actions deployment; the published reader is <a href="https://deobfugazi.github.io/darkith-forge/">deobfugazi.github.io/darkith-forge</a>. The latest verified deployment completed successfully on 2026-11-25 after the reader and offline-cache corrections. The workflow token cannot change Pages administration settings; if a future deployment reports that Pages is not initialized, a repository administrator must open <a href="https://github.com/Deobfugazi/darkith-forge/settings/pages">Pages settings</a>, select <strong>GitHub Actions</strong> under <strong>Build and deployment → Source</strong>, save, and rerun the <a href="https://github.com/Deobfugazi/darkith-forge/actions/workflows/pages.yml">Pages workflow</a>. The reader's <a href="https://github.com/Deobfugazi/darkith-forge/blob/main/docs/sw.js">offline cache</a> preserves the reader shell and README for subsequent access. No control in this document claims to authorize or execute a system mutation.</p>
+<hr />
+<h1 id="0-start-here">0. Start here</h1>
+<h2 id="00-darkith-is-the-manufactory">0.0 Darkith is the manufactory</h2>
+<p>Darkith is not positioned as a fork competing to become another project's replacement. It is the manufactory: the factory architecture that discovers fractures, couples to the affected environment through bounded adapters, coordinates the developers and maintainers already equipped to resolve them, verifies and preserves corrections, and operates the downstream evidence and economic machinery.</p>
+<p>The founder establishes the factory's governing architecture; the fractured industry participates in production. Participants retain their own project authority, source, and native workflow. The factory is designed to reduce the founder's role as a permanent repair bottleneck—not to convert the industry into an owned labor pool.</p>
+<p>The integrated production model, state machine, participant contract, verification boundary, economic-rail distinction, failure modes, and staged admission gates are specified in <a href="https://github.com/Deobfugazi/darkith-forge/blob/main/docs/ARCHITECTURE-MANUFACTORY.md">ARCHITECTURE-MANUFACTORY.md</a>. That document is an architecture, not a claim that industry-scale operation is already implemented.</p>
+<h2 id="01-what-is-darkith-in-one-sentence">0.1 What is Darkith in one sentence?</h2>
+<p>Darkith, for now, is a local-first Android and offline-software forge built to turn inspectable source into usable tools while making claims, corrections, and progress accountable to evidence.</p>
+<h2 id="02-what-is-it-trying-to-accomplish">0.2 What is it trying to accomplish?</h2>
+<p>The immediate evolving work in progress is software: an Android host, offline interfaces, build machinery, audit tools, and repository gates.</p>
+<p>The forge is under active development toward <strong>OS-agnostic interoperability</strong>. The objective is not to pretend that Android, Linux, macOS, Windows, bare-metal systems, and WebAssembly share one kernel, one ABI, or one executable format. The objective is a portable, inspectable core whose semantics, knowledge, and verification contracts remain consistent while explicit host adapters translate the actual capabilities and constraints of each platform. Where a target requires a different compiler, runtime, system API, package format, permission model, or execution boundary, that difference is handled as a declared adapter—not hidden behind a false promise that one binary runs unchanged everywhere. The same source of truth and conformance tests should travel across supported hosts; platform-specific execution remains honest, bounded, and replaceable.</p>
+<p>The intended reader-facing system is not raw repository noise presented as a wall of text. It is <strong>source-to-interface transformation</strong>: structure and evidence are converted into a legible, navigable experience, with critical terms emphasized at the point of use; links and anchors opening their expanded context; inline definitions available as transient tooltips; and equivalent keyboard, touch, and persistent-expansion paths so context is never trapped behind hover. The presentation must adapt to the reader's device, accessibility needs, and chosen level of detail. A claim should lead directly to its definition, implementation, evidence, dependencies, current status, and remaining boundary.</p>
+<details>
+<summary><strong>Open the ergonomic invariant and the computable benchmark</strong></summary>
+
+<p>Darkith is graded against the strongest independently verifiable user-facing capability already achievable in the world—not against a deliberately weak baseline and not against the average of inconvenient tools. For each representative task, the reference is the best verified system that can perform that same task under comparable device, accessibility, privacy, and connectivity conditions. That reference is Darkith's minimum floor; it is not the ceiling.</p>
+<p>The benchmark records the task, completion criteria, reference system, raw measurements, environment, accessibility conditions, and reproducible test procedure. It measures the full user cost: setup, task completion, customization, troubleshooting, recovery, dependency on network or vendor services, and the labor required to reach the same outcome.</p>
+<p>For a declared task set, let Bᵢ be the measured user-cost minutes of the best verified reference for task i; Dᵢ be Darkith's measured user-cost minutes for that same task; and wᵢ be the published task weight. The task-weighted ergonomic score is:</p>
+<p><strong>E = 100 × (Σ wᵢBᵢ) / (Σ wᵢDᵢ)</strong></p>
+<p>A score of 100 means parity with the reference envelope; above 100 means lower measured user cost; below 100 means Darkith has not met its floor. The score is valid only when the task set, weights, raw measurements, and reference conditions are published and reproducible. Missing or incomparable measurements are marked <strong>UNMEASURED</strong>, never converted to zero or silently averaged away. Security, privacy, accessibility, and user-control requirements are non-compensable gates: a faster result cannot offset a failure in any of them.</p>
+<p>The fairest trade is two equivalent routes to the same verified result:</p>
+<ul>
+<li><strong>DIY route:</strong> the user spends their own time to inspect, customize, repair, or extend the tool.</li>
+<li><strong>Delegated route:</strong> the user may compensate another person to perform that same bounded work, with the task, deliverable, acceptance test, labor basis, and agreed rate disclosed in advance.</li>
+</ul>
+<p>The equivalence record is computable from verified task scope, accepted output, measured labor, and the disclosed rate. It must not invent a universal price for human time or force a user to surrender data, ownership, or control as hidden payment. A user who has time can do the work; a user who does not must have a transparent, reciprocal path to an equivalent outcome.</p>
+</details>
+
+<details>
+<summary><strong>Open the security and mutation dispatch invariant</strong></summary>
+
+<p>Any operation that can alter source, operating-system baselines, permissions, execution paths, installed infrastructure, security posture, or other protected state must pass through an explicit policy decision before mutation.</p>
+<p>The user-configurable dispatch modes are:</p>
+<ul>
+<li><strong>Manual dispatch:</strong> every covered mutation presents a decision-point dialog before execution. The dialog identifies the proposed change, affected objects, provenance, reason, privilege, expected effects, available rollback, and evidence record. Approval applies only to the displayed operation and scope.</li>
+<li><strong>Automatic dispatch:</strong> the system may execute only operations already authorized by a user-defined policy whose scope, provenance, conditions, expiration, and rollback requirements match the proposed action. The authorization and result are recorded for later inspection.</li>
+</ul>
+<p>Automatic dispatch is not a bypass. A halting security or safety condition always produces a blocking decision-point alert. Unknown provenance, scope drift, privilege escalation, irreversible change, attempted security disablement, policy modification, or failed verification must halt regardless of the selected mode. The system must not auto-authorize the very policy change that would remove its own gate.</p>
+<p>These controls are system requirements, not simulated README buttons. A rendered control is valid only when it is wired to the real policy engine and its authorization boundary is enforced by the execution layer—not merely by the interface.</p>
+</details>
+
+<p>The deepest end goal, as the outstanding core objective, is <strong>sovereignty as an operational condition</strong>: people should be able to understand the tools shaping their work, run and inspect those tools locally, correct them without surrendering control, and retain meaningful control over the value they create.</p>
+<p>The economic and civic destination is not claimed as completed by the current app. It is the direction that gives the engineering its purpose.</p>
+<p><strong>Demonstration rule:</strong> this README must itself practice the standard it states. Its navigation, contextual expansion, source links, and evidence paths must work in the published interface. Where the host renderer cannot support a behavior, the README must provide a functional equivalent or link to the actual working interface—not counterfeit an interaction with decorative markup.</p>
+<h2 id="0201-publishing-and-deployment-status">0.2.0.1 Publishing and deployment status</h2>
+<p>The hosted reader is published at <a href="https://deobfugazi.github.io/darkith-forge/">https://deobfugazi.github.io/darkith-forge/</a>. On 2026-11-25, the <a href="https://github.com/Deobfugazi/darkith-forge/actions/workflows/pages.yml">Publish interactive README workflow</a> completed its validation, artifact assembly, and Pages deployment successfully for commit <code>58511b33773535a0134e3e65754038c1bc7ecd4a</code>. The source files being present is not sufficient evidence by itself; the completed deployment run is the proof that the workflow published them.</p>
+<p>If a future run reports that Pages is not initialized, a repository administrator must open <a href="https://github.com/Deobfugazi/darkith-forge/settings/pages">Darkith Forge → Settings → Pages</a>, select <strong>GitHub Actions</strong> under <strong>Build and deployment → Source</strong>, save, and rerun the workflow. The workflow token cannot alter repository-administration settings.</p>
+<h2 id="021-read-this-readme-as-an-interface">0.2.1 Read this README as an interface</h2>
+<p>This section is an executable demonstration within the capabilities of the host renderer—not a mock application and not a claim that GitHub Markdown can run arbitrary JavaScript.</p>
+<p><strong>Use the native document now:</strong> the headings are direct navigation anchors; the links below are real repository paths; and the expandable sections in this README disclose deeper context without replacing the canonical text. Open a source link to inspect the mechanism, then return to the same section.</p>
+<p><strong>Use the interactive reader:</strong> <a href="https://deobfugazi.github.io/darkith-forge/">Open the hosted reader</a> · <a href="https://github.com/Deobfugazi/darkith-forge/blob/main/docs/index.html">Inspect the reader source</a> · <a href="https://github.com/Deobfugazi/darkith-forge/blob/main/.github/workflows/pages.yml">Inspect its publication workflow</a> · <a href="https://github.com/Deobfugazi/darkith-forge/blob/main/docs/sw.js">Inspect its offline cache</a> · <a href="https://github.com/Deobfugazi/darkith-forge/blob/main/README.md">Open the canonical README</a>.</p>
+<p>The companion reader implements these actual reading controls:</p>
+<ul>
+<li>Search across the loaded README; press <code>/</code> to focus search, Enter to jump to the first matching block, and Escape to clear.</li>
+<li>Navigate through a generated table of contents linked to the document's headings.</li>
+<li>Adjust text size, dark/light theme, contrast, and reading width.</li>
+<li>Expand or collapse contextual sections in one action.</li>
+<li>Receive glossary explanations through transient pop-ups triggered by pointer hover or keyboard focus.</li>
+<li>Retain reading preferences locally and cache the reader shell and README for offline reopening after the cache has been populated.</li>
+</ul>
+<p>The reader loads <a href="https://github.com/Deobfugazi/darkith-forge/blob/main/README.md">README.md</a> as its canonical content source. The Pages workflow copies that source into the published the generated Pages copy; the reader does not maintain a competing manuscript. Its interface is a rendering layer, not a second authority.</p>
+<p><strong>Interaction and safety boundary:</strong> navigation, search, disclosure, glossary explanations, and presentation controls are reader operations. They do not mutate source or operating-system infrastructure. A security-sensitive mutation requires a real execution-layer policy, a scoped authorization decision, and an auditable result. Neither a README control nor a browser dialog can substitute for that enforcement. Manual and automatic dispatch remain policy modes—not a UI toggle that grants unrestricted authority.</p>
+<p>GitHub's native README renderer cannot provide custom JavaScript, persistent preference controls, or application-owned toast behavior. The native document therefore uses supported anchors and expandable context, while the companion reader supplies the working adaptive interface. Where the renderer lacks a capability, Darkith links to the actual implementation instead of pretending the capability exists.</p>
+<h2 id="03-who-is-this-for">0.3 Who is this for?</h2>
+<p>For builders, researchers, operators, and potential collaborators who look past feature lists and ask:</p>
+<ul>
+<li>What does this system refuse to lie about?</li>
+<li>What does it measure, and what does it merely infer?</li>
+<li>Can I reproduce the claim without trusting its author?</li>
+<li>Who controls the tool and the value created through it?</li>
+<li>Does the mechanism reduce dependence—or merely move it somewhere less visible?</li>
+</ul>
+<p>The invitation is not to accept the doctrine. Inspect the source, run the checks, challenge the claims, and help close the gap between stated principle and actual behavior.</p>
+<h2 id="04-fast-paths">0.4 Fast paths</h2>
+<table>
+<thead>
+<tr>
+  <th>I want to…</th>
+  <th>Start here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Understand the governing doctrine</td>
+  <td><a href="#2-the-governing-principles">Principles</a></td>
+</tr>
+<tr>
+  <td>Build/install the Android app</td>
+  <td><a href="#9-build-install-and-run">Build and install</a></td>
+</tr>
+<tr>
+  <td>Run repository checks</td>
+  <td><a href="#10-verification-and-evidence">Verification</a></td>
+</tr>
+<tr>
+  <td>Understand SAVF</td>
+  <td><a href="#6-savf--the-correction-and-verification-engine">SAVF</a></td>
+</tr>
+<tr>
+  <td>Explore the app and studio surfaces</td>
+  <td><a href="#7-the-offline-studio-and-tools">Surface catalogue</a></td>
+</tr>
+<tr>
+  <td>Read the technical law corpus</td>
+  <td><a href="#11-the-noveltreatise-law-corpus">Noveltreatise index</a></td>
+</tr>
+<tr>
+  <td>Read the canonical gameplay blueprint</td>
+  <td><a href="https://github.com/Deobfugazi/darkith-forge/blob/main/.github/blueprints/DK-DHIG-005-CANONICAL.md">DK-DHIG-005</a></td>
+</tr>
+<tr>
+  <td>Know what exists vs. what remains</td>
+  <td><a href="#12-what-exists-and-what-does-not">Capability truth table</a></td>
+</tr>
+<tr>
+  <td>Find a source or tool</td>
+  <td><a href="#14-repository-map">Repository map</a></td>
+</tr>
+<tr>
+  <td>Get answers without a follow-up</td>
+  <td><a href="#16-the-nested-faq">Nested FAQ</a></td>
+</tr>
+<tr>
+  <td>Use Darkith or understand a subsystem</td>
+  <td><a href="#17-operational-mini-wiki">Operational mini-wiki</a></td>
+</tr>
+<tr>
+  <td>Diagnose a build, install, or verification failure</td>
+  <td><a href="#18-troubleshooting-and-recovery">Troubleshooting</a></td>
+</tr>
+<tr>
+  <td>Decode Darkith terminology</td>
+  <td><a href="#19-glossary-and-concept-map">Glossary</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="1-the-will-behind-the-work">1. The will behind the work</h1>
+<p>Darkith begins with a refusal: <strong>no system earns authority by sounding certain.</strong></p>
+<p>A result must be grounded in what exists. A capability must be judged by its own behavior—not by a nearby file, reusable framework, or convincing explanation. A correction must preserve the defect's origin, identify the governing rule, and leave evidence that can be checked again.</p>
+<p>The long-range objective is economic and civic as well as technical: tools and systems that increase people's ability to produce, retain, govern, and circulate value without surrendering it through silent extraction. The destination is not merely a green build or completed task list. It is a world in which people can understand the machinery shaping their lives, participate in its governance, and retain meaningful control over the value they create.</p>
+<p>The project ledger may reach zero. That is project completion. The world Darkith is meant to serve begins where project completion stops.</p>
+<hr />
+<h1 id="2-the-governing-principles">2. The governing principles</h1>
+<h2 id="21-never-counterfeit-a-capability">2.1 Never counterfeit a capability</h2>
+<p>A stub that returns success is a lie with a clean exit code. If a mechanism is absent, its absence must be explicit. A named boundary is honest; simulated completion is not.</p>
+<h2 id="22-evidence-belongs-to-the-claim">2.2 Evidence belongs to the claim</h2>
+<p>Documentation is not execution. Execution is not verification. Verification is not closure. Each claim must retain its actual evidence state, including uncertainty, contradiction, skipped checks, and unresolved work.</p>
+<h2 id="23-status-belongs-to-the-capability">2.3 Status belongs to the capability</h2>
+<p>A file may exist while the capability it names remains absent. General-purpose admission machinery does not become economic admission because economic work intends to use it. Reused infrastructure is an asset—not inherited proof.</p>
+<h2 id="24-preserve-meaning-through-correction">2.4 Preserve meaning through correction</h2>
+<p>A repair must not erase the original directive, silently change its meaning, or fill a gap with invented facts. Corrected material is a traceable derivative. Conflicts are resolved by the governing invariant, not by majority vote or convenience.</p>
+<h2 id="25-keep-accounting-systems-distinct">2.5 Keep accounting systems distinct</h2>
+<p>Project progress and economic extraction are different measurements.</p>
+<p>Project accounting asks what registered work remains. Economic accounting asks what a community produces, what leaves it, and what value it retains and controls. A zero project deficit cannot prove zero extraction; a low extraction ratio cannot prove a project complete.</p>
+<p>The economic invariant is:</p>
+<p>W_in − E = S</p>
+<p>W_in is verified community-generated wealth; E is external extraction; S is retained value. Retention is not merely a positive number: value must be accessible, locally controlled, and able to circulate.</p>
+<p>The project progress-deficit indicator uses similar notation in a separate project-bound model. tools/omega_deficit.py reads the durable board and deficit ledger. It measures registered work—not community wealth.</p>
+<h2 id="26-no-false-greens">2.6 No false greens</h2>
+<p>PASS, FAIL, SKIP, and INACTIVE are not interchangeable. A skipped check did not pass. A descope is a boundary with a cost, not absolution. Project-level success must never be presented as proof of a larger system-level outcome.</p>
+<h2 id="27-build-by-hand-verify-by-machine">2.7 Build by hand; verify by machine</h2>
+<p>The app's load-bearing Kotlin is written directly rather than produced by an app-class code-generation pipeline. The machine then compiles, checks, measures, and tests what the hand has derived. Hand-written code is not inherently correct; this choice keeps source inspectable and the transformation path explicit.</p>
+<h2 id="28-sovereignty-is-operational">2.8 Sovereignty is operational</h2>
+<p>Local execution, offline access, readable source, portable verification, and control over one's own work are not aesthetic preferences. They reduce dependence on systems that can deny access, obscure behavior, or extract value without meaningful consent.</p>
+<h2 id="29-a-law-must-be-a-gate">2.9 A law must be a gate</h2>
+<p>A principle that is only written down can be ignored. The intended pattern is:</p>
+<p><strong>law → detector → classification → authorized correction → prevention gate → regression test → evidence</strong></p>
+<p>A repair without a prevention mechanism leaves the failure class alive.</p>
+<h2 id="210-correct-classes-not-symptoms">2.10 Correct classes, not symptoms</h2>
+<p>When a defect recurs, ask what class of failure was permitted and what mechanism failed to prevent it. The durable correction belongs at the source, generator, configuration, or governing rule—not as a patch to generated output.</p>
+<hr />
+<h1 id="3-the-four-core-invariant-and-repository-model">3. The four-core invariant and repository model</h1>
+<p>The Homekeeper specification uses the four-core invariant <strong>A ∧ B ∧ C ∧ D</strong>. It tests whether a claimed unit is a real, bounded, authoritative repository rather than a loose collection of files.</p>
+<p>The canonical decomposition names four conditions:</p>
+<ul>
+<li><strong>A — Relational:</strong> the unit has a defined relationship to what it holds or governs.</li>
+<li><strong>B — Structural:</strong> its organizing apparatus is distinct from raw content.</li>
+<li><strong>C — Functional:</strong> it provides the relevant preservation, retrieval, modification, distribution, or reconstruction function.</li>
+<li><strong>D — Authority:</strong> it has a defined boundary and authority; it is not merely a cache or arbitrary copy.</li>
+</ul>
+<p>The invariant is conjunctive. Strength in one condition cannot compensate for a missing condition.</p>
+<p>The full terminological argument and its falsifiers are in docs/DARKITH-OMEGA-repo.txt. The executable Homekeeper model is in darkith-omega-homekeeper/.</p>
+<h2 id="31-why-this-applies-to-the-repository-itself">3.1 Why this applies to the repository itself</h2>
+<p>The repository applies the same logic to its own structure:</p>
+<ul>
+<li>one governing record per layer;</li>
+<li>apparatus separated from knowledge and runtime assets;</li>
+<li>one retrieval index;</li>
+<li>canonical sources distinguished from generated mirrors;</li>
+<li>claims linked to the bytes and checks that support them.</li>
+</ul>
+<p>The filesystem is not merely storage. It is part of the system's truth-accounting boundary.</p>
+<hr />
+<h1 id="4-system-architecture">4. System architecture</h1>
+<h2 id="41-major-layers">4.1 Major layers</h2>
+<table>
+<thead>
+<tr>
+  <th>Layer</th>
+  <th>Responsibility</th>
+  <th>Main location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Governing law</td>
+  <td>Principles, invariants, status rules, boundaries</td>
+  <td>DARKITH.md, docs/nt/</td>
+</tr>
+<tr>
+  <td>Android host</td>
+  <td>App lifecycle, permissions, native bridge, local surfaces</td>
+  <td>app/src/main/</td>
+</tr>
+<tr>
+  <td>Offline studio</td>
+  <td>Standalone HTML applications and tools</td>
+  <td>repository-root HTML files</td>
+</tr>
+<tr>
+  <td>Forge/build</td>
+  <td>Raw APK build, toolchain staging, child-forge inputs</td>
+  <td>build.sh, build&amp;install.sh, tools/</td>
+</tr>
+<tr>
+  <td>Verification</td>
+  <td>CI, gates, tests, source and contract audits</td>
+  <td>tools/, tests/, proof/</td>
+</tr>
+<tr>
+  <td>Knowledge index</td>
+  <td>Deterministic inventory of readable source and apparatus</td>
+  <td>docs/INDEX.md, tools/kb_index.py</td>
+</tr>
+<tr>
+  <td>Economic Omega</td>
+  <td>Specified sovereign-economy objective and domain architecture</td>
+  <td>NT XI–XIII, Omega documents</td>
+</tr>
+</tbody>
+</table>
+<h2 id="42-android-host-and-web-surfaces">4.2 Android host and web surfaces</h2>
+<p>The Android host is a native Kotlin application with WebView-based surfaces. It exposes native capabilities through Kotlin bridge classes to local HTML interfaces.</p>
+<p>The package is com.darkith.transliaison. The manifest declares versionCode 4 and versionName 2.1.0-omega; VERSION.json is the update/release manifest. The app targets API 34 and has a minimum SDK of 24 in the governing build record.</p>
+<p>The manifest requests capabilities including network state, storage/media, camera, microphone, location, notifications, foreground data sync, and package installation. Actual access remains subject to Android's runtime permission model and device settings. A declaration does not mean permission has been granted or that a feature is active.</p>
+<h2 id="43-the-native-bridge">4.3 The native bridge</h2>
+<p>The Kotlin bridge is the boundary between the web interface and Android/device functions. Key source includes:</p>
+<ul>
+<li>app/src/main/java/com/darkith/transliaison/DarkithBridge.kt</li>
+<li>HomekeeperBridge.kt</li>
+<li>DeviceBridge.kt</li>
+<li>BuildEngine.kt</li>
+<li>ChimeraBuilder.kt</li>
+<li>NativeTools.kt</li>
+</ul>
+<p>tools/bridge_contract_audit.py checks the UI/native contract. A method existing on one side does not prove that the other side calls or handles it correctly.</p>
+<h2 id="44-raw-build-not-gradle">4.4 Raw build, not Gradle</h2>
+<p>The supported Android build is a direct toolchain chain rather than Gradle. The seven-step chain is governed by NT IX and the build scripts. It uses Android resource compilation, Kotlin compilation, DEX conversion, packaging, alignment, and signing, with required intermediate steps and checks.</p>
+<p>This is a project design choice to keep the build path visible and device-runnable under constrained conditions—not a claim that Gradle is universally inferior.</p>
+<h2 id="45-on-device-forge">4.5 On-device forge</h2>
+<p>The host carries engine inputs under app/src/main/assets/engine/ so its forge can use them locally. tools/stage_engine_inputs.sh stages device-specific inputs, including the Android framework jar and signing material, without committing private signing keys.</p>
+<p>A host APK build does not prove the child-forge path. The child artifact must itself be built, linked, signed, and checked against its manifest and runtime requirements.</p>
+<hr />
+<h1 id="5-the-android-host-and-forge">5. The Android host and forge</h1>
+<h2 id="51-what-the-app-is">5.1 What the app is</h2>
+<p>The app is the installable Android entry point for Darkith's local interfaces and forge machinery. It is not the whole repository, and the repository is not reducible to the APK.</p>
+<h2 id="52-what-it-carries">5.2 What it carries</h2>
+<p>The tracked Android source and assets provide a launcher and Homekeeper surface, local HTML applications, a native-to-web bridge, device-oriented interfaces, APK build/install and child-forge mechanisms, local audit/correction surfaces, and supporting runtime/recovery machinery.</p>
+<h2 id="53-identify-the-installed-build">5.3 Identify the installed build</h2>
+<p>The installed package metadata—not a README claim or filename—is the authority.</p>
+<p>In Termux:</p>
+<pre><code class="language-sh">pm dump com.darkith.transliaison | grep -E 'versionName|versionCode'
+</code></pre>
+<p>If the app surface exposes darkith.apkVersion(), it reports the bridge/package version. Inspect the APK with Android build tools:</p>
+<pre><code class="language-sh">aapt dump badging app-signed.apk | grep -E '^package'
+</code></pre>
+<p>The version manifest, package manifest, displayed version, and updater metadata must agree. CI checks that consistency.</p>
+<h2 id="54-device-realities">5.4 Device realities</h2>
+<p>Darkith is developed for constrained Android hardware and Termux. Memory, thermal budgets, Android storage/executable-location rules, runtime permissions, and physical-device testing all matter.</p>
+<p>A successful remote build is not universal device-compatibility proof. The repository names device-only verification boundaries instead of pretending a sandbox can test a phone it does not possess.</p>
+<hr />
+<h1 id="6-savf-the-correction-and-verification-engine">6. SAVF — the correction and verification engine</h1>
+<h2 id="61-what-savf-is">6.1 What SAVF is</h2>
+<p>SAVF is the Signed Axis Verification Formulary / Universal Audit Engine family carried by this repository. It combines a formal axis/formulary core with audit gates that inspect source, reachability, mutation behavior, evidence, and claim records.</p>
+<p>Primary surfaces:</p>
+<ul>
+<li>savf.py — Python core and CLI.</li>
+<li>savf.html — full browser-facing audit engine.</li>
+<li>darkith-inscriber.html — SAVF Lite studio.</li>
+<li>app/src/main/assets/savf_core.html — packaged runtime core.</li>
+<li>tools/savf_parity_gate.py — Python/JavaScript parity checks.</li>
+<li>tools/savf_ui_gate.py — interface and behavior checks.</li>
+</ul>
+<h2 id="62-defects-it-is-designed-to-catch">6.2 Defects it is designed to catch</h2>
+<p>SAVF and surrounding gates target stubs that return canned success, mocks that claim work without doing it, phantom references to absent symbols/evidence, unreachable checks, contract-breaking mutations, swallowed syntax/comment defects, unreproducible claims, and divergence between Python and browser implementations.</p>
+<p>The core principle is reproduction: a claim should carry a bounded means of rerunning relevant work and comparing the result. A digest is an integrity witness for bytes; it is not proof that the bytes are true, useful, novel, or reality-aligned.</p>
+<h2 id="63-what-it-cannot-prove-automatically">6.3 What it cannot prove automatically</h2>
+<p>SAVF cannot infer every external fact from source. It cannot prove that a real-world dependency exists merely because a command is recorded, that a community accepted a result, that a market value is real, or that a specification is implemented in the physical world.</p>
+<p>A command can be rerun and attested. Its real referent still needs independent grounding.</p>
+<h2 id="64-its-role-in-the-whole-system">6.4 Its role in the whole system</h2>
+<p>SAVF is not an independent truth authority. It is a verification/correction component governed by the repository's laws and evidence model. It makes defects more detectable and repeatable; it does not grant Omega completion.</p>
+<hr />
+<h1 id="7-the-offline-studio-and-tools">7. The offline studio and tools</h1>
+<p>Darkith carries standalone HTML interfaces at the repository root and related runtime assets inside the Android app. Root HTML files are development/inspection surfaces; packaged copies are runtime assets. Declared mirrors must remain byte-identical through parity/index gates.</p>
+<h2 id="71-main-studio-surfaces">7.1 Main studio surfaces</h2>
+<table>
+<thead>
+<tr>
+  <th>Surface</th>
+  <th>File</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Sovereign Homekeeper</td>
+  <td>darkith home forge.html</td>
+  <td>Main Homekeeper/web studio</td>
+</tr>
+<tr>
+  <td>Omega terminal + assistant</td>
+  <td>d-arkith-omega.html, omega.html</td>
+  <td>Terminal/local-assistant interface surfaces</td>
+</tr>
+<tr>
+  <td>Code/audit studio</td>
+  <td>darkith code studio.html</td>
+  <td>Code and audit workbench</td>
+</tr>
+<tr>
+  <td>SAVF Lite / Inscriber</td>
+  <td>darkith-inscriber.html</td>
+  <td>Lightweight SAVF studio</td>
+</tr>
+<tr>
+  <td>SAVF-1 Universal Audit Engine</td>
+  <td>savf.html</td>
+  <td>Full audit engine interface</td>
+</tr>
+<tr>
+  <td>ClearanceLoop</td>
+  <td>clearanceloop.html</td>
+  <td>Debt-clearance ratchet</td>
+</tr>
+<tr>
+  <td>Icon Forge</td>
+  <td>icon_forge.html</td>
+  <td>Icon creation</td>
+</tr>
+<tr>
+  <td>Omega Master</td>
+  <td>darkith-omega-master.html</td>
+  <td>Master blueprint/executable specification</td>
+</tr>
+<tr>
+  <td>Omega Reader</td>
+  <td>omega-reader.html</td>
+  <td>Four-register repository reader</td>
+</tr>
+<tr>
+  <td>Omega Apps</td>
+  <td>darkith-omega-apps.html</td>
+  <td>App collection surface</td>
+</tr>
+</tbody>
+</table>
+<h2 id="72-device-app-surfaces">7.2 Device-app surfaces</h2>
+<p>The repository contains separate interfaces for Apps, Camera, Clock, Contacts, Files, Media Player, Messages, and Phone.</p>
+<p>Standalone files are at the repository root; packaged copies are under app/src/main/assets/. The packaged files are the shipped versions. Edit canonical sources and propagate them through the documented process rather than creating divergent twins.</p>
+<h2 id="73-clearanceloop-debt-as-a-rate-not-a-snapshot">7.3 ClearanceLoop — debt as a rate, not a snapshot</h2>
+<p>ClearanceLoop's law is that health is a rate of clearance, not a static tolerance:</p>
+<ul>
+<li><strong>Monotone:</strong> when debt drops, the per-class high-water mark drops with it.</li>
+<li><strong>Regression:</strong> debt above the mark is a net addition and fails.</li>
+<li><strong>Stasis:</strong> debt that does not clear across the delivery window is force-degraded.</li>
+<li><strong>Waiver:</strong> a rise is permitted only through a recorded, reasoned, expiring exception.</li>
+</ul>
+<p>A waiver does not raise the high-water mark. The ratchet does not permanently loosen.</p>
+<p>The headless implementation is clearanceloop.py; the browser engine is app/src/main/assets/vendor/clearanceloop.js. Python, JavaScript, and UI implementations are intended to agree verdict-for-verdict.</p>
+<h2 id="74-fracture-scout-novelty-from-real-unresolved-problems">7.4 Fracture Scout — novelty from real unresolved problems</h2>
+<p>tools/fracture_scout.py is a configurable source scout for real-world unresolved problems. It parses boolean query expressions, uses source adapters, and ranks candidate fractures rather than naively matching one topic word.</p>
+<p>The corpus defines a fracture as a real problem anchored to a real source and unresolved need. “Deep webspace” means structured research, defect, standards, and practitioner sources beyond naive surface search—not Tor or .onion services.</p>
+<p>A candidate is not automatically a validated task, bounty, or solved problem. It requires source inspection and admission.</p>
+<h2 id="75-darkbot-provider-neutral-dependency-watcher">7.5 Darkbot — provider-neutral dependency watcher</h2>
+<p>tools/darkbot.py reads the dependency manifest, checks public package registries, reports version drift, can update pins, exports Python requirements, retrieves release digests, and verifies local artifacts.</p>
+<p>The manifest is tools/deps.txt. Generated requirements-dev.txt is an export, not a second independent source of truth.</p>
+<h2 id="76-nodal-receipt-and-coordination-substrate">7.6 Nodal — receipt and coordination substrate</h2>
+<p>The nodal/ package carries a receipt schema, append-only hash-chained ledger, and bot/engine logic for ordered firing and reconciliation. The implementation includes storage immutability and restart-safe sequence handling.</p>
+<p>Nodal does not provide arbitrary-code sandboxing or cross-machine consensus.</p>
+<h2 id="77-homekeeper-executable-repository-model">7.7 Homekeeper — executable repository model</h2>
+<p>The darkith-omega-homekeeper/ project models the four-core invariant, units, claim records, admission/validation, capability deltas, fixed-point calculation, and reader generation.</p>
+<p>Its canonical reader shell is a byte-exact twin of omega-reader.html; the parity gate prevents design drift. The project includes a TypeScript CLI and tests for the invariant, separation of powers, and Omega calculation.</p>
+<h2 id="78-portable-co-ordinasync-toolkit">7.8 Portable Co-ordinasync toolkit</h2>
+<p>kit/COORDINASYNC.md documents the portable one-file toolkit; kit/coordinasync.py is intended to travel between projects without reconstructing its apparatus. It can install tools, self-test, ingest/propagate directives, check law-to-gate coverage, and coordinate the durable board.</p>
+<hr />
+<h1 id="8-local-terminal-and-assistant-design-vs-implementation">8. Local terminal and assistant: design vs. implementation</h1>
+<p>The repository contains terminal and local-assistant interfaces, but the architecture document distinguishes intended design from current host behavior.</p>
+<h2 id="81-intended-terminal-tiers">8.1 Intended terminal tiers</h2>
+<ol>
+<li><strong>Native interpreter tier:</strong> Android-native binaries packaged as APK native libraries and executed from the allowed native library location.</li>
+<li><strong>Wasm/WASI tier:</strong> sandboxed modules run inside a JVM-compatible WebAssembly runtime.</li>
+<li><strong>Optional PRoot tier:</strong> an on-demand Linux root filesystem for broader toolchains and packages.</li>
+</ol>
+<p>The design is motivated by Android executable-location restrictions. App-writable storage is not a safe executable location for a modern target-SDK app; copying a binary into shared storage does not make it executable.</p>
+<h2 id="82-intended-local-assistant">8.2 Intended local assistant</h2>
+<p>The architecture proposes a tiered local GGUF assistant with device-bounded memory/context budgets and tool calls into the terminal and forge.</p>
+<p>A local model is not claimed to equal a frontier cloud model. Its intended advantages are privacy, offline availability, and integration with the on-device forge. Model size, speed, memory, and reasoning capability remain constraints.</p>
+<h2 id="83-current-honesty-boundary">8.3 Current honesty boundary</h2>
+<p>docs/ARCHITECTURE-OMEGA.md is explicitly a design document grounded in verified upstream facts. It records that current runtime-host/Alpine-guest behavior contains stubs that report a start-like result without properly streaming process output, and that executable placement must obey Android's W^X constraints.</p>
+<p>Therefore:</p>
+<ul>
+<li>a terminal UI is not proof every language runtime is available;</li>
+<li>a “started” string is not proof a process ran correctly;</li>
+<li>native/Wasm/PRoot tiers are not implemented merely because they are specified;</li>
+<li>the local GGUF architecture is not a production-ready shipped model runtime unless artifacts and tests demonstrate it.</li>
+</ul>
+<hr />
+<h1 id="9-build-install-and-run">9. Build, install, and run</h1>
+<h2 id="91-requirements">9.1 Requirements</h2>
+<ul>
+<li>Android device with Termux for the on-device path.</li>
+<li>Repository checked out locally.</li>
+<li>Network for initial toolchain provisioning; cached tools may be reused.</li>
+<li>Android resource compiler, Kotlin compiler/JDK, DEX tooling, zipalign, apksigner, and Android framework jar, supplied by provisioning/staging or the local environment.</li>
+<li>Local signing pair. Private signing keys must never be committed.</li>
+</ul>
+<h2 id="92-one-shot-build-and-install">9.2 One-shot build and install</h2>
+<p>From the repository root:</p>
+<pre><code class="language-sh">bash 'build&amp;install.sh'
+</code></pre>
+<p>The script provisions the raw toolchain, stages child-forge inputs when available, runs build.sh, and hands the APK to Android's installer when supported. The user confirms the Android installation prompt where required.</p>
+<h2 id="93-build-without-installing">9.3 Build without installing</h2>
+<pre><code class="language-sh">bash 'build&amp;install.sh' --build
+</code></pre>
+<p>The APK is left at app-signed.apk.</p>
+<h2 id="94-provision-and-build-install-nothing">9.4 Provision and build, install nothing</h2>
+<pre><code class="language-sh">bash 'build&amp;install.sh' --verify
+</code></pre>
+<p>This builds without installing. It does not claim every physical-device installation path has been exercised.</p>
+<h2 id="95-direct-raw-build">9.5 Direct raw build</h2>
+<pre><code class="language-sh">bash build.sh . Darkith com.darkith.transliaison
+</code></pre>
+<p>The raw script discovers the manifest/source tree, locates tools, checks the API ceiling, compiles/packages/aligns/signs, and emits the APK. It does not invoke Gradle.</p>
+<h2 id="96-output-and-signing">9.6 Output and signing</h2>
+<p>Default output: app-signed.apk in the project root.</p>
+<p>Signing identity matters to Android update/install behavior. A different key may prevent updating an existing package. A remote sandbox cannot infer the user's installed signer; the device installation is the final authority.</p>
+<p>Never commit release_key, release_cert, keystore files, tokens, or credentials. Secret and continuity gates exist to block this leak class.</p>
+<hr />
+<h1 id="10-verification-and-evidence">10. Verification and evidence</h1>
+<h2 id="101-one-ci-entry-point">10.1 One CI entry point</h2>
+<pre><code class="language-sh">bash tools/ci.sh
+</code></pre>
+<p>This is provider-neutral. GitHub Actions or another CI service should be a thin adapter that calls the same script rather than maintaining duplicate test logic.</p>
+<p>The script records output to proof/ci_last.log by default and can emit/verify receipts from the run log.</p>
+<h2 id="102-what-ci-checks">10.2 What CI checks</h2>
+<p>The suite covers active repository responsibilities, including:</p>
+<ul>
+<li>session boot and repository fast verification;</li>
+<li>SAVF CLI contracts and self-tests;</li>
+<li>Darkbot and Fracture Scout self-tests;</li>
+<li>secret detection and secret-gate self-test;</li>
+<li>Kotlin syntax/comment integrity;</li>
+<li>API-level and icon checks;</li>
+<li>durable board/evidence and law-citation checks;</li>
+<li>build/fork integrity and delivery contracts;</li>
+<li>Noveltreatise corpus admission and reconciliation;</li>
+<li>SAVF Python/JavaScript parity and UI behavior;</li>
+<li>bridge contract and runtime/build checks;</li>
+<li>generated-copy, tree, version, and drift consistency;</li>
+<li>installer/delivery requirements and receipt accounting.</li>
+</ul>
+<p>The exact executed gates are the ones named in the current tools/ci.sh output—not a static number copied into this README.</p>
+<h2 id="103-verdict-meanings">10.3 Verdict meanings</h2>
+<ul>
+<li><strong>PASS / exit 0:</strong> the named check ran and met its acceptance condition.</li>
+<li><strong>FAIL / nonzero:</strong> the named check ran and did not meet its condition.</li>
+<li><strong>SKIP:</strong> the required runtime or artifact was unavailable; this is not PASS.</li>
+<li><strong>INACTIVE:</strong> the check/capability is not active in that context; it does not imply healthy.</li>
+</ul>
+<p>A CI exit code 0 means the script's required checks passed under that run's conditions. It is not proof of every external, physical, economic, or philosophical claim in the repository.</p>
+<h2 id="104-focused-test-harness">10.4 Focused test harness</h2>
+<pre><code class="language-sh">bash tools/tests/run.sh
+</code></pre>
+<p>This compiles and runs the offline alert/comment/pending test layer. It requires kotlinc and does not require Gradle, network, or an Android device.</p>
+<p>Other tests live under tests/ and tools/tests/. CI is the recommended complete selection because it includes the current gate wiring.</p>
+<h2 id="105-savf-cli">10.5 SAVF CLI</h2>
+<pre><code class="language-sh">python3 savf.py --help
+</code></pre>
+<p>Use the help output for the exact CLI options in the checked-out revision. SAVF is Python standard-library based and includes self-test/gate paths. Browser behavior is checked separately for parity and UI conditions.</p>
+<h2 id="106-re-vouch-the-bytes-not-memory">10.6 Re-vouch the bytes, not memory</h2>
+<p>For any current-state claim:</p>
+<ol>
+<li>identify the exact source file or artifact;</li>
+<li>read the actual bytes;</li>
+<li>run the relevant reproducer or gate;</li>
+<li>preserve command, result, and log;</li>
+<li>distinguish verified facts from inference and skipped checks.</li>
+</ol>
+<p>A previous green run is not proof that a later tree is green.</p>
+<hr />
+<h1 id="11-the-noveltreatise-law-corpus">11. The Noveltreatise law corpus</h1>
+<p>The Noveltreatise (NT) corpus is the law layer that repository gates enforce. DARKITH.md is the state layer; it references the corpus rather than duplicating it. The map is docs/nt/NT-INDEX.md.</p>
+<table>
+<thead>
+<tr>
+  <th>Treatise</th>
+  <th>Governing subject</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>NT I</td>
+  <td>Basal floor/cortical surface; RSA as correlate</td>
+</tr>
+<tr>
+  <td>NT II</td>
+  <td>Offload inversion and re-enterability</td>
+</tr>
+<tr>
+  <td>NT III</td>
+  <td>Assignment by rescue assay: dosage, geometry, energetics</td>
+</tr>
+<tr>
+  <td>NT IV</td>
+  <td>Pre-registration gate and reflexive Stage 0</td>
+</tr>
+<tr>
+  <td>NT V</td>
+  <td>The cut, two-clock payroll gap, autophagic recycle</td>
+</tr>
+<tr>
+  <td>NT VI</td>
+  <td>Coupling law across scales; disjointness, continuity, synchrony</td>
+</tr>
+<tr>
+  <td>NT VII</td>
+  <td>Screen-stack layer order and adjacency necessity</td>
+</tr>
+<tr>
+  <td>NT VIII</td>
+  <td>Bond Formation Number and cross-scale bond criterion</td>
+</tr>
+<tr>
+  <td>NT IX</td>
+  <td>Multiplicative triad and seven-step raw Android build</td>
+</tr>
+<tr>
+  <td>NT X</td>
+  <td>Hardware ground truth, autophagic allocator, Healer, Σ = 0</td>
+</tr>
+<tr>
+  <td>NT XI</td>
+  <td>Autophagic Sovereign Economy (ASE)</td>
+</tr>
+<tr>
+  <td>NT XII</td>
+  <td>Terminal convergence, Triadic Resolver, SAVF Generative Manufactory, proto-node, ASE</td>
+</tr>
+<tr>
+  <td>NT XIII / OFIF</td>
+  <td>Field-invariant formulary: premises, prior-art verdicts, derivation, falsifiers</td>
+</tr>
+</tbody>
+</table>
+<p>NT I–IV share NT-I-IV-protocol.md; NT V–XIII have their own files. NT XII's mechanics are classified separately from externally exposable figures and cross-scale inference. NT XIII is a prior-art scan and falsifier set—not a claim that every fixture is unprecedented.</p>
+<h2 id="111-how-the-law-is-enforced">11.1 How the law is enforced</h2>
+<p>The NT-to-gate map is in docs/nt/NT-INDEX.md. Representative gates:</p>
+<ul>
+<li>tools/nt_gate.py — corpus carried, reconciled, and contradiction-free;</li>
+<li>tools/absolution_admission.py — corpus count/admission checks;</li>
+<li>tools/fork_integrity_gate.sh — raw-chain and no-foreign-symbol constraints;</li>
+<li>tools/api_level_gate.py — API-level hazards;</li>
+<li>tools/law_gate.py and tools/syntax_gate.py — stub/law and syntax constraints;</li>
+<li>tools/bridge_contract_audit.py — continuity across the UI/native boundary;</li>
+<li>tools/synchrony_gate.py — shared-clock condition.</li>
+</ul>
+<p>A law without an executable gate is only a note.</p>
+<hr />
+<h1 id="12-what-exists-and-what-does-not">12. What exists and what does not</h1>
+<p>The public description must distinguish implementation from architecture.</p>
+<table>
+<thead>
+<tr>
+  <th>Capability</th>
+  <th>Evidence boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Android app</td>
+  <td>Source, manifest, build scripts, packaged assets exist. Device-specific install/runtime behavior requires device verification.</td>
+</tr>
+<tr>
+  <td>Raw APK build</td>
+  <td>Build chain and one-shot script exist. A physical on-device build is a separate verification condition.</td>
+</tr>
+<tr>
+  <td>Offline studio</td>
+  <td>Standalone HTML interfaces and packaged assets exist. Feature completeness belongs to each implementation and its tests.</td>
+</tr>
+<tr>
+  <td>SAVF</td>
+  <td>Python/browser implementations, audit gates, parity/UI checks exist. Not universal proof of semantic or empirical truth.</td>
+</tr>
+<tr>
+  <td>CI and repository gates</td>
+  <td>Provider-neutral script and many named gates exist. SKIP is not PASS; coverage has a defined scope.</td>
+</tr>
+<tr>
+  <td>Correction/autophagy</td>
+  <td>Defect-class registry and corrective machinery exist. A class closes only when detector, repair, prevention gate, and test prove it.</td>
+</tr>
+<tr>
+  <td>Project accounting</td>
+  <td>Durable task/deficit accounting exists and is computed by tools/omega_deficit.py. It measures registered work.</td>
+</tr>
+<tr>
+  <td>Nodal</td>
+  <td>Receipt schema, append-only ledger, coordination engine exist. No arbitrary-code sandbox or cross-machine consensus is established.</td>
+</tr>
+<tr>
+  <td>Homekeeper</td>
+  <td>Four-core invariant, admission/validation, capability delta, Omega calculation, reader, and tests exist.</td>
+</tr>
+<tr>
+  <td>Economic Omega / ASE</td>
+  <td>Governing corpus and architecture exist. Production sovereign economy, community wealth measurement, universal reciprocal settlement, and independently proven zero extraction are not established by documents alone.</td>
+</tr>
+<tr>
+  <td>Local assistant/terminal</td>
+  <td>Design is documented. Architecture records current host stubs and Android constraints; proposed tiers need artifacts and tests.</td>
+</tr>
+<tr>
+  <td>AegisVM</td>
+  <td>The implementation explicitly reports ERROR: NOT_IMPLEMENTED; it is not a completed VM.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="121-status-vocabulary">12.1 Status vocabulary</h2>
+<ul>
+<li><strong>Specified:</strong> the rule or design is stated.</li>
+<li><strong>Implemented:</strong> the capability exists in executable form.</li>
+<li><strong>Verified:</strong> a relevant check/measurement supports the claim under stated conditions.</li>
+<li><strong>Qualified:</strong> the capability meets explicit admission criteria.</li>
+<li><strong>Partial:</strong> some required behavior exists, but the whole capability does not.</li>
+<li><strong>Missing:</strong> searched for and not found in the inspected implementation.</li>
+<li><strong>Descoped:</strong> explicitly removed from the current delivery, with a reason.</li>
+<li><strong>Skipped / inactive:</strong> the check or stage did not run; it is not a pass.</li>
+</ul>
+<p>A capability's status belongs to the capability—not to the file, folder, or infrastructure that hosts it.</p>
+<hr />
+<h1 id="13-omega-absolution-and-the-economic-objective">13. Omega, absolution, and the economic objective</h1>
+<h2 id="131-what-omega-means">13.1 What Omega means</h2>
+<p>Omega is the singular end condition: a system whose capabilities, accounting, governance, and evidence converge without contradiction or extraction hidden behind success labels.</p>
+<p>It is not a decorative version suffix or a status a README can award itself.</p>
+<h2 id="132-project-absolution">13.2 Project absolution</h2>
+<p>The project progress-deficit indicator reads the durable board and deficit ledger:</p>
+<ul>
+<li>W_in: all named work;</li>
+<li>E: unreturned/open work;</li>
+<li>S: completed or formally descoped work;</li>
+<li>E/W_in: the project progress-deficit ratio.</li>
+</ul>
+<p>The ledger must balance: W_in = E + S. A formal descope is a named boundary, not proof that the removed capability exists.</p>
+<h2 id="133-economic-absolution">13.3 Economic absolution</h2>
+<p>The economic corpus describes retained value and extraction. It must be measured at the economic capability itself. Project completion, a balanced task board, a successful build, or general-purpose admission infrastructure cannot substitute for operational economic accounting.</p>
+<p>The goal is to measure and govern value flows—not declare “zero extraction” because a document says so.</p>
+<h2 id="134-the-mintingwitness-thesis">13.4 The minting/witness thesis</h2>
+<p>The Black &amp; Whitepaper describes a contribution record based on reproducible closure: a bounded command and expected result are rerun by a party who need not trust the issuer. The record is admitted by the work and its reproducibility—not by purchase, popularity, or recipient acceptance.</p>
+<p>The paper states its limits: the ledger is single-writer and tamper-evident, not a blockchain or global-consensus system; semantic novelty is not proven by textual novelty; timing-side-channel hardening is not complete.</p>
+<p>Read docs/BLACK-AND-WHITEPAPER-2026-11-23.md and docs/NT-XII-IN-THE-OPEN.md for the full claim, practitioner architecture, command register, prior-art boundary, evidence, and open frontier.</p>
+<hr />
+<h1 id="14-repository-map">14. Repository map</h1>
+<h2 id="141-governing-and-project-files">14.1 Governing and project files</h2>
+<table>
+<thead>
+<tr>
+  <th>Path</th>
+  <th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>README.md</td>
+  <td>Public-facing nested field guide</td>
+</tr>
+<tr>
+  <td>DARKITH.md</td>
+  <td>Canonical state/governing record</td>
+</tr>
+<tr>
+  <td>AGENTS.md</td>
+  <td>Detailed executor/agent operating law; not the public introduction</td>
+</tr>
+<tr>
+  <td>TASKS.md</td>
+  <td>Durable project board</td>
+</tr>
+<tr>
+  <td>DEFICITS.json</td>
+  <td>Explicit deficit/closure/descope ledger</td>
+</tr>
+<tr>
+  <td>RESUME.md</td>
+  <td>Recovery and continuity instructions</td>
+</tr>
+<tr>
+  <td>VERSION.json</td>
+  <td>Release/update manifest</td>
+</tr>
+<tr>
+  <td>STALL_BUDGET.json</td>
+  <td>Time-bound stall budget</td>
+</tr>
+<tr>
+  <td>docs/INDEX.md</td>
+  <td>Deterministic knowledge-skill base index</td>
+</tr>
+<tr>
+  <td>docs/nt/NT-INDEX.md</td>
+  <td>Law corpus index</td>
+</tr>
+</tbody>
+</table>
+<h2 id="142-android-source-and-assets">14.2 Android source and assets</h2>
+<table>
+<thead>
+<tr>
+  <th>Path</th>
+  <th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>app/src/main/AndroidManifest.xml</td>
+  <td>Package, SDK, permissions, activities/services</td>
+</tr>
+<tr>
+  <td>app/src/main/java/com/darkith/transliaison/</td>
+  <td>Kotlin app and bridge source</td>
+</tr>
+<tr>
+  <td>app/src/main/assets/</td>
+  <td>HTML/JS runtime surfaces packaged into the app</td>
+</tr>
+<tr>
+  <td>app/src/main/assets/engine/</td>
+  <td>Child-forge engine inputs</td>
+</tr>
+<tr>
+  <td>omega-app/</td>
+  <td>Separate Omega app tree and GitHub/Studio assets</td>
+</tr>
+</tbody>
+</table>
+<h2 id="143-build-and-package">14.3 Build and package</h2>
+<table>
+<thead>
+<tr>
+  <th>Path</th>
+  <th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>build.sh</td>
+  <td>Raw APK build chain</td>
+</tr>
+<tr>
+  <td>build&amp;install.sh</td>
+  <td>Provision, build, and optionally install</td>
+</tr>
+<tr>
+  <td>tools/fetch_toolchain.sh</td>
+  <td>Toolchain provisioning</td>
+</tr>
+<tr>
+  <td>tools/stage_engine_inputs.sh</td>
+  <td>Stage on-device forge inputs</td>
+</tr>
+<tr>
+  <td>tools/pack_delivery.py</td>
+  <td>Generate delivery bundles/mirrors</td>
+</tr>
+<tr>
+  <td>tools/rebuild_template_dex.sh</td>
+  <td>Rebuild template DEX</td>
+</tr>
+<tr>
+  <td>zipalign.py</td>
+  <td>Alignment support</td>
+</tr>
+</tbody>
+</table>
+<h2 id="144-verification-correction-and-evidence">14.4 Verification, correction, and evidence</h2>
+<table>
+<thead>
+<tr>
+  <th>Path</th>
+  <th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>tools/ci.sh</td>
+  <td>One provider-neutral CI entry point</td>
+</tr>
+<tr>
+  <td>tools/autophagy.py</td>
+  <td>Defect-class registry/corrective loop</td>
+</tr>
+<tr>
+  <td>tools/revitalization.py</td>
+  <td>Sixteen-stage evidence-bound corrective cycle</td>
+</tr>
+<tr>
+  <td>tools/nt_gate.py</td>
+  <td>Noveltreatise corpus gate</td>
+</tr>
+<tr>
+  <td>tools/absolution_admission.py</td>
+  <td>Corpus admission</td>
+</tr>
+<tr>
+  <td>tools/savf_parity_gate.py</td>
+  <td>SAVF implementation parity</td>
+</tr>
+<tr>
+  <td>tools/savf_ui_gate.py</td>
+  <td>SAVF interface checks</td>
+</tr>
+<tr>
+  <td>tools/bridge_contract_audit.py</td>
+  <td>UI/native bridge contract</td>
+</tr>
+<tr>
+  <td>tools/secret_gate.py</td>
+  <td>Fail-closed credential-shaped string scan</td>
+</tr>
+<tr>
+  <td>tools/security_alert.py</td>
+  <td>Deduplicated security alert path</td>
+</tr>
+<tr>
+  <td>tools/board_gate.py</td>
+  <td>Durable board/evidence integrity</td>
+</tr>
+<tr>
+  <td>tools/board_law_gate.py</td>
+  <td>Priority/law citation integrity</td>
+</tr>
+<tr>
+  <td>tools/omega_deficit.py</td>
+  <td>Project progress-deficit computation</td>
+</tr>
+<tr>
+  <td>tools/ci_receipts.py</td>
+  <td>Run receipt emission/verification</td>
+</tr>
+<tr>
+  <td>proof/</td>
+  <td>Logs, claims, reconciliation, receipts, and evidence</td>
+</tr>
+</tbody>
+</table>
+<h2 id="145-tool-families">14.5 Tool families</h2>
+<table>
+<thead>
+<tr>
+  <th>Family</th>
+  <th>Representative tools</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Build/delivery</td>
+  <td>build.sh, delivery_gate.sh, fork_integrity_gate.sh</td>
+  <td>Reproducible build and delivery admission</td>
+</tr>
+<tr>
+  <td>Source integrity</td>
+  <td>syntax_gate.py, kt_comment_scan.py, comment_audit.py</td>
+  <td>Syntax/comment defects</td>
+</tr>
+<tr>
+  <td>Security</td>
+  <td>secret_gate.py, security_alert.py</td>
+  <td>Credential detection and notification</td>
+</tr>
+<tr>
+  <td>Contract/runtime</td>
+  <td>bridge_contract_audit.py, runtime_gate.py, install_gate.py</td>
+  <td>Boundary and artifact behavior</td>
+</tr>
+<tr>
+  <td>Knowledge/law</td>
+  <td>kb_index.py, nt_gate.py, law_gate.py, blueprint_gate.py</td>
+  <td>Index and governing-law admission</td>
+</tr>
+<tr>
+  <td>Drift/convergence</td>
+  <td>drift_gate.py, divergence_gate.py, convergence_gate.py, sync.sh</td>
+  <td>Tree and branch consistency</td>
+</tr>
+<tr>
+  <td>Correction</td>
+  <td>autophagy.py, revitalization.py, praxis_propagate.py</td>
+  <td>Defect-class repair and durable directives</td>
+</tr>
+<tr>
+  <td>Discovery</td>
+  <td>fracture_scout.py, darkbot.py</td>
+  <td>Unresolved problems and dependency drift</td>
+</tr>
+<tr>
+  <td>Accounting</td>
+  <td>mint_ledger.py, omega_deficit.py, run_feed.py</td>
+  <td>Witness, project deficit, run receipts</td>
+</tr>
+<tr>
+  <td>App tests</td>
+  <td>test_device_apps.js, test_files.js, test_media_player.js, test_omega_reader.js</td>
+  <td>Browser/app behavior</td>
+</tr>
+</tbody>
+</table>
+<h2 id="146-knowledge-corpus">14.6 Knowledge corpus</h2>
+<p>docs/INDEX.md is generated from tracked bytes by tools/kb_index.py. It is not a hand-authored second source of truth.</p>
+<p>Major documents:</p>
+<ul>
+<li>docs/ARCHITECTURE-OMEGA.md — local assistant/polyglot terminal design, current stubs, and constraints.</li>
+<li>docs/BLACK-AND-WHITEPAPER-2026-11-23.md — three-register contribution/minting thesis.</li>
+<li>docs/WHY-YOUR-PHONE-FIGHTS-YOU.md — frozen public doctrine (I1–I8, C1–C12, Forge Receipts); its dated Verification Appendix is docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md.</li>
+<li>docs/FAILURE-MODE-LEDGER.md — failure, cause, guard, and proof.</li>
+<li>docs/GITHUB-STUDIO-MANUAL.md — GitHub app/web action map and operator workflow.</li>
+<li>docs/SECURITY_REMEDIATION.md — credential leak class, guard, and remediation boundary.</li>
+<li>docs/NT-XII-IN-THE-OPEN.md — public evidence, prior art, and open frontier.</li>
+<li>docs/evidence/SECTOR-PAIN-LEDGER.md — sector pain observations and primary-source evidence.</li>
+<li>docs/evidence/NODAL-ZIP-VS-OURS.md — measured comparison of the earlier Nodal package and current implementation.</li>
+<li>docs/RECOVERY_MANIFEST.md — recovery provenance for reconstructed files.</li>
+<li>docs/UPDATES.md — integrated client-coupling update record.</li>
+</ul>
+<hr />
+<h1 id="15-security-privacy-portability-and-licensing">15. Security, privacy, portability, and licensing</h1>
+<h2 id="151-secrets">15.1 Secrets</h2>
+<p>Never commit tokens, private keys, keystores, signing credentials, or credential-bearing remote URLs. The repository documents a committed-credential failure and remediation; the secret gate scans tracked/staged content for credential-shaped patterns.</p>
+<p>A credential that entered Git history must be treated as exposed. Removing it from the current file does not revoke it; rotate it at the provider.</p>
+<h2 id="152-local-data-and-permissions">15.2 Local data and permissions</h2>
+<p>The project aims for local/offline capability, but the Android manifest requests network and device permissions for specific functions. Offline-first does not mean the app never requests network permission. Review the manifest and Android permission settings to determine what is granted and what a given surface uses.</p>
+<h2 id="153-executable-placement">15.3 Executable placement</h2>
+<p>Android 10+ restricts executing files from app-writable locations for apps targeting modern SDKs. A binary copied into app storage or shared storage is not automatically executable. Any shipped runtime must prove its actual execution path.</p>
+<h2 id="154-portability">15.4 Portability</h2>
+<p>Scripts aim to be provider-neutral and usable in Termux or ordinary development environments where the required runtime/toolchain exists. Portability does not mean every command runs everywhere without dependencies. Each command's prerequisites and skips matter.</p>
+<h2 id="155-license">15.5 License</h2>
+<p>The repository currently has no root LICENSE file. Public visibility does not grant permission to reuse, modify, or redistribute the work. All rights remain reserved unless an explicit license is added.</p>
+<hr />
+<h1 id="16-the-nested-faq">16. The nested FAQ</h1>
+<h2 id="161-what-is-darkith">16.1 What is Darkith?</h2>
+<p>Darkith is an Android/offline software forge and a verification-driven project. The app provides a local interface; the repository contains the source, build chain, tools, laws, tests, and evidence that govern it.</p>
+<h3 id="is-it-just-an-android-app">Is it just an Android app?</h3>
+<p>No. The APK is one delivery surface. The repository also contains standalone web tools, build/correction apparatus, a knowledge corpus, and the economic Omega specification.</p>
+<h3 id="is-it-a-company-token-or-finished-economy">Is it a company, token, or finished economy?</h3>
+<p>This repository does not establish that. The sovereign-economy objective is specified and researched, but a production economy and independently measured zero extraction are not claimed as implemented.</p>
+<h2 id="162-why-the-philosophy">16.2 Why the philosophy?</h2>
+<p>The doctrine is expressed through the Signature Prime and its governing principles: sovereignty, evidence, correction, and refusal to counterfeit completion.</p>
+<h3 id="is-the-philosophy-just-branding">Is the philosophy just branding?</h3>
+<p>It is intended to be operational. Each principle should have corresponding implementation, gate, or explicit open boundary. A principle without enforcement is incomplete.</p>
+<h2 id="163-what-can-i-run-today">16.3 What can I run today?</h2>
+<p>You can inspect the Android source, run the raw build path when its toolchain is available, run repository checks, use standalone HTML tools, and run Python verification/accounting utilities with their prerequisites.</p>
+<h3 id="can-i-build-without-gradle">Can I build without Gradle?</h3>
+<p>Yes. The supported Android build uses build.sh and build&amp;install.sh. Gradle is not invoked.</p>
+<h3 id="can-i-build-on-android-itself">Can I build on Android itself?</h3>
+<p>The scripts are designed for Termux and stage the required toolchain/engine inputs. A physical-device build is distinct evidence from a remote build.</p>
+<h3 id="can-i-install-over-my-existing-darkith-apk">Can I install over my existing Darkith APK?</h3>
+<p>Only if package identity and signing key are compatible. A different signer can cause Android to reject the update. Check the installed package and signer on the device.</p>
+<h2 id="164-what-is-savf">16.4 What is SAVF?</h2>
+<p>SAVF is the audit/correction engine family. It scans source and claims, checks reachability and contracts, records evidence, and supports correction/verification workflows.</p>
+<h3 id="does-a-hash-prove-truth">Does a hash prove truth?</h3>
+<p>No. A hash proves byte identity relative to a known digest. It does not prove accuracy, usefulness, novelty, or acceptance by reality.</p>
+<h3 id="can-savf-prove-any-claim">Can SAVF prove any claim?</h3>
+<p>Only within the claim's actual evidence/reproducer boundary. External referents must still be grounded. A test that rejects every case proves nothing; honest controls must survive the same test.</p>
+<h2 id="165-what-does-pass-mean">16.5 What does PASS mean?</h2>
+<p>PASS means the named check ran and met its acceptance condition under the recorded environment.</p>
+<h3 id="does-ci-pass-mean-omega-is-complete">Does CI PASS mean Omega is complete?</h3>
+<p>No. CI covers gates wired into that run. It cannot prove external economic outcomes, universal compatibility, every device behavior, or every philosophical claim.</p>
+<h3 id="is-skip-a-pass">Is SKIP a pass?</h3>
+<p>No. SKIP means the check did not run, often because a runtime or artifact was unavailable. It must remain visible.</p>
+<h2 id="166-project-accounting-vs-economic-accounting">16.6 Project accounting vs. economic accounting?</h2>
+<p>Project accounting measures registered work: named, open, completed, closed, or descoped.</p>
+<p>Economic accounting measures value: what is produced, extracted, retained, who controls it, and whether it can circulate.</p>
+<h3 id="why-use-similar-symbols">Why use similar symbols?</h3>
+<p>The corpus uses shared invariant vocabulary, but referents must remain separated. The project deficit tool reads task/deficit records; it does not read a community economy.</p>
+<h2 id="167-what-is-omega">16.7 What is Omega?</h2>
+<p>Omega is the convergence condition in which capabilities, accounting, governance, and evidence serve one end without contradiction or duplicated machinery.</p>
+<h3 id="can-a-document-declare-omega">Can a document declare Omega?</h3>
+<p>No. A document can specify acceptance conditions. Omega must be demonstrated by capabilities and independent evidence satisfying those conditions.</p>
+<h2 id="168-what-is-the-local-assistantterminal-status">16.8 What is the local assistant/terminal status?</h2>
+<p>The repository contains terminal/assistant surfaces and an architecture for native, Wasm/WASI, and optional PRoot execution tiers. The architecture also records current host stubs and Android execution restrictions.</p>
+<h3 id="does-the-terminal-support-every-language">Does the terminal support every language?</h3>
+<p>Not by virtue of its UI. A language is supported only when its runtime/module is present and its execution path is verified.</p>
+<h3 id="is-the-local-assistant-equivalent-to-a-frontier-model">Is the local assistant equivalent to a frontier model?</h3>
+<p>No such equivalence is claimed. The design targets a private, offline, device-bounded assistant integrated with the forge. Model size, speed, memory, and reasoning capability are real constraints.</p>
+<h2 id="169-what-is-clearanceloop">16.9 What is ClearanceLoop?</h2>
+<p>ClearanceLoop is a debt-clearance ratchet. It measures whether debt clears over time, prevents regressions from silently raising tolerance, and permits only bounded, reasoned, expiring waivers.</p>
+<h3 id="why-not-a-static-threshold">Why not a static threshold?</h3>
+<p>A static threshold can hide stagnation or allow the baseline to creep upward. ClearanceLoop treats clearance rate and regression as part of the health signal.</p>
+<h2 id="1610-what-is-fracture-scout">16.10 What is Fracture Scout?</h2>
+<p>It searches configured structured sources for real unresolved problems, using boolean query parsing and ranking to reduce noise. A result is not automatically a validated fracture or task.</p>
+<h3 id="does-it-search-the-dark-web">Does it search the dark web?</h3>
+<p>No. Its documented scope is structured research, defect, standards, and practitioner sources—not Tor or .onion marketplaces.</p>
+<h2 id="1611-what-is-nodal">16.11 What is Nodal?</h2>
+<p>Nodal is a receipt/coordination substrate with a closed verdict vocabulary, hash-chained append-only ledger, and engine for firing/reconciliation.</p>
+<h3 id="is-it-distributed-consensus">Is it distributed consensus?</h3>
+<p>No. The current implementation does not establish cross-machine consensus or arbitrary-code sandboxing.</p>
+<h2 id="1612-what-is-homekeeper">16.12 What is Homekeeper?</h2>
+<p>Homekeeper is the executable model of the repository invariant: a unit has defined structure, claim record, admission/validation behavior, capability delta, and Omega calculation. It also generates the four-register reader.</p>
+<h2 id="1613-why-so-many-gates-and-documents">16.13 Why so many gates and documents?</h2>
+<p>Because the project's failure history showed that a correct component can still fail when its caller, timer, generator, integration, or evidence chain is missing. Gates make those failure classes visible and repeatable.</p>
+<h3 id="isnt-that-bureaucracy">Isn't that bureaucracy?</h3>
+<p>It becomes bureaucracy if it duplicates work or prevents no real defect. Every layer must serve the Signature Prime. Duplicated registers, dead gates, stale mirrors, or documentation that does not help a reader are defects to remove—not sacred paperwork.</p>
+<h2 id="1614-how-can-i-contribute">16.14 How can I contribute?</h2>
+<p>Read the relevant law and source, reproduce current behavior, and identify the smallest capability-level gap. A useful contribution includes:</p>
+<ol>
+<li>exact observed behavior;</li>
+<li>source and conditions;</li>
+<li>governing invariant;</li>
+<li>root-cause correction;</li>
+<li>prevention gate or regression test;</li>
+<li>evidence from the corrected tree.</li>
+</ol>
+<p>Do not claim a capability is complete when only its interface or specification exists.</p>
+<h2 id="1615-how-do-i-report-a-defect">16.15 How do I report a defect?</h2>
+<p>Provide exact file/commit, device/runtime conditions, reproduction steps, expected and actual results, and relevant logs. Reproducible defects can be classified and prevented.</p>
+<h2 id="1616-can-i-use-or-redistribute-darkith">16.16 Can I use or redistribute Darkith?</h2>
+<p>The repository is public but has no explicit root license. Do not assume public access grants reuse or redistribution rights. Contact the project owner or wait for a license.</p>
+<h2 id="1617-where-is-canonical-truth">16.17 Where is canonical truth?</h2>
+<ul>
+<li>Current repository state: tracked bytes on the active branch.</li>
+<li>Governing state: DARKITH.md.</li>
+<li>Detailed executor rules: AGENTS.md.</li>
+<li>Knowledge index: docs/INDEX.md.</li>
+<li>Law corpus: docs/nt/NT-INDEX.md.</li>
+<li>Project work: TASKS.md and DEFICITS.json.</li>
+<li>Verification: the actual tools/ci.sh run and its evidence.</li>
+<li>Release/package version: VERSION.json and Android manifest, checked for agreement.</li>
+</ul>
+<p>If this README disagrees with source or executable gate, the README is defective and must be corrected. It is a bridge, not a superior source of truth.</p>
+<hr />
+<h1 id="17-operational-mini-wiki">17. Operational mini-wiki</h1>
+<p>This section is the practical answer layer. It is organized by the questions a reader, user, tester, or contributor is likely to ask after understanding the purpose and architecture. The governing rules remain in the sections above; this section explains how to act within them.</p>
+<h2 id="171-i-just-arrived-what-should-i-do-first">17.1 I just arrived. What should I do first?</h2>
+<ol>
+<li>Read the <a href="#signature-prime--what-this-makes-impossible">Signature Prime</a>.</li>
+<li>Read <a href="#0-start-here">What Darkith is</a> and <a href="#2-the-governing-principles">the governing principles</a>.</li>
+<li>If you want to run it, follow <a href="#9-build-install-and-run">Build, install, and run</a>.</li>
+<li>If you want to judge whether a claim is real, follow <a href="#10-verification-and-evidence">Verification and evidence</a>.</li>
+<li>If you want the complete technical argument, follow the <a href="#20-reading-path-conviction-to-evidence">reading path</a>.</li>
+</ol>
+<p>Do not begin by treating a feature name, roadmap entry, or architecture diagram as proof of implementation.</p>
+<h2 id="172-what-exactly-do-the-build-flags-do">17.2 What exactly do the build flags do?</h2>
+<table>
+<thead>
+<tr>
+  <th>Command</th>
+  <th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>bash 'build&amp;install.sh'</code></td>
+  <td>Provision the raw toolchain, stage child-forge inputs when available, build the APK, and hand it to the Android installer when available</td>
+</tr>
+<tr>
+  <td><code>bash 'build&amp;install.sh' --build</code></td>
+  <td>Provision and build; do not install</td>
+</tr>
+<tr>
+  <td><code>bash 'build&amp;install.sh' --no-install</code></td>
+  <td>Alias for <code>--build</code></td>
+</tr>
+<tr>
+  <td><code>bash 'build&amp;install.sh' --verify</code></td>
+  <td>Provision and build; install nothing</td>
+</tr>
+<tr>
+  <td><code>bash build.sh . Darkith com.darkith.transliaison</code></td>
+  <td>Run the raw build directly</td>
+</tr>
+</tbody>
+</table>
+<p>The ampersand in the script filename is a shell metacharacter. Quote the filename exactly as shown. Running <code>bash build&amp;install.sh</code> unquoted does not invoke the intended script.</p>
+<h2 id="173-where-does-the-apk-go-and-how-do-i-install-it">17.3 Where does the APK go, and how do I install it?</h2>
+<p>The default output is <code>app-signed.apk</code> in the repository root.</p>
+<p>In install mode, the wrapper uses <code>termux-open</code> when available, or a package-manager path when available. Android may show an installer confirmation or require permission to install unknown apps. The script handing off the APK is not the same as Android confirming installation.</p>
+<h2 id="174-why-might-android-reject-an-update">17.4 Why might Android reject an update?</h2>
+<p>Android update compatibility depends on package identity and signing identity.</p>
+<ul>
+<li>The package name must match the installed app.</li>
+<li>The new APK must be signed with a compatible signing key.</li>
+<li>A different signer may require uninstalling the old package before installing the new one; uninstalling can erase app-private data.</li>
+<li>A filename or matching versionName cannot override signer mismatch.</li>
+</ul>
+<p>Check the installed package on the device before changing or removing it. Do not assume a remote build environment knows the installed app's signer.</p>
+<h2 id="175-how-do-i-identify-the-installed-version">17.5 How do I identify the installed version?</h2>
+<p>Use the installed package metadata:</p>
+<pre><code class="language-sh">pm dump com.darkith.transliaison | grep -E 'versionName|versionCode'
+</code></pre>
+<p>Inspect a local APK:</p>
+<pre><code class="language-sh">aapt dump badging app-signed.apk | grep -E '^package'
+</code></pre>
+<p>The current release manifest is <code>VERSION.json</code>; the Android manifest declares package/build metadata. The repository's version and delivery gates are responsible for detecting disagreement. A README version statement is not a substitute for inspecting the actual installed artifact.</p>
+<h2 id="176-what-is-the-difference-between-the-repository-and-the-installed-app">17.6 What is the difference between the repository and the installed app?</h2>
+<p>The repository is the full source and governing apparatus: Kotlin, HTML/JavaScript, build scripts, audit tools, law corpus, tests, and proof records.</p>
+<p>The APK is one packaged delivery of selected Android source and runtime assets. It does not contain every repository document, research file, test, or development tool. Conversely, a root-level HTML tool may be inspectable in the repository without being exposed as an app screen.</p>
+<h2 id="177-which-html-file-should-i-edit">17.7 Which HTML file should I edit?</h2>
+<p>Use the source and mirror rule in <a href="#7-the-offline-studio-and-tools">the offline studio section</a>:</p>
+<ul>
+<li>Root-level HTML files are development/inspection surfaces.</li>
+<li>Files under <code>app/src/main/assets/</code> are packaged runtime assets.</li>
+<li>Where the repository declares a mirror, update the canonical source and propagate the change through the repository's defined process.</li>
+<li>Do not independently hand-edit both copies; that creates two authorities.</li>
+<li>Run the relevant parity, tree, and CI gates after propagation.</li>
+</ul>
+<p>The exact canonical/mirror relationship is determined by the repository's index, packaging rules, and parity gates—not by whichever file is easier to open.</p>
+<h2 id="178-which-app-or-surface-should-i-open">17.8 Which app or surface should I open?</h2>
+<table>
+<thead>
+<tr>
+  <th>I want to…</th>
+  <th>Surface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Enter the Homekeeper environment</td>
+  <td><code>darkith home forge.html</code> / packaged Homekeeper</td>
+</tr>
+<tr>
+  <td>Inspect code and audit work</td>
+  <td><code>darkith code studio.html</code></td>
+</tr>
+<tr>
+  <td>Use the lightweight audit interface</td>
+  <td><code>darkith-inscriber.html</code></td>
+</tr>
+<tr>
+  <td>Open the full SAVF interface</td>
+  <td><code>savf.html</code></td>
+</tr>
+<tr>
+  <td>Work with the terminal/local-assistant interface</td>
+  <td><code>d-arkith-omega.html</code> or <code>omega.html</code></td>
+</tr>
+<tr>
+  <td>Explore the standalone device-app interfaces</td>
+  <td>Apps, Camera, Clock, Contacts, Files, Media Player, Messages, Phone</td>
+</tr>
+<tr>
+  <td>Inspect the repository's four-register presentation</td>
+  <td><code>omega-reader.html</code></td>
+</tr>
+<tr>
+  <td>Review the master Omega specification</td>
+  <td><code>darkith-omega-master.html</code></td>
+</tr>
+<tr>
+  <td>Create icons</td>
+  <td><code>icon_forge.html</code></td>
+</tr>
+<tr>
+  <td>Inspect debt-clearance behavior</td>
+  <td><code>clearanceloop.html</code></td>
+</tr>
+</tbody>
+</table>
+<p>A listed surface is a navigable interface or artifact. It does not imply every control is connected to a complete native capability. For behavior claims, inspect the bridge, implementation, and relevant tests.</p>
+<h2 id="179-does-offline-first-mean-no-network-or-no-permissions">17.9 Does offline-first mean no network or no permissions?</h2>
+<p>No. Offline-first describes the intended local availability and control model. The manifest still declares network and device permissions for particular capabilities.</p>
+<ul>
+<li>A manifest declaration means the app requests or may use a permission; it does not mean the user granted it.</li>
+<li>A permission grant does not prove a feature works on every device.</li>
+<li>Some provisioning and dependency downloads require network access on first use.</li>
+<li>Cached toolchains may allow later build steps without downloading again.</li>
+<li>Inspect the manifest and Android's app-permission settings for the actual package on your device.</li>
+</ul>
+<p>Do not describe Darkith as network-free, permission-free, or fully offline in every workflow unless the specific workflow has been tested under that condition.</p>
+<h2 id="1710-what-does-the-terminal-actually-support">17.10 What does the terminal actually support?</h2>
+<p>A terminal interface is not a runtime inventory. A language or command is supported only when the corresponding executable/runtime is present and the execution path works under Android's restrictions.</p>
+<p>The architecture distinguishes native, Wasm/WASI, and optional PRoot tiers. These are not all automatically available because the interface mentions them. See <a href="#8-local-terminal-and-assistant-design-vs-implementation">the terminal and assistant boundary</a>.</p>
+<h2 id="1711-what-is-the-local-assistant-intended-to-provide">17.11 What is the local assistant intended to provide?</h2>
+<p>The intended local assistant is private, device-bounded, and integrated with the forge. Its potential advantages are offline availability and local control.</p>
+<p>It is not claimed to equal a frontier cloud model. Context length, model size, memory, latency, and device thermals constrain it. A chat panel or model-selection control is not proof that a production model runtime is installed.</p>
+<h2 id="1712-how-do-i-use-savf-without-guessing-its-cli">17.12 How do I use SAVF without guessing its CLI?</h2>
+<p>Start with the CLI's own help:</p>
+<pre><code class="language-sh">python3 savf.py --help
+</code></pre>
+<p>Use the options exposed by the checked-out file. Then run the appropriate self-test or repository gate and preserve the output. The browser engine and Python engine have separate parity/UI checks; passing one does not automatically prove the other.</p>
+<p>SAVF's verdict is bounded by the checks and evidence it actually performs. A digest establishes byte identity, not truth. A source scan cannot establish an external fact merely because the fact appears in a comment or manifest.</p>
+<h2 id="1713-how-do-i-interpret-clearanceloop">17.13 How do I interpret ClearanceLoop?</h2>
+<p>ClearanceLoop tracks whether a debt class is being cleared rather than merely remaining below a static threshold.</p>
+<ul>
+<li>A decrease establishes a lower high-water mark.</li>
+<li>A regression above that mark is treated as new debt.</li>
+<li>Stasis over the defined window triggers degradation.</li>
+<li>A waiver must be recorded, justified, and expire; it does not permanently reset the ratchet.</li>
+</ul>
+<p>Use the implementation and test output for the configured window and thresholds. Do not infer a specific current debt value from the general law.</p>
+<h2 id="1714-what-does-fracture-scout-return">17.14 What does Fracture Scout return?</h2>
+<p>It returns ranked candidates from configured sources and query expressions. A candidate is not automatically:</p>
+<ul>
+<li>a verified real-world need;</li>
+<li>novel prior art;</li>
+<li>a task authorized for implementation;</li>
+<li>a bounty or payment;</li>
+<li>a solved problem.</li>
+</ul>
+<p>Inspect the original source, confirm that the problem remains unresolved, identify a bounded capability, and apply the project's admission rules.</p>
+<h2 id="1715-what-can-i-trust-from-nodal">17.15 What can I trust from Nodal?</h2>
+<p>Nodal's current documented role is a receipt and coordination substrate: closed verdict vocabulary, hash-chained append-only records, and ordered firing/reconciliation.</p>
+<p>A hash chain can make later alteration detectable relative to retained records. It does not by itself establish truth, distributed consensus, decentralized governance, or an arbitrary-code sandbox.</p>
+<h2 id="1716-what-does-homekeepers-four-core-invariant-test">17.16 What does Homekeeper's four-core invariant test?</h2>
+<p>The invariant is conjunctive: relational, structural, functional, and authority conditions must all hold. A unit cannot compensate for a missing condition by being strong in another.</p>
+<p>The model evaluates a bounded repository unit and its claim/admission behavior. It is not a universal proof that every file, economy, or institution is sovereign.</p>
+<h2 id="1717-what-is-the-mintingwitness-ideaand-what-is-it-not">17.17 What is the minting/witness idea—and what is it not?</h2>
+<p>The contribution thesis centers on reproducible closure: a bounded command and expected result that another party can rerun without trusting the issuer.</p>
+<p>The current ledger is described as single-writer and tamper-evident. It is not a blockchain or global consensus system. A textual difference does not prove semantic novelty, and a reproducible command does not automatically prove that its real-world premise is true.</p>
+<h2 id="1718-how-do-i-contribute-a-meaningful-correction">17.18 How do I contribute a meaningful correction?</h2>
+<p>A useful contribution should answer all of these before it is called complete:</p>
+<ol>
+<li>What capability is defective?</li>
+<li>What exact behavior was observed?</li>
+<li>What source, environment, and conditions produced it?</li>
+<li>Which invariant governs the defect?</li>
+<li>What is the root cause—not merely the visible symptom?</li>
+<li>What correction changes the defective class?</li>
+<li>What detector, prevention gate, or regression test makes recurrence inadmissible?</li>
+<li>What evidence proves the corrected behavior?</li>
+<li>What remains skipped, partial, or outside the test boundary?</li>
+</ol>
+<p>Do not submit a success message in place of the artifact or evidence. Do not mark a specification as an implementation.</p>
+<h2 id="1719-what-is-the-correct-way-to-report-a-defect">17.19 What is the correct way to report a defect?</h2>
+<p>Include:</p>
+<ul>
+<li>repository commit or exact source revision;</li>
+<li>exact file and relevant line/function;</li>
+<li>device, Android version, runtime, and toolchain when relevant;</li>
+<li>minimal reproduction steps;</li>
+<li>expected result and actual result;</li>
+<li>complete relevant log, not only the final error line;</li>
+<li>whether the check was PASS, FAIL, SKIP, or not run.</li>
+</ul>
+<p>A report that cannot be reproduced may still be useful, but it must be labeled as unconfirmed rather than promoted to a verified defect.</p>
+<h2 id="1720-where-should-i-look-for-a-specific-answer">17.20 Where should I look for a specific answer?</h2>
+<table>
+<thead>
+<tr>
+  <th>Question</th>
+  <th>Canonical starting point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>What is the project state?</td>
+  <td><code>DARKITH.md</code></td>
+</tr>
+<tr>
+  <td>What is the current work/deficit?</td>
+  <td><code>TASKS.md</code>, <code>DEFICITS.json</code>, and <code>tools/omega_deficit.py</code></td>
+</tr>
+<tr>
+  <td>What is the app package/version?</td>
+  <td><code>AndroidManifest.xml</code>, <code>VERSION.json</code>, installed package metadata</td>
+</tr>
+<tr>
+  <td>What governs a build?</td>
+  <td><code>build.sh</code>, <code>build&amp;install.sh</code>, NT IX</td>
+</tr>
+<tr>
+  <td>What checks ran?</td>
+  <td>Actual <code>tools/ci.sh</code> output and <code>proof/ci_last.log</code></td>
+</tr>
+<tr>
+  <td>What laws govern a subsystem?</td>
+  <td><code>docs/nt/NT-INDEX.md</code> and the relevant NT file</td>
+</tr>
+<tr>
+  <td>What is known about a failure class?</td>
+  <td><code>docs/FAILURE-MODE-LEDGER.md</code> and the relevant gate</td>
+</tr>
+<tr>
+  <td>What is the local assistant/terminal design?</td>
+  <td><code>docs/ARCHITECTURE-OMEGA.md</code></td>
+</tr>
+<tr>
+  <td>What is the contribution/witness thesis?</td>
+  <td><code>docs/BLACK-AND-WHITEPAPER-2026-11-23.md</code> and <code>docs/NT-XII-IN-THE-OPEN.md</code></td>
+</tr>
+<tr>
+  <td>What is the recovery procedure?</td>
+  <td><code>RESUME.md</code> and <code>docs/RECOVERY_MANIFEST.md</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="18-troubleshooting-and-recovery">18. Troubleshooting and recovery</h1>
+<p>Troubleshooting follows the same evidence rule as the rest of Darkith: capture the actual failure, identify the responsible layer, and correct the cause. Do not infer success from a script starting or from an artifact filename existing.</p>
+<h2 id="181-the-build-script-does-not-start">18.1 The build script does not start</h2>
+<p>If the script filename contains <code>&amp;</code>, quote it:</p>
+<pre><code class="language-sh">bash 'build&amp;install.sh' --build
+</code></pre>
+<p>If the shell reports a syntax error or starts a background process, the filename was likely passed unquoted.</p>
+<h2 id="182-toolchain-provisioning-fails">18.2 Toolchain provisioning fails</h2>
+<ol>
+<li>Read the complete provisioning output.</li>
+<li>Check whether the required network download is available or a cached toolchain is present.</li>
+<li>Inspect <code>tools/fetch_toolchain.sh</code> for the exact component and destination.</li>
+<li>Confirm that the downloaded archive is valid and the expected executable exists.</li>
+<li>Re-run the build only after the failing dependency is corrected.</li>
+</ol>
+<p>Do not replace a missing tool with a fake executable or a stub that returns success.</p>
+<h2 id="183-kotlin-compilation-cannot-find-java-or-the-android-framework">18.3 Kotlin compilation cannot find Java or the Android framework</h2>
+<p>Check the actual toolchain environment:</p>
+<ul>
+<li>Is a JDK available and executable?</li>
+<li>Does <code>JAVA_HOME</code> point to that JDK?</li>
+<li>Is <code>kotlinc</code> available or selected through <code>KOTLINC</code>?</li>
+<li>Is the correct Android framework <code>android.jar</code> staged?</li>
+<li>Are required libraries present in the build classpath?</li>
+</ul>
+<p>The raw build and provisioning scripts are the source for exact paths. A compilation error is not resolved by changing the README's claimed SDK level.</p>
+<h2 id="184-the-build-completes-but-no-apk-exists">18.4 The build completes but no APK exists</h2>
+<p>Confirm the working directory and output path. The default wrapper expects <code>app-signed.apk</code> in the repository root after <code>build.sh</code> succeeds.</p>
+<p>Check the full build log for the first failing stage: resource compilation, Kotlin, DEX, packaging, alignment, or signing. Later “done” text cannot override a missing artifact or a failed stage.</p>
+<h2 id="185-android-says-the-package-cannot-be-installed">18.5 Android says the package cannot be installed</h2>
+<p>Check, in order:</p>
+<ol>
+<li>package name matches the installed app;</li>
+<li>APK signature is compatible with the installed signer;</li>
+<li>Android allows installation from the current source;</li>
+<li>the APK is valid and aligned;</li>
+<li>device SDK and manifest constraints are satisfied.</li>
+</ol>
+<p>If signer identity differs, do not uninstall reflexively. Uninstalling may remove app-private data. Confirm backup and installation consequences first.</p>
+<h2 id="186-the-app-installs-but-crashes-at-launch">18.6 The app installs but crashes at launch</h2>
+<p>A successful package install proves only that Android accepted the package. It does not prove runtime initialization or every bridge call works.</p>
+<p>Capture the device crash log, identify the first causal exception, and check the relevant DEX linkage, manifest, native bridge, and packaged asset. Re-run the app-specific gate and physical-device test after correction. Do not diagnose a crash from the last line of a truncated log.</p>
+<h2 id="187-a-button-or-web-surface-does-nothing">18.7 A button or web surface does nothing</h2>
+<p>Check the complete interaction path:</p>
+<ol>
+<li>the HTML control has an actual handler;</li>
+<li>the handler calls the intended bridge/API;</li>
+<li>the bridge method exists and is exposed;</li>
+<li>Android permission or device capability is available;</li>
+<li>the return/error path reaches the UI;</li>
+<li>the behavior is covered by an applicable test.</li>
+</ol>
+<p>The bridge contract audit detects some boundary mismatches; it cannot replace testing the actual device behavior.</p>
+<h2 id="188-a-terminal-command-says-it-started-but-produces-no-output">18.8 A terminal command says it started but produces no output</h2>
+<p>A start-like status is not proof of process execution. Check whether the selected runtime exists, whether Android permits execution from its location, whether output is streamed, and whether the process exit code is propagated.</p>
+<p>The architecture document explicitly distinguishes current terminal stubs from intended runtime tiers. Treat unverified execution as unverified.</p>
+<h2 id="189-ci-is-green-but-a-capability-is-still-missing">18.9 CI is green but a capability is still missing</h2>
+<p>CI only evaluates the gates wired into that run. It cannot certify a capability whose implementation is absent, a check that was skipped, or an external economic outcome.</p>
+<p>Inspect the individual gate list and verdicts. Then inspect the capability's own implementation and admission evidence. If the relevant gate is missing, the correct finding is a verification gap—not an assumed pass.</p>
+<h2 id="1810-ci-reports-skip">18.10 CI reports SKIP</h2>
+<p>A SKIP means the check did not run because its required runtime, dependency, or artifact was unavailable. It is not a pass and must not be counted as one.</p>
+<p>Install/provision the missing prerequisite and rerun, or explicitly preserve the skip as an unresolved verification boundary.</p>
+<h2 id="1811-the-root-html-and-packaged-html-disagree">18.11 The root HTML and packaged HTML disagree</h2>
+<p>Do not choose whichever copy looks newer. Identify the canonical source and declared mirror, propagate the change through the repository's mechanism, and run the relevant parity/index gate.</p>
+<p>A mismatch is a source-of-truth defect. Editing both copies independently is not a durable fix.</p>
+<h2 id="1812-the-version-shown-in-the-app-differs-from-the-apk-or-manifest">18.12 The version shown in the app differs from the APK or manifest</h2>
+<p>Inspect the actual installed package, APK metadata, Android manifest, and <code>VERSION.json</code>. Determine which artifact was installed and whether generated delivery metadata is stale.</p>
+<p>Do not “fix” a mismatch by changing only the README or displayed label. Correct the canonical version source and regenerate/verify all derived surfaces.</p>
+<h2 id="1813-the-app-requests-a-permission-i-did-not-expect">18.13 The app requests a permission I did not expect</h2>
+<p>Inspect <code>app/src/main/AndroidManifest.xml</code> and Android's per-app permission settings. A declared permission may support a surface that is not currently used; a granted permission does not prove active use.</p>
+<p>If a permission is unnecessary for a capability, the correct correction is to remove or gate the request and verify that the dependent feature still behaves honestly.</p>
+<h2 id="1814-i-need-to-recover-after-a-failed-or-interrupted-session">18.14 I need to recover after a failed or interrupted session</h2>
+<p>Use <code>RESUME.md</code> for the current continuation instructions and <code>docs/RECOVERY_MANIFEST.md</code> for reconstruction provenance. Reopen the exact source and proof artifacts; do not rely on a remembered summary.</p>
+<p>Before resuming writes, identify the current branch, commit, working-tree state, and any concurrent edits. A previously fetched blob SHA is not valid after the file changes.</p>
+<h2 id="1815-i-found-a-secret-in-the-repository">18.15 I found a secret in the repository</h2>
+<p>Treat it as compromised if it was committed or pushed.</p>
+<ol>
+<li>Revoke or rotate the credential at its issuer.</li>
+<li>Remove it from the current tracked source.</li>
+<li>Follow the repository's security remediation procedure for history exposure.</li>
+<li>Run the secret gate and preserve its result.</li>
+<li>Add or strengthen the detector/prevention gate that missed the class.</li>
+</ol>
+<p>Deleting the current line does not revoke a credential or erase copies from forks, caches, backups, and Git history.</p>
+<hr />
+<h1 id="19-glossary-and-concept-map">19. Glossary and concept map</h1>
+<table>
+<thead>
+<tr>
+  <th>Term</th>
+  <th>Meaning in Darkith</th>
+  <th>Do not confuse it with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Signature Prime</td>
+  <td>The governing end: make false completion, false verification, false accounting, silent extraction, and related corruption inadmissible</td>
+  <td>A slogan or decorative opening</td>
+</tr>
+<tr>
+  <td>Sovereignty</td>
+  <td>Operational control over tools, understanding, correction, and retained value</td>
+  <td>Merely owning a device or using local software</td>
+</tr>
+<tr>
+  <td>Omega</td>
+  <td>The convergence condition for capability, accounting, governance, and evidence</td>
+  <td>A version suffix or self-awarded status</td>
+</tr>
+<tr>
+  <td>Absolution</td>
+  <td>A defined closure condition with evidence and explicit boundaries</td>
+  <td>A project reaching zero by deleting unresolved scope</td>
+</tr>
+<tr>
+  <td>Project deficit</td>
+  <td>Remaining registered work under the project ledger</td>
+  <td>Economic extraction or community wealth</td>
+</tr>
+<tr>
+  <td>Economic extraction</td>
+  <td>Value leaving the community's control under the economic model</td>
+  <td>Project debt or a CI failure count</td>
+</tr>
+<tr>
+  <td>SAVF</td>
+  <td>Verification and correction engine family</td>
+  <td>A universal truth oracle</td>
+</tr>
+<tr>
+  <td>NT / Noveltreatise</td>
+  <td>The governing technical/philosophical law corpus</td>
+  <td>A set of optional essays</td>
+</tr>
+<tr>
+  <td>ASE</td>
+  <td>Autophagic Sovereign Economy: the economic architecture and objective</td>
+  <td>A production economy already proven operational</td>
+</tr>
+<tr>
+  <td>Homekeeper</td>
+  <td>Executable repository model and four-core invariant apparatus</td>
+  <td>A universal proof of sovereignty</td>
+</tr>
+<tr>
+  <td>A∧B∧C∧D</td>
+  <td>Conjunctive relational, structural, functional, and authority conditions</td>
+  <td>A score where one strong condition compensates for another missing</td>
+</tr>
+<tr>
+  <td>ClearanceLoop</td>
+  <td>Debt-clearance ratchet that tracks progress, regression, stasis, and bounded waiver</td>
+  <td>A static threshold or permanent waiver</td>
+</tr>
+<tr>
+  <td>Fracture Scout</td>
+  <td>Candidate discovery/ranking for unresolved problems from configured sources</td>
+  <td>Automatic novelty proof, bounty, or task authorization</td>
+</tr>
+<tr>
+  <td>Darkbot</td>
+  <td>Provider-neutral dependency watcher and artifact-verification utility</td>
+  <td>An autonomous authority to change every dependency without review</td>
+</tr>
+<tr>
+  <td>Nodal</td>
+  <td>Receipt/coordination substrate with hash-chained ledger and ordered reconciliation</td>
+  <td>Blockchain, cross-machine consensus, or arbitrary-code sandbox</td>
+</tr>
+<tr>
+  <td>Homekeeper four-register reader</td>
+  <td>Generated presentation of repository units through four distinct registers</td>
+  <td>Four competing canonical repositories</td>
+</tr>
+<tr>
+  <td>PASS</td>
+  <td>Named check ran and met its condition</td>
+  <td>Universal correctness</td>
+</tr>
+<tr>
+  <td>FAIL</td>
+  <td>Named check ran and failed its condition</td>
+  <td>A vague warning</td>
+</tr>
+<tr>
+  <td>SKIP</td>
+  <td>Check did not run</td>
+  <td>PASS or “close enough”</td>
+</tr>
+<tr>
+  <td>INACTIVE</td>
+  <td>Capability/check is not active in that context</td>
+  <td>Healthy or verified</td>
+</tr>
+<tr>
+  <td>Specified</td>
+  <td>Design or rule is stated</td>
+  <td>Implemented</td>
+</tr>
+<tr>
+  <td>Implemented</td>
+  <td>Executable capability exists</td>
+  <td>Verified under all conditions</td>
+</tr>
+<tr>
+  <td>Verified</td>
+  <td>Evidence supports a bounded claim under recorded conditions</td>
+  <td>Universal truth</td>
+</tr>
+<tr>
+  <td>Qualified</td>
+  <td>Capability meets explicit admission criteria</td>
+  <td>Merely present</td>
+</tr>
+<tr>
+  <td>Descoped</td>
+  <td>Capability intentionally excluded with a recorded boundary</td>
+  <td>Capability completed</td>
+</tr>
+<tr>
+  <td>Receipt</td>
+  <td>Structured record of a bounded event/result</td>
+  <td>Proof that the real-world premise is true</td>
+</tr>
+<tr>
+  <td>Hash chain</td>
+  <td>Tamper-evident ordering/byte relationship among retained records</td>
+  <td>Distributed consensus or truth</td>
+</tr>
+<tr>
+  <td>Canonical source</td>
+  <td>The authoritative source from which declared copies are derived</td>
+  <td>Any file with a similar name</td>
+</tr>
+<tr>
+  <td>Mirror</td>
+  <td>A generated or maintained copy whose parity is checked</td>
+  <td>A second authority</td>
+</tr>
+<tr>
+  <td>Gate</td>
+  <td>Executable admission/check enforcing a law or invariant</td>
+  <td>Documentation that merely describes a law</td>
+</tr>
+<tr>
+  <td>Defect class</td>
+  <td>Reusable category of failure corrected at its cause and guarded against recurrence</td>
+  <td>One isolated symptom</td>
+</tr>
+<tr>
+  <td>W^X</td>
+  <td>Write/execute separation principle relevant to Android runtime placement</td>
+  <td>Permission to execute arbitrary app-writable files</td>
+</tr>
+<tr>
+  <td>Raw build chain</td>
+  <td>Direct non-Gradle APK build sequence</td>
+  <td>A claim that the build has no dependencies</td>
+</tr>
+<tr>
+  <td>Child forge</td>
+  <td>On-device build path carried by the host app</td>
+  <td>Automatically proven by building the host APK</td>
+</tr>
+</tbody>
+</table>
+<h2 id="191-the-concept-map-in-one-line">19.1 The concept map in one line</h2>
+<p><strong>Signature Prime → governing invariants → capability-level status → implementation → gate and reproducer → evidence → correction/prevention → project closure → independently demonstrated Omega.</strong></p>
+<p>Economic sovereignty is measured at its own capability boundary; it cannot be inferred from project closure.</p>
+<hr />
+<h1 id="20-reading-path-conviction-to-evidence">20. Reading path: conviction to evidence</h1>
+<p>For the complete argument, follow this sequence:</p>
+<ol>
+<li><strong>README</strong> — public purpose, architecture, and capability boundaries.</li>
+<li><strong>DARKITH.md</strong> — canonical state and governing record.</li>
+<li><strong>docs/nt/NT-INDEX.md</strong> — law corpus and enforcement map.</li>
+<li><strong>NT XI and NT XII</strong> — Autophagic Sovereign Economy and terminal convergence.</li>
+<li><strong>NT XIII / OFIF</strong> — field-invariant fixtures, prior-art verdicts, derivation, and falsifiers.</li>
+<li><strong>Black &amp; Whitepaper</strong> — plain/practitioner/executor registers for reproducible contribution and minting.</li>
+<li><strong>NT XII in the Open</strong> — public evidence and honest frontier.</li>
+<li><strong>Architecture Omega</strong> — local assistant/terminal design and current boundaries.</li>
+<li><strong>Failure Mode Ledger</strong> — failures, root causes, guards, and proofs.</li>
+<li><strong>tools/ci.sh</strong> — executable verification entry point.</li>
+</ol>
+<hr />
+<h1 id="21-the-final-boundary">21. The final boundary</h1>
+<p>Darkith does not ask to be trusted because it declares itself sovereign.</p>
+<p>It must earn trust by making its workings inspectable, its limits visible, its claims reproducible, and its corrections accountable.</p>
+<p>The app is a tool. The repository is the apparatus. The law is the constraint. The evidence is the witness. The human purpose is the end.</p>
+<p>No README, register, test suite, or machine may declare that destination achieved on its own.</p>
+<p><strong>Only demonstrated capability and independent evidence can do that.</strong></p>
+<h2 id="cns-directive-v1-instantiated-on-every-board-and-every-peripheral-at-once">CNS-DIRECTIVE (v1) — instantiated on every board and every peripheral at once</h2>
+<p>The Operator's standing demand, codified so it is a property of the apparatus and not of any
+one agent's memory:</p>
+<ol>
+<li><p><strong>The product is an installable, agnostic artifact.</strong> Every completion report states, in
+plain sight, whether the deliverable is a runnable/installable thing on any account or
+host — and if it is not, that is the headline, not a footnote. No hunting.</p>
+</li>
+<li><p><strong>No defect may be reported as an emergent surprise.</strong> A defect that was <em>possible</em> is a
+codification failure. Every fix lands as a class fix: a detector, a deterministic repair,
+and a prevention gate in CI. <code>tools/autophagy.py</code> is that registry. A repair with no
+prevention gate is refused at load.</p>
+</li>
+<li><p><strong>The tree must always be a newborn.</strong> <code>tools/autophagy.py</code> detects every registered
+defect class, repairs it, re-runs the detector to prove the repair took, and loops to
+convergence. A tree that requires watching is a patient, not an apparatus.</p>
+</li>
+<li><p><strong>Only evolutionary progress is reported.</strong> Against the omega endpoint: what class was
+ended, what gate now prevents its return, what the tree can do that it could not before.</p>
+</li>
+<li><p><strong>Reports lead with a verdict.</strong> First line: DIRECTIVE COMPLETE or NOT COMPLETE, and
+what the installable artifact is. Evidence after.</p>
+</li>
+</ol>
+<h3 id="standing-authority-never-21-the-decision-is-already-made">STANDING-AUTHORITY (NEVER #21) — the decision is already made</h3>
+<p>Execute, commit, push. Do not ask permission for work already ordered. The Operator does not
+want a request to publish; they want the publish. A change that sits uncommitted waiting for
+a yes is a stall, and a stall is the failure mode this law exists to forbid.</p>
+<p>Scope: every board, every parallel agent, every session carrying this directive.
+Budget: 0 seconds. There is no waiting window to spend.</p>
+<hr />
+<h2 id="satietary-ergonomic-temperametrics-set">Satietary Ergonomic Temperametrics (SET)</h2>
+<p>SET is a proposed conceptual framework for describing an individual-indexed, time-varying physiological tolerance window across a sleep–wake cycle. Its boundaries are variable-specific and phase-dependent; the diagram is illustrative and does not establish universal clinical ranges or diagnostic thresholds.</p>
+<p><img src="docs/set-tolerance-window.svg" alt="SET individual-indexed, time-varying tolerance window" /></p>
+<p><a href="https://github.com/Deobfugazi/darkith-forge/blob/main/docs/set-tolerance-window.svg">Open the standalone SVG infographic</a></p>
+<p>The model distinguishes wall-clock time from biological phase and depicts wake as active expenditure and sleep as active restoration. The plotted curves and normalized values are schematic, not measured physiological data. Any operational application must define the measurand, reference, boundary-setting method, and decision tolerance for the particular individual and context.</p>
+</article></main></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{const $=id=>document.getElementById(id),doc=$('doc'),status=$('status'),root=document.documentElement;
+const glossary={SAVF:'Source and audit verification engine family; verdict bounded by checks and evidence actually run.',Omega:'Convergence objective; not a self-awarded completion label.',Sovereignty:'Operational control over understanding, running, inspecting, correcting, and governing tools and retained value.',Homekeeper:'Repository model and four-core invariant apparatus.',Nodal:'Receipt and coordination substrate; not distributed consensus.',ClearanceLoop:'Debt-clearance ratchet tracking progress, regression, stasis, and bounded waivers.',PASS:'The named check ran and met its condition; not universal correctness.',FAIL:'The named check ran and failed its condition.',SKIP:'The check did not run; it is not a pass.',INACTIVE:'The capability or check is not active in this context.'};let timer;
+function tip(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2800)}
+function annotate(){const w=document.createTreeWalker(doc,NodeFilter.SHOW_TEXT);let nodes=[],n;while(n=w.nextNode()){const p=n.parentElement;if(p&&!p.closest('a,code,pre,script,style,summary,h1,h2,h3')&&Object.keys(glossary).some(k=>n.nodeValue.includes(k)))nodes.push(n)}for(const node of nodes){const s=node.nodeValue,f=document.createDocumentFragment();let i=0;while(i<s.length){let at=-1,key='';for(const k of Object.keys(glossary)){const j=s.indexOf(k,i);if(j>=0&&(at<0||j<at)){at=j;key=k}}if(at<0){f.append(document.createTextNode(s.slice(i)));break}if(at>i)f.append(document.createTextNode(s.slice(i,at)));const a=document.createElement('abbr');a.className='tip';a.tabIndex=0;a.title=glossary[key];a.textContent=key;a.onmouseenter=()=>tip(glossary[key]);a.onfocus=a.onmouseenter;a.onmouseleave=a.onblur=()=>$('toast').classList.remove('show');f.append(a);i=at+key.length}node.parentNode.replaceChild(f,node)}}
+function toc(){const hs=[...doc.querySelectorAll('h1,h2,h3')];$('toc').replaceChildren(...hs.map(h=>{const a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent;if(h.tagName==='H3')a.className='sub';return a}));status.textContent='Complete guide: '+hs.length+' headings, '+doc.querySelectorAll('details').length+' expandable sections, '+doc.querySelectorAll('table').length+' tables.'}
+function search(){const q=$('q').value.toLowerCase().trim();let n=0;for(const x of doc.children){const hit=!q||x.textContent.toLowerCase().includes(q);x.classList.toggle('hidden',!hit);if(hit&&q)n++}status.textContent=q?n+' matching sections.':'Complete guide: '+doc.querySelectorAll('h1,h2,h3').length+' headings, '+doc.querySelectorAll('details').length+' expandable sections, '+doc.querySelectorAll('table').length+' tables.'}
+function save(){try{localStorage.setItem('darkith-reader',JSON.stringify({size:$('size').value,theme:$('theme').value,contrast:root.dataset.contrast==='high',wide:root.style.getPropertyValue('--width')==='105ch'}))}catch(_){}}
+try{const p=JSON.parse(localStorage.getItem('darkith-reader')||'{}');if(p.size)$('size').value=p.size;if(p.theme)$('theme').value=p.theme;if(p.contrast)root.dataset.contrast='high';if(p.wide)root.style.setProperty('--width','105ch')}catch(_){}
+root.style.setProperty('--size',$('size').value+'rem');if($('theme').value!=='system')root.dataset.theme=$('theme').value;$('contrast').setAttribute('aria-pressed',root.dataset.contrast==='high');$('wide').setAttribute('aria-pressed',root.style.getPropertyValue('--width')==='105ch');
+$('size').onchange=()=>{root.style.setProperty('--size',$('size').value+'rem');save()};$('theme').onchange=()=>{if($('theme').value==='system')delete root.dataset.theme;else root.dataset.theme=$('theme').value;save()};$('contrast').onclick=()=>{const on=root.dataset.contrast!=='high';if(on)root.dataset.contrast='high';else delete root.dataset.contrast;$('contrast').setAttribute('aria-pressed',String(on));save()};$('wide').onclick=()=>{const on=root.style.getPropertyValue('--width')!=='105ch';root.style.setProperty('--width',on?'105ch':'78ch');$('wide').setAttribute('aria-pressed',String(on));save()};
+$('expand').onclick=()=>{const ds=[...doc.querySelectorAll('details')],open=ds.some(d=>!d.open);ds.forEach(d=>d.open=open);$('expand').textContent=open?'Collapse context':'Expand context';$('expand').setAttribute('aria-expanded',String(open))};$('q').oninput=search;$('clear').onclick=()=>{$('q').value='';search();$('q').focus()};$('q').onkeydown=e=>{if(e.key==='Enter'){const x=[...doc.children].find(v=>!v.classList.contains('hidden'));if(x)x.scrollIntoView({block:'start'})}};document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}if(e.key==='Escape'){$('q').value='';search()}});
+annotate();toc();search();})();
+</script></body></html>
