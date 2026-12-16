@@ -67,3 +67,47 @@
 {"at": "2026-12-16T08:55:28Z", "command": "DARKITH_LEASE_HELD=1 bash build.sh", "event": "block", "hook": "lease_guard", "reason": "Setting DARKITH_LEASE_HELD makes build.sh skip its own exclusive acquire, so two builds can share .forge_work and corrup"}
 {"at": "2026-12-16T08:55:28Z", "command": "bash build.sh . Darkith com.darkith.transliaison", "event": "allow", "hook": "lease_guard"}
 {"at": "2026-12-16T08:55:28Z", "command": "rm -rf /tmp/scratch", "event": "allow", "hook": "lease_guard"}
+{"at": "2026-12-16T08:56:21Z", "event": "acquire", "generation": 1, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "test", "pid": 31607, "resource": "selftest-31604", "ttl_s": 60}
+{"at": "2026-12-16T08:56:21Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "held_by_note": "test", "held_by_pid": 31607, "resource": "selftest-31604", "since": "2026-12-16T08:56:21Z", "waited_s": 0.3}
+{"at": "2026-12-16T08:56:24Z", "event": "acquire", "generation": 2, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "patient", "pid": 31626, "resource": "selftest-31604", "ttl_s": 60}
+{"at": "2026-12-16T08:56:24Z", "caller_gen": 1, "current_gen": 2, "event": "stale", "resource": "selftest-31604"}
+{"at": "2026-12-16T08:56:24Z", "event": "release", "generation": 2, "resource": "selftest-31604"}
+{"at": "2026-12-16T08:56:24Z", "event": "acquire", "generation": 3, "mode": "run", "note": "", "pid": 31656, "resource": "selftest-31604"}
+{"at": "2026-12-16T08:56:25Z", "event": "acquire", "generation": 4, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "after-crash", "pid": 31664, "resource": "selftest-31604", "ttl_s": 60}
+{"at": "2026-12-16T08:56:25Z", "event": "release", "generation": 4, "resource": "selftest-31604"}
+{"at": "2026-12-16T08:56:25Z", "event": "acquire", "generation": 5, "mode": "run", "note": "", "pid": 31666, "resource": "selftest-31604"}
+{"at": "2026-12-16T08:56:25Z", "event": "release", "generation": 5, "mode": "run", "rc": 7, "resource": "selftest-31604"}
+{"at": "2026-12-16T08:56:25Z", "event": "acquire", "generation": 6, "mode": "run", "note": "", "pid": 31670, "resource": "selftest-31604"}
+{"at": "2026-12-16T08:56:27Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "held_by_note": "", "held_by_pid": 31670, "resource": "selftest-31604", "since": "2026-12-16T08:56:25Z", "waited_s": 0.3}
+{"at": "2026-12-16T08:56:29Z", "event": "release", "generation": 6, "mode": "run", "rc": 0, "resource": "selftest-31604"}
+{"at": "2026-12-16T08:56:29Z", "event": "acquire", "generation": 7, "mode": "run", "note": "", "pid": 31691, "resource": "selftest-31604"}
+{"at": "2026-12-16T08:56:29Z", "event": "release", "generation": 7, "mode": "run", "rc": 0, "resource": "selftest-31604"}
+{"at": "2026-12-16T08:56:29Z", "count": 1, "event": "block", "hook": "claim_gate", "unbacked": ["I delivered everything. All tests pass. The APK is complete and verified."]}
+{"at": "2026-12-16T08:56:29Z", "claims": 2, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:56:29Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:56:29Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:56:29Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:56:29Z", "count": 1, "event": "block", "hook": "claim_gate", "unbacked": ["Everything else is complete and verified."]}
+{"at": "2026-12-16T08:56:29Z", "event": "skip", "hook": "claim_gate", "reason": "no assistant text visible to the hook"}
+{"at": "2026-12-16T08:56:57Z", "event": "acquire", "generation": 1, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "test", "pid": 31939, "resource": "selftest-31935", "ttl_s": 60}
+{"at": "2026-12-16T08:56:57Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "held_by_note": "test", "held_by_pid": 31939, "resource": "selftest-31935", "since": "2026-12-16T08:56:57Z", "waited_s": 0.3}
+{"at": "2026-12-16T08:57:00Z", "event": "acquire", "generation": 2, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "patient", "pid": 32003, "resource": "selftest-31935", "ttl_s": 60}
+{"at": "2026-12-16T08:57:00Z", "caller_gen": 1, "current_gen": 2, "event": "stale", "resource": "selftest-31935"}
+{"at": "2026-12-16T08:57:00Z", "event": "release", "generation": 2, "resource": "selftest-31935"}
+{"at": "2026-12-16T08:57:00Z", "event": "acquire", "generation": 3, "mode": "run", "note": "", "pid": 32046, "resource": "selftest-31935"}
+{"at": "2026-12-16T08:57:01Z", "event": "acquire", "generation": 4, "host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "note": "after-crash", "pid": 32057, "resource": "selftest-31935", "ttl_s": 60}
+{"at": "2026-12-16T08:57:01Z", "event": "release", "generation": 4, "resource": "selftest-31935"}
+{"at": "2026-12-16T08:57:01Z", "event": "acquire", "generation": 5, "mode": "run", "note": "", "pid": 32059, "resource": "selftest-31935"}
+{"at": "2026-12-16T08:57:01Z", "event": "release", "generation": 5, "mode": "run", "rc": 7, "resource": "selftest-31935"}
+{"at": "2026-12-16T08:57:01Z", "event": "acquire", "generation": 6, "mode": "run", "note": "", "pid": 32063, "resource": "selftest-31935"}
+{"at": "2026-12-16T08:57:03Z", "event": "deny", "held_by_host": "runtime-ztisaoehlcyoilix-98c6595c-wk8vr", "held_by_note": "", "held_by_pid": 32063, "resource": "selftest-31935", "since": "2026-12-16T08:57:01Z", "waited_s": 0.3}
+{"at": "2026-12-16T08:57:05Z", "event": "release", "generation": 6, "mode": "run", "rc": 0, "resource": "selftest-31935"}
+{"at": "2026-12-16T08:57:05Z", "event": "acquire", "generation": 7, "mode": "run", "note": "", "pid": 32083, "resource": "selftest-31935"}
+{"at": "2026-12-16T08:57:05Z", "event": "release", "generation": 7, "mode": "run", "rc": 0, "resource": "selftest-31935"}
+{"at": "2026-12-16T08:57:05Z", "count": 1, "event": "block", "hook": "claim_gate", "unbacked": ["I delivered everything. All tests pass. The APK is complete and verified."]}
+{"at": "2026-12-16T08:57:05Z", "claims": 2, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:57:05Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:57:05Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:57:05Z", "claims": 1, "event": "allow", "hook": "claim_gate"}
+{"at": "2026-12-16T08:57:05Z", "count": 1, "event": "block", "hook": "claim_gate", "unbacked": ["Everything else is complete and verified."]}
+{"at": "2026-12-16T08:57:05Z", "event": "skip", "hook": "claim_gate", "reason": "no assistant text visible to the hook"}

@@ -482,6 +482,18 @@ if [ -d app/src/main/java ] && [ -f tools/fork_integrity_gate.sh ]; then
 
   run "delivery gate (source laws)" \
     bash tools/delivery_gate.sh . --source-only
+  # THE ORCHESTRATION APPARATUS PROVES ITSELF. Every part of it exists because a
+  # specific defect shipped: two conversations built into one worktree and corrupted
+  # each other; a PASS was reported from a check that never looked; the served APK
+  # predated the pages it was supposed to contain. A gate that is not run is a note
+  # (SPI-15), so this runs the real apparatus against real processes.
+  if [ -f "$ROOT/tools/orchestration/gate.sh" ]; then
+    run "orchestration apparatus (lease, claim gate, hooks, apk parity)" \
+      bash tools/orchestration/gate.sh
+  else
+    echo "SKIP: no tools/orchestration/gate.sh — the lease/claim/parity apparatus is NOT gated"
+    FAILED=1
+  fi
   # THE GATE THAT WOULD HAVE CAUGHT THE LAUNCH CRASH. classes.dex referenced
   # kotlin-stdlib + apksig but defined neither, so the app died at runtime init
   # while every other test stayed green. If a built APK is present, link it.
