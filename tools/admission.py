@@ -202,22 +202,18 @@ def rehearse(keep: bool = False) -> int:
     PROOF.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     log_path = PROOF / f"{stamp}.log"
-
     tmp = Path(tempfile.mkdtemp(prefix="admission-"))
     tree = tmp / "tree"
+    started = time.monotonic()
     try:
         add = sh(["git", "worktree", "add", "--detach", str(tree), "HEAD"])
         if add.returncode != 0:
             print(f"admission: cannot create worktree: {add.stderr.strip()}")
             return 2
-
-        # Replay the uncommitted change into the worktree so the suite sees the bytes that
-        # are about to be pushed, not the bytes that are already committed.
         diff = sh(["git", "diff", "HEAD", "--binary"]).stdout
         if diff.strip():
             applied = subprocess.run(["git", "apply", "--whitespace=nowarn", "-"],
-                                     cwd=str(tree), input=diff, text=True,
-                                     capture_output=True)
+                                     cwd=str(tree), input=diff, text=True, capture_output=True)
             if applied.returncode != 0:
                 print(f"admission: cannot replay change: {applied.stderr.strip()}")
                 return 2
@@ -227,41 +223,56 @@ def rehearse(keep: bool = False) -> int:
                 dst = tree / line
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src, dst)
-
-        # A fresh worktree has no gitignored toolchain (.tools/), so the §19 compile proof
-        # would report L-07 OPEN and manufacture a red that does not exist on the real
-        # branch. Share the toolchain rather than copy it: it is large and read-only here.
         tools_dir = ROOT / ".tools"
         if tools_dir.is_dir() and not (tree / ".tools").exists():
             (tree / ".tools").symlink_to(tools_dir, target_is_directory=True)
 
         print(f"admission: rehearsing tools/ci.sh on {len(diff.splitlines())} diff line(s) "
-              f"+ uncommitted files, in {tree}")
+              f"+ uncommitted files; live output follows", flush=True)
         env = os.environ.copy()
-        env.pop("REVITALIZATION_BOOTSTRAP", None)  # a rehearsal is not a cycle
+        env.pop("REVITALIZATION_BOOTSTRAP", None)
         env["CI_LOG"] = str(log_path)
-        cp = subprocess.run(["bash", "tools/ci.sh"], cwd=str(tree), env=env,
-                            capture_output=True, text=True, timeout=1800)
-        output = cp.stdout + cp.stderr
-        log_path.write_text(output, encoding="utf-8")
+        try:
+            # ci.sh tees every line to CI_LOG. Inherit the stream so progress is visible
+            # immediately, while the same output remains durably available for parsing.
+            cp = subprocess.run(["bash", "tools/ci.sh"], cwd=str(tree), env=env, timeout=1800)
+            returncode = cp.returncode
+        except subprocess.TimeoutExpired:
+            elapsed = time.monotonic() - started
+            print(f"admission: TIMEOUT after {elapsed:.1f}s (1800s limit); refusing push")
+            if log_path.is_file():
+                print(f"admission: partial log -> {log_path.relative_to(ROOT)}")
+            return 1
 
-        fails = [l for l in output.splitlines() if re.match(r"^--- .*: FAIL", l)]
+        elapsed = time.monotonic() - started
+        if not log_path.is_file():
+            print("admission: BLOCKED — CI produced no durable log")
+            return 1
+        output = log_path.read_text(encoding="utf-8", errors="replace")
+        fails = [line for line in output.splitlines() if re.match(r"^--- .*: FAIL", line)]
+        skips = [line for line in output.splitlines() if re.match(r"^--- .*: SKIP", line)]
         content, remote, seal = classify(fails)
+        unexplained = []
+        if returncode != 0 and not fails and not skips:
+            unexplained.append(f"ci.sh exited {returncode} without a classified gate result")
+        if returncode == 0 and (fails or skips):
+            unexplained.append("ci.sh returned zero despite FAIL/SKIP gate records")
+        if skips:
+            unexplained.extend(skips)
 
-        verdict = "PASS" if not content and not seal else "BLOCKED"
+        blocked = bool(content or unexplained)
+        verdict = "BLOCKED" if blocked else "PASS"
         print(f"admission: verdict={verdict} "
-              f"(content reds={len(content)}, seal-pending reds={len(seal)}, "
-              f"remote-state reds={len(remote)})")
-        for line in content:
-            print(f"  BLOCKING  {line}")
-        for line in seal:
-            print(f"  needs-seal  {line}")
-        for line in remote:
-            print(f"  resolves-on-push  {line}")
+              f"(content reds={len(content)}, incomplete skips={len(skips)}, "
+              f"seal-pending reds={len(seal)}, remote-state reds={len(remote)}, "
+              f"ci exit={returncode}, elapsed={elapsed:.1f}s)")
+        for line in content: print(f"  BLOCKING  {line}")
+        for line in unexplained: print(f"  INCOMPLETE  {line}")
+        for line in seal: print(f"  needs-seal  {line}")
+        for line in remote: print(f"  resolves-on-push  {line}")
         if seal:
-            print("admission: a governing-source change is unsealed -- run "
-                  "`python3 tools/revitalization.py run`; its S14 re-runs this suite "
-                  "and refuses to seal on a real failure.")
+            print("admission: governing-source change is unsealed; run "
+                  "'python3 tools/revitalization.py run' and repeat admission.")
         print(f"admission: full log -> {log_path.relative_to(ROOT)}")
         return 0 if verdict == "PASS" else 1
     finally:
