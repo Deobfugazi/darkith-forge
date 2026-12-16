@@ -1,31 +1,34 @@
 {
-  "block_sha256": "f515e884eb498f8f6fc5d33402fa499cca87926ad850a6c6df102af58616a926",
+  "block_sha256": "7d8e32c329a219d70a24d44ff8ede5ee61f7e3d6c3b91e2b2577ee5a59a93881",
   "conversation": "18393131094c4acfb45d943764549f23",
   "ingested": [
     {
-      "index": 46430,
+      "index": 50454,
+      "kind": "order",
+      "laws": [],
+      "sha256": "ba7190456654f6fa82c45e667b07850117d1a5afefe245e51c977b596e1b0331",
+      "timestamp": "2026-12-16T01:01:21.940630"
+    },
+    {
+      "index": 51168,
       "kind": "order",
       "laws": [
-        "MUST #21",
-        "MUST #22",
         "MUST #26",
-        "MUST #27",
-        "MUST #33",
-        "SPI-15"
+        "MUST #27"
       ],
-      "sha256": "b037e3343eaa6b6512beab1c0fd3cb9a60368005bff9a2268f2912b4c824a969",
-      "timestamp": "2026-11-28T08:26:36.497695"
+      "sha256": "ba1a5fe62f5fb827d86d62231f19dd12c35ade8f0439cc844b97b35f96566be0",
+      "timestamp": "2026-12-16T03:06:31.701142"
     }
   ],
   "occupation": {
-    "gapHours": 0.003,
+    "gapHours": 0.011,
     "phase": "wake/active",
     "state": "engaged"
   },
   "watermark": {
     "conversation": "18393131094c4acfb45d943764549f23",
-    "ingested_total": 1,
-    "last_index": 46430,
-    "last_timestamp": "2026-11-28T08:26:36.497695"
+    "ingested_total": 2,
+    "last_index": 51168,
+    "last_timestamp": "2026-12-16T03:06:31.701142"
   }
 }

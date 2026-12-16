@@ -5,14 +5,17 @@
 
 **Directive:** DIRECTIVE PRIME TASK — the Operator's orders, ingested from chat
 
-> _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-11-28T08:26:36.497695`. This section is regenerated, never hand-edited._
+> _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T03:06:31.701142`. This section is regenerated, never hand-edited._
 >
 > **Coupled laws:** MUST #11, MUST #17, MUST #18, MUST #20, MUST #21, MUST #22, MUST #26, MUST #27, MUST #28, MUST #30, MUST #33, MUST #35, MUST #36, MUST #41, MUST #42, NEVER #19, NEVER #21, NEVER #22, SPI-10, SPI-11, SPI-13, SPI-15, SPI-2, SPI-25, SPI-26, SPI-37, SPI-38, SPI-4, SPI-40, SPI-5, SPI-6
 >
-> 1. **[order]** Check my fucking uploaded sources, i need the keyboard/clipboard fucking build and downloaded coupled to my fucking tecno device itself now!!!🤬🤬🤬🤬🤬 A…
->    - prompt index `46430` at `2026-11-28T08:26:36.497695`
->    - **Coupled laws:** MUST #21, MUST #22, MUST #26, MUST #27, MUST #33, SPI-15
->    - sha256 `b037e3343eaa6b65`
+> 1. **[order]** Fucking comply with my lastest demands as standing prime directive now!!! Yawa!!!🤬 NEW FILES ADDED: Standing Progress Prime Directive.md foreman pack…
+>    - prompt index `50454` at `2026-12-16T01:01:21.940630`
+>    - sha256 `ba7190456654f6fa`
+> 2. **[order]** Fucking fucking and i fucning mean it fucking fix the fucking openhands board right fucking now!!!🤬🤬🤬🤬
+>    - prompt index `51168` at `2026-12-16T03:06:31.701142`
+>    - **Coupled laws:** MUST #26, MUST #27
+>    - sha256 `ba1a5fe62f5fb827`
 >
 
 **Coupled laws (declared by the directive):** `MUST #11`, `MUST #17`, `MUST #18`, `MUST #20`, `MUST #21`, `MUST #22`, `MUST #26`, `MUST #27`, `MUST #28`, `MUST #30`, `MUST #33`, `MUST #35`, `MUST #36`, `MUST #41`, `MUST #42`, `NEVER #19`, `NEVER #21`, `NEVER #22`, `SPI-10`, `SPI-11`, `SPI-13`, `SPI-15`, `SPI-2`, `SPI-25`, `SPI-26`, `SPI-37`, `SPI-38`, `SPI-4`, `SPI-40`, `SPI-5`, `SPI-6`
@@ -51,7 +54,7 @@
 | `SPI-5` | NO ANDROIDX ON THE RAW CHAIN |
 | `SPI-6` | READ THE WHOLE LOG |
 
-**Also matched by term (derived, advisory — not an order):** `MUST #37`, `MUST #38`
+**Also matched by term (derived, advisory — not an order):** `MUST #38`
 
 <!-- PRAXIS:END -->
 
@@ -306,13 +309,16 @@ Named skips this cycle (SKIP is never PASS): clearanceloop webapp gate (headless
 
 ## ★ DIRECTIVE PRIME TASK — the Operator's orders, ingested from chat
 
-_Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-11-28T08:26:36.497695`. This section is regenerated, never hand-edited._
+_Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T03:06:31.701142`. This section is regenerated, never hand-edited._
 
 **Coupled laws:** MUST #11, MUST #17, MUST #18, MUST #20, MUST #21, MUST #22, MUST #26, MUST #27, MUST #28, MUST #30, MUST #33, MUST #35, MUST #36, MUST #41, MUST #42, NEVER #19, NEVER #21, NEVER #22, SPI-10, SPI-11, SPI-13, SPI-15, SPI-2, SPI-25, SPI-26, SPI-37, SPI-38, SPI-4, SPI-40, SPI-5, SPI-6
 
-1. **[order]** Check my fucking uploaded sources, i need the keyboard/clipboard fucking build and downloaded coupled to my fucking tecno device itself now!!!🤬🤬🤬🤬🤬 A…
-   - prompt index `46430` at `2026-11-28T08:26:36.497695`
-   - **Coupled laws:** MUST #21, MUST #22, MUST #26, MUST #27, MUST #33, SPI-15
-   - sha256 `b037e3343eaa6b65`
+1. **[order]** Fucking comply with my lastest demands as standing prime directive now!!! Yawa!!!🤬 NEW FILES ADDED: Standing Progress Prime Directive.md foreman pack…
+   - prompt index `50454` at `2026-12-16T01:01:21.940630`
+   - sha256 `ba7190456654f6fa`
+2. **[order]** Fucking fucking and i fucning mean it fucking fix the fucking openhands board right fucking now!!!🤬🤬🤬🤬
+   - prompt index `51168` at `2026-12-16T03:06:31.701142`
+   - **Coupled laws:** MUST #26, MUST #27
+   - sha256 `ba1a5fe62f5fb827`
 
 <!-- CHAT-GATE:END -->

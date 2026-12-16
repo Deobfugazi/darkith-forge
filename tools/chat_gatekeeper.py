@@ -99,11 +99,12 @@ END = "<!-- CHAT-GATE:END -->"
 ORDER = re.compile(
     r"\b(add|build|make|write|inscribe|automate|propagate|ensure|implement|return|hunt|"
     r"fix|correct|repair|gather|report|report back|complete|include|embed|couple|monitor|"
-    r"instantiate|revisit|deploy|push|commit|delete|remove|replace|refactor|enforce)\b",
+    r"instantiate|revisit|deploy|push|commit|delete|remove|replace|refactor|enforce|"
+    r"comply|obey|proceed|do it|get on|start|finish|land|ship|deliver)\b",
     re.IGNORECASE,
 )
 FORBID = re.compile(
-    r"\b(never|dont|don't|must not|no fucking|forbid|forbidden|stop|avoid|refuse|"
+    r"\b(never|dont|don't|do not|must not|no fucking|forbid|forbidden|stop|avoid|refuse|"
     r"never ever|thou shalt not)\b",
     re.IGNORECASE,
 )
@@ -200,6 +201,43 @@ ECHO_MIN = 80
 ADDRESSES_OPERATOR = re.compile(
     r"^(?:operator\s*[\u2014:,\-]|foreman[\u2019']?s\s+report\b)", re.IGNORECASE)
 
+# A pasted UI transcript is the agent's voice, not the Operator's. The Operator copies the
+# whole session pane out of the app and sends it back; the blob carries the agent's tool
+# cards, its prose, and only incidentally the Operator's own words. Classifying that blob
+# puts the machine's sentences on the board under the Operator's name — which is how the
+# phrase "never hand-written" inside a quoted report became a standing `[forbid]`.
+#
+# The tell is structural, not rhetorical: a transcript is what a UI dump looks like, with
+# run counters, work timers, reconnects and bare `Thinking` markers. Two independent hits
+# mean a dump. One is not enough — the Operator legitimately writes "I ran cd …" in an order.
+TRANSCRIPT_MARK = [
+    re.compile(r"\bRan \d+ commands?\b"),
+    re.compile(r"\bWorked for \d+\s*s\b"),
+    re.compile(r"\bReconnecting\.\.\."),
+    re.compile(r"(?m)^\s*Thinking\s*$"),
+    re.compile(r"\bRan cd \S+"),
+    re.compile(r"(?m)^\s*Ran [a-z]"),
+]
+TRANSCRIPT_MIN = 2
+
+# Some reports are logged ONLY under the user role, with no assistant twin to match against
+# and no UI chrome around them: the agent's prose arrives bare. Its voice is unmistakable —
+# first-person narration of what it is about to do, and the register of a written report.
+# Measured over all 268 recorded turns, two hits select the agent's reports and none of the
+# Operator's orders. One hit is never enough: "here's the straight version" is a phrase the
+# Operator could use.
+AGENT_PROSE = [
+    re.compile(r"^\s*I'll check\b", re.I),
+    re.compile(r"\bRequesting the connector\b", re.I),
+    re.compile(r"\bhere's the straight version\b", re.I),
+    re.compile(r"\bWhat I actually proved\b", re.I),
+    re.compile(r"^\s*Short version:", re.I),
+    re.compile(r"\bthen answer from your screenshots\b", re.I),
+    re.compile(r"\bBlunt answer\b", re.I),
+    re.compile(r"\bHere's the honest\b", re.I),
+]
+AGENT_PROSE_MIN = 2
+
 
 def _is_echo(user_text: str, assistant_texts: list[str]) -> bool:
     """True when this 'user' turn is the agent's own reply recorded under the user role.
@@ -217,6 +255,10 @@ def _is_echo(user_text: str, assistant_texts: list[str]) -> bool:
     """
     u = " ".join(user_text.split())
     if ADDRESSES_OPERATOR.match(u):
+        return True
+    if sum(1 for rx in TRANSCRIPT_MARK if rx.search(user_text)) >= TRANSCRIPT_MIN:
+        return True
+    if sum(1 for rx in AGENT_PROSE if rx.search(user_text)) >= AGENT_PROSE_MIN:
         return True
     for a in assistant_texts:
         a = " ".join(a.split())
@@ -270,6 +312,27 @@ def session_events() -> tuple[str, list[tuple[int, str, str]]]:
     return conv_id, out
 
 
+# A negation binds only the clause it stands in. "never push to main" forbids a push;
+# "fix the board, don't stall" orders a fix and separately forbids stalling. Testing FORBID
+# over the whole text before ORDER let any stray "never" swallow an executive order, so the
+# order verb is checked against the negation in its own sentence instead.
+NEGATION = re.compile(
+    r"\b(never|dont|don't|do not|must not|no|stop|avoid|refuse|forbidden|forbid|"
+    r"never ever|thou shalt not)\b", re.IGNORECASE)
+SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+|;\s*|,\s+(?=[a-z])")
+NEGATION_WINDOW = 48
+
+
+def _clause_orders(text: str) -> bool:
+    """True when some sentence carries an order verb that no negation in it governs."""
+    for sentence in SENTENCE_SPLIT.split(text):
+        for m in ORDER.finditer(sentence):
+            head = sentence[max(0, m.start() - NEGATION_WINDOW):m.start()]
+            if not NEGATION.search(head):
+                return True
+    return False
+
+
 def classify(text: str) -> str:
     """'order' | 'forbid' | 'rebuke' | 'chatter' | 'skip'."""
     if NUDGE.match(text) or AGENT_ECHO.match(text):
@@ -279,10 +342,10 @@ def classify(text: str) -> str:
     if REBUKE.search(text) and not re.search(
             r"\b(add|build|write|inscribe|automate|ensure|implement|hunt|inscribe|propagate)\b", text, re.I):
         return "rebuke"
+    if _clause_orders(text):
+        return "order"
     if FORBID.search(text):
         return "forbid"
-    if ORDER.search(text):
-        return "order"
     return "chatter"
 
 
@@ -626,6 +689,29 @@ def selftest() -> int:
     chk("nudge skipped", classify("Your last response did not include a function call or a message. Please use a tool to proceed with the task.") == "skip")
     chk("agent echo skipped", classify("Confirmed: SelfTest.kt references the purged ComposeEmitter") == "skip")
     chk("withdrawal skipped", classify("Never mind for now. Ill come back later") == "skip")
+
+    # A negation binds its own clause. These four hold the line between "an order that also
+    # forbids something" and "a prohibition": testing FORBID over the whole prompt let any
+    # stray "never" swallow the order beside it.
+    chk("negation does not swallow the order",
+        classify("never skip GATE HEADINGS, fix the board") == "order")
+    chk("negation does not swallow the order (semicolon)",
+        classify("dont stall; push the branch") == "order")
+    chk("bare prohibition stays a prohibition", classify("never push to main") == "forbid")
+    chk("do-not is a prohibition", classify("Do not run Gradle") == "forbid")
+    chk("comply is an order",
+        classify("comply with my demands now") == "order")
+    chk("do it is an order", classify("Do it god damnit!!!!") == "order")
+
+    # A pasted UI transcript carries the agent's words. The tell is structural: run counters,
+    # work timers, reconnects. Without this the Operator's paste of the agent's own report
+    # became a standing `[forbid]` on the board under the Operator's name.
+    dump = ("I am the Operator. Git actions Ran cd /workspace/x && ls\n"
+            "There's an injector for this. Running it.\n\nRan 2 commands\nWorked for 47s\n"
+            "never hand-written")
+    chk("pasted transcript is echo", _is_echo(dump, []))
+    chk("one marker alone is not a dump",
+        not _is_echo("I ran cd /workspace and fixed the board, never mind the rest", []))
 
     # The agent's own report, recorded under the user role, must never become an order.
     chk("operator-addressed report is echo",

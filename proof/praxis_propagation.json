@@ -1,7 +1,7 @@
 {
   "directive": "DIRECTIVE PRIME TASK \u2014 the Operator's orders, ingested from chat",
-  "directive_sha256": "374ae6b8b7e681a87e3c151e8f957047370876774607cb769c81c578aa10ace4",
-  "board_sha256": "e7f5e385f9179c70e4ce72b1780073b7a750de1357a8ecaba1ae1750fc703879",
+  "directive_sha256": "748839754fcbf5a3b49cc9e0e057d20e69f60939584073dc566e474ea8dcd9fa",
+  "board_sha256": "893e5538a1a9043c3e4af973f28bb400482dbdcf415cf575b5d36dca88e104ed",
   "laws": {
     "declared": [
       "MUST #11",
@@ -37,16 +37,27 @@
       "SPI-6"
     ],
     "derived_advisory": [
-      "MUST #37",
       "MUST #38"
     ]
   },
   "targets": [
     {
       "target": "durable",
-      "path": "/tmp/work/TASKS.md",
-      "status": "current",
-      "detail": ""
+      "path": "/workspace/project/darkith-forge/TASKS.md",
+      "status": "updated",
+      "detail": "22897->23060 B"
+    },
+    {
+      "target": "session:18393131094c4acfb45d943764549f23",
+      "path": "/workspace/conversations/18393131094c4acfb45d943764549f23/TASKS.json",
+      "status": "updated",
+      "detail": "mirror beside board"
+    },
+    {
+      "target": "worktree:rehearse",
+      "path": "/workspace/rehearse/TASKS.md",
+      "status": "updated",
+      "detail": "18270->18402 B"
     }
   ],
   "mode": "apply",
