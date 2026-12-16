@@ -204,6 +204,10 @@
         return "exit=0\n";
       }
       if (/^chmod /.test(cmd)) return "exit=0\n";
+      if (cmd === "ps -A -o PID,RSS,NAME") {
+        if (FAIL.ps) return "exit=1\n" + FAIL.ps + "\n";
+        return "exit=0\n  PID   RSS NAME\n 1042 184000 system_server\n 1088  92000 com.darkith.transliaison\n";
+      }
       if ((m = /^echo (.*)$/.exec(cmd))) return "exit=0\n" + m[1] + "\n";
       if ((m = /^sh (.+)$/.exec(cmd))) return "exit=0\nran " + words(m[1])[0] + "\n";
       return "exit=127\nsh: not found\n";

@@ -23,7 +23,7 @@ thing, and a mutation is never reported done without being read back.
 | file commander | `darkith-omega-file-commander.html` | 149-row fake tree, silent no-ops | `fileList` reads the device; copy/move/delete/chmod/zip run and are verified |
 | homekeeper | `darkith-omega-homekeeper.html` | `"1.94G RAM"`, `"7/7 GRANTS"` hardcoded | `memInfo` and `sysPermissions` supply the real numbers |
 | diamondkeep | `darkith-omega-diamondkeep.html` | `shareIntent` (does not exist) | `shareFiles`; `openWith` reported as refused, since this build ships no FileProvider |
-| termkit | `darkith-omega-termkit.html` | shell output read as if it were clean text | `exit=<n>\n<out>` parsed; a non-zero exit shows as failure |
+| termkit | `darkith-omega-termkit.html` | nine invented PIDs with made-up CPU/RSS | `ps` supplies the real table; stop/restart report BLOCKED, since signalling another process needs root |
 | omni player | `darkith-omega-omni-player.html` | never used the bridge | adapter present for consistency |
 
 ## Two real bugs the harness caught
@@ -38,9 +38,14 @@ thing, and a mutation is never reported done without being read back.
 Unchanged, and measured rather than asserted:
 
 - `<style>` blocks are byte-identical to the uploads.
-- 5268 computed-style comparisons across 439 matched element archetypes give
-  3 differences. All three are the same thing: an element that now says BLOCKED
-  switching to the page's own `--status-block` red. No new colour was added.
+- 5388 computed-style comparisons across matched element archetypes give
+  3 differences. Each is an element reporting real state in the page's own
+  token: `--accent` gold for a live bridge line, `--status-pass` green for
+  "2/3 grants". No new colour was added, and no layout property differs.
+
+To make the comparison fair, the ported pages are handed the original's
+invented data through the bridge, so both pages hold the same elements and only
+styling can differ.
 
 ## How to re-check on the phone
 
@@ -50,7 +55,7 @@ npm i playwright-core
 CHROME=/system/bin/chromium sh tools/hkb_harness/run.sh
 ```
 
-Expected: `RESULT: 24/24 PASS`, `RESULT: 17/17 PASS`, `3 diffs / 5268`, then
+Expected: `RESULT: 24/24 PASS`, `RESULT: 20/20 PASS`, `3 diffs / 5388`, then
 `HKB HARNESS: PASS`.
 
 Prerunner, one line per page:
@@ -61,7 +66,7 @@ node tools/prerunner-cli.js app/src/main/assets/darkith-omega-*.html --ms 900 --
 
 ## Files here
 
-- `harness.log` — 41 behaviour cases and the style comparison
+- `harness.log` — 44 behaviour cases and the style comparison
 - `prerunner.log` — one PASS line per page, 0 errors each
 - `aesthetics.log` — the per-page style comparison
 - `contact-sheet.png` — all ten screenshots in one image

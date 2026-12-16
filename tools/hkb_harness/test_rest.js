@@ -80,6 +80,26 @@ const ok = (c, n) => { if (c) pass++; else fail++; console.log((c ? "PASS " : "F
     ok(calls.includes("echo hi"), "termkit: the typed command reaches the device shell");
     const txt = await pg.evaluate(() => document.body.innerText);
     ok(/^hi$/m.test(txt), "termkit: the shell's own output is printed, not a canned reply");
+    // the services view reads ps, not a hardcoded table
+    await pg.evaluate(() => {
+      const tab = [...document.querySelectorAll("[data-view]")].find((b) => b.dataset.view === "services");
+      if (tab) tab.click();
+    });
+    await pg.waitForTimeout(500);
+    const svc = await pg.$eval("#tm-list", (e) => e.textContent);
+    ok(/system_server/.test(svc) && /transliaison/.test(svc),
+      "termkit: the services view lists the device's own processes");
+    ok(!/HomekeeperLauncher|TermKitDaemon|AutophagyGC/.test(svc),
+      "termkit: none of the nine invented processes appear");
+
+    // and it says BLOCKED when ps fails, rather than showing an empty lie
+    await pg.evaluate(() => { window.__fail.ps = "ps: permission denied"; });
+    await pg.evaluate(() => document.getElementById("tm-refresh").click());
+    await pg.waitForTimeout(400);
+    const svc2 = await pg.$eval("#tm-list", (e) => e.textContent);
+    ok(/BLOCKED/.test(svc2) && /permission denied/.test(svc2),
+      "termkit: a failed ps is reported, not hidden — " + svc2.trim().slice(0, 60));
+
     ok(errs.length === 0, "termkit: no page errors " + JSON.stringify(errs));
     await pg.close();
   }

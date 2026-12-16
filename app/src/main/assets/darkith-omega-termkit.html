@@ -1067,7 +1067,7 @@ window.HKB = (function () {
           t.setAttribute("aria-selected", String(on));
         });
         D.querySelectorAll(".tk-view").forEach((v) => v.classList.toggle("is-active", v.id === "view-" + name));
-        if (name === "services") renderServices();
+        if (name === "services") { refreshServices(); renderServices(); }
         if (name === "props") renderProps($id("props-path-in").value.trim());
       }
       D.querySelectorAll(".tk-tab").forEach((t) => t.addEventListener("click", () => switchView(t.dataset.view)));
@@ -1081,52 +1081,69 @@ window.HKB = (function () {
       });
 
       /* --------------------------------------- Running Services & Task Manager */
-      // Nothing here is invented. services starts empty and is filled from ps.
-      const services = [
-        { pid: 1042, name: "HomekeeperLauncher", status: "Running", cpu: 2.1, rssMb: 184, privMb: 128, virtMb: 640, threads: 18, path: "/sdcard/Darkith/screens/homekeeper-launcher/HomekeeperLauncher.html", started: "2026-12-15 19:02:11" },
-        { pid: 1088, name: "DarkithBridge.kt", status: "Running", cpu: 3.8, rssMb: 142, privMb: 96, virtMb: 512, threads: 24, path: "/data/app/com.darkith.homekeeper/lib/arm64/libdarkith_bridge.so", started: "2026-12-15 19:02:12" },
-        { pid: 1124, name: "TermKitDaemon", status: "Running", cpu: 1.4, rssMb: 92, privMb: 64, virtMb: 384, threads: 12, path: "/sdcard/Darkith/screens/termkit-shell/TermKitShell.html", started: "2026-12-15 19:02:14" },
-        { pid: 1190, name: "SovereignBrowser", status: "Running", cpu: 4.9, rssMb: 410, privMb: 318, virtMb: 1120, threads: 36, path: "/sdcard/Darkith/screens/sovereign-browser/SovereignBrowser.html", started: "2026-12-15 19:04:05" },
-        { pid: 1246, name: "FilesCommander", status: "Running", cpu: 1.9, rssMb: 118, privMb: 84, virtMb: 420, threads: 14, path: "/sdcard/Darkith/screens/files-commander/FilesCommander.html", started: "2026-12-15 19:05:31" },
-        { pid: 1312, name: "OCP1MediaEngine", status: "Running", cpu: 2.6, rssMb: 256, privMb: 192, virtMb: 780, threads: 16, path: "/sdcard/Darkith/screens/ocp1-media-engine/OCP1MediaEngine.html", started: "2026-12-15 19:08:44" },
-        { pid: 1380, name: "AutophagyGC", status: "Running", cpu: 0.7, rssMb: 48, privMb: 32, virtMb: 256, threads: 6, path: "/sdcard/Darkith/screens/darkdevops-clinic/DarkDevOpsClinic.html", started: "2026-12-15 19:10:02" },
-        { pid: 1445, name: "OmegaGateVerifier", status: "Running", cpu: 0.9, rssMb: 76, privMb: 54, virtMb: 310, threads: 8, path: "/sdcard/Darkith/engine-src/omega-gate.mjs", started: "2026-12-15 19:11:19" },
-        { pid: 1510, name: "proot-alpine-arm64", status: "Suspended", cpu: 0.0, rssMb: 64, privMb: 48, virtMb: 280, threads: 4, path: "/data/local/tmp/proot/libproot.so", started: "2026-12-15 19:12:00" }
-      ];
-      let selectedSvc = services[2];
+      // The process table is whatever `ps` on this device reports. When it cannot
+      // be read, the view says so instead of showing a plausible-looking list.
+      let services = [];
+      let servicesErr = "";
+      let selectedSvc = null;
+
+      function refreshServices() {
+        services = [];
+        servicesErr = "";
+        if (!HKB.live()) { servicesErr = "no bridge (window.darkith absent)"; return; }
+        const r = HKB.sh("ps -A -o PID,RSS,NAME", 30);
+        if (!r.ok) { servicesErr = r.err || ("exit " + r.code); return; }
+        const lines = (r.out || "").split(/\r?\n/).slice(1);
+        lines.forEach((ln) => {
+          const m = /^\s*(\d+)\s+(\d+)\s+(.+?)\s*$/.exec(ln);
+          if (!m) return;
+          services.push({
+            pid: Number(m[1]),
+            rssMb: Math.round(Number(m[2]) / 1024),
+            name: m[3],
+            path: "",
+            status: "Running",
+            cpu: null,
+            threads: null
+          });
+        });
+        if (!services.length) servicesErr = "ps returned no parsable rows";
+      }
 
       function renderServices() {
         const q = ($id("tm-search").value || "").toLowerCase().trim();
         const sortBy = $id("tm-sort").value;
-        const list = services.filter((s) => !q || s.name.toLowerCase().includes(q) || String(s.pid).includes(q) || s.path.toLowerCase().includes(q));
+        const list = services.filter((s) => !q || s.name.toLowerCase().includes(q) || String(s.pid).includes(q));
         list.sort((a, b) => {
           if (sortBy === "mem") return b.rssMb - a.rssMb;
-          if (sortBy === "cpu") return b.cpu - a.cpu;
           if (sortBy === "pid") return a.pid - b.pid;
           return a.name.localeCompare(b.name);
         });
 
-        const running = services.filter((s) => s.status === "Running");
-        const totalCpu = running.reduce((acc, s) => acc + s.cpu, 0);
-        const totalRam = running.reduce((acc, s) => acc + s.rssMb, 0);
-        const totalThreads = running.reduce((acc, s) => acc + s.threads, 0);
-        $id("tm-cpu").textContent = totalCpu.toFixed(1) + "%";
+        // CPU and thread counts are not in this ps output, so they stay unknown
+        // rather than being filled with a number that looks measured.
+        const totalRam = services.reduce((acc, s) => acc + s.rssMb, 0);
+        $id("tm-cpu").textContent = "—";
         $id("tm-ram").textContent = (totalRam / 1024).toFixed(2) + " GB";
-        $id("tm-svc-count").textContent = `${running.length}/${services.length}`;
-        $id("tm-threads").textContent = String(totalThreads);
+        $id("tm-svc-count").textContent = String(services.length);
+        $id("tm-threads").textContent = "—";
 
         const box = $id("tm-list");
+        if (!services.length) {
+          box.innerHTML = `<div class="svc-card" style="color:var(--status-block);">BLOCKED · ${servicesErr || "no processes listed"}</div>`;
+          return;
+        }
         box.innerHTML = list.map((s) => `
           <div class="svc-card" data-pid="${s.pid}" data-path="${s.path}">
             <div class="svc-top">
               <span class="svc-name">${s.name} <span style="color:var(--text-muted); font-weight:400;">#${s.pid}</span></span>
-              <span class="svc-badge ${s.status.toLowerCase()}">${s.status}</span>
+              <span class="svc-badge running">Running</span>
             </div>
             <div class="svc-metrics">
-              <span>CPU <b>${s.cpu.toFixed(1)}%</b></span>
+              <span>CPU <b>—</b></span>
               <span>RSS <b>${s.rssMb}MB</b></span>
-              <span>Priv <b>${s.privMb}MB</b></span>
-              <span>Thr <b>${s.threads}</b></span>
+              <span>Priv <b>—</b></span>
+              <span>Thr <b>—</b></span>
             </div>
             <div class="mono truncate" style="font-size:10px; color:var(--text-muted);">${s.path}</div>
             <div class="svc-actions">
@@ -1146,15 +1163,9 @@ window.HKB = (function () {
         if (!svc) return;
         selectedSvc = svc;
         const act = btn.dataset.svcAct;
-        if (act === "toggle") {
-          svc.status = svc.status === "Running" ? "Stopped" : "Running";
-          if (svc.status === "Stopped") svc.cpu = 0.0; else svc.cpu = 1.6;
-          renderServices();
-          toast(`${svc.name} -> ${svc.status}`);
-        } else if (act === "restart") {
-          svc.status = "Running"; svc.cpu = 2.4; svc.started = manilaStamp().slice(0, 19);
-          renderServices();
-          toast(`Restarted ${svc.name} (#${svc.pid})`);
+        if (act === "toggle" || act === "restart") {
+          // Signalling another process needs root, which this app does not have.
+          toast(`BLOCKED · ${act} ${svc.name} (#${svc.pid}) needs root; nothing was changed`);
         } else if (act === "props") {
           $id("props-path-in").value = svc.path;
           switchView("props");
@@ -1162,7 +1173,11 @@ window.HKB = (function () {
       });
       $id("tm-search").addEventListener("input", renderServices);
       $id("tm-sort").addEventListener("change", renderServices);
-      $id("tm-refresh").addEventListener("click", () => { renderServices(); toast("Services refreshed"); });
+      $id("tm-refresh").addEventListener("click", () => {
+        refreshServices();
+        renderServices();
+        toast(servicesErr ? "Services · BLOCKED · " + servicesErr : `Services · ${services.length} processes`);
+      });
 
       /* --------------------------------------- Memory & File Properties Readout */
       function renderProps(path) {
@@ -1178,21 +1193,13 @@ window.HKB = (function () {
           } catch {}
         }
         if (!memRows.length) {
-          const pm = performance && performance.memory ? performance.memory : null;
-          const heapUsed = pm ? (pm.usedJSHeapSize / 1048576).toFixed(2) + " MB" : "24.80 MB";
-          const heapTotal = pm ? (pm.totalJSHeapSize / 1048576).toFixed(2) + " MB" : "48.00 MB";
-          const heapLimit = pm ? (pm.jsHeapSizeLimit / 1048576).toFixed(0) + " MB" : "2048 MB";
-          const devMem = navigator.deviceMemory ? navigator.deviceMemory + " GB" : "8 GB (arm64)";
+          // No bridge, no numbers. The old code filled these with plausible
+          // constants, which read exactly like measurements.
           memRows = [
-            ["Process / Service", `${svc.name} (PID ${svc.pid} · ${svc.status})`],
-            ["Working Set (RSS)", `${svc.rssMb} MB (${(svc.rssMb * 1048576).toLocaleString()} bytes)`],
-            ["Private Bytes", `${svc.privMb} MB`],
-            ["Virtual Commit", `${svc.virtMb} MB`],
-            ["Shared / Pagefile", `${Math.max(12, svc.rssMb - svc.privMb)} MB`],
-            ["JS Heap Used / Total", `${heapUsed} / ${heapTotal} (Limit ${heapLimit})`],
-            ["Device Physical RAM", devMem],
-            ["Threads / Handles", `${svc.threads} threads · ${svc.threads * 14} handles`],
-            ["Autophagy Status", "Healthy · 0 leaks · GC armed"]
+            ["Process / Service", svc ? `${svc.name} (PID ${svc.pid})` : "not listed"],
+            ["Working Set (RSS)", svc ? svc.rssMb + " MB" : "unavailable"],
+            ["Device Memory", "unavailable · memInfo needs the bridge"],
+            ["Autophagy Status", "not measured"]
           ];
         }
         $id("dl-memory").innerHTML = memRows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
@@ -1205,21 +1212,11 @@ window.HKB = (function () {
           } catch {}
         }
         if (!fileRows.length) {
-          const name = p.split("/").pop() || p;
-          const ext = name.includes(".") ? name.split(".").pop().toLowerCase() : "bin";
-          const digest = hashKey(p) + hashKey(svc.name + p);
-          const estBytes = p.endsWith(".html") ? 36420 : p.endsWith(".mjs") ? 18940 : 2481920;
+          // A hash of the path string is not a hash of the file. Report the truth.
           fileRows = [
-            ["File Name", name],
+            ["File Name", p.split("/").pop() || p],
             ["Full Path", p],
-            ["Size", `${(estBytes / 1024).toFixed(2)} KB (${estBytes.toLocaleString()} bytes)`],
-            ["Type / Extension", `.${ext} (${ext === "html" ? "text/html" : ext === "mjs" ? "application/javascript" : "application/octet-stream"})`],
-            ["Permissions", "-rw-rw---- (0660) · ReadOnly: false"],
-            ["Owner / Group", "u0_a248 (10248) : sdcard_rw"],
-            ["Created (UTC+8)", "2026-12-15 19:00:00 +08:00"],
-            ["Modified (UTC+8)", manilaStamp()],
-            ["SHA-256 Prefix", `${digest}…`],
-            ["Omega Gate", "CONVERGED · 0 drift"]
+            ["Stat", "unavailable · fileStat needs the bridge"]
           ];
         }
         $id("dl-file").innerHTML = fileRows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
@@ -1271,12 +1268,16 @@ window.HKB = (function () {
             return;
           }
           if (cmd === "services" || cmd === "ps") {
-            services.forEach((s) => appendLine(`PID ${s.pid} | ${s.status.padEnd(9)} | CPU ${s.cpu.toFixed(1)}% | RSS ${s.rssMb}MB | ${s.name} (${s.path})`, s.status === "Running" ? "var(--status-pass)" : "var(--status-warn)"));
+            appendLine("BLOCKED · no bridge: this build cannot read the process table", "var(--status-block)");
             return;
           }
           if (cmd === "mem") {
-            const totalRss = services.filter((s) => s.status === "Running").reduce((a, s) => a + s.rssMb, 0);
-            appendLine(`TOTAL_RSS=${totalRss}MB (${(totalRss / 1024).toFixed(2)}GB) · SERVICES=${services.length} · AUTOPHAGY=ARMED`, "var(--status-pass)");
+            const r = HKB.call("memInfo");
+            if (!r.ok) { appendLine("BLOCKED · memInfo: " + r.err, "var(--status-block)"); return; }
+            let m = {};
+            try { m = JSON.parse(r.out); } catch (_) {}
+            const mb = (b) => Math.round(Number(b) / 1048576) + "MB";
+            appendLine(`TOTAL=${mb(m.total)} · AVAIL=${mb(m.avail)} · APP_PSS=${mb(m.pssKb * 1024)} · LOW=${m.low}`, "var(--status-pass)");
             return;
           }
           if (cmd.startsWith("stat ") || cmd === "props") {
@@ -1321,7 +1322,9 @@ window.HKB = (function () {
           const pid = parseInt(svcCard.dataset.pid, 10);
           const found = services.find((s) => s.pid === pid);
           if (found) selectedSvc = found;
-          $id("ctx-target-label").textContent = `Service: ${selectedSvc.name} (#${selectedSvc.pid})`;
+          $id("ctx-target-label").textContent = selectedSvc
+            ? `Service: ${selectedSvc.name} (#${selectedSvc.pid})`
+            : "Service: none selected";
         } else {
           $id("ctx-target-label").textContent = "Context Menu · TermKit 2.0";
         }
@@ -1456,11 +1459,14 @@ window.HKB = (function () {
         } else if (act === "open-services") {
           switchView("services");
         } else if (act === "open-props") {
-          $id("props-path-in").value = selectedSvc.path;
+          // ps gives a process name, not a path; do not invent one.
+          $id("props-path-in").value = selectedSvc && selectedSvc.path ? selectedSvc.path : "";
           switchView("props");
         } else if (act === "route-files") {
+          if (!selectedSvc || !selectedSvc.path) { toast("BLOCKED · this process has no known path"); return; }
           W.location.href = `../files-commander/FilesCommander.html?path=${encodeURIComponent(selectedSvc.path)}`;
         } else if (act === "route-code") {
+          if (!selectedSvc || !selectedSvc.path) { toast("BLOCKED · this process has no known path"); return; }
           W.location.href = `../forge-codebase/ForgeCodebase.html?file=${encodeURIComponent(selectedSvc.path)}`;
         } else if (act === "clear-term") {
           out.replaceChildren(); toast("Terminal cleared");
