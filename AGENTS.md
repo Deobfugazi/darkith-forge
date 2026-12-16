@@ -1428,3 +1428,26 @@ installed but never run. `DarkithAlpineGuest.exec()` + `graftAlpineExec` + the
 Unverified and must stay labelled that way: the in-page GGUF runtime (~4.4k lines,
 dequant for `Q4_K`/`Q5_K`/`Q6_K`/`IQ4_*`) has **no `.gguf` fixture and no test**.
 Do not claim it works until a real model loads.
+
+## The installed-app allow-list must own exactly its keys
+
+`homekeeper.html` routes a tile name to an asset through `APP_ASSETS`. It was a plain
+object literal, and a plain object inherits from `Object.prototype` — so
+`APP_ASSETS["__proto__"]` was an object rather than `undefined`, `["constructor"]` was a
+function, and both are truthy. `openSuiteApp` therefore opened
+`aegis://asset/[object Object]` for a name nobody declared: a blank window where an app
+should be.
+
+Two locks, both enforced by `tools/app_allowlist_gate.py` (pure Python, so it also runs in
+the isolated rehearsal tree where node/jsdom are absent):
+
+- `APP_ASSETS` is built on `Object.create(null)`, so it inherits nothing.
+- `openSuiteApp` refuses non-string ids, so an object with a hostile `toString` cannot
+  smuggle a key past the guard.
+
+Do not "simplify" either back to the literal form. `tools/test_suite_apps.js` also carries
+14 hostile-key checks; if you add an app, add it to the table and to that list.
+
+Related: `docs/_site/` is Pages build output, regenerated from `README.md` by the
+workflow. It is gitignored on purpose. Committing it makes a second copy of source that
+drifts from the first, which is what fork singularity (NEVER #11) catches.
