@@ -701,6 +701,15 @@ fi
     run "boot integrity (real surfaces)" python3 tools/boot_integrity_gate.py
   fi
 
+  # The installed-app allow-list is a lookup table, and a plain object inherits
+  # __proto__/constructor from Object.prototype. An inherited key is truthy, so the
+  # shell would open aegis://asset/[object Object] for a name nobody declared. Pure
+  # Python on purpose: this must run where node/jsdom are absent.
+  if [ -f tools/app_allowlist_gate.py ]; then
+    run "app allow-list (no inherited keys)" python3 tools/app_allowlist_gate.py --selftest
+    run "app allow-list (real shell)" python3 tools/app_allowlist_gate.py
+  fi
+
   # The TermKit dual-register manual (help beginner / help dev). The invariant debugger
   # extracts the REAL shell core from the canonical page and executes every fixture the
   # manual prints, so documentation can never drift from the engine. No browser needed.

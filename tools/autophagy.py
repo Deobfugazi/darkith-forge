@@ -237,9 +237,9 @@ CLASSES = [
            "that were moving; detect-forever/heal-never can never close the cycle"),
 
     Class_("inherited lookup key treated as installed app",
-           "node tools/test_suite_apps.js",
-           "node tools/test_suite_apps.js",
-           "ci: suite app tests (allow-list inherits no keys)",
+           "python3 tools/app_allowlist_gate.py",
+           "python3 tools/app_allowlist_gate.py",
+           "ci: app allow-list (no inherited keys)",
            "APP_ASSETS was a plain object, so APP_ASSETS['__proto__'] and "
            "['constructor'] returned Object.prototype members instead of undefined; "
            "openSuiteApp then opened aegis://asset/[object Object] for a key no one "
