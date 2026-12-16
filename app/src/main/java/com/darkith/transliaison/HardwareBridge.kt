@@ -152,15 +152,19 @@ class HardwareBridge(private val host: HomekeeperActivity) {
     }
 
     @SuppressLint("MissingPermission")
-    fun btBonded(): String = try {
-        val a = adapter() ?: return "ERROR: this device has no Bluetooth adapter"
-        if (!granted(btConnectPerm())) return "ERROR: permission not granted: " + btConnectPerm()
-        val arr = JSONArray()
-        for (d in a.bondedDevices) {
-            arr.put(JSONObject().put("addr", d.address).put("name", d.name ?: JSONObject.NULL).put("type", d.type))
-        }
-        JSONObject().put("count", arr.length()).put("devices", arr).toString()
-    } catch (e: Throwable) { err(e) }
+    fun btBonded(): String {
+        return try {
+            val a = adapter() ?: return "ERROR: this device has no Bluetooth adapter"
+            if (!granted(btConnectPerm())) return "ERROR: permission not granted: " + btConnectPerm()
+            val arr = JSONArray()
+            for (d in a.bondedDevices) {
+                arr.put(JSONObject().put("addr", d.address).put("name", d.name ?: JSONObject.NULL).put("type", d.type))
+            }
+            JSONObject().put("count", arr.length()).put("devices", arr).toString()
+        } catch (e: Throwable) { err(e) }
+    }
+
+    /* ------------------------------------------------------------------ local network */
 
     /* ------------------------------------------------------------------ local network */
 
@@ -378,22 +382,24 @@ class HardwareBridge(private val host: HomekeeperActivity) {
      * mode "background": ask for background location only, once foreground location is granted.
      * Android shows its own dialogs; a permission denied twice cannot be asked again, use `hw open app`.
      */
-    fun permRequest(mode: String?): String = try {
-        val m = (mode ?: "all").trim().lowercase()
-        if (m != "all" && m != "background") return "ERROR: unknown permission request mode"
-        val bg = "android.permission.ACCESS_BACKGROUND_LOCATION"
-        val todo: List<String> = if (m == "background") {
-            if (!granted(Manifest.permission.ACCESS_FINE_LOCATION)) return "ERROR: grant location first (hw perms grant), then background"
-            requestedPerms().filter { it == bg && !granted(it) }
-        } else {
-            requestedPerms().filter { it != bg && isDangerous(it) && !granted(it) }
-        }
-        if (todo.isEmpty()) {
-            JSONObject().put("requested", JSONArray()).put("note", "nothing left to ask for in this group").toString()
-        } else {
-            host.runOnUiThread { host.requestPermissions(todo.toTypedArray(), REQ_PERMS) }
-            JSONObject().put("requested", JSONArray(todo.map { it.removePrefix("android.permission.") }))
-                .put("note", "Android is showing its permission dialogs now; run `perms` again afterwards").toString()
-        }
-    } catch (e: Throwable) { err(e) }
+    fun permRequest(mode: String?): String {
+        return try {
+            val m = (mode ?: "all").trim().lowercase()
+            if (m != "all" && m != "background") return "ERROR: unknown permission request mode"
+            val bg = "android.permission.ACCESS_BACKGROUND_LOCATION"
+            val todo: List<String> = if (m == "background") {
+                if (!granted(Manifest.permission.ACCESS_FINE_LOCATION)) return "ERROR: grant location first (hw perms grant), then background"
+                requestedPerms().filter { it == bg && !granted(it) }
+            } else {
+                requestedPerms().filter { it != bg && isDangerous(it) && !granted(it) }
+            }
+            if (todo.isEmpty()) {
+                JSONObject().put("requested", JSONArray()).put("note", "nothing left to ask for in this group").toString()
+            } else {
+                host.runOnUiThread { host.requestPermissions(todo.toTypedArray(), REQ_PERMS) }
+                JSONObject().put("requested", JSONArray(todo.map { it.removePrefix("android.permission.") }))
+                    .put("note", "Android is showing its permission dialogs now; run `perms` again afterwards").toString()
+            }
+        } catch (e: Throwable) { err(e) }
+    }
 }
