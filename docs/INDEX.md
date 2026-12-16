@@ -135,7 +135,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `proof/FIELD_REPORT_THIS_TAB.md` | 11,203 | `bd7589bc3d93` | DARKITH — byte-measured field report (this tab) |
 | `proof/KOTLIN-COMMENT-PROOF.txt` | 2,158 | `a428f3236402` | KOTLIN COMMENT DEFECT — PHYSICAL PROOF |
 | `proof/NT_RECONCILIATION.md` | 7,185 | `fa523afa5914` | NT CORPUS RECONCILIATION — the SAVF run and the absolution |
-| `proof/ORCHESTRATION_PROCEDURES.md` | 18,036 | `eb4078cc8c0b` | Orchestration procedures that are now unlocked — measured, hand-rolled |
+| `proof/ORCHESTRATION_PROCEDURES.md` | 22,621 | `a5db0502e92d` | Orchestration procedures that are now unlocked — measured, hand-rolled |
 | `proof/SPEC_DEFECTS_FOUND.md` | 3,254 | `2d70eebaff7d` | Defects found in the merged ORCHESTRATION_PROCEDURES spec before imple |
 | `proof/apps_port/REPORT.md` | 3,359 | `c14d7c1d9137` | Four uploaded apps, ported onto the real bridge |
 | `proof/apps_port/SERVED_DELIVERY.md` | 2,755 | `00fd3c9a6022` | Served delivery — verification log |

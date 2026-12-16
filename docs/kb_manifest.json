@@ -603,10 +603,10 @@
       "sha256": "fa523afa591475099b08349515e14f8e73c96661b3dfcaf97483d79b0feed920"
     },
     {
-      "bytes": 18036,
+      "bytes": 22621,
       "path": "proof/ORCHESTRATION_PROCEDURES.md",
       "register": "E-evidence",
-      "sha256": "eb4078cc8c0b3a37bee080e3143e5bebbf721f23bbed1a874aafa4db5c19346e"
+      "sha256": "a5db0502e92ddb9d2239bd1e3c0402dc7ec777e4f8caf66dbd485449babc06e0"
     },
     {
       "bytes": 3254,
