@@ -4423,6 +4423,85 @@ const PermKit=(()=>{
       out(""); out("The page cannot read binaries through the shell bridge: load a model with `ai` → Open .gguf (system file picker).");
       return 0;
     });
+    /* OMEGA-HW:BEGIN */
+    function hwCall(name, args) {
+      var B = window.darkith;
+      if (!B || typeof B[name] !== "function") return { err: "this APK has no " + name + " (it predates the hardware bridge; build it once, then selfbuild)" };
+      var raw; try { raw = String(B[name].apply(B, args || [])); } catch (e) { return { err: String(e && e.message || e) }; }
+      if (raw.indexOf("ERROR:") === 0) return { err: raw.replace(/^ERROR:\s*/, "") };
+      try { return { v: JSON.parse(raw), raw: raw }; } catch (e2) { return { v: null, raw: raw }; }
+    }
+    function hwPad(s, n) { s = String(s); while (s.length < n) s += " "; return s; }
+    def("hw", "hw caps | bt [sec] | bonded | lan [type] [sec] | ip | sensors | sensor <name> [ms] | nfc | usb | open <page> — real device hardware through the bridge (scans pause the screen for their duration)", function (a) {
+      var cmd = a[0] || "caps", r, i;
+      if (cmd === "caps") {
+        r = hwCall("hwCaps"); if (r.err) return err("hw: " + r.err, 1);
+        var c = r.v; out("android sdk " + c.sdk + "   " + c.bridge);
+        Object.keys(c.features).forEach(function (k) { out("  " + hwPad(k, 11) + (c.features[k] ? "yes" : "no")); });
+        out("bluetooth " + (c.bluetoothEnabled ? "on" : "off") + "   wifi " + (c.wifiEnabled ? "on" : "off") + "   nfc " + (c.nfcPresent ? (c.nfcEnabled ? "on" : "off") : "absent") + "   sensors " + c.sensorCount);
+        out("bt scan permission " + c.btScanPermission + ": " + (c.btScanGranted ? "granted" : "NOT granted (perms grant)"));
+        return 0;
+      }
+      if (cmd === "bt") {
+        var secs = parseInt(a[1], 10) || 5; out("scanning for Bluetooth LE devices for " + secs + " s (the screen pauses)");
+        r = hwCall("hwBtScan", [secs]); if (r.err) return err("hw bt: " + r.err, 1);
+        out(r.v.count + " device(s)"); r.v.devices.forEach(function (d) { out(hwPad(d.rssi, 5) + " " + d.addr + "  " + (d.name || "(no name)") + (d.uuids && d.uuids.length ? "  " + d.uuids.length + " service uuid(s)" : "")); });
+        return 0;
+      }
+      if (cmd === "bonded") {
+        r = hwCall("hwBtBonded"); if (r.err) return err("hw bonded: " + r.err, 1);
+        out(r.v.count + " paired device(s)"); r.v.devices.forEach(function (d) { out(d.addr + "  " + (d.name || "(no name)")); }); return 0;
+      }
+      if (cmd === "ip") {
+        r = hwCall("hwLanInfo"); if (r.err) return err("hw ip: " + r.err, 1);
+        r.v.addresses.forEach(function (x) { out(hwPad(x.iface, 10) + x.ip + (x.v6 ? "  (v6)" : "")); });
+        out("wifi " + (r.v.wifiEnabled ? "on" : "off") + (r.v.rssi !== undefined ? "   rssi " + r.v.rssi + " dBm   link " + r.v.linkMbps + " Mbps" : "")); return 0;
+      }
+      if (cmd === "lan") {
+        var ty = a[1] && isNaN(parseInt(a[1], 10)) ? a[1] : "_http._tcp.", sc = parseInt(a[a[1] && isNaN(parseInt(a[1], 10)) ? 2 : 1], 10) || 4;
+        out("discovering " + ty + " services for " + sc + " s (the screen pauses)");
+        r = hwCall("hwLanDiscover", [ty, sc]); if (r.err) return err("hw lan: " + r.err, 1);
+        out(r.v.count + " service(s) seen"); r.v.services.forEach(function (s) { out(s.name + "  " + (s.host ? s.host + ":" + s.port : "(not resolved)")); }); return 0;
+      }
+      if (cmd === "sensors") {
+        r = hwCall("hwSensors"); if (r.err) return err("hw sensors: " + r.err, 1);
+        out(r.v.count + " sensor(s)"); r.v.sensors.forEach(function (s) { out(hwPad(s.type, 4) + hwPad(s.name, 34) + s.vendor); }); return 0;
+      }
+      if (cmd === "sensor") {
+        if (!a[1]) return err("hw sensor: name or type number required (try: hw sensors)", 2);
+        r = hwCall("hwSensorRead", [a[1], parseInt(a[2], 10) || 2000]); if (r.err) return err("hw sensor: " + r.err, 1);
+        out(r.v.sensor + "  accuracy " + r.v.accuracy); out("values " + r.v.values.map(function (x) { return x.toFixed(4); }).join("  ")); return 0;
+      }
+      if (cmd === "nfc") { r = hwCall("hwNfc"); if (r.err) return err("hw nfc: " + r.err, 1); out("nfc " + (r.v.present ? (r.v.enabled ? "on" : "off") : "absent") + "   (" + r.v.note + ")"); return 0; }
+      if (cmd === "usb") {
+        r = hwCall("hwUsb"); if (r.err) return err("hw usb: " + r.err, 1);
+        out(r.v.count + " USB device(s)"); r.v.devices.forEach(function (d) { out(d.path + "  vendor " + d.vendorId + "  product " + d.productId + (d.product ? "  " + d.product : "") + "  permission " + (d.permission ? "yes" : "no")); }); return 0;
+      }
+      if (cmd === "open") {
+        if (!a[1]) return err("hw open: page required (cast bluetooth wifi nfc app unused allfiles install battery overlay writesettings alarms dnd panel:internet panel:volume panel:nfc panel:wifi)", 2);
+        r = hwCall("hwOpen", [a[1]]); if (r.err) return err("hw open: " + r.err, 1);
+        out(r.raw.replace(/^OK:\s*/, "")); return 0;
+      }
+      return err("hw: unknown subcommand '" + cmd + "' (hw caps | bt | bonded | lan | ip | sensors | sensor | nfc | usb | open)", 2);
+    });
+    def("perms", "perms | grant | background | open <page> — every permission this app declares, what is granted, and one-tap requests (Android decides; this only asks)", function (a) {
+      var sub = a[0] || "", r;
+      if (sub === "grant" || sub === "background") {
+        r = hwCall("hwPermRequest", [sub === "grant" ? "all" : "background"]); if (r.err) return err("perms: " + r.err, 1);
+        out(r.v.requested.length ? "asking Android for: " + r.v.requested.join(", ") : "nothing to ask for"); out(r.v.note); return 0;
+      }
+      if (sub === "open") { return builtins["hw"](["open"].concat(a.slice(1))); }
+      r = hwCall("hwPermCensus"); if (r.err) return err("perms: " + r.err, 1);
+      var c = r.v; out("dangerous permissions granted: " + c.dangerousGranted + " of " + c.dangerousTotal);
+      c.permissions.filter(function (p) { return p.dangerous && !p.granted; }).forEach(function (p) { out("  [ ] " + p.name); });
+      out("special access (each is its own settings page):");
+      var map = { allfiles: "allfiles", install: "install", battery: "battery", overlay: "overlay", writesettings: "writesettings", alarms: "alarms", notifications: "app" };
+      Object.keys(c.special).forEach(function (k) { out("  [" + (c.special[k] ? "x" : " ") + "] " + hwPad(k, 14) + (c.special[k] ? "" : "perms open " + (map[k] || k))); });
+      out("declared in total: " + c.permissions.length + ".  perms grant = ask for every ungranted dangerous one (background location separately: perms background).");
+      out("turn OFF 'Manage app if unused' or Android will strip grants again: perms open unused");
+      return 0;
+    });
+    /* OMEGA-HW:END */
     /* OMEGA-SELFBUILD:BEGIN */
     def("selfbuild", "selfbuild [page.html] [--no-install] — rebuild THIS app with a new page, on-device, no compiler", function (a) {
       var B = window.darkith, noInst = false, file = null;
