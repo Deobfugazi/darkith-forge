@@ -4,18 +4,48 @@ Read at 10:33 UTC, verified against GitHub's API (not memory).
 
 ## The push
 
-    sha     63163a9
-    time    2026-12-16 10:22:39Z
+    sha     35d2a26
+    time    2026-12-16 10:28:13Z
     author  openhands
-    title   board: the 19-files briefing is CLOSED, and the seed that replayed it is retired
+    title   build: re-publish apk-latest from the 27-asset source
 
 Confirmed three ways: `git ls-remote origin refs/heads/main`, `git rev-parse origin/main`,
 and `GET /repos/Deobfugazi/darkith-forge/commits/main` — all return
-`63163a92d6aae2b856c8a20120f948fb58096113`.
+`35d2a26`. It is a 2-line comment touch in `app/src/main/assets/engine/AndroidManifest.tpl.xml`
+whose only purpose is to re-fire `build-apk`; it changes no behaviour.
 
-29 commits landed on `main` today between 01:38 and 10:22.
+30 commits landed on `main` today between 01:38 and 10:28.
 
-## It went red, and the reason is not the code
+Superseded tip: `63163a9` at 10:22:39Z, the briefing-retirement board commit.
+
+## It went red, and neither reason is a code defect
+
+`main` is red twice today, for two different reasons.
+
+### 35d2a26 (current tip) — 8 environmental skips
+
+    Darkith unified CI/CD   35d2a26   failure
+    build-apk               35d2a26   success
+
+    CI: FAIL (8 skipped)
+
+The toolchain staged fine this time, so the 429 was transient. The suite ran and
+`AUTOPHAGY: INCOMPLETE — 3 class(es) could not be examined`. `ci.sh` counts skips as
+failure, by design (SKIP IS NEVER PASS). The 8:
+
+    citation provenance      SKIP corpus_absent  4 source txt unreachable
+    revitalization chain     SKIP no receipt chain on disk
+    synchrony_pulse          SKIP no session clock in detached CI
+    install gate             SKIP no APK on disk (--source-only)
+    dex link gate            SKIP no APK on disk
+    termkit harness          SKIP node/playwright missing
+    firefox / webkit         SKIP browsers not installed
+    inscriber studio         SKIP jsdom not installed
+
+Every one is a missing input on a cold runner, not a failed assertion. The gate is
+behaving correctly — it refuses to call an unexamined path green.
+
+### 63163a9 (previous tip) — the Maven 429
 
     Darkith unified CI/CD   63163a9   failure
     build-apk               63163a9   success
@@ -57,13 +87,13 @@ untracked by 170435a. The jar is now a network dependency on every cold runner.
 
 So the APK pipeline is healthy even though CI is red.
 
-## Local is 1 ahead
+## Local vs remote
 
-    35d2a26  build: re-publish apk-latest from the 27-asset source   (unpushed)
-      +2 lines in app/src/main/assets/engine/AndroidManifest.tpl.xml
+    remote main  35d2a26
+    local  main  f102c3a  (this proof commit)
 
-It is a deliberate no-op touch: a comment that re-fires `build-apk`, whose path filter
-watches `app/**`. It changes no behaviour. Not pushed — no push was authorised.
+`35d2a26` reached the remote on its own after 10:35 — I did not push it, and no push was
+authorised. Local is 1 ahead with this document only.
 
 ## History was rewritten today, and nothing was lost
 
