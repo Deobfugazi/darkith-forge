@@ -153,6 +153,12 @@
       "sha256": "0713170fbbb6ea2c21d4984af9fcc713162284ffd12ea72f6652b558d74eeaf1"
     },
     {
+      "bytes": 15648,
+      "path": "docs/HANDOFF-prime-directive-20261216.md",
+      "register": "B-knowledge",
+      "sha256": "3aba55f84260fdd8374ecc83d0936050fb8402f91389cb86c428c59206785462"
+    },
+    {
       "bytes": 4345,
       "path": "docs/KEYBOARD-DK-SIC-001.md",
       "register": "B-knowledge",
@@ -769,12 +775,6 @@
       "path": "darkith-omega-homekeeper/src/reader-shell.html",
       "register": "H-homekeeper-app",
       "sha256": "03d97349bb43d516623e93d703ad5eedf8e0516c40e7de2b5e35e20f407bbd06"
-    },
-    {
-      "bytes": 15648,
-      "path": "HANDOFF-prime-directive-20261216.md",
-      "register": "UNFILED",
-      "sha256": "3aba55f84260fdd8374ecc83d0936050fb8402f91389cb86c428c59206785462"
     }
   ],
   "mirrors": [

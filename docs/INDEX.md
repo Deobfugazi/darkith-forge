@@ -45,6 +45,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/GITHUB-CICD-AGENTS-KB.md` | 70,065 | `759522f608b4` | GITHUB, CI/CD, AGENTS.md & THE DARKITH REPO — A KNOWLEDGE BASE FROM ZE |
 | `docs/GITHUB-STUDIO-MANUAL.md` | 18,292 | `fbf7d5d0f43a` | GITHUB STUDIO — the uncut operator manual |
 | `docs/HANDOFF-AND-PRONOUNCEMENT-20261210.md` | 5,539 | `0713170fbbb6` | HANDOFF AND PRONOUNCEMENT — 2026-12-10 |
+| `docs/HANDOFF-prime-directive-20261216.md` | 15,648 | `3aba55f84260` | HANDOFF — prime directive + tasker for the next Claude account (2026-1 |
 | `docs/KEYBOARD-DK-SIC-001.md` | 4,345 | `d96b8ee1ec3a` | Darkith Keyboard — DK-SIC-001 merge record |
 | `docs/MISCOMMUNICATION-AND-WAR.html` | 20,400 | `470be611110b` | Why Wars Start — and the One Thing That Would Stop Them |
 | `docs/NT-XII-IN-THE-OPEN.md` | 11,254 | `dbf7a79f1821` | NT XII IN THE OPEN — a contribution ledger that mints re-runnable clos |
@@ -178,12 +179,6 @@ content (B), one retrieval surface (C), one canonical copy (D).
 |---|---|---|---|
 | `darkith-omega-homekeeper/README.md` | 2,479 | `beea5851ef25` | Darkith Omega Homekeeper |
 | `darkith-omega-homekeeper/src/reader-shell.html` | 24,606 | `03d97349bb43` | Repository — A Unit in Four Registers |
-
-## UNFILED — a defect
-
-| file | bytes | sha256 |
-|---|---|---|
-| `HANDOFF-prime-directive-20261216.md` | 15,648 | `3aba55f84260` |
 
 ## Declared mirrors (one surface, two names — kept byte-identical)
 

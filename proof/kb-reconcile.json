@@ -34,6 +34,7 @@
     "docs/GITHUB-CICD-AGENTS-KB.md",
     "docs/GITHUB-STUDIO-MANUAL.md",
     "docs/HANDOFF-AND-PRONOUNCEMENT-20261210.md",
+    "docs/HANDOFF-prime-directive-20261216.md",
     "docs/KEYBOARD-DK-SIC-001.md",
     "docs/MISCOMMUNICATION-AND-WAR.html",
     "docs/NT-XII-IN-THE-OPEN.md",
@@ -136,8 +137,7 @@
     "tools/fractures.txt",
     "kit/COORDINASYNC.md",
     "darkith-omega-homekeeper/README.md",
-    "darkith-omega-homekeeper/src/reader-shell.html",
-    "HANDOFF-prime-directive-20261216.md"
+    "darkith-omega-homekeeper/src/reader-shell.html"
   ],
   "missing": [],
   "registers": 8,
