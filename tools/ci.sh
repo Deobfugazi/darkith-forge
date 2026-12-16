@@ -1067,6 +1067,11 @@ elif [ "${REVITALIZATION_BOOTSTRAP:-0}" = "1" ]; then
   echo "INACTIVE: CI receipt emitter deferred until the sealed cycle is available"
 fi
 
+# Required checks that did not execute are incomplete evidence, never a green suite.
+if [ "$SKIPPED" -gt 0 ]; then
+  FAILED=1
+fi
+
 printf '\nCI: %s (%d skipped)\n' "$([ "$FAILED" -eq 0 ] && echo PASS || echo FAIL)" "$SKIPPED"
 exit "$FAILED"
 
