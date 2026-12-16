@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 122,
+  "count": 123,
   "files": [
     {
       "bytes": 1977,
@@ -603,10 +603,16 @@
       "sha256": "fa523afa591475099b08349515e14f8e73c96661b3dfcaf97483d79b0feed920"
     },
     {
-      "bytes": 22621,
+      "bytes": 27871,
       "path": "proof/ORCHESTRATION_PROCEDURES.md",
       "register": "E-evidence",
-      "sha256": "a5db0502e92ddb9d2239bd1e3c0402dc7ec777e4f8caf66dbd485449babc06e0"
+      "sha256": "472e15b2736f5d3c1b2cb711d03f14eb7337b502fbd487063c006570de69f6ed"
+    },
+    {
+      "bytes": 2849,
+      "path": "proof/S12_S13_DEFECTS.md",
+      "register": "E-evidence",
+      "sha256": "f6bc670783c908e93f66d86a0a91a928d433a11dbeaf129a81236403bd7e1cef"
     },
     {
       "bytes": 3254,
