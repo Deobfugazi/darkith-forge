@@ -105,6 +105,27 @@ failure into 40. Removing `CURRENT` is the honest end state.
 locally and only appeared in a fresh clone of the pushed branch. If a gate passes locally and
 fails in a clone, the gate is lying about what it examined — that asymmetry IS the bug.
 
+Two concrete instances of that asymmetry, both seen on 2026-12-16:
+
+- **A dependency resolved from outside the repo.** `tools/test_suite_apps.js` required `jsdom`
+  that nothing declared in `package.json`. It resolved from a `node_modules` in a parent
+  directory, so it passed here and died in the admission worktree with `Cannot find module`.
+  If a test needs a module, declare it in `package.json`. Resolution from a directory the repo
+  does not own is not a passing test, it is an untested one. Pin the major the test was
+  verified against: `jsdom@26` has no `PointerEvent` and crashes the edge-swipe fixtures.
+- **A file the index writer cannot file.** A handoff brief written to the repo root looked
+  fine and even indexed, but root governance is an allowlist, so it was `misfiled`. Because
+  `kb_index --write` cannot file an unregistered path, the "generated docs index" class could
+  never reach residue zero and `absolution_phase` refused after all 5 passes. Corpus documents
+  go in `docs/`. An unregistered root file is a gate that cannot converge, not a cosmetic nit.
+
+**5. `git push` runs the admission rehearsal; it is slow, not hung.** The `pre-push` hook runs
+`tools/admission.py rehearse`, which creates a detached worktree and runs the whole `ci.sh`,
+including the absolution phase's ingest+repair loop. A green run takes roughly 20 minutes. If
+the push goes quiet, READ `proof/admission/<stamp>.log` — it names every gate and its verdict —
+rather than assuming a hang. Do not kill it, and do not reach for `ADMISSION_BYPASS=1` to skip
+waiting: the bypass exists for a gate proven wrong, not for an operator who is impatient.
+
 ## 0.000. STOP — BEFORE YOU BUILD ANYTHING, CHECK THE FORMULARY (MUST #32)
 
 **You are a fresh agent. You have no memory of last session. The tree does.**

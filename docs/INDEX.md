@@ -19,7 +19,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `.agents/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
 | `.plugin/skills/bridge-contract-law.md` | 1,977 | `9a68776c0a4a` | --- |
 | `.plugin/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
-| `AGENTS.md` | 99,099 | `727d1f58838f` | AGENTS.md — Darkith |
+| `AGENTS.md` | 100,753 | `39a556d073bf` | AGENTS.md — Darkith |
 | `DARKITH.md` | 169,107 | `d98020f91743` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
 | `README.md` | 87,533 | `e344605d8c20` | DARKITH — The Forge of Verifiable Sovereignty |
