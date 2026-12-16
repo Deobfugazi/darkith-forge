@@ -324,11 +324,24 @@ NEGATION_WINDOW = 48
 
 
 def _clause_orders(text: str) -> bool:
-    """True when some sentence carries an order verb that no negation in it governs."""
+    """True when some sentence carries an order verb that no negation in it governs.
+
+    A negation governs the verb it directly precedes, not everything within a fixed
+    character window. "never withold your progress fix the board" carries two clauses:
+    a prohibition on withholding and an order to fix. A 48-char lookback saw only the
+    `never` and dropped the order.
+    """
     for sentence in SENTENCE_SPLIT.split(text):
         for m in ORDER.finditer(sentence):
-            head = sentence[max(0, m.start() - NEGATION_WINDOW):m.start()]
-            if not NEGATION.search(head):
+            start = max(0, m.start() - NEGATION_WINDOW)
+            head = sentence[start:m.start()]
+            neg = NEGATION.search(head)
+            if not neg:
+                return True
+            between = sentence[start + neg.end():m.start()].strip()
+            # <= 2 words between negation and verb still reads as governed ("do not ever delete");
+            # more than that means the negation belonged to an earlier clause.
+            if len(between.split()) > 2:
                 return True
     return False
 
@@ -339,8 +352,10 @@ def classify(text: str) -> str:
         return "skip"
     if WITHDRAWAL.search(text):
         return "skip"
-    if REBUKE.search(text) and not re.search(
-            r"\b(add|build|write|inscribe|automate|ensure|implement|hunt|inscribe|propagate)\b", text, re.I):
+    # The guard is ORDER itself, not a copy of it. A hand-maintained duplicate drifted: it
+    # omitted fix/reset/update, so "i said ... fix the board" was filed as a rebuke and the
+    # order was lost.
+    if REBUKE.search(text) and not ORDER.search(text):
         return "rebuke"
     if _clause_orders(text):
         return "order"

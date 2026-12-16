@@ -1,19 +1,19 @@
 {
-  "issued": "2026-12-16T03:06:31.701142",
+  "issued": "2026-12-16T08:33:31.868971",
   "occupation": {
     "gapHours": 0.011,
     "phase": "wake/active",
     "state": "engaged"
   },
-  "orders": 2,
+  "orders": 10,
   "targets": [
     {
-      "orders": 2,
+      "orders": 10,
       "status": "pinged",
       "target": "/workspace/project/darkith-forge/TASKS.md"
     },
     {
-      "orders": 2,
+      "orders": 10,
       "status": "pinged",
       "target": "/workspace/conversations/18393131094c4acfb45d943764549f23/TASKS.json"
     }

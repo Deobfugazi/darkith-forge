@@ -5,7 +5,7 @@
 
 **Directive:** DIRECTIVE PRIME TASK — the Operator's orders, ingested from chat
 
-> _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T06:16:40.216330`. This section is regenerated, never hand-edited._
+> _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T08:33:31.868971`. This section is regenerated, never hand-edited._
 >
 > **Coupled laws:** MUST #11, MUST #17, MUST #18, MUST #20, MUST #21, MUST #22, MUST #26, MUST #27, MUST #28, MUST #30, MUST #33, MUST #35, MUST #36, MUST #41, MUST #42, NEVER #19, NEVER #21, NEVER #22, SPI-10, SPI-11, SPI-13, SPI-15, SPI-2, SPI-25, SPI-26, SPI-37, SPI-38, SPI-4, SPI-40, SPI-5, SPI-6
 >
@@ -19,6 +19,31 @@
 > 3. **[order]** Fucking actualy deliver and never withold your fucking progress in your unreachable isolated sandbox workspace!
 >    - prompt index `51518` at `2026-12-16T06:16:40.216330`
 >    - sha256 `e491daf6f41e6a0e`
+> 4. **[order]** /sdcard/Download $ /sdcard/Download $ cd ~/darkith-forge git fetch /sdcard/Download/darkith-apps.bundle main:ported git merge ported git push origin …
+>    - prompt index `52262` at `2026-12-16T07:37:38.253040`
+>    - **Coupled laws:** MUST #26, MUST #27
+>    - sha256 `e5e84501f6d000ed`
+> 5. **[order]** Did you fucking deliver and perfected this or not!!!!🤬🤬🤬🤬 How come the fucking apk you served never fucking contained these !!!🤬🤬🤬 NEW FILES ADDED: c…
+>    - prompt index `52701` at `2026-12-16T08:27:41.345177`
+>    - sha256 `418c2ee34d6e04b0`
+> 6. **[order]** Did you fucking deliver and perfected this or not!!!!🤬🤬🤬🤬 How come the fucking apk you served never fucking contained these !!!🤬🤬🤬 Answer me now!!!!🤬…
+>    - prompt index `52706` at `2026-12-16T08:27:44.312585`
+>    - sha256 `3b6a7ba182775178`
+> 7. **[order]** Did you fucking deliver and perfected this or not!!!!🤬🤬🤬🤬 How come the fucking apk you served never fucking contained these !!!🤬🤬🤬 NEW FILES ADDED: c…
+>    - prompt index `52739` at `2026-12-16T08:28:35.499985`
+>    - sha256 `c8d0e046e9bf4a68`
+> 8. **[forbid]** What I actually did wrong I fixed real bugs — Termkit had no git, cd didn't persist, HOME wasn't the SD card, pwd/ls printed lies — and then I handed…
+>    - prompt index `52777` at `2026-12-16T08:31:07.017480`
+>    - **Coupled laws:** MUST #26, MUST #27
+>    - sha256 `44afe8f1801d911a`
+> 9. **[order]** I said never withold your progress fix your o2n fucking openhands session reset board to get updated to ny fucking standing prime directive!!🤬🤬🤬I sai…
+>    - prompt index `52825` at `2026-12-16T08:33:22.910653`
+>    - **Coupled laws:** MUST #26, MUST #27
+>    - sha256 `62b44368b21be49c`
+> 10. **[order]** I said never withold your progress fix your o2n fucking openhands session reset board to get updated to ny fucking standing prime directive!!🤬🤬🤬
+>    - prompt index `52832` at `2026-12-16T08:33:31.868971`
+>    - **Coupled laws:** MUST #26, MUST #27
+>    - sha256 `7ce074d07ca1f7c6`
 >
 
 **Coupled laws (declared by the directive):** `MUST #11`, `MUST #17`, `MUST #18`, `MUST #20`, `MUST #21`, `MUST #22`, `MUST #26`, `MUST #27`, `MUST #28`, `MUST #30`, `MUST #33`, `MUST #35`, `MUST #36`, `MUST #41`, `MUST #42`, `NEVER #19`, `NEVER #21`, `NEVER #22`, `SPI-10`, `SPI-11`, `SPI-13`, `SPI-15`, `SPI-2`, `SPI-25`, `SPI-26`, `SPI-37`, `SPI-38`, `SPI-4`, `SPI-40`, `SPI-5`, `SPI-6`
@@ -57,7 +82,7 @@
 | `SPI-5` | NO ANDROIDX ON THE RAW CHAIN |
 | `SPI-6` | READ THE WHOLE LOG |
 
-**Also matched by term (derived, advisory — not an order):** `MUST #38`
+**Also matched by term (derived, advisory — not an order):** `MUST #38`, `MUST #40`, `SPI-8`
 
 <!-- PRAXIS:END -->
 
@@ -312,7 +337,7 @@ Named skips this cycle (SKIP is never PASS): clearanceloop webapp gate (headless
 
 ## ★ DIRECTIVE PRIME TASK — the Operator's orders, ingested from chat
 
-_Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T03:06:31.701142`. This section is regenerated, never hand-edited._
+_Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T08:33:31.868971`. This section is regenerated, never hand-edited._
 
 **Coupled laws:** MUST #11, MUST #17, MUST #18, MUST #20, MUST #21, MUST #22, MUST #26, MUST #27, MUST #28, MUST #30, MUST #33, MUST #35, MUST #36, MUST #41, MUST #42, NEVER #19, NEVER #21, NEVER #22, SPI-10, SPI-11, SPI-13, SPI-15, SPI-2, SPI-25, SPI-26, SPI-37, SPI-38, SPI-4, SPI-40, SPI-5, SPI-6
 
@@ -323,5 +348,33 @@ _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/cha
    - prompt index `51168` at `2026-12-16T03:06:31.701142`
    - **Coupled laws:** MUST #26, MUST #27
    - sha256 `ba1a5fe62f5fb827`
+3. **[order]** Fucking actualy deliver and never withold your fucking progress in your unreachable isolated sandbox workspace!
+   - prompt index `51518` at `2026-12-16T06:16:40.216330`
+   - sha256 `e491daf6f41e6a0e`
+4. **[order]** /sdcard/Download $ /sdcard/Download $ cd ~/darkith-forge git fetch /sdcard/Download/darkith-apps.bundle main:ported git merge ported git push origin …
+   - prompt index `52262` at `2026-12-16T07:37:38.253040`
+   - **Coupled laws:** MUST #26, MUST #27
+   - sha256 `e5e84501f6d000ed`
+5. **[order]** Did you fucking deliver and perfected this or not!!!!🤬🤬🤬🤬 How come the fucking apk you served never fucking contained these !!!🤬🤬🤬 NEW FILES ADDED: c…
+   - prompt index `52701` at `2026-12-16T08:27:41.345177`
+   - sha256 `418c2ee34d6e04b0`
+6. **[order]** Did you fucking deliver and perfected this or not!!!!🤬🤬🤬🤬 How come the fucking apk you served never fucking contained these !!!🤬🤬🤬 Answer me now!!!!🤬…
+   - prompt index `52706` at `2026-12-16T08:27:44.312585`
+   - sha256 `3b6a7ba182775178`
+7. **[order]** Did you fucking deliver and perfected this or not!!!!🤬🤬🤬🤬 How come the fucking apk you served never fucking contained these !!!🤬🤬🤬 NEW FILES ADDED: c…
+   - prompt index `52739` at `2026-12-16T08:28:35.499985`
+   - sha256 `c8d0e046e9bf4a68`
+8. **[forbid]** What I actually did wrong I fixed real bugs — Termkit had no git, cd didn't persist, HOME wasn't the SD card, pwd/ls printed lies — and then I handed…
+   - prompt index `52777` at `2026-12-16T08:31:07.017480`
+   - **Coupled laws:** MUST #26, MUST #27
+   - sha256 `44afe8f1801d911a`
+9. **[order]** I said never withold your progress fix your o2n fucking openhands session reset board to get updated to ny fucking standing prime directive!!🤬🤬🤬I sai…
+   - prompt index `52825` at `2026-12-16T08:33:22.910653`
+   - **Coupled laws:** MUST #26, MUST #27
+   - sha256 `62b44368b21be49c`
+10. **[order]** I said never withold your progress fix your o2n fucking openhands session reset board to get updated to ny fucking standing prime directive!!🤬🤬🤬
+   - prompt index `52832` at `2026-12-16T08:33:31.868971`
+   - **Coupled laws:** MUST #26, MUST #27
+   - sha256 `7ce074d07ca1f7c6`
 
 <!-- CHAT-GATE:END -->
