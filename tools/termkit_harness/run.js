@@ -75,6 +75,50 @@ async function open(browser, ctxOpts) {
       r = await run("playkit recover", { ok: true });
       note(/Safe mode/.test(r.t) && /com\.darkith\.transliaison/.test(r.t), "playkit recover names the real package", r.t.slice(0, 120));
     }
+
+    console.log("== hardware bridge commands (native bridge mocked; no device access)");
+    const hwChecks = await pg.evaluate(() => {
+      const B=window.darkith, J=JSON.stringify, checks=[];
+      const add=(name,ok,detail)=>checks.push({name,ok:!!ok,detail:String(detail||"")});
+      const run=(cmd)=>{const x=TermKit.exec(cmd);return {text:x.text||"",err:x.err||[],status:x.status};};
+      const all=(r)=>r.text+"\n"+r.err.join("\n");
+      Object.assign(B,{
+        hwCaps(){return J({bridge:"hardware-bridge-1",sdk:35,features:{bluetooth:true,ble:true,nfc:true,usbHost:false},bluetoothEnabled:true,wifiEnabled:true,nfcPresent:true,nfcEnabled:false,sensorCount:24,btScanPermission:"BLUETOOTH_SCAN",btScanGranted:false});},
+        hwBtScan(n){B.__scan=n;return J({count:2,devices:[{addr:"AA:BB",rssi:-41,name:"Tag1",uuids:["x"]},{addr:"CC:DD",rssi:-80,name:null,uuids:[]}]});},
+        hwBtBonded(){return "ERROR: permission not granted: android.permission.BLUETOOTH_CONNECT";},
+        hwLanInfo(){return J({addresses:[{iface:"wlan0",ip:"192.168.1.9",v6:false}],wifiEnabled:true,rssi:-50,linkMbps:433});},
+        hwLanDiscover(t,n){B.__lan=[t,n];return J({type:t,count:1,services:[{name:"printer",type:t,host:"192.168.1.20",port:631}]});},
+        hwSensors(){return J({count:1,sensors:[{name:"BMI160 Accelerometer",type:1,vendor:"Bosch"}]});},
+        hwSensorRead(w,n){B.__sr=[w,n];return J({sensor:"BMI160 Accelerometer",type:1,values:[0.1,9.81,0.2],accuracy:3});},
+        hwNfc(){return J({present:true,enabled:false,note:"state only: reading tags is not implemented"});},
+        hwUsb(){return J({count:0,devices:[]});},
+        hwOpen(w){B.__open=w;return "OK: opened";},
+        hwPermCensus(){return J({dangerousTotal:30,dangerousGranted:2,permissions:[{name:"CAMERA",dangerous:true,granted:false},{name:"INTERNET",dangerous:false,granted:true},{name:"RECORD_AUDIO",dangerous:true,granted:true}],special:{allfiles:false,install:true,battery:false}});},
+        hwPermRequest(w){B.__pr=w;return J({requested:["CAMERA","BLUETOOTH_SCAN"],note:"Android is showing its permission dialogs now; run perms again afterwards"});}
+      });
+      let r=run("hw caps");add("hw caps reports SDK and permission state",r.text.includes("android sdk 35")&&r.text.includes("NOT granted")&&r.status===0,r.text);
+      r=run("hw bt 3");add("hw bt passes duration and lists discovered devices",B.__scan===3&&r.text.includes("AA:BB")&&r.text.includes("Tag1"),r.text);
+      r=run("hw bonded");add("permission denial returns non-zero, not fabricated devices",r.status===1&&all(r).includes("BLUETOOTH_CONNECT"),all(r));
+      r=run("hw lan");add("hw lan defaults to _http._tcp. and four seconds",B.__lan[0]==="_http._tcp."&&B.__lan[1]===4&&r.text.includes("192.168.1.20:631"),r.text);
+      r=run("hw lan _ipp._tcp. 7");add("hw lan accepts explicit service type and duration",B.__lan[0]==="_ipp._tcp."&&B.__lan[1]===7,r.text);
+      r=run("hw ip");add("hw ip prints interface and Wi-Fi link data",r.text.includes("192.168.1.9")&&r.text.includes("rssi -50"),r.text);
+      r=run("hw sensors");add("hw sensors lists real sensor metadata",r.text.includes("BMI160 Accelerometer"),r.text);
+      r=run("hw sensor accel 1500");add("hw sensor passes sensor and sampling window",B.__sr[0]==="accel"&&B.__sr[1]===1500&&r.text.includes("9.8100"),r.text);
+      r=run("hw sensor");add("hw sensor missing argument is usage status 2",r.status===2,all(r));
+      r=run("hw nfc");add("hw nfc discloses tag reading is not implemented",r.text.includes("not implemented"),r.text);
+      r=run("hw usb");add("hw usb reports the observed empty device list",r.text.includes("0 USB device"),r.text);
+      r=run("hw open cast");add("hw open routes to the requested settings page",B.__open==="cast"&&r.text.includes("opened"),r.text);
+      r=run("hw bogus");add("unknown hardware command is usage status 2",r.status===2,all(r));
+      r=run("perms");add("perms separates dangerous runtime grants from special access",r.text.includes("granted: 2 of 30")&&r.text.includes("CAMERA")&&r.text.includes("allfiles")&&r.text.includes("Manage app if unused"),r.text);
+      r=run("perms grant");add("perms grant asks for the all-permissions group",B.__pr==="all"&&r.text.includes("CAMERA"),r.text);
+      r=run("perms background");add("perms background keeps background location separate",B.__pr==="background",r.text);
+      B.__open="";r=run("perms open unused");add("perms open delegates to the app settings route",B.__open==="unused",r.text);
+      const caps=B.hwCaps;delete B.hwCaps;r=run("hw caps");add("old APK without hardware method reports upgrade requirement",r.status===1&&all(r).includes("predates the hardware bridge"),all(r));B.hwCaps=caps;
+      const census=B.hwPermCensus;delete B.hwPermCensus;r=run("perms");add("old APK without permission census reports missing method",r.status===1&&all(r).includes("hwPermCensus"),all(r));B.hwPermCensus=census;
+      return checks;
+    });
+    for(const x of hwChecks) note(x.ok,x.name,x.detail);
+
     console.log("== terminal layout and output order (360x800 phone viewport)");
     const m = await open(browser, { viewport: { width: 360, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     const lay = await m.pg.evaluate(() => {
