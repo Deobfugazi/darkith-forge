@@ -96,7 +96,11 @@ if have python3; then
   # A hit is not just a red line: push the dedup'd device alert so the Operator learns
   # at once (MUST #31). The gate stays the source of truth for pass/fail; the alert is
   # best-effort and never masks the failure (the gate's own exit code still governs).
-  if ! python3 tools/secret_gate.py; then
+  if python3 tools/secret_gate.py; then
+    printf -- '--- secret gate: PASS\n'
+  else
+    rc=$?
+    printf -- '--- secret gate: FAIL (exit %s)\n' "$rc"
     python3 tools/security_alert.py push --severity critical \
       --finding-id "committed-credential" \
       --title "SECURITY: a credential-shaped string is committed to the tree" \
