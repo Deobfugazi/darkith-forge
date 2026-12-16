@@ -1,7 +1,19 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 116,
+  "count": 119,
   "files": [
+    {
+      "bytes": 1977,
+      "path": ".agents/skills/bridge-contract-law.md",
+      "register": "A-apparatus",
+      "sha256": "9a68776c0a4acf4111e0ed09cc6faef21f852190c8d913a0b130423c23bd526f"
+    },
+    {
+      "bytes": 2178,
+      "path": ".agents/skills/raw-chain-build-law.md",
+      "register": "A-apparatus",
+      "sha256": "64d5bc043fe4db03a3066edfd719f76f66fcfa22759537cc379e3c0942672886"
+    },
     {
       "bytes": 93514,
       "path": "AGENTS.md",
@@ -577,6 +589,12 @@
       "path": "proof/NT_RECONCILIATION.md",
       "register": "E-evidence",
       "sha256": "fa523afa591475099b08349515e14f8e73c96661b3dfcaf97483d79b0feed920"
+    },
+    {
+      "bytes": 18036,
+      "path": "proof/ORCHESTRATION_PROCEDURES.md",
+      "register": "E-evidence",
+      "sha256": "eb4078cc8c0b3a37bee080e3143e5bebbf721f23bbed1a874aafa4db5c19346e"
     },
     {
       "bytes": 3359,

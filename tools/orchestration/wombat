@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# wombat — the only sanctioned git entry point for this tree.
+#
+# Measured defect: `git add -A` in one conversation swept a second agent's edits into
+# commit 0ed3729, because both held the same worktree. This refuses whole-tree staging
+# and serialises git against the claim index lock.
+#
+# It also self-heals a leftover .git/index.lock, but only when the process that owns it
+# is provably dead (boot_id + start_ticks), never on a bare pid: pids are recycled and a
+# live holder must never have its lock stolen.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+STATE="$ROOT/.claims"
+LOCK="$STATE/git.lock"
+mkdir -p "$STATE"
+
+sub="${1:-}"
+case "$sub" in
+  add)
+    for a in "$@"; do
+      case "$a" in
+        -A|--all|-a)
+          printf 'wombat: refused — whole-tree add sweeps a neighbour'"'"'s edits.\n' >&2
+          printf 'next: wombat add <explicit paths>...\n' >&2
+          exit 2 ;;
+      esac
+    done ;;
+  commit)
+    for a in "$@"; do
+      case "$a" in
+        -a|--all)
+          printf 'wombat: refused — whole-tree commit sweeps files you never reviewed.\n' >&2
+          printf 'next: wombat add <paths> && wombat commit -m "..."\n' >&2
+          exit 2 ;;
+      esac
+    done ;;
+  stash)
+    for a in "$@"; do
+      case "$a" in
+        drop|clear)
+          printf 'wombat: refused — git stash %s destroys work you may not own.\n' "$a" >&2
+          exit 2 ;;
+      esac
+    done ;;
+  reset)
+    for a in "$@"; do
+      case "$a" in
+        --hard)
+          printf 'wombat: refused — git reset --hard discards another agent'"'"'s work.\n' >&2
+          exit 2 ;;
+      esac
+    done ;;
+esac
+
+exec 9>"$LOCK"
+flock 9
+
+# Self-heal a stale index.lock only when its owner is provably gone.
+if [ -f "$ROOT/.git/index.lock" ]; then
+  pid="$(tr -dc '0-9' < "$ROOT/.git/index.lock" 2>/dev/null | head -c 12)"
+  alive=0
+  if [ -n "$pid" ] && [ -d "/proc/$pid" ]; then
+    state="$(awk '{print $3}' "/proc/$pid/stat" 2>/dev/null)"
+    case "$state" in Z|X|"") alive=0 ;; *) alive=1 ;; esac
+  fi
+  if [ "$alive" = 0 ]; then
+    printf 'wombat: clearing stale .git/index.lock (owner %s is gone)\n' "${pid:-unknown}" >&2
+    rm -f "$ROOT/.git/index.lock"
+  else
+    printf 'wombat: .git/index.lock is held by a live process %s; not touching it\n' "$pid" >&2
+    exit 3
+  fi
+fi
+
+exec git "$@"

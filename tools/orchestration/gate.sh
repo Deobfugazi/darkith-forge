@@ -16,6 +16,8 @@ run() {
 run "lease: exclusion, fencing, crash release" python3 tools/orchestration/test_lease.py
 run "claim gate: refuses an unevidenced PASS" python3 tools/orchestration/test_claim_gate.py
 run "hooks.json is valid and references real scripts" python3 tools/orchestration/test_hooks.py
+run "kernel: claims, liveness, fencing, guard, wombat, receipt, land" \
+  python3 tools/orchestration/test_kernel.py
 
 if [ -f app-signed.apk ]; then
   run "apk parity: the artifact matches the source" \

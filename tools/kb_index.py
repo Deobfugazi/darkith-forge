@@ -109,6 +109,10 @@ def tracked() -> list[str]:
 def register_of(path: str) -> str | None:
     if path in GOVERNANCE:
         return "A-apparatus"
+    if path.startswith(".agents/skills/"):
+        # Injected operating law for the apparatus, same class as GOVERNANCE: it binds
+        # what the next agent may do to build.sh and the bridge, not what the app says.
+        return "A-apparatus"
     if path.startswith("docs/"):
         return "B-knowledge"
     if "/" not in path and pathlib.PurePosixPath(path).suffix == ".html":

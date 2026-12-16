@@ -1,0 +1,10 @@
+{
+  "PreToolUse": [
+    { "matcher": "Bash|terminal",
+      "hooks": [ { "type": "command", "command": "python3 \"${PLUGIN_ROOT}/tools/orchestration/guard.py\"", "timeout": 10 } ] }
+  ],
+  "Stop": [
+    { "matcher": "*",
+      "hooks": [ { "type": "command", "command": "python3 \"${PLUGIN_ROOT}/hooks/claim_gate.py\"", "timeout": 30 } ] }
+  ]
+}

@@ -21,16 +21,21 @@ die(){ printf 'ANCHOR: %s\n' "$*" >&2; exit 1; }
 # the first run's intermediates while kotlinc was still writing them. Nothing warned.
 # Re-exec once under an exclusive lease so the entire chain is serialised; a second
 # caller waits (or is refused with the holder named) instead of corrupting the first.
+# The kernel (claim.py) supersedes lease.py: it also claims PATHS, so a build cannot
+# race an edit, and it distinguishes a detached claim from one held by a live process.
 if [ -z "${DARKITH_LEASE_HELD:-}" ]; then
   _LD="$(cd "$(dirname "$0")" && pwd)"
-  if [ -r "$_LD/tools/orchestration/lease.py" ] && command -v python3 >/dev/null 2>&1; then
-    export DARKITH_LEASE_HELD=1
+  if [ -r "$_LD/tools/orchestration/claim.py" ] && command -v python3 >/dev/null 2>&1; then
     say "== LEASE: serialising the work tree (forge-build)"
-    exec python3 "$_LD/tools/orchestration/lease.py" run forge-build \
-      --ttl "${DARKITH_LEASE_TTL:-7200}" --wait "${DARKITH_LEASE_WAIT:-0}" \
-      --note "build.sh $*" -- bash "$0" "$@"
+    # The scope is the whole tree; the wrapped command is this same script re-executed
+    # with the flag already set, so it does not re-acquire. The scope is NOT the
+    # command: passing "." as argv[0] raises PermissionError and the build silently
+    # never starts (spec defect S2).
+    exec env DARKITH_LEASE_HELD=1 python3 "$_LD/tools/orchestration/claim.py" run forge-build \
+      --ttl "${DARKITH_LEASE_TTL:-7200}" --why "build.sh $*" \
+      "$ROOT" -- bash "$0" "$@"
   fi
-  say "== LEASE: skipped (no python3 or no lease.py) - two concurrent builds WILL corrupt $ROOT/.forge_work"
+  say "== LEASE: skipped (no python3 or no claim.py) - two concurrent builds WILL corrupt $ROOT/.forge_work"
 fi
 
 # ── 1. AUTO-DISCOVERY ─────────────────────────────────────────────────────────

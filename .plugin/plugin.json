@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.dev/schema/plugin.json",
+  "name": "darkith-orchestration",
+  "version": "1.0.0",
+  "description": "Local-first write claims, an evidence-bound claim gate, and artifact parity for a Gradle-free Android build on a 4GB phone.",
+  "hooks": "hooks/hooks.json",
+  "skills": "skills",
+  "agents": "agents",
+  "commands": "commands"
+}

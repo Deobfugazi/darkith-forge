@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-16T09:15:08Z",
+  "author": "alice",
+  "commit": "790bc36651f90aeeb52781c57411f19e15825ab1",
+  "evidence": "",
+  "evidence_sha256": "",
+  "gate": "true",
+  "gate_exit": 0,
+  "gate_output_tail": "",
+  "gate_seconds": 0.01,
+  "tree": "e0bca9594be35df39bb26a7456d78452a381102e",
+  "verifier": "bob"
+}
