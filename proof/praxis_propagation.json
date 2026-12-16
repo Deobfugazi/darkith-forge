@@ -1,7 +1,7 @@
 {
   "directive": "DIRECTIVE PRIME TASK \u2014 the Operator's orders, ingested from chat",
-  "directive_sha256": "748839754fcbf5a3b49cc9e0e057d20e69f60939584073dc566e474ea8dcd9fa",
-  "board_sha256": "893e5538a1a9043c3e4af973f28bb400482dbdcf415cf575b5d36dca88e104ed",
+  "directive_sha256": "a32db81f87d4753cdcd3785631eceed6c180f972254a80a323dd5d84c04708cb",
+  "board_sha256": "d6afd96941423ea35a5ab135a93e1772982684a2d79a756dec43c80f524c81b5",
   "laws": {
     "declared": [
       "MUST #11",
@@ -37,7 +37,9 @@
       "SPI-6"
     ],
     "derived_advisory": [
-      "MUST #38"
+      "MUST #38",
+      "MUST #40",
+      "SPI-8"
     ]
   },
   "targets": [
@@ -45,7 +47,7 @@
       "target": "durable",
       "path": "/workspace/project/darkith-forge/TASKS.md",
       "status": "updated",
-      "detail": "22897->23060 B"
+      "detail": "26862->27467 B"
     },
     {
       "target": "session:18393131094c4acfb45d943764549f23",
@@ -57,7 +59,7 @@
       "target": "worktree:rehearse",
       "path": "/workspace/rehearse/TASKS.md",
       "status": "updated",
-      "detail": "18270->18402 B"
+      "detail": "20039->20644 B"
     }
   ],
   "mode": "apply",

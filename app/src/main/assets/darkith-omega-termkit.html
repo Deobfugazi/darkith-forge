@@ -1326,7 +1326,13 @@ window.HKB = (function () {
 
       function runWget(a) {
         let url = "", name = null;
-        for (let i = 0; i < a.length; i++) { if (a[i] === "-O") name = a[++i]; else if (a[i].charAt(0) !== "-") url = a[i]; }
+        for (let i = 0; i < a.length; i++) {
+          if (a[i] === "-O") name = a[++i];
+          else if (a[i].charAt(0) !== "-") {
+            if (url) { appendLine("wget: unexpected argument " + a[i] + " (use -O FILE to name the output)", "var(--status-warn)"); return; }
+            url = a[i];
+          }
+        }
         if (!url) { appendLine("usage: wget [-O FILE] <https-url>", "var(--status-warn)"); return; }
         if (!name) { const m = url.replace(/[?#].*$/, "").match(/\/([^\/]+)$/); name = m ? m[1] : "index.html"; }
         const target = absPath(name);
@@ -1342,8 +1348,13 @@ window.HKB = (function () {
        * carry over on its own. The page keeps the cwd and pushes it to the bridge
        * before each command that needs one. */
       let cwd = "/sdcard";
+      /* SPI-8: the home is the SD card. Expand ~ here, because these paths are
+       * resolved in the page before any shell sees them. */
+      const HOME = "/sdcard/Darkith";
       function absPath(p) {
         if (!p) return cwd;
+        if (p === "~") p = HOME;
+        else if (p.indexOf("~/") === 0) p = HOME + p.slice(1);
         if (p.charAt(0) !== "/") p = cwd.replace(/\/$/, "") + "/" + p;
         const parts = [];
         p.split("/").forEach((seg) => {

@@ -104,6 +104,21 @@ const ok = (c, n, extra) => {
   ok(/not a directory/.test(tail(r, 2)) && r.cwd === "/sdcard/Darkith/repos",
     "cd outside /sdcard is refused and the cwd does not move", tail(r, 2) + " cwd=" + r.cwd);
 
+  /* ---- SPI-8: ~ is the SD card, not the app's private filesDir ---- */
+  r = await run("cd ~");
+  ok(r.cwd === "/sdcard/Darkith", "cd ~ lands on the SD card (SPI-8), not filesDir", r.cwd);
+
+  r = await run("cd ~/repos/darkith-forge");
+  ok(r.cwd === "/sdcard/Darkith/repos/darkith-forge", "cd ~/sub expands against the SD card", r.cwd);
+
+  await clearNet();
+  r = await run("wget ~/x.bundle https://example.com/x.bundle");
+  ok(!r.net.length, "wget refuses a second positional instead of silently dropping it", JSON.stringify(r.net));
+
+  await clearNet();
+  r = await run("wget -O ~/x.bundle https://example.com/x.bundle");
+  ok(r.net[0] && r.net[0].saveTo === "/sdcard/Darkith/x.bundle", "wget -O expands ~ against the SD card", JSON.stringify(r.net[0] && r.net[0].saveTo));
+
   /* ---- ls is the device's listing, not a fixed string ---- */
   await run("cd /sdcard/Darkith");
   r = await run("ls");

@@ -139,6 +139,14 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
+        <!-- Read-only content:// provider for open-with and share (SPI-5: hand-rolled, no androidx).
+             exported=false + grantUriPermissions keeps it to explicit per-intent grants only. -->
+        <provider
+            android:name="com.darkith.transliaison.HkFileProvider"
+            android:authorities="com.darkith.transliaison.hkfiles"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <service
             android:name="com.darkith.transliaison.AegisReaper"
             android:exported="false"

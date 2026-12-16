@@ -98,6 +98,16 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         }.toString()
     } catch (e: Throwable) { err(e) }
 
+    /* SPI-8: the home is the SD card. filesDir is app-private, so `cd ~` there
+     * lands in an empty directory and every relative path misses the repo.
+     * Fall back to filesDir only when shared storage is genuinely unwritable. */
+    private val shellHome: String by lazy {
+        val sd = java.io.File(Environment.getExternalStorageDirectory(), "Darkith")
+        try {
+            if (sd.isDirectory || sd.mkdirs()) sd.absolutePath else host.filesDir.absolutePath
+        } catch (e: Throwable) { host.filesDir.absolutePath }
+    }
+
     // ---- persistent shell session: one session, one surface (omega principle) ----
     private fun startShell(cmd: String, cwdOverride: String? = null, extraEnv: Map<String, String> = emptyMap()): Process {
         val nativeDir = java.io.File(host.applicationInfo.nativeLibraryDir)
@@ -109,7 +119,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         val env = pb.environment()
         env["PATH"] = nativeDir.absolutePath + ":/system/bin:/system/xbin"
         env["LD_LIBRARY_PATH"] = nativeDir.absolutePath
-        env["HOME"] = host.filesDir.absolutePath
+        env["HOME"] = shellHome
         env["TMPDIR"] = host.cacheDir.absolutePath
         env["PWD"] = cwdPath
         shellEnvExtra.forEach { (k, v) -> env[k] = v }
@@ -291,7 +301,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         return try {
             val e = JSONObject()
             e.put("PATH", host.applicationInfo.nativeLibraryDir + ":/system/bin:/system/xbin")
-            e.put("HOME", host.filesDir.absolutePath)
+            e.put("HOME", shellHome)
             e.put("TMPDIR", host.cacheDir.absolutePath)
             e.put("PWD", shellCwd.get())
             shellEnvExtra.forEach { (k, v) -> e.put(k, v) }
@@ -424,9 +434,10 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         } catch (ex: Exception) { "ERROR: " + (ex.message ?: ex.javaClass.simpleName) }
     }
 
-    // No content-URI provider: androidx FileProvider is not in android.jar and the raw chain
-    // ships no res/xml provider paths. Callers degrade to a clear "needs FileProvider" message.
-    private fun hkUri(p: String): android.net.Uri? = null
+    // SPI-5 forbids androidx, so there is no FileProvider: HkFileProvider is the hand-rolled
+    // read-only equivalent. It is declared in the manifest, so the grant below is what makes
+    // openWith/shareFiles actually reach another app instead of answering "needs a FileProvider".
+    private fun hkUri(p: String): android.net.Uri? = HkFileProvider.uriFor(norm(p))
 
     @JavascriptInterface
     fun openWith(path: String, mime: String, pkg: String): String {

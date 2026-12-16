@@ -48,8 +48,13 @@ which_tool(){
   if command -v "$name" >/dev/null 2>&1; then command -v "$name"; return 0; fi
   [ -x "${PREFIX:-/nonexistent}/bin/$name" ] && { echo "${PREFIX}/bin/$name"; return 0; }
   local hit
+  # SELF_DIR is set further down; recompute here so tool discovery can see .tools/.
+  local self_dir; self_dir=$(cd "$(dirname "$0")" && pwd)
+  for c in "$self_dir/.tools/$name" "$self_dir/.tools/${name}d/$name" "$self_dir/.tools/${name}d/$name.exe"; do
+    [ -x "$c" ] && { echo "$c"; return 0; }
+  done
   hit=$(find "${ANDROID_HOME:-/nonexistent}" "${ANDROID_SDK_ROOT:-/nonexistent}" \
-             /opt/android* /usr/lib/android* "$HOME"/android* -maxdepth 5 -name "$name" -type f 2>/dev/null | head -1)
+             /opt/android* /usr/lib/android* "$HOME"/android* "$self_dir/.tools" -maxdepth 5 -name "$name" -type f 2>/dev/null | head -1)
   [ -n "$hit" ] && { echo "$hit"; return 0; }
   return 1
 }
@@ -107,7 +112,9 @@ fi
 D8_BIN=$(which_tool d8 || true)
 R8_JAR="${R8_JAR:-}"
 if [ -z "$D8_BIN" ] && [ -z "$R8_JAR" ]; then
-  for c in "$ROOT/libs/r8.jar" /tmp/tc/r8.jar; do
+  # .tools/ first: fetch_toolchain.sh caches r8 there, and a cached tool that the
+  # chain refuses to look at is a tool the chain does not have.
+  for c in "$SELF_DIR/.tools/r8.jar" "$ROOT/.tools/r8.jar" "$ROOT/libs/r8.jar" /tmp/tc/r8.jar; do
     [ -r "$c" ] && { R8_JAR="$c"; break; }
   done
 fi

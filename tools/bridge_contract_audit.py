@@ -17,6 +17,12 @@ def extract(html, kt):
     ui = set(re.findall(r"bcall\(\s*'([A-Za-z0-9_]+)'", html))
     ui |= set(re.findall(r"has\(\s*'([A-Za-z0-9_]+)'", html))
     ui |= set(re.findall(r"window\.darkith\.([A-Za-z0-9_]+)\s*\(", html))
+    # The HKB adapter dispatches through call("<method>", ...) / has("<method>"). It quotes with
+    # DOUBLE quotes, so the single-quote patterns above matched nothing on the ported pages and
+    # this audit printed "UI methods called: 0 ... contract complete" - a false PASS on the exact
+    # surface it exists to check. Match both quote styles.
+    ui |= set(re.findall(r"\b(?:call|has)\(\s*\"([A-Za-z0-9_]+)\"", html))
+    ui |= set(re.findall(r"\b(?:call|has)\(\s*'([A-Za-z0-9_]+)'", html))
     # the health panel's declared expectation array (last ms=[...] wins)
     dash = set()
     ms = re.findall(r"ms\s*=\s*\[([^\]]*)\]", html)

@@ -36,7 +36,19 @@ echo "== staging child-forge inputs into assets/engine =="
 # aapt2 resolves android:versionCode / minSdkVersion / ... from the -I jar's resources.arsc. A stub jar
 # (Termux ships one at $PREFIX/share/java/android.jar) has none, and the forge then fails with
 # "attribute android:versionName not found". So accept ONLY a jar that contains resources.arsc.
-has_res(){ unzip -l "$1" 2>/dev/null | grep -qE '[[:space:]]resources\.arsc$'; }
+#
+# The probe reads the central directory directly. It must NOT shell out to `unzip`: Termux ships no
+# unzip, so the old probe failed for every jar and this script refused a perfectly good android.jar.
+has_res(){
+  command -v python3 >/dev/null 2>&1 || return 1
+  python3 -c '
+import sys, zipfile
+try:
+    sys.exit(0 if "resources.arsc" in zipfile.ZipFile(sys.argv[1]).namelist() else 1)
+except Exception:
+    sys.exit(1)
+' "$1"
+}
 if [ -f "$ENGINE/android.jar" ] && [ "$FORCE" = 0 ] && has_res "$ENGINE/android.jar"; then
   say "android.jar        already present ($(du -h "$ENGINE/android.jar" | cut -f1))"
 else
