@@ -270,6 +270,20 @@ not re-implement the lexer — it imports the one canonical `tools/kt_comment_sc
 (SPI-27). A stripped opener (`sed` removing `/*`) is exactly an `ORPHAN_CLOSE`, so
 that failure mode can no longer reach the raw chain.
 
+### The "19 files" briefing is CLOSED — do not re-issue it
+A briefing claiming 19 files lost the opening `/*` and asking for the injector script
+is **retired**, not pending. Re-measured 2026-12-16 against the bytes:
+`proof/COMMENT_BLOCK_INTEGRITY.md`. 18 of 19 cited lines already opened a valid
+comment; the 19th, `HomekeeperBridge.kt:282`, is live code
+(`fun shellSetCwd(...)`), and injecting there would comment out 166 lines and
+10 `@JavascriptInterface` methods with no error naming the cause. kotlinc confirms
+0 `unclosed comment` and 0 `expecting a top level declaration` across all 19.
+The ledger entry is `tools/closed_briefings.py` (id `comment-19files`); that gate
+fails if the brief reappears on `TASKS.md` or `RESUME.md` without saying CLOSED.
+The conversation seed that carried the briefing was replaced with a tombstone on
+2026-12-16 so it stops replaying into every reset. If you see the briefing again,
+read the ledger before acting on it — the work is done.
+
 ## Web studio (offline, no build step)
 - `savf.html` — SAVF universal audit engine (`window.SAVF`).
 - `app/src/main/assets/vendor/darkterm.js` — **DarkTerm**, a real POSIX-style shell in one
