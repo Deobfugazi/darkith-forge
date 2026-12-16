@@ -198,6 +198,22 @@ def classify(fail_lines: list[str]) -> tuple[list[str], list[str], list[str]]:
     return content, remote, seal
 
 
+def admission_decision(returncode: int, fails: list[str], skips: list[str]) -> tuple:
+    """Return (blocked, content, remote, seal, unexplained); never infer success from silence."""
+    content, remote, seal = classify(fails)
+    unexplained = []
+    if returncode not in (0, 1):
+        unexplained.append(f"ci.sh exited unexpected status {returncode}")
+    if returncode == 0 and (fails or skips):
+        unexplained.append("ci.sh returned zero despite FAIL/SKIP gate records")
+    if returncode == 1 and not fails and not skips:
+        unexplained.append("ci.sh exited 1 without a classified gate result")
+    if skips:
+        unexplained.extend(skips)
+    blocked = bool(content or unexplained)
+    return blocked, content, remote, seal, unexplained
+
+
 def rehearse(keep: bool = False) -> int:
     PROOF.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
@@ -251,16 +267,8 @@ def rehearse(keep: bool = False) -> int:
         output = log_path.read_text(encoding="utf-8", errors="replace")
         fails = [line for line in output.splitlines() if re.match(r"^--- .*: FAIL", line)]
         skips = [line for line in output.splitlines() if re.match(r"^--- .*: SKIP", line)]
-        content, remote, seal = classify(fails)
-        unexplained = []
-        if returncode != 0 and not fails and not skips:
-            unexplained.append(f"ci.sh exited {returncode} without a classified gate result")
-        if returncode == 0 and (fails or skips):
-            unexplained.append("ci.sh returned zero despite FAIL/SKIP gate records")
-        if skips:
-            unexplained.extend(skips)
-
-        blocked = bool(content or unexplained)
+        blocked, content, remote, seal, unexplained = admission_decision(
+            returncode, fails, skips)
         verdict = "BLOCKED" if blocked else "PASS"
         print(f"admission: verdict={verdict} "
               f"(content reds={len(content)}, incomplete skips={len(skips)}, "
@@ -342,6 +350,18 @@ def selftest() -> int:
           "seal-pending red is named, neither blocking nor hidden")
     check(classify(["--- authority gate (NEVER #21): FAIL (exit 1)"])[1] != [],
           "authority gate classified as remote-state")
+    blocked, _, _, _, _ = admission_decision(1, [], [])
+    check(blocked, "unlabelled nonzero CI exit blocks admission")
+    blocked, _, _, _, _ = admission_decision(2, [], [])
+    check(blocked, "unexpected CI exit code blocks admission")
+    blocked, _, _, _, _ = admission_decision(1, [], ["--- compiler gate: SKIP"])
+    check(blocked, "a skipped gate blocks admission")
+    blocked, _, remote, seal, _ = admission_decision(
+        1, ["--- board pulse: FAIL", "--- revitalization chain gate: FAIL"], [])
+    check(not blocked and bool(remote) and bool(seal),
+          "only explicitly classified remote/seal failures remain deferrable")
+    blocked, _, _, _, _ = admission_decision(0, ["--- syntax gate: FAIL"], [])
+    check(blocked, "zero CI exit contradicting a FAIL record blocks admission")
 
     # R3 / SPI-40 P3: cross-branch collision detection.
     check(added_paths("tools/drift_gate.py\ntools/ci.sh\n\n") ==
