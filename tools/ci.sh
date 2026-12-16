@@ -682,8 +682,14 @@ fi
   # element points at a file that does not ship, that the shell refuses hostile and
   # malformed messages, that bridge calls match the Kotlin signatures and argument
   # order, and that the generated clock exists exactly once.
+  # Needs jsdom (an npm dep, not always installed), so it is skipped honestly when
+  # absent — same rule as the inscriber studio test below.
   if have node && [ -f tools/test_suite_apps.js ]; then
-    run "suite app tests (nav + bridge + generated state)" node tools/test_suite_apps.js
+    if node -e 'require("jsdom")' >/dev/null 2>&1; then
+      run "suite app tests (nav + bridge + generated state)" node tools/test_suite_apps.js
+    else
+      echo "SKIP: jsdom not installed (npm install jsdom) — suite app tests NOT run"
+    fi
   fi
 
   # The TermKit dual-register manual (help beginner / help dev). The invariant debugger
