@@ -1300,3 +1300,26 @@ Prove ported pages with `tools/hkb_harness/run.sh`: behaviour against a stand-in
 mirrors the real 86-method contract, plus a computed-style comparison against the original
 uploads. The style check only means something when both pages hold the same data, so the
 harness feeds the original's invented values through the bridge before measuring.
+
+## The device shell has no git, and `cd` does not persist
+
+`HomekeeperBridge.startShell` runs `bash -c` with `PATH` set to
+`nativeLibraryDir:/system/bin:/system/xbin` and `HOME` set to the app's private
+`filesDir`. Two consequences that have already cost a delivery round-trip:
+
+- **There is no `git` binary.** The APK ships `libaapt2 libproot libgoja liblua
+  libtalloc libwazero libzipalign libandroid-shmem` and nothing else. `git fetch`,
+  `git am`, `git push` cannot run from a page's shell. Use the bridge's `netRun`
+  with `op:"git"` (GitSync: clone/status/pull/push/sync/log/doctor) or `op:"curl"`
+  with `saveTo`. That is a GitHub REST tree sync, not the git binary: it pushes
+  files that exist on disk and cannot apply a patch.
+- **`HOME` is `/data/data/<pkg>/files`, not the SD card**, so `cd ~` goes
+  somewhere empty. SPI-8 says the home is the SD card. Use absolute paths;
+  the repo lives at `/sdcard/Darkith/repos/darkith-forge`.
+
+`shellExec` is one `ProcessBuilder` per call, so a `cd` inside it dies with the
+process. A page that wants a persistent cwd must keep it itself and call
+`shellSetCwd` before each command. Termkit does this now; `pwd` and `ls` read the
+bridge instead of printing fixed strings.
+
+Never print a command line containing a token. Redact `git token set <PAT>`.
