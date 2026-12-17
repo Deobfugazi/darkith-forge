@@ -1221,3 +1221,5 @@
 {"at": "2026-12-17T00:30:26Z", "command": "git add -A", "event": "block", "hook": "guard.py", "reason": "a whole-tree add sweeps a neighbouring agent's edits into your commit. Stage explicit paths: git add <path>..."}
 {"at": "2026-12-17T00:30:26Z", "command": "git reset --hard HEAD~3", "event": "block", "hook": "guard.py", "reason": "git reset --hard discards another agent's uncommitted work irrecoverably."}
 {"at": "2026-12-17T00:30:26Z", "command": "rm -rf .claims", "event": "block", "hook": "guard.py", "reason": "deleting .leases/.claims removes the lock inode; a waiting build then acquires a fresh one and runs concurrently. Use cl"}
+{"at": "2026-12-17T00:40:29Z", "event": "acquire", "generation": 110, "note": "build.sh . Darkith com.darkith.transliaison", "resource": "forge-build", "scopes": ["/workspace/project/darkith-forge"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-17T00:40:49Z", "event": "release", "generation": 110, "resource": "forge-build", "tool": "claim.py"}

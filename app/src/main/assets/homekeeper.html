@@ -579,7 +579,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 <div id="edge-layer">
   <div id="edge-hint"></div>
   <div class="edge-back left" data-edge="left" aria-label="Swipe right to go back"></div>
-  <div class="edge-back right" data-edge="right" aria-label="Swipe left to go back"></div>
+  <div class="edge-back right" data-edge="right" aria-label="Swipe left to go forward"></div>
 </div>
 <div id="viewer">
   <div class="viewer-top">
@@ -945,7 +945,7 @@ const Press={
   }
 };
 const App={
-  view:'home', navStack:['home'], _anims:[],
+  view:'home', navStack:['home'], fwdStack:[], _anims:[],
   sortMode:'title', groupMode:false,
   tabs:[], tabSeq:0, currentTab:null,
   apps:[
@@ -1092,7 +1092,9 @@ const App={
       order.forEach(n=>{if(n!==to){const v=$('#view-'+n);if(v)v.classList.remove('active')}});
       a1.cancel();a2.cancel();
     };
-    if(!o.back){if(this.navStack[this.navStack.length-1]!==to)this.navStack.push(to)}
+    // A fresh navigation is a new branch: forward history is discarded, exactly
+    // as a browser does. `back` and `forward` are the only paths that preserve it.
+    if(!o.back&&!o.fwd){if(this.navStack[this.navStack.length-1]!==to)this.navStack.push(to);this.fwdStack=[]}
     this.view=to;this.buzz(10);
     $('#ergo-back').classList.toggle('active',to!=='home');
     if(to==='files')this.renderFiles();
@@ -1112,10 +1114,10 @@ const App={
     if(m==='accordion')return{in:[{transform:'scaleY(.04)',transformOrigin:'50% 0',opacity:0},{transform:'none',transformOrigin:'50% 0',opacity:1}],out:[{transform:'none',transformOrigin:'50% 100%',opacity:1},{transform:'scaleY(.04)',transformOrigin:'50% 100%',opacity:0}],o:{d:420,e:'cubic-bezier(.16,1,.3,1)'}};
     return{in:[{transform:`translateX(${dir*38}%) scale(.94)`,opacity:0},{transform:'none',opacity:1}],out:[{transform:'none',opacity:1},{transform:`translateX(${-dir*22}%) scale(.96)`,opacity:0}],o:{}};
   },
-  /* Edge-swipe back for the app pages. The iframe gets the touches, not this
-     document, so the two edge strips sit above the frame and forward to back().
-     Right-swipe from the left edge and left-swipe from the right edge both
-     mean "back", matching Android's predictive-back gesture. */
+  /* Edge-swipe navigation for the app pages. The iframe gets the touches, not this
+     document, so the two edge strips sit above the frame and drive the shell.
+     Right-swipe from the left edge goes back, left-swipe from the right edge goes
+     forward, matching a browser's two-direction history gesture. */
   /* The edge strips must be inert on the home screen, or a tap near the side of
      the screen would be swallowed. They only arm while an app is on screen. */
   /* Apps run in a sandboxed iframe, so their nav links cannot reach the shell
@@ -1193,7 +1195,7 @@ const App={
         const fired=st.active&&(dist>innerWidth*0.18||(vel>0.9&&dist>innerWidth*0.08));
         const tapped=Math.hypot(dx,dy)<8&&performance.now()-st.t<400;
         st=null;zone.classList.remove('on');$('#edge-hint').classList.remove('on');
-        if(fired){this.buzz(10);this.back();return}
+        if(fired){this.buzz(10);if(left)this.back();else this.forward();return}
         // The strip sits above the app so it can see the swipe, which would also
         // swallow taps near the edge. Replay a tap onto whatever is underneath.
         if(tapped)this.passThroughTap(e.clientX,e.clientY);
@@ -1215,9 +1217,21 @@ const App={
     {const tw=this.winTopVisible();if(tw){this.winMin(tw.id);return true}}
     if($('#viewer').classList.contains('on')){this.minimizeViewer();return true}
     if(this.view==='settings'&&this.settingsPop())return true;
-    if(this.navStack.length>1){this.navStack.pop();this.nav(this.navStack[this.navStack.length-1],{back:true});return true}
+    if(this.navStack.length>1){const cur=this.navStack.pop();this.fwdStack.push(cur);this.nav(this.navStack[this.navStack.length-1],{back:true});return true}
     if(this.view!=='home'){this.nav('home',{back:true});return true}
     return false;
+  },
+
+  /* Forward is the mirror of back: pop the last view back() pushed aside and
+     navigate to it without clearing the forward stack. Nothing else in the shell
+     may call this, so a stale entry can never resurrect a view the user left. */
+  forward(){
+    if(!this.fwdStack.length)return false;
+    const to=this.fwdStack.pop();
+    if(!to||to===this.view)return false;
+    if(this.navStack[this.navStack.length-1]!==to)this.navStack.push(to);
+    this.nav(to,{fwd:true});
+    return true;
   },
 
   /* ------------------------------------------------------------ home */

@@ -1117,7 +1117,7 @@ window.HKB = (function () {
       };
       const isDevicePath = (u) => typeof u === "string" && u.charAt(0) === "/";
       const fileUrlFor = (path) => "file://" + encodeURI(path);
-      const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
       /* ------------------------------------------------------------------- State */
       const S = {

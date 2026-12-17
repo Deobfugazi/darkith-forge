@@ -685,6 +685,17 @@ fi
     run "boot integrity (real surfaces)" python3 tools/boot_integrity_gate.py
   fi
 
+  # Edge-swipe history is driven, not read. back()/forward() can both be right while
+  # a strip is wired to the wrong one; only dispatching real pointer events shows it.
+  # Needs jsdom with PointerEvent, so it skips honestly when absent — same rule as above.
+  if have node && [ -f tools/test_nav_gestures.js ]; then
+    if node -e 'require("jsdom")' >/dev/null 2>&1; then
+      run "nav gestures (edge-swipe back/forward)" node tools/test_nav_gestures.js
+    else
+      echo "SKIP: jsdom not installed (npm install jsdom) — nav gesture tests NOT run"
+    fi
+  fi
+
   # The installed-app allow-list is a lookup table, and a plain object inherits
   # __proto__/constructor from Object.prototype. An inherited key is truthy, so the
   # shell would open aegis://asset/[object Object] for a name nobody declared. Pure
