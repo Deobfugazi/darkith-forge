@@ -654,22 +654,6 @@ fi
     run "icon forge tests" node tools/test_icon_forge.js
   fi
 
-  # The Ω media player (darkith-omega-media-player.html): dependency-free DOM-shim test
-  # that evaluates the REAL script. Proves the pure parsers (VTT/SRT/M3U/time/bytes),
-  # the speed ladder, shuffle, the equaliser definition, the queue/playlist logic, and
-  # that a hostile filename is HTML-escaped before it reaches the queue (no injection).
-  if have node && [ -f tools/test_media_player.js ]; then
-    run "media player tests" node tools/test_media_player.js
-  fi
-
-  # The Ω file manager (darkith-omega-files.html). Proves BOTH bridge fileList
-  # contracts normalise to one shape (DarkithBridge {name,dir,size} and
-  # HomekeeperBridge {name,type,bytes,mtime}), that fileRoots' U+0001 join is split
-  # correctly, and that a hostile filename never reaches innerHTML.
-  if have node && [ -f tools/test_files.js ]; then
-    run "file manager tests" node tools/test_files.js
-  fi
-
   # The five Ω device apps (phone, messages, contacts, camera, clock). Proves honest
   # degradation when a permission is missing (never a faked result), bounded polling
   # for the async capture path, and no bridge value injected as HTML.
