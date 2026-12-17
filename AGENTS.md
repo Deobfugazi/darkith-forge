@@ -378,7 +378,9 @@ read the ledger before acting on it — the work is done.
   Playback (cast), Wake Lock, Web Audio (visualiser + 6-band EQ), BroadcastChannel (cross-tab),
   localStorage (prefs/marks/history), `crypto.subtle` (sha256 provenance). Every capability is
   feature-detected and degrades honestly; a broken item is skipped, never a silent stall.
-  Tested by `tools/test_media_player.js` (real script, DOM shim + bridge-contract stub).
+  Covered by `tools/boot_integrity_gate.py`, which boots `darkith-omega-omni-player.html`
+  in a real DOM and asserts it publishes `DarkithMedia`. The standalone player harness was
+  removed along with the superseded app pages.
 
 ## §36 THE Ω DEFAULT-APP SUITE — handcoded Android apps (binding, 2026-11-10)
 
@@ -411,8 +413,10 @@ that executes the REAL script, and reachable from ONE surface (`darkith-omega-ap
 - **SPI-19, whole families.** `DeviceBridge.kt` adds dial/sms/contacts/camera/clock/media/
   notif/sys as COMPLETE families, forwarded through `HomekeeperBridge` so the JS namespace
   stays the single `darkith` object. Raw `android.*` only (SPI-13): zero `import androidx`.
-- Tested by `tools/test_files.js` (37) and `tools/test_device_apps.js` (40); both are wired
-  into `tools/ci.sh`.
+- Covered by `tools/test_device_apps.js` (40), wired into `tools/ci.sh`. The separate Files
+  harness went with the absorbed Files page; the file commander is now gated by
+  `tools/boot_integrity_gate.py` (contract assertion on `darkith-omega-file-commander.html`)
+  and `tools/test_suite_apps.js`.
 
 ## Multi-session gotcha
 DarkTerm has one global command table, so app commands resolve their context **per
