@@ -483,27 +483,35 @@ async function testShellWiring() {
   check("strips arm once an app is on screen", !layer.classList.contains("idle"));
 
   let backs = 0;
+  let forwards = 0;
   const realBack = App.back;
+  const realForward = App.forward;
   App.back = function () { backs++; return true; };
+  App.forward = function () { forwards++; return true; };
 
   const mk = (type, x, y) =>
     new window.PointerEvent(type, { clientX: x, clientY: y, pointerId: 1, bubbles: true, cancelable: true });
+  /* Returns which of the two the gesture drove, so a strip wired to the wrong
+     one is a failure rather than a pass: both counters must be read. */
   const swipe = (sel, x0, x1, dy) => {
     backs = 0;
+    forwards = 0;
     const z = doc.querySelector(sel);
-    if (!z) return false;
+    if (!z) return { back: false, forward: false };
     z.dispatchEvent(mk("pointerdown", x0, 300));
     z.dispatchEvent(mk("pointermove", (x0 + x1) / 2, 300 + (dy || 0) / 2));
     z.dispatchEvent(mk("pointermove", x1, 300 + (dy || 0)));
     z.dispatchEvent(mk("pointerup", x1, 300 + (dy || 0)));
-    return backs > 0;
+    return { back: backs > 0, forward: forwards > 0 };
   };
 
-  check("right-swipe from the left edge goes back", swipe(".edge-back.left", 5, W * 0.4, 0));
-  check("left-swipe from the right edge goes back", swipe(".edge-back.right", W - 5, W - W * 0.4, 0));
-  check("a tap near the edge does not go back", !swipe(".edge-back.left", 5, W * 0.005, 0));
-  check("a small drag does not go back", !swipe(".edge-back.left", 5, W * 0.06, 0));
-  check("a mostly-vertical drag does not go back", !swipe(".edge-back.left", 5, W * 0.03, 140));
+  const leftSwipe = swipe(".edge-back.left", 5, W * 0.4, 0);
+  check("right-swipe from the left edge goes back", leftSwipe.back && !leftSwipe.forward, JSON.stringify(leftSwipe));
+  const rightSwipe = swipe(".edge-back.right", W - 5, W - W * 0.4, 0);
+  check("left-swipe from the right edge goes forward", rightSwipe.forward && !rightSwipe.back, JSON.stringify(rightSwipe));
+  check("a tap near the edge does not go back", !swipe(".edge-back.left", 5, W * 0.005, 0).back);
+  check("a small drag does not go back", !swipe(".edge-back.left", 5, W * 0.06, 0).back);
+  check("a mostly-vertical drag does not go back", !swipe(".edge-back.left", 5, W * 0.03, 140).back);
   check(
     "gesture indicators are cleared afterwards",
     doc.querySelectorAll(".edge-back.on, #edge-hint.on").length === 0,
@@ -511,6 +519,7 @@ async function testShellWiring() {
   );
 
   App.back = realBack;
+  App.forward = realForward;
   App.winList().slice().forEach((w) => App.winClose(w.id));
   App.syncEdgeLayer();
   check("strips go inert again after every window closes", layer.classList.contains("idle"));
@@ -574,6 +583,53 @@ async function testGeneratedState() {
     const src = fs.readFileSync(path.join(ASSETS, name + ".html"), "utf8");
     const clocks = (src.match(/id="omega-clock"/g) || []).length;
     check(name + ": exactly one generated clock in source", clocks === 1, String(clocks));
+  }
+}
+
+/* A tile that renders is not a tile that opens. The dock, conveyor and vertical
+   conveyor all emit `data-act="app" data-id=… data-action=…`, and the delegated
+   handler answers with `case'app': resolve(d.action)`. Nothing above this point
+   clicks one, so a tile could render with a dead or misdirected action and every
+   other check would stay green. This drives the real element instead. */
+async function testTilesActuallyOpen() {
+  section("[6] tapping each tile opens its own app");
+  const { window } = loadShell();
+  const doc = window.document;
+  const App = window.App;
+  window.darkith = new Proxy({}, {
+    get: () => () => ({ ok: true, v: "" }),
+    has: () => true,
+  });
+  App.renderDock();
+  await new Promise((r) => setTimeout(r, 250));
+
+  const want = {
+    app_browser: "darkith-omega-diamondkeep.html",
+    app_omni: "darkith-omega-omni-player.html",
+    app_files: "darkith-omega-file-commander.html",
+    app_termkit: "darkith-omega-termkit.html",
+  };
+
+  for (const [id, file] of Object.entries(want)) {
+    App.winList().slice().forEach((w) => { try { App.winClose(w.id) } catch (_) {} });
+    const tile = doc.querySelector('[data-act="app"][data-id="' + id + '"]');
+    check("a real tile is rendered for " + id, !!tile);
+    if (!tile) continue;
+    /* The element's own action attribute must name the app, or the click is a
+       lie even if some other path would have opened the right thing. */
+    check(
+      id + " tile carries its own action",
+      String(tile.getAttribute("data-action")).indexOf(file) >= 0,
+      String(tile.getAttribute("data-action"))
+    );
+    tile.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    await new Promise((r) => setTimeout(r, 60));
+    const opened = App.winList().filter((w) => !w.bin);
+    check(
+      "tapping " + id + " opens " + file,
+      opened.length === 1 && String(opened[0].uri).indexOf(file) >= 0,
+      JSON.stringify(opened.map((w) => w.uri))
+    );
   }
 }
 
@@ -651,6 +707,7 @@ async function testAllFourAppsOpen() {
   testStructure();
   await testGeneratedState();
   await testShellWiring();
+  await testTilesActuallyOpen();
   await testAllFourAppsOpen();
 
   console.log("\n" + (failed ? failed + " FAILURES" : "ALL PASS") + " (" + total + " checks)");
