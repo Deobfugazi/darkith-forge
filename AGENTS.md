@@ -113,6 +113,17 @@ Two concrete instances of that asymmetry, both seen on 2026-12-16:
   If a test needs a module, declare it in `package.json`. Resolution from a directory the repo
   does not own is not a passing test, it is an untested one. Pin the major the test was
   verified against: `jsdom@26` has no `PointerEvent` and crashes the edge-swipe fixtures.
+
+- **A gesture that exists as a method is not a gesture the user can perform.** Measured
+  2026-12-17: `App.back()` was correct and every gate passed, while the right edge strip
+  called `back()` too — a duplicate of the left edge — and `forward` did not exist at all
+  (`navStack` only pushed and popped). Reading the code showed a plausible two-direction
+  gesture; only dispatching pointer events showed the right edge went backwards. The gate is
+  `tools/test_nav_gestures.js`. Its load-bearing assertion is not "the view changed" but "the
+  forward stack shrank": a right edge wired to `back()` pushes instead of consuming, and a
+  view-equality check passes by coincidence whenever history is deeper than one step. It was
+  verified FAIL under sabotage before being trusted.
+
 - **A file the index writer cannot file.** A handoff brief written to the repo root looked
   fine and even indexed, but root governance is an allowlist, so it was `misfiled`. Because
   `kb_index --write` cannot file an unregistered path, the "generated docs index" class could
