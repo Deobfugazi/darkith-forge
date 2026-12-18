@@ -49,6 +49,12 @@ mk() {
   rm -rf "$R/.tools"; mkdir -p "$R/shim" "$R/tools" "$R/.tools"
   [ -L "$R/.tools" ] && { echo "FIXTURE ERROR: .tools is a symlink"; return 1; }
   cp "$SRC" "$R/tools/fetch_toolchain.sh"
+  # The child must resolve ROOT to THIS fixture, never to the admission tree. If it does
+  # not, every assertion below is about the wrong directory - which is exactly how this
+  # suite went red in CI while green locally, four times.
+  _root="$(cd "$R/tools/.." && pwd)"
+  [ "$_root" = "$R" ] || { echo "FIXTURE ERROR: child ROOT=$_root != $R"; return 1; }
+  [ ! -e "$R/.tools/jdk-17.0.12+7" ] || { echo "FIXTURE ERROR: fixture .tools is pre-populated"; return 1; }
   # uname shim
   printf '#!/bin/bash\ncase "$1" in -m) echo %s;; *) echo %s;; esac\n' "$ARCH" "$ARCH" > "$R/shim/uname"
   chmod +x "$R/shim/uname"
@@ -61,22 +67,24 @@ mk() {
 }
 
 runit() {  # runit <root>  -> sets RC, OUT
-  # Hermetic: PATH carries ONLY the fixture's shims plus the bare system dirs. If the real
-  # repo .tools/ leaks in, the script finds a cached JDK and every "must not download"
-  # assertion passes for the wrong reason - which is how this suite first went green
-  # locally and red in CI.
-  # Hermetic for the TOOLS UNDER TEST (curl, uname, java) but the script legitimately
-  # needs python3 to unpack jars. Keeping /usr/bin is not enough when python lives in
-  # /usr/local/bin, so add its real directory explicitly rather than widening to $PATH.
-  # THE REAL CAUSE OF THE CI-ONLY FAILURE.
-  # tools/ci.sh line ~467 does: export PATH="$TOOLCHAIN/aapt2d:$JAVA_HOME/bin:$PATH"
-  # before this suite runs, so the REAL x86 JDK is on PATH ahead of the fixture's shims.
-  # 'java' then resolves to a real 17.0.12 and every arch-guard case silently passes the
-  # wrong branch - while 'uname' still returns the host arch, so the script refuses and
-  # exits 1. The fixture therefore puts its shims FIRST and leaves the inherited PATH
-  # behind them, so the shim wins and the script sees a consistent fake host.
-  OUT=$(cd "$1" && PATH="$1/shim:$PY3DIR:${PATH:-/usr/bin:/bin}" FETCH_BACKOFF=0 \
-        FETCH_TRIES="${FETCH_TRIES_T:-4}" bash tools/fetch_toolchain.sh 2>&1); RC=$?
+  # THE DEFINITIVE FIX, and the reason four earlier attempts failed.
+  #
+  # tools/ci.sh runs, before this suite:
+  #     export PATH="$TOOLCHAIN/aapt2d:$JAVA_HOME/bin:$PATH"
+  #     export JAVA_HOME="$TOOLCHAIN/jdk-17.0.12+7"
+  #     export KOTLINC=... ANDROID_JAR=... EXTRA_CP=...
+  #
+  # fetch_toolchain.sh honours JAVA_HOME and those vars, so the REAL toolchain wins no
+  # matter what PATH the fixture builds - the script is not looking at PATH for java, it
+  # is looking at JAVA_HOME. Prepending shims could never have worked.
+  #
+  # So the child runs in a scrubbed environment: `env -i` with only what the case needs.
+  # Nothing inherited from ci.sh can influence the result.
+  OUT=$(cd "$1" && env -i \
+          PATH="$1/shim:$PY3DIR:/usr/bin:/bin" \
+          HOME="$1" TMPDIR="${TMPDIR:-/tmp}" \
+          FETCH_BACKOFF=0 FETCH_TRIES="${FETCH_TRIES_T:-4}" \
+          bash tools/fetch_toolchain.sh 2>&1); RC=$?
 }
 
 # ── case 1: arm64 with no JDK 17 -> refuse, never pull the x86 build ────────────────
