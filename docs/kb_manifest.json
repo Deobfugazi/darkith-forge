@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 126,
+  "count": 129,
   "files": [
     {
       "bytes": 1977,
@@ -757,6 +757,24 @@
       "path": "darkith-omega-homekeeper/src/reader-shell.html",
       "register": "H-homekeeper-app",
       "sha256": "03d97349bb43d516623e93d703ad5eedf8e0516c40e7de2b5e35e20f407bbd06"
+    },
+    {
+      "bytes": 141656,
+      "path": "Claude linit.md",
+      "register": "UNFILED",
+      "sha256": "909e64728826f094d75848b8014fae1e04681d941a4f87d9d133fd42a9f240ae"
+    },
+    {
+      "bytes": 15623,
+      "path": "HANDOFF-prime-directive-20261216.md",
+      "register": "UNFILED",
+      "sha256": "4f2120cc8d622eb257908b9582bf6426f4f1a7e6d1dc4042d08380b08898f245"
+    },
+    {
+      "bytes": 46269,
+      "path": "Standing Progress Prime Directive.md",
+      "register": "UNFILED",
+      "sha256": "ba7e40f5f983ff846eddad682dbd9bca0918e73f93de74a781791a72cfb7e73d"
     }
   ],
   "mirrors": [
