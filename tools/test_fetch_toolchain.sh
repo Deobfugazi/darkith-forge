@@ -59,7 +59,14 @@ runit() {  # runit <root>  -> sets RC, OUT
   # Hermetic for the TOOLS UNDER TEST (curl, uname, java) but the script legitimately
   # needs python3 to unpack jars. Keeping /usr/bin is not enough when python lives in
   # /usr/local/bin, so add its real directory explicitly rather than widening to $PATH.
-  OUT=$(cd "$1" && PATH="$1/shim:$PY3DIR:/usr/bin:/bin" FETCH_BACKOFF=0 \
+  # THE REAL CAUSE OF THE CI-ONLY FAILURE.
+  # tools/ci.sh line ~467 does: export PATH="$TOOLCHAIN/aapt2d:$JAVA_HOME/bin:$PATH"
+  # before this suite runs, so the REAL x86 JDK is on PATH ahead of the fixture's shims.
+  # 'java' then resolves to a real 17.0.12 and every arch-guard case silently passes the
+  # wrong branch - while 'uname' still returns the host arch, so the script refuses and
+  # exits 1. The fixture therefore puts its shims FIRST and leaves the inherited PATH
+  # behind them, so the shim wins and the script sees a consistent fake host.
+  OUT=$(cd "$1" && PATH="$1/shim:$PY3DIR:${PATH:-/usr/bin:/bin}" FETCH_BACKOFF=0 \
         FETCH_TRIES="${FETCH_TRIES_T:-4}" bash tools/fetch_toolchain.sh 2>&1); RC=$?
 }
 
