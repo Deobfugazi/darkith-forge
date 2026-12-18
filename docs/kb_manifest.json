@@ -33,6 +33,12 @@
       "sha256": "49aabe451af67d434a722094a4412fb11dcca773e7c710e54055cfa15e78dc9c"
     },
     {
+      "bytes": 141656,
+      "path": "Claude linit.md",
+      "register": "A-apparatus",
+      "sha256": "909e64728826f094d75848b8014fae1e04681d941a4f87d9d133fd42a9f240ae"
+    },
+    {
       "bytes": 172729,
       "path": "DARKITH.md",
       "register": "A-apparatus",
@@ -45,6 +51,12 @@
       "sha256": "fbe543b1d22e2afb56342cc048b0a3108481ed49cdc09fab4abbc944185c30a2"
     },
     {
+      "bytes": 15623,
+      "path": "HANDOFF-prime-directive-20261216.md",
+      "register": "A-apparatus",
+      "sha256": "4f2120cc8d622eb257908b9582bf6426f4f1a7e6d1dc4042d08380b08898f245"
+    },
+    {
       "bytes": 87969,
       "path": "README.md",
       "register": "A-apparatus",
@@ -55,6 +67,12 @@
       "path": "RESUME.md",
       "register": "A-apparatus",
       "sha256": "5d4a031b466b4f185b20e2a5f333373902abe3421c1b08fd4b2937e0f1f27b3e"
+    },
+    {
+      "bytes": 46269,
+      "path": "Standing Progress Prime Directive.md",
+      "register": "A-apparatus",
+      "sha256": "ba7e40f5f983ff846eddad682dbd9bca0918e73f93de74a781791a72cfb7e73d"
     },
     {
       "bytes": 23546,
@@ -757,24 +775,6 @@
       "path": "darkith-omega-homekeeper/src/reader-shell.html",
       "register": "H-homekeeper-app",
       "sha256": "03d97349bb43d516623e93d703ad5eedf8e0516c40e7de2b5e35e20f407bbd06"
-    },
-    {
-      "bytes": 141656,
-      "path": "Claude linit.md",
-      "register": "UNFILED",
-      "sha256": "909e64728826f094d75848b8014fae1e04681d941a4f87d9d133fd42a9f240ae"
-    },
-    {
-      "bytes": 15623,
-      "path": "HANDOFF-prime-directive-20261216.md",
-      "register": "UNFILED",
-      "sha256": "4f2120cc8d622eb257908b9582bf6426f4f1a7e6d1dc4042d08380b08898f245"
-    },
-    {
-      "bytes": 46269,
-      "path": "Standing Progress Prime Directive.md",
-      "register": "UNFILED",
-      "sha256": "ba7e40f5f983ff846eddad682dbd9bca0918e73f93de74a781791a72cfb7e73d"
     }
   ],
   "mirrors": [

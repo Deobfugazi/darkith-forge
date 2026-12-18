@@ -61,7 +61,15 @@ SELF = {"docs/INDEX.md", "docs/kb_manifest.json"}
 # Readable registers. Governance lives at the root (apparatus, read first); the corpus
 # lives under docs/ (content); the skill surfaces are the root web apps (build-coupled, so
 # they cannot move without breaking ~15 build scripts — the boundary is stated, not violated).
-GOVERNANCE = {"README.md", "AGENTS.md", "DARKITH.md", "RESUME.md", "TASKS.md", "DEFICITS.json"}
+GOVERNANCE = {
+    "README.md", "AGENTS.md", "DARKITH.md", "RESUME.md", "TASKS.md", "DEFICITS.json",
+    # The Operator's standing uploads. These are prime-directive class: they bind what the
+    # apparatus may do, exactly like AGENTS.md, so they are governance and not corpus.
+    # Leaving them unregistered made kb_index report them misfiled and blocked absolution.
+    "Standing Progress Prime Directive.md",
+    "HANDOFF-prime-directive-20261216.md",
+    "Claude linit.md",
+}
 READABLE_EXTS = {".md", ".txt", ".html"}
 
 # The one declared mirror: one page under two names by design (the app ships the asset; the

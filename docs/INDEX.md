@@ -20,10 +20,13 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `.plugin/skills/bridge-contract-law.md` | 1,977 | `9a68776c0a4a` | --- |
 | `.plugin/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
 | `AGENTS.md` | 103,133 | `49aabe451af6` | AGENTS.md — Darkith |
+| `Claude linit.md` | 141,656 | `909e64728826` | Fucking fix everything already!!! Check my live main repo too! |
 | `DARKITH.md` | 172,729 | `86bed640ea83` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
+| `HANDOFF-prime-directive-20261216.md` | 15,623 | `4f2120cc8d62` | HANDOFF — prime directive + tasker for the next Claude account (2026-1 |
 | `README.md` | 87,969 | `be7ce1dac09d` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
+| `Standing Progress Prime Directive.md` | 46,269 | `ba7e40f5f983` | Standing Progress Prime Directive — Omega Adversarial Gate, Diagnostic |
 | `TASKS.md` | 23,546 | `9c9e6ceb978c` | TASKS — the durable board |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
@@ -176,14 +179,6 @@ content (B), one retrieval surface (C), one canonical copy (D).
 |---|---|---|---|
 | `darkith-omega-homekeeper/README.md` | 2,479 | `beea5851ef25` | Darkith Omega Homekeeper |
 | `darkith-omega-homekeeper/src/reader-shell.html` | 24,606 | `03d97349bb43` | Repository — A Unit in Four Registers |
-
-## UNFILED — a defect
-
-| file | bytes | sha256 |
-|---|---|---|
-| `Claude linit.md` | 141,656 | `909e64728826` |
-| `HANDOFF-prime-directive-20261216.md` | 15,623 | `4f2120cc8d62` |
-| `Standing Progress Prime Directive.md` | 46,269 | `ba7e40f5f983` |
 
 ## Declared mirrors (one surface, two names — kept byte-identical)
 
