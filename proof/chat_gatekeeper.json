@@ -39,7 +39,7 @@
     }
   ],
   "occupation": {
-    "gapHours": 0.026,
+    "gapHours": 0.031,
     "phase": "rest/digest/restore",
     "state": "engaged"
   },

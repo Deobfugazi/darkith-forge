@@ -1,7 +1,7 @@
 {
   "issued": "2026-12-17T06:19:18.776925",
   "occupation": {
-    "gapHours": 0.026,
+    "gapHours": 0.031,
     "phase": "rest/digest/restore",
     "state": "engaged"
   },
