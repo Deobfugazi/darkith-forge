@@ -1,5 +1,5 @@
 {
-  "declared_count": 129,
+  "declared_count": 128,
   "drifted": [
     {
       "bytes_declared": 23546,
@@ -8,7 +8,7 @@
       "path": "TASKS.md"
     }
   ],
-  "entries": 129,
+  "entries": 128,
   "matched": [
     ".agents/skills/bridge-contract-law.md",
     ".agents/skills/raw-chain-build-law.md",
@@ -18,7 +18,6 @@
     "Claude linit.md",
     "DARKITH.md",
     "DEFICITS.json",
-    "HANDOFF-prime-directive-20261216.md",
     "README.md",
     "RESUME.md",
     "Standing Progress Prime Directive.md",
