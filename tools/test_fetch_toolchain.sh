@@ -6,6 +6,7 @@
 set -uo pipefail
 SRC="${1:-$(cd "$(dirname "$0")/.." && pwd)/tools/fetch_toolchain.sh}"
 [ -f "$SRC" ] || { echo "no script at $SRC"; exit 2; }
+PY3="$(command -v python3)"   # the script needs it to unpack; pin it, do not inherit PATH
 PASS=0; FAIL=0
 ok()   { PASS=$((PASS+1)); printf 'PASS %s\n' "$*"; }
 bad()  { FAIL=$((FAIL+1)); printf 'FAIL %s\n' "$*"; }
@@ -27,7 +28,7 @@ SH
 # mk <root> <arch> <javaver|none> <curlbody>
 mk() {
   local R="$1" ARCH="$2" JV="$3" BODY="$4"
-  mkdir -p "$R/shim" "$R/tools" "$R/.tools"
+  rm -rf "$R/.tools"; mkdir -p "$R/shim" "$R/tools" "$R/.tools"
   cp "$SRC" "$R/tools/fetch_toolchain.sh"
   # uname shim
   printf '#!/bin/bash\ncase "$1" in -m) echo %s;; *) echo %s;; esac\n' "$ARCH" "$ARCH" > "$R/shim/uname"
@@ -41,8 +42,15 @@ mk() {
 }
 
 runit() {  # runit <root>  -> sets RC, OUT
-  OUT=$(cd "$1" && PATH="$1/shim:$PATH" FETCH_BACKOFF=0 FETCH_TRIES="${FETCH_TRIES_T:-4}" \
-        bash tools/fetch_toolchain.sh 2>&1); RC=$?
+  # Hermetic: PATH carries ONLY the fixture's shims plus the bare system dirs. If the real
+  # repo .tools/ leaks in, the script finds a cached JDK and every "must not download"
+  # assertion passes for the wrong reason - which is how this suite first went green
+  # locally and red in CI.
+  # Hermetic for the TOOLS UNDER TEST (curl, uname, java) but the script legitimately
+  # needs python3 to unpack jars. Keeping /usr/bin is not enough when python lives in
+  # /usr/local/bin, so add its real directory explicitly rather than widening to $PATH.
+  OUT=$(cd "$1" && PATH="$1/shim:$(dirname "$PY3"):/usr/bin:/bin" FETCH_BACKOFF=0 \
+        FETCH_TRIES="${FETCH_TRIES_T:-4}" bash tools/fetch_toolchain.sh 2>&1); RC=$?
 }
 
 # ── case 1: arm64 with no JDK 17 -> refuse, never pull the x86 build ────────────────

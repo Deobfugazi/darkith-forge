@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 129,
+  "count": 128,
   "files": [
     {
       "bytes": 1977,
@@ -49,12 +49,6 @@
       "path": "DEFICITS.json",
       "register": "A-apparatus",
       "sha256": "fbe543b1d22e2afb56342cc048b0a3108481ed49cdc09fab4abbc944185c30a2"
-    },
-    {
-      "bytes": 15623,
-      "path": "HANDOFF-prime-directive-20261216.md",
-      "register": "A-apparatus",
-      "sha256": "4f2120cc8d622eb257908b9582bf6426f4f1a7e6d1dc4042d08380b08898f245"
     },
     {
       "bytes": 87969,

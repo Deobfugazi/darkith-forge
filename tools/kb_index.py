@@ -67,7 +67,6 @@ GOVERNANCE = {
     # apparatus may do, exactly like AGENTS.md, so they are governance and not corpus.
     # Leaving them unregistered made kb_index report them misfiled and blocked absolution.
     "Standing Progress Prime Directive.md",
-    "HANDOFF-prime-directive-20261216.md",
     "Claude linit.md",
 }
 READABLE_EXTS = {".md", ".txt", ".html"}
