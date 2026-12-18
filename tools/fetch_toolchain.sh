@@ -28,6 +28,35 @@ AAPT2_VER="8.5.2-11315950"
 
 have_java() { command -v java >/dev/null 2>&1; }
 
+# dl <out> <label> <url> — download with retry and backoff on TRANSIENT failures only
+# (HTTP 429 / 5xx / a dropped connection). The body goes to <out>.part and is moved into
+# place only on a clean HTTP 200, so a cut-off transfer is never mistaken for a cached tool
+# on the next run. A permanent error (404, 403) fails at once.
+# Env: FETCH_TRIES (4), FETCH_BACKOFF (10 s, multiplied by the attempt number).
+FETCH_TRIES="${FETCH_TRIES:-4}"
+FETCH_BACKOFF="${FETCH_BACKOFF:-10}"
+dl() {
+  local out="$1" label="$2" url="$3" n=1 code rc transient
+  while :; do
+    rm -f "$out.part"
+    code=$(curl -sSL -o "$out.part" -w '%{http_code}' "$url" 2>/dev/null); rc=$?
+    if [ "$rc" = 0 ] && [ "$code" = 200 ]; then mv "$out.part" "$out"; return 0; fi
+    rm -f "$out.part"
+    transient=0
+    if [ "$rc" != 0 ] || [ "$code" = 429 ] || [ "${code#5}" != "$code" ]; then transient=1; fi
+    if [ "$transient" = 1 ] && [ "$n" -lt "$FETCH_TRIES" ]; then
+      say "$label: attempt $n failed (http $code, curl exit $rc); retrying in $((FETCH_BACKOFF * n))s"
+      sleep $((FETCH_BACKOFF * n)); n=$((n + 1)); continue
+    fi
+    if [ "$code" = 429 ]; then
+      say "DEFICIT: $label download failed (http 429, rate limited after $n attempt(s)) — transient: retry later; this is not a missing tool"
+    else
+      say "DEFICIT: $label download failed (http $code, curl exit $rc after $n attempt(s))"
+    fi
+    return 1
+  done
+}
+
 # 1. JDK. The Kotlin compiler launcher is sensitive to the runtime JDK: a mismatched
 #    version (or a JRE-only system java) makes kotlinc abort before it prints any 'error:'
 #    line — a crash the §19 gate would otherwise read as "0 errors". Pin to Temurin 17 for
@@ -41,10 +70,22 @@ elif command -v java >/dev/null 2>&1 && java -version 2>&1 | head -1 | grep -q '
   need_jdk=0
 fi
 if [ "$need_jdk" = 1 ]; then
+  # The only prebuilt here is x86_64. On the Operator's phone (arm64-v8a, Termux) that
+  # binary cannot run, so downloading it wastes ~190 MB of a 4 GB device and still leaves
+  # no usable JDK. On arm64 the JDK must come from Termux itself.
+  ARCH="$(uname -m 2>/dev/null || echo unknown)"
+  case "$ARCH" in
+    aarch64|arm64|armv8*|armv7*|arm)
+      say "DEFICIT: this host is $ARCH, but the only prebuilt JDK here is x86_64."
+      say "         Install it from Termux instead:  pkg install openjdk-17"
+      say "         Then re-run: bash tools/fetch_toolchain.sh"
+      exit 1
+      ;;
+  esac
   say "jdk: fetching Temurin $JDK_VER (~190 MB)"
-  curl -fsSL -o "$DEST/jdk.tar.gz" \
+  dl "$DEST/jdk.tar.gz" "jdk" \
     "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-${JDK_VER//+/%2B}/OpenJDK17U-jdk_x64_linux_hotspot_${JDK_VER//+/_}.tar.gz" \
-    || { say "DEFICIT: jdk download failed"; exit 1; }
+    || exit 1
   tar -xzf "$DEST/jdk.tar.gz" -C "$DEST" && rm -f "$DEST/jdk.tar.gz"
 fi
 [ -x "$DEST/$JDK_DIR/bin/java" ] && export JAVA_HOME="$DEST/$JDK_DIR"
@@ -56,9 +97,9 @@ if [ -x "$DEST/kotlinc/bin/kotlinc" ]; then
   say "kotlinc: cached"
 else
   say "kotlinc: fetching $KOTLIN_VER (~91 MB)"
-  curl -fsSL -o "$DEST/kotlinc.zip" \
+  dl "$DEST/kotlinc.zip" "kotlinc" \
     "https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VER}/kotlin-compiler-${KOTLIN_VER}.zip" \
-    || { say "DEFICIT: kotlinc download failed"; exit 1; }
+    || exit 1
   python3 - "$DEST/kotlinc.zip" "$DEST" <<'PY'
 import sys, zipfile
 zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])
@@ -72,9 +113,9 @@ if [ -r "$DEST/$ANDROID_JAR_NAME" ]; then
   say "android.jar: cached"
 else
   say "android.jar: fetching ($ANDROID_JAR_NAME, ~137 MB)"
-  curl -fsSL -o "$DEST/$ANDROID_JAR_NAME" \
+  dl "$DEST/$ANDROID_JAR_NAME" "android.jar" \
     "https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/${ANDROID_JAR_NAME}" \
-    || { say "DEFICIT: android.jar download failed"; exit 1; }
+    || exit 1
 fi
 
 # 4. apksig.jar (the signer the tree imports)
@@ -82,9 +123,9 @@ if [ -r "$DEST/apksig.jar" ]; then
   say "apksig.jar: cached"
 else
   say "apksig.jar: fetching $APKSIG_VER"
-  curl -fsSL -o "$DEST/apksig.jar" \
+  dl "$DEST/apksig.jar" "apksig.jar" \
     "https://dl.google.com/dl/android/maven2/com/android/tools/build/apksig/${APKSIG_VER}/apksig-${APKSIG_VER}.jar" \
-    || { say "DEFICIT: apksig.jar download failed"; exit 1; }
+    || exit 1
 fi
 
 # 5. aapt2 — the resource compiler + linker. The §19 compile proof needs it to generate
@@ -96,9 +137,9 @@ if [ -x "$DEST/aapt2d/aapt2" ]; then
 else
   say "aapt2: fetching ($AAPT2_VER)"
   mkdir -p "$DEST/aapt2d"
-  curl -fsSL -o "$DEST/aapt2.jar" \
+  dl "$DEST/aapt2.jar" "aapt2" \
     "https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/${AAPT2_VER}/aapt2-${AAPT2_VER}-linux.jar" \
-    || { say "DEFICIT: aapt2 download failed"; exit 1; }
+    || exit 1
   python3 - "$DEST/aapt2.jar" "$DEST/aapt2d" <<'PY'
 import sys, zipfile
 zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])

@@ -696,6 +696,22 @@ fi
     fi
   fi
 
+  # ONE browser layer. Measured drift: four iframe mount sites with five different
+  # sandbox strings, so a page's capabilities depended on which code path mounted it.
+  # The gate self-tests against a planted duplicate, so a green run means it can fire.
+  if [ -f tools/browser_singularity_gate.py ]; then
+    run "browser singularity (one policy, one mount)" python3 tools/browser_singularity_gate.py --selftest
+    run "browser singularity (real shell)" python3 tools/browser_singularity_gate.py
+  fi
+
+  # fetch_toolchain.sh must survive a Maven 429 and must never pull the x86 JDK onto an
+  # arm64 phone. Offline, with curl/uname/java shimmed. Negative control included: the
+  # same suite is run against the pre-hardening script and must FAIL there.
+  if [ -f tools/test_fetch_toolchain.sh ]; then
+    run "toolchain fetcher (retry, arch guard, no partial promote)" \
+      bash tools/test_fetch_toolchain.sh
+  fi
+
   # The installed-app allow-list is a lookup table, and a plain object inherits
   # __proto__/constructor from Object.prototype. An inherited key is truthy, so the
   # shell would open aegis://asset/[object Object] for a name nobody declared. Pure

@@ -632,6 +632,42 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
    ========================================================================== */
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+
+/* ── DK.BROWSER:BEGIN — the ONE browser layer ──────────────────────────────────
+ * Measured defect (2026-12-17): four iframe mount sites carrying five different
+ * sandbox strings. A page's capabilities depended on which code path happened to mount
+ * it, so a surface trusted in the viewer could lose a capability in the window manager,
+ * and the comment claiming winMount "always builds a stricter iframe" had already
+ * drifted from the code it described.
+ *
+ * There is now exactly one policy and exactly one mount. Nothing else may call
+ * createElement('iframe') or setAttribute('sandbox', ...) — tools/browser_singularity_gate.py
+ * fails the build if it does.
+ *
+ * The policy is what the app genuinely needs and nothing more: allow-scripts (pages run),
+ * allow-same-origin (the bridge and the /sdcard mount require it), allow-forms (dialogs),
+ * allow-modals (native <dialog>), allow-popups (open-with), allow-downloads (file saves).
+ * It deliberately omits allow-top-navigation, so no page can navigate the shell out from
+ * under itself.
+ */
+const DK_SANDBOX_POLICY = 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads';
+const DK = window.DK || (window.DK = {});
+DK.SANDBOX = DK_SANDBOX_POLICY;
+/* DK.mountFrame(parent, opts) -> the iframe. opts: {id, src, srcdoc, title}
+ * The ONLY place an iframe is created. */
+DK.mountFrame = function (parent, opts) {
+  opts = opts || {};
+  const f = document.createElement('iframe');
+  if (opts.id) f.dataset.id = opts.id;
+  if (opts.title) f.title = opts.title;
+  f.setAttribute('sandbox', DK_SANDBOX_POLICY);
+  f.setAttribute('referrerpolicy', 'no-referrer');
+  if (opts.src != null) f.src = opts.src;
+  else f.srcdoc = opts.srcdoc == null ? '' : opts.srcdoc;
+  if (parent) parent.appendChild(f);
+  return f;
+};
+/* ── DK.BROWSER:END ──────────────────────────────────────────────────────────── */
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1476,10 +1512,8 @@ if(m==='forgetest'){
     this.tabs.push(t);this.showTab(t.id);this.autoYield();return t.id;
   },
   makeFrame(t){
-    const f=document.createElement('iframe');f.dataset.id=t.id;
-    if(t.isUrl){f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups');f.src=t.content}
-    else{f.setAttribute('sandbox',this.settings.isolate?'allow-scripts allow-forms allow-modals allow-popups':'allow-scripts allow-same-origin allow-forms allow-modals allow-popups');f.srcdoc=t.content}
-    $('#viewer-frames').appendChild(f);t.frame=f;
+    const f=DK.mountFrame($('#viewer-frames'),t.isUrl?{id:t.id,src:t.content}:{id:t.id,srcdoc:t.content});
+    t.frame=f;
   },
   showTab(id){
     const t=this.tabs.find(x=>x.id===id);if(!t)return;
@@ -2545,13 +2579,9 @@ if(m==='forgetest'){
       note.textContent = 'If this stays blank the site refuses to load inside a frame (frame-ancestors). Use ↗ to open it in a real browser.';
     }
     note.style.display = isUrl ? 'block' : 'none';
-    const body = w.el.querySelector('.win-body'); body.innerHTML = ''; const f = document.createElement('iframe');
-    if (isUrl) {
-      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-downloads');
-      f.setAttribute('referrerpolicy', 'no-referrer');
-      f.src = w.content;
-    } else { f.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups'); f.srcdoc = w.content; }
-    body.appendChild(f); w.frame = f; this.winLayout(w);
+    const body = w.el.querySelector('.win-body'); body.innerHTML = '';
+    const f = DK.mountFrame(body, isUrl ? { src: w.content } : { srcdoc: w.content });
+    w.frame = f; this.winLayout(w);
   },
   /* A minimized window is a floating mini that stays on screen and keeps its content
      alive. It is never display:none. It parks above the task strip and can be dragged
@@ -8860,9 +8890,8 @@ function boot(){
     try{origMount(w,remount)}finally{w.content=real}
     const body=w.el&&w.el.querySelector('.win-body');if(!body)return;
     body.innerHTML='';
-    const f=document.createElement('iframe');
-    f.setAttribute('sandbox',App.settings&&App.settings.isolate?'allow-scripts allow-forms allow-modals allow-popups':'allow-scripts allow-same-origin allow-forms allow-modals allow-popups');
-    f.srcdoc=real;body.appendChild(f);w.frame=f;
+    const f=DK.mountFrame(body,{srcdoc:real});
+    w.frame=f;
   };
 
   /* Every app / file / web open becomes a window. Native-browser opens keep their stock path. */
@@ -17641,12 +17670,10 @@ window.SAVF_STDATTRIB = (window.parent && window.parent !== window && window.par
     mount:function(container, onReady){
       var self=this;
       if(this.frame && this.frame.parentNode){ this.frame.parentNode.removeChild(this.frame); }
-      var f=document.createElement('iframe');
-      f.id='studio-frame'; f.title='DARKITH Code Studio';
-      // No `sandbox` attribute: the studio is our own trusted, same-origin code and
-      // sandboxing it only suppresses autofocus (focus-without-user-activation) while
-      // adding nothing -- the studio is already fully offline and self-contained.
-      container.appendChild(f);
+      // The studio is our own trusted code, but it still mounts through the ONE browser
+      // layer. A second, sandbox-less path was a capability the rest of the shell did not
+      // have, chosen by accident rather than by decision.
+      var f=DK.mountFrame(container,{id:'studio-frame',title:'DARKITH Code Studio',srcdoc:''});
       this.frame=f; this.ready=false; this.status='mounting';
       this._onReady=onReady||function(){};
       f.addEventListener('load',function(){ self._onLoad(); });
