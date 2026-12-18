@@ -17,6 +17,15 @@ PASS=0; FAIL=0
 ok()   { PASS=$((PASS+1)); printf 'PASS %s\n' "$*"; }
 bad()  { FAIL=$((FAIL+1)); printf 'FAIL %s\n' "$*"; }
 chk()  { if [ "$1" = 0 ]; then ok "$2"; else bad "$2 ${3:-}"; fi; }
+# On the first failure, print what the CHILD actually saw. Without this, a CI-only red is
+# undiagnosable from the log and gets "fixed" by guesswork.
+diag() {
+  echo "  --- DIAG ---"
+  echo "  host arch   : $(uname -m)"
+  echo "  python3     : ${PY3:-unset} (dir ${PY3DIR:-unset})"
+  echo "  PATH head   : $(echo "$PATH" | tr ':' '\n' | head -4 | tr '\n' ' ')"
+  echo "  child stderr: ${OUT:0:400}"
+}
 
 # shim_curl <root> <body>  — body sees $OUT/$URL, must echo the http code
 shim_curl() {
@@ -81,6 +90,7 @@ rm -rf "$R"
 # ── case 2: Termux JDK 17 present -> use it, download nothing ──────────────────────
 R=$(mktemp -d); mk "$R" aarch64 17.0.12 'echo 200; printf "X" > "$OUT"; exit 0'
 runit "$R"
+[ "$RC" -eq 0 ] || diag
 [ "$RC" -eq 0 ]; chk $? "2 Termux JDK 17 => exit 0" "rc=$RC"
 echo "$OUT" | grep -qi "using system"; chk $? "2 says it used the Termux JDK" "$OUT"
 # only the four tool fetches may have happened, never the JDK tarball
