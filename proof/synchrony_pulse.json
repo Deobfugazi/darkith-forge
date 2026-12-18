@@ -1,17 +1,17 @@
 {
   "boot": "2026-11-18 12:21:16",
-  "lastActivity": "2026-12-17T01:12:12+08:00",
-  "observedNow": "2026-12-17T01:13:44+08:00",
-  "gapHours": 0.026,
+  "lastActivity": "2026-12-18T22:57:28+08:00",
+  "observedNow": "2026-12-18T22:59:19+08:00",
+  "gapHours": 0.031,
   "bootPhase": "wake/active",
   "lastActivityPhase": "rest/digest/restore",
   "currentPhase": "rest/digest/restore",
   "device": {
-    "deviceLocal": "2026-12-16 17:13:45",
+    "deviceLocal": "2026-12-18 14:59:20",
     "deviceOffsetMin": 0,
     "deviceZone": "UTC+00:00",
-    "globalUtc": "2026-12-16T17:13:45Z",
-    "globalEpochMs": 1797441225192,
+    "globalUtc": "2026-12-18T14:59:20Z",
+    "globalEpochMs": 1797605960343,
     "agrees": false
   }
 }

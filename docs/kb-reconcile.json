@@ -1,14 +1,14 @@
 {
-  "declared_count": 129,
+  "declared_count": 126,
   "drifted": [
     {
-      "bytes_declared": 39715,
-      "bytes_on_disk": 45956,
+      "bytes_declared": 23546,
+      "bytes_on_disk": 29787,
       "delta": 6241,
       "path": "TASKS.md"
     }
   ],
-  "entries": 129,
+  "entries": 126,
   "matched": [
     ".agents/skills/bridge-contract-law.md",
     ".agents/skills/raw-chain-build-law.md",
@@ -86,7 +86,6 @@
     "omega-reader.html",
     "omega.html",
     "savf.html",
-    "app/src/main/assets/darkith-omega-apps.html",
     "app/src/main/assets/darkith-omega-camera.html",
     "app/src/main/assets/darkith-omega-clearvest.html",
     "app/src/main/assets/darkith-omega-clock.html",
@@ -94,9 +93,7 @@
     "app/src/main/assets/darkith-omega-diamondkeep-ledger.html",
     "app/src/main/assets/darkith-omega-diamondkeep.html",
     "app/src/main/assets/darkith-omega-file-commander.html",
-    "app/src/main/assets/darkith-omega-files.html",
     "app/src/main/assets/darkith-omega-homekeeper.html",
-    "app/src/main/assets/darkith-omega-media-player.html",
     "app/src/main/assets/darkith-omega-messages.html",
     "app/src/main/assets/darkith-omega-omni-player.html",
     "app/src/main/assets/darkith-omega-phone.html",

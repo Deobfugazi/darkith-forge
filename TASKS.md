@@ -5,7 +5,7 @@
 
 **Directive:** DIRECTIVE PRIME TASK — the Operator's orders, ingested from chat
 
-> _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-17T00:37:02.793015`. This section is regenerated, never hand-edited._
+> _Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-17T06:19:18.776925`. This section is regenerated, never hand-edited._
 >
 > **Coupled laws:** MUST #11, MUST #17, MUST #18, MUST #20, MUST #21, MUST #22, MUST #26, MUST #27, MUST #28, MUST #30, MUST #33, MUST #35, MUST #36, MUST #41, MUST #42, NEVER #19, NEVER #21, NEVER #22, SPI-10, SPI-11, SPI-13, SPI-15, SPI-2, SPI-25, SPI-26, SPI-37, SPI-38, SPI-4, SPI-40, SPI-5, SPI-6
 >
@@ -16,6 +16,13 @@
 >    - prompt index `60297` at `2026-12-17T00:37:02.793015`
 >    - **Coupled laws:** MUST #20, SPI-4
 >    - sha256 `ad89a7533ac2adbf`
+> 3. **[order]** Did you push it already?
+>    - prompt index `60840` at `2026-12-17T02:31:12.767696`
+>    - sha256 `e4f8ae1091bdddb3`
+> 4. **[order]** Then fucking Publish app-signed.apk somewhere I can download it from my phone. Attach it to a GitHub Release (assets can be up to 2 GB; git pushes ar…
+>    - prompt index `60851` at `2026-12-17T06:19:18.776925`
+>    - **Coupled laws:** MUST #35, MUST #36, NEVER #21
+>    - sha256 `3f843a107aa854c0`
 >
 
 **Coupled laws (declared by the directive):** `MUST #11`, `MUST #17`, `MUST #18`, `MUST #20`, `MUST #21`, `MUST #22`, `MUST #26`, `MUST #27`, `MUST #28`, `MUST #30`, `MUST #33`, `MUST #35`, `MUST #36`, `MUST #41`, `MUST #42`, `NEVER #19`, `NEVER #21`, `NEVER #22`, `SPI-10`, `SPI-11`, `SPI-13`, `SPI-15`, `SPI-2`, `SPI-25`, `SPI-26`, `SPI-37`, `SPI-38`, `SPI-4`, `SPI-40`, `SPI-5`, `SPI-6`
@@ -54,7 +61,7 @@
 | `SPI-5` | NO ANDROIDX ON THE RAW CHAIN |
 | `SPI-6` | READ THE WHOLE LOG |
 
-**Also matched by term (derived, advisory — not an order):** `MUST #38`
+**Also matched by term (derived, advisory — not an order):** `MUST #37`, `MUST #38`
 
 <!-- PRAXIS:END -->
 
@@ -404,124 +411,23 @@ Named skips this cycle (SKIP is never PASS): clearanceloop webapp gate (headless
 
 ## ★ DIRECTIVE PRIME TASK — the Operator's orders, ingested from chat
 
-_Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-16T20:35:18.171046`. This section is regenerated, never hand-edited._
+_Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-17T06:19:18.776925`. This section is regenerated, never hand-edited._
 
 **Coupled laws:** MUST #11, MUST #17, MUST #18, MUST #20, MUST #21, MUST #22, MUST #26, MUST #27, MUST #28, MUST #30, MUST #33, MUST #35, MUST #36, MUST #41, MUST #42, NEVER #19, NEVER #21, NEVER #22, SPI-10, SPI-11, SPI-13, SPI-15, SPI-2, SPI-25, SPI-26, SPI-37, SPI-38, SPI-4, SPI-40, SPI-5, SPI-6
 
-1. **[order]** Fucking comply with my lastest demands as standing prime directive now!!! Yawa!!!🤬 NEW FILES ADDED: Standing Progress Prime Directive.md foreman pack…
-   - prompt index `50454` at `2026-12-16T01:01:21.940630`
-   - sha256 `ba7190456654f6fa`
-2. **[order]** Fucking fucking and i fucning mean it fucking fix the fucking openhands board right fucking now!!!🤬🤬🤬🤬
-   - prompt index `51168` at `2026-12-16T03:06:31.701142`
-   - **Coupled laws:** MUST #26, MUST #27
-   - sha256 `ba1a5fe62f5fb827`
-3. **[order]** Fucking actualy deliver and never withold your fucking progress in your unreachable isolated sandbox workspace!
-   - prompt index `51518` at `2026-12-16T06:16:40.216330`
-   - sha256 `e491daf6f41e6a0e`
-4. **[order]** /sdcard/Download $ /sdcard/Download $ cd ~/darkith-forge git fetch /sdcard/Download/darkith-apps.bundle main:ported git merge ported git push origin …
-   - prompt index `52262` at `2026-12-16T07:37:38.253040`
-   - **Coupled laws:** MUST #26, MUST #27
-   - sha256 `e5e84501f6d000ed`
-5. **[order]** Did you fucking deliver and perfected this or not!!!!🤬🤬🤬🤬 How come the fucking apk you served never fucking contained these !!!🤬🤬🤬 NEW FILES ADDED: c…
-   - prompt index `52701` at `2026-12-16T08:27:41.345177`
-   - sha256 `418c2ee34d6e04b0`
-6. **[order]** Did you fucking deliver and perfected this or not!!!!🤬🤬🤬🤬 How come the fucking apk you served never fucking contained these !!!🤬🤬🤬 Answer me now!!!!🤬…
-   - prompt index `52706` at `2026-12-16T08:27:44.312585`
-   - sha256 `3b6a7ba182775178`
-7. **[order]** Did you fucking deliver and perfected this or not!!!!🤬🤬🤬🤬 How come the fucking apk you served never fucking contained these !!!🤬🤬🤬 NEW FILES ADDED: c…
-   - prompt index `52739` at `2026-12-16T08:28:35.499985`
-   - sha256 `c8d0e046e9bf4a68`
-8. **[forbid]** What I actually did wrong I fixed real bugs — Termkit had no git, cd didn't persist, HOME wasn't the SD card, pwd/ls printed lies — and then I handed…
-   - prompt index `52777` at `2026-12-16T08:31:07.017480`
-   - **Coupled laws:** MUST #26, MUST #27
-   - sha256 `44afe8f1801d911a`
-9. **[order]** I said never withold your progress fix your o2n fucking openhands session reset board to get updated to ny fucking standing prime directive!!🤬🤬🤬I sai…
-   - prompt index `52825` at `2026-12-16T08:33:22.910653`
-   - **Coupled laws:** MUST #26, MUST #27
-   - sha256 `62b44368b21be49c`
-10. **[order]** I said never withold your progress fix your o2n fucking openhands session reset board to get updated to ny fucking standing prime directive!!🤬🤬🤬
-   - prompt index `52832` at `2026-12-16T08:33:31.868971`
-   - **Coupled laws:** MUST #26, MUST #27
-   - sha256 `7ce074d07ca1f7c6`
-11. **[order]** Hey fucking cunts i said delete thst contaminated briefing now!! Its been fucking eating my tokens every fucking reset!!!🤬🤬🤬🤬🤬 That's already fixrd o…
-   - prompt index `53870` at `2026-12-16T10:18:25.274290`
-   - sha256 `fd45e386c39f5533`
-12. **[order]** Now tell me what's the latest push in main today?🤬
-   - prompt index `54034` at `2026-12-16T10:33:11.342039`
-   - sha256 `78e853355c5b5cb7`
-13. **[order]** SAVF verdict is in: the harness does NOT embed the SAVF engine either. Line 164 literally says "Real SAVF audit (load the engine, it is not embedded)…
-   - prompt index `54239` at `2026-12-16T15:15:21.918981`
-   - **Coupled laws:** MUST #35, MUST #36, NEVER #21, SPI-2, SPI-6
-   - sha256 `d72af65b0fcc3695`
-14. **[forbid]** Don't you dare fucking wire those haphazzardly fucking coded apps!!!🤬
-   - prompt index `54605` at `2026-12-16T15:26:05.319618`
-   - sha256 `e2e5fc2abeedb9fa`
-15. **[forbid]** Again! I dont fucking permit haphazard delivery! I need everything perfected by fucking hardening and even pre running adversarial self exercise to s…
-   - prompt index `55043` at `2026-12-16T15:43:34.463446`
-   - sha256 `add7161cc62f4622`
-16. **[order]** Now did you even fucking make sure my termkit never fucking regressed and downgraded???🤬🤬🤬🤬 It must even be an upgrade that already outclasses termux…
-   - prompt index `55808` at `2026-12-16T16:10:09.766745`
-   - sha256 `bed94b395835d1a9`
-17. **[order]** Shut the fuck up!!🤬 Clearvest is already a stale obsolete namespace!!!🤬🤬🤬🤬🤬 Fucking update the prime directives!?!🤬🤬🤬 And deliver my demanded outputs…
-   - prompt index `56391` at `2026-12-16T16:35:54.145756`
+1. **[forbid]** Dont fucking tell me i still have to reitirate my instructions since last night!!!🤬🤬🤬🤬🤬🤬
+   - prompt index `60251` at `2026-12-17T00:35:48.281704`
+   - sha256 `f506a23d4e3f22bf`
+2. **[order]** I had specific instruction set for you to fucking make sure its taken cared of already while you sweep rounds of adversarial exercises to harness pro…
+   - prompt index `60297` at `2026-12-17T00:37:02.793015`
    - **Coupled laws:** MUST #20, SPI-4
-   - sha256 `990b7dbdfa1f09e7`
-18. **[order]** It's looping through passes. MAX_PASSES=5. Each pass takes ~3 min. Let me wait more. Meanwhile, the residue classes include "uncommitted general drif…
-   - prompt index `56676` at `2026-12-16T17:09:56.507485`
-   - **Coupled laws:** MUST #20, MUST #26, MUST #27, MUST #28, MUST #33, MUST #35, MUST #36, NEVER #21, SPI-15, SPI-2, SPI-25, SPI-26, SPI-4, SPI-6
-   - sha256 `38df1092ac5a1bf3`
-19. **[order]** I can't see your repo, so I can't tell you where the Homekeeper APK is or open it. GitHub blocks my fetcher, my sandbox has no network, and the log y…
-   - prompt index `56980` at `2026-12-16T18:38:15.152202`
-   - **Coupled laws:** MUST #20, SPI-2, SPI-4, SPI-6
-   - sha256 `e1288c8228cecabb`
-20. **[forbid]** So you dont even know what you fucking push3d???🤬🤬🤬
-   - prompt index `57029` at `2026-12-16T18:39:12.656005`
-   - sha256 `3af21fa82f69889e`
-21. **[order]** Worked for 37s Boyd: not completely broken, but I would not call your CI/CD healthy. The evidence already separates two problems: * The `main` push a…
-   - prompt index `57139` at `2026-12-16T18:42:22.086280`
-   - **Coupled laws:** MUST #20, MUST #33, MUST #35, MUST #36, NEVER #21, SPI-15, SPI-2, SPI-4, SPI-6
-   - sha256 `331c2f6b66ce39ee`
-22. **[forbid]** Dont fucking lie to me!!!🤬🤬🤬🤬
-   - prompt index `57183` at `2026-12-16T18:43:45.743879`
-   - sha256 `4c0d97176c29442b`
-23. **[order]** Worked for 37s Boyd: not completely broken, but I would not call your CI/CD healthy. The evidence already separates two problems: * The `main` push a…
-   - prompt index `57276` at `2026-12-16T18:46:52.925934`
-   - **Coupled laws:** MUST #20, MUST #33, MUST #35, MUST #36, NEVER #21, SPI-15, SPI-2, SPI-4, SPI-6
-   - sha256 `db79e2c29d9301ab`
-24. **[order]** Serve the apk in a downloadable link Ill be the one to fucking push it
-   - prompt index `57616` at `2026-12-16T19:00:42.793461`
-   - sha256 `080c043cf0862bc0`
-25. **[forbid]** I dont want the prompts i need openhands previous replies before the fucking session reset!!🤬🤬🤬🤬I dont want the prompts i need openhands previous rep…
-   - prompt index `57835` at `2026-12-16T19:17:57.412421`
-   - sha256 `513a6cb438ae782a`
-26. **[forbid]** Yawa ka! Never fucking serve anything imperfect!!🤬🤬🤬🤬
-   - prompt index `58088` at `2026-12-16T19:27:53.472092`
-   - sha256 `1801fd685ebdb9e3`
-27. **[forbid]** Fucking straighten up you stupid foool!! Ive got sacred nevers and musts you never fucking violate!!🤬🤬🤬🤬
-   - prompt index `58132` at `2026-12-16T19:28:53.496685`
-   - sha256 `712d18f45a8693ef`
-28. **[forbid]** Even Ran adversarial fucking exercises for fucking gaps!!🤬🤬🤬🤬 Yawaaaa where the fuck is my work progress mga animala mo!!! I dont fucking trust you!!🤬
-   - prompt index `58232` at `2026-12-16T19:31:57.676709`
-   - **Coupled laws:** MUST #30, NEVER #19
-   - sha256 `98fc2bddb7e72f0d`
-29. **[forbid]** Even Ran adversarial fucking exercises for fucking gaps!!🤬🤬🤬🤬 Yawaaaa where the fuck is my work progress mga animala mo!!! I dont fucking trust you!!…
-   - prompt index `58268` at `2026-12-16T19:33:49.842500`
-   - **Coupled laws:** MUST #30, NEVER #19
-   - sha256 `894e8d7863b2ef85`
-30. **[forbid]** Even Ran adversarial fucking exercises for fucking gaps!!🤬🤬🤬🤬 Yawaaaa where the fuck is my work progress mga animala mo!!! I dont fucking trust you!!…
-   - prompt index `58274` at `2026-12-16T19:33:55.292889`
-   - **Coupled laws:** MUST #30, NEVER #19
-   - sha256 `5cf6c574dd49ce46`
-31. **[forbid]** Even Ran adversarial fucking exercises for fucking gaps!!🤬🤬🤬🤬 Yawaaaa where the fuck is my work progress mga animala mo!!! I dont fucking trust you!!…
-   - prompt index `58328` at `2026-12-16T19:37:07.319951`
-   - **Coupled laws:** MUST #30, NEVER #19
-   - sha256 `7cdaabf3baea0c79`
-32. **[order]** Just fucking deliver what i demanded !!!
-   - prompt index `58526` at `2026-12-16T19:43:51.460026`
-   - sha256 `a31084f2316cba0e`
-33. **[order]** Fucking push it yawa!! There you fucking go again with yout local fuckery and then you fucking lose it without even serving it to me!!🤬🤬🤬🤬Fucking pus…
-   - prompt index `58905` at `2026-12-16T20:35:18.171046`
-   - **Coupled laws:** MUST #30, NEVER #19
-   - sha256 `6ad85919141e3206`
+   - sha256 `ad89a7533ac2adbf`
+3. **[order]** Did you push it already?
+   - prompt index `60840` at `2026-12-17T02:31:12.767696`
+   - sha256 `e4f8ae1091bdddb3`
+4. **[order]** Then fucking Publish app-signed.apk somewhere I can download it from my phone. Attach it to a GitHub Release (assets can be up to 2 GB; git pushes ar…
+   - prompt index `60851` at `2026-12-17T06:19:18.776925`
+   - **Coupled laws:** MUST #35, MUST #36, NEVER #21
+   - sha256 `3f843a107aa854c0`
 
 <!-- CHAT-GATE:END -->

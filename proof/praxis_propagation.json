@@ -1,7 +1,7 @@
 {
   "directive": "DIRECTIVE PRIME TASK \u2014 the Operator's orders, ingested from chat",
-  "directive_sha256": "91639ddbf4398637b6d3cd80cecb39227053ec5211ace0609261d95260653c76",
-  "board_sha256": "81a83f4bcf10628afd58a736b2700117000b574f9c13a25cb1d864c11bb04495",
+  "directive_sha256": "a96f8d178c952e15baadabd759481b51b4282c7723093fec469ee4114d9ff90a",
+  "board_sha256": "4d7b327556b151c50c6aaa947a2b0bb14e05872801b4762df05c01200e6bc676",
   "laws": {
     "declared": [
       "MUST #11",
@@ -38,38 +38,33 @@
     ],
     "derived_advisory": [
       "MUST #37",
-      "MUST #38",
-      "MUST #40",
-      "MUST #44",
-      "NEVER #32",
-      "SPI-16",
-      "SPI-8"
+      "MUST #38"
     ]
   },
   "targets": [
     {
       "target": "durable",
       "path": "/workspace/project/darkith-forge/TASKS.md",
-      "status": "updated",
-      "detail": "41400->37491 B"
+      "status": "current",
+      "detail": ""
     },
     {
       "target": "session:63881393738847be96516f9c6cf46280",
       "path": "/var/openhands/conversations/63881393738847be96516f9c6cf46280/TASKS.json",
-      "status": "updated",
-      "detail": "mirror beside board"
+      "status": "current",
+      "detail": "mirror"
     },
     {
       "target": "session:18393131094c4acfb45d943764549f23",
       "path": "/workspace/conversations/18393131094c4acfb45d943764549f23/TASKS.json",
-      "status": "updated",
-      "detail": "mirror beside board"
+      "status": "current",
+      "detail": "mirror"
     },
     {
       "target": "worktree:rehearse",
       "path": "/workspace/rehearse/TASKS.md",
-      "status": "updated",
-      "detail": "26777->22868 B"
+      "status": "current",
+      "detail": ""
     }
   ],
   "mode": "apply",

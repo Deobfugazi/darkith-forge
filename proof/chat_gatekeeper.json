@@ -1,316 +1,41 @@
 {
-  "block_sha256": "df2d2fd8a939a528c27ffc5f5809776ceeb8d786626bb8ba990b25fef12aed5a",
+  "block_sha256": "a4455e8192005d5c880f2e2b921578a690241c2d02a7f741cc818acc16a0f596",
   "conversation": "18393131094c4acfb45d943764549f23",
   "ingested": [
     {
-      "index": 50454,
-      "kind": "order",
-      "laws": [],
-      "sha256": "ba7190456654f6fa82c45e667b07850117d1a5afefe245e51c977b596e1b0331",
-      "timestamp": "2026-12-16T01:01:21.940630"
-    },
-    {
-      "index": 51168,
-      "kind": "order",
-      "laws": [
-        "MUST #26",
-        "MUST #27"
-      ],
-      "sha256": "ba1a5fe62f5fb827d86d62231f19dd12c35ade8f0439cc844b97b35f96566be0",
-      "timestamp": "2026-12-16T03:06:31.701142"
-    },
-    {
-      "index": 51518,
-      "kind": "order",
-      "laws": [],
-      "sha256": "e491daf6f41e6a0eb7daad85a77e57cef27a55e30bf247b488bf9037d8f986dc",
-      "timestamp": "2026-12-16T06:16:40.216330"
-    },
-    {
-      "index": 52262,
-      "kind": "order",
-      "laws": [
-        "MUST #26",
-        "MUST #27"
-      ],
-      "sha256": "e5e84501f6d000ed0451c382147da9517846864b78a23de9e7be10f4f74cec56",
-      "timestamp": "2026-12-16T07:37:38.253040"
-    },
-    {
-      "index": 52701,
-      "kind": "order",
-      "laws": [],
-      "sha256": "418c2ee34d6e04b072e8b23dff1498640fe8080d5688fce059234dcd1072c8a1",
-      "timestamp": "2026-12-16T08:27:41.345177"
-    },
-    {
-      "index": 52706,
-      "kind": "order",
-      "laws": [],
-      "sha256": "3b6a7ba18277517883367c474f87560e27dc2c450847a1686fcbe6865f989628",
-      "timestamp": "2026-12-16T08:27:44.312585"
-    },
-    {
-      "index": 52739,
-      "kind": "order",
-      "laws": [],
-      "sha256": "c8d0e046e9bf4a68f9a43860e0b48cae533af70483f516977aa3e4d66286306b",
-      "timestamp": "2026-12-16T08:28:35.499985"
-    },
-    {
-      "index": 52777,
-      "kind": "forbid",
-      "laws": [
-        "MUST #26",
-        "MUST #27"
-      ],
-      "sha256": "44afe8f1801d911adfd96bb24850cc26057d1db919906da3b5f9c081ba6c2baf",
-      "timestamp": "2026-12-16T08:31:07.017480"
-    },
-    {
-      "index": 52825,
-      "kind": "order",
-      "laws": [
-        "MUST #26",
-        "MUST #27"
-      ],
-      "sha256": "62b44368b21be49c8dedeb90d938a8f086e31f770b22f164f85423a63ba90ad8",
-      "timestamp": "2026-12-16T08:33:22.910653"
-    },
-    {
-      "index": 52832,
-      "kind": "order",
-      "laws": [
-        "MUST #26",
-        "MUST #27"
-      ],
-      "sha256": "7ce074d07ca1f7c668204105f0fe9cfe6d7289b5e13f000594ee144a4e85230f",
-      "timestamp": "2026-12-16T08:33:31.868971"
-    },
-    {
-      "index": 53870,
-      "kind": "order",
-      "laws": [],
-      "sha256": "fd45e386c39f55339b86364dcdf99febfcc5fa2e54b1c0b3ddf3c09c442283a8",
-      "timestamp": "2026-12-16T10:18:25.274290"
-    },
-    {
-      "index": 54034,
-      "kind": "order",
-      "laws": [],
-      "sha256": "78e853355c5b5cb7c7468c867fd4977a7920469add7877427f9671daa4c02ff4",
-      "timestamp": "2026-12-16T10:33:11.342039"
-    },
-    {
-      "index": 54239,
-      "kind": "order",
-      "laws": [
-        "MUST #35",
-        "MUST #36",
-        "NEVER #21",
-        "SPI-2",
-        "SPI-6"
-      ],
-      "sha256": "d72af65b0fcc3695d4ac6ba74191f339e5bb4a4755e7e4cd4759caa8cd9790a0",
-      "timestamp": "2026-12-16T15:15:21.918981"
-    },
-    {
-      "index": 54605,
+      "index": 60251,
       "kind": "forbid",
       "laws": [],
-      "sha256": "e2e5fc2abeedb9fab7c6a23a228ba38c760e77a2bf806c6871895c7028dae294",
-      "timestamp": "2026-12-16T15:26:05.319618"
+      "sha256": "f506a23d4e3f22bf72378c19b287fabac3c02f19939765c3e6999c856aca89da",
+      "timestamp": "2026-12-17T00:35:48.281704"
     },
     {
-      "index": 55043,
-      "kind": "forbid",
-      "laws": [],
-      "sha256": "add7161cc62f4622e50a0898d2297780fd68d0fcfa07a2ab416d42cd5c8e1d14",
-      "timestamp": "2026-12-16T15:43:34.463446"
-    },
-    {
-      "index": 55808,
-      "kind": "order",
-      "laws": [],
-      "sha256": "bed94b395835d1a980d0e585e08924db10b3e529159ebd23ccaa141474e09a85",
-      "timestamp": "2026-12-16T16:10:09.766745"
-    },
-    {
-      "index": 56391,
+      "index": 60297,
       "kind": "order",
       "laws": [
         "MUST #20",
         "SPI-4"
       ],
-      "sha256": "990b7dbdfa1f09e79a9f75424de38dad6b6eb5246b8c5851857b90c605b0e993",
-      "timestamp": "2026-12-16T16:35:54.145756"
+      "sha256": "ad89a7533ac2adbfe743cf6b2ed7eafc7a394d03bfe55195ab8759124379055b",
+      "timestamp": "2026-12-17T00:37:02.793015"
     },
     {
-      "index": 56676,
+      "index": 60840,
+      "kind": "order",
+      "laws": [],
+      "sha256": "e4f8ae1091bdddb3c75a40f35b1aa0cbbbb949aca65741b572e554ea6c4f711e",
+      "timestamp": "2026-12-17T02:31:12.767696"
+    },
+    {
+      "index": 60851,
       "kind": "order",
       "laws": [
-        "MUST #20",
-        "MUST #26",
-        "MUST #27",
-        "MUST #28",
-        "MUST #33",
         "MUST #35",
         "MUST #36",
-        "NEVER #21",
-        "SPI-15",
-        "SPI-2",
-        "SPI-25",
-        "SPI-26",
-        "SPI-4",
-        "SPI-6"
+        "NEVER #21"
       ],
-      "sha256": "38df1092ac5a1bf30ecff89b4b31a7a86a884949cfe3deab4797f576d566f0ae",
-      "timestamp": "2026-12-16T17:09:56.507485"
-    },
-    {
-      "index": 56980,
-      "kind": "order",
-      "laws": [
-        "MUST #20",
-        "SPI-2",
-        "SPI-4",
-        "SPI-6"
-      ],
-      "sha256": "e1288c8228cecabbe12e3237ecac22a22712e461315c832445862888b9aefec8",
-      "timestamp": "2026-12-16T18:38:15.152202"
-    },
-    {
-      "index": 57029,
-      "kind": "forbid",
-      "laws": [],
-      "sha256": "3af21fa82f69889e8defb38551c18ec26394733b0f08e2db16d5aafeaa2829c2",
-      "timestamp": "2026-12-16T18:39:12.656005"
-    },
-    {
-      "index": 57139,
-      "kind": "order",
-      "laws": [
-        "MUST #20",
-        "MUST #33",
-        "MUST #35",
-        "MUST #36",
-        "NEVER #21",
-        "SPI-15",
-        "SPI-2",
-        "SPI-4",
-        "SPI-6"
-      ],
-      "sha256": "331c2f6b66ce39ee9ca5fe6ef770d45fdf73940ee1866c8fb4508a1fa699c593",
-      "timestamp": "2026-12-16T18:42:22.086280"
-    },
-    {
-      "index": 57183,
-      "kind": "forbid",
-      "laws": [],
-      "sha256": "4c0d97176c29442b724ef3c64ab9969e2bdb4c36123d73488903a178aba72fd3",
-      "timestamp": "2026-12-16T18:43:45.743879"
-    },
-    {
-      "index": 57276,
-      "kind": "order",
-      "laws": [
-        "MUST #20",
-        "MUST #33",
-        "MUST #35",
-        "MUST #36",
-        "NEVER #21",
-        "SPI-15",
-        "SPI-2",
-        "SPI-4",
-        "SPI-6"
-      ],
-      "sha256": "db79e2c29d9301abcbfea3c0518793df01b660052acf450980dbaa97049e9abf",
-      "timestamp": "2026-12-16T18:46:52.925934"
-    },
-    {
-      "index": 57616,
-      "kind": "order",
-      "laws": [],
-      "sha256": "080c043cf0862bc06df6e8116faed06d4b47584526b1d3cd174773d58753487e",
-      "timestamp": "2026-12-16T19:00:42.793461"
-    },
-    {
-      "index": 57835,
-      "kind": "forbid",
-      "laws": [],
-      "sha256": "513a6cb438ae782a79735eb9b08f9fc49a3f16bed07c6dc0274b65f1ab26bba6",
-      "timestamp": "2026-12-16T19:17:57.412421"
-    },
-    {
-      "index": 58088,
-      "kind": "forbid",
-      "laws": [],
-      "sha256": "1801fd685ebdb9e31240b053ac4f5193506e776bb1e1552c4964e3ac0e2f901c",
-      "timestamp": "2026-12-16T19:27:53.472092"
-    },
-    {
-      "index": 58132,
-      "kind": "forbid",
-      "laws": [],
-      "sha256": "712d18f45a8693ef7ddc6a28ee437bef903998f98e441ffdf5eda85ebe73853f",
-      "timestamp": "2026-12-16T19:28:53.496685"
-    },
-    {
-      "index": 58232,
-      "kind": "forbid",
-      "laws": [
-        "MUST #30",
-        "NEVER #19"
-      ],
-      "sha256": "98fc2bddb7e72f0d64aed716936d7b8187af567f97c1d31fdd2ab8dd1877d5f6",
-      "timestamp": "2026-12-16T19:31:57.676709"
-    },
-    {
-      "index": 58268,
-      "kind": "forbid",
-      "laws": [
-        "MUST #30",
-        "NEVER #19"
-      ],
-      "sha256": "894e8d7863b2ef85a98677282d0f1c25ae35cec8c09b6d7af251e123d0e9dbea",
-      "timestamp": "2026-12-16T19:33:49.842500"
-    },
-    {
-      "index": 58274,
-      "kind": "forbid",
-      "laws": [
-        "MUST #30",
-        "NEVER #19"
-      ],
-      "sha256": "5cf6c574dd49ce4606e8a9bc78e357c87250044c39dc4d5a507d2f411f93718c",
-      "timestamp": "2026-12-16T19:33:55.292889"
-    },
-    {
-      "index": 58328,
-      "kind": "forbid",
-      "laws": [
-        "MUST #30",
-        "NEVER #19"
-      ],
-      "sha256": "7cdaabf3baea0c799c08483a0a2d7ad5feaf394e83886c30a5055c35dc538553",
-      "timestamp": "2026-12-16T19:37:07.319951"
-    },
-    {
-      "index": 58526,
-      "kind": "order",
-      "laws": [],
-      "sha256": "a31084f2316cba0e0116fbcdabdaade60db4f402a731b27a84a7ea57f9f110b9",
-      "timestamp": "2026-12-16T19:43:51.460026"
-    },
-    {
-      "index": 58905,
-      "kind": "order",
-      "laws": [
-        "MUST #30",
-        "NEVER #19"
-      ],
-      "sha256": "6ad85919141e32060726a306843723f74fe1b6ef0786610414c697e797132565",
-      "timestamp": "2026-12-16T20:35:18.171046"
+      "sha256": "3f843a107aa854c024319f4118faa86ad715d66641207910848b5fae737163a5",
+      "timestamp": "2026-12-17T06:19:18.776925"
     }
   ],
   "occupation": {
@@ -320,8 +45,8 @@
   },
   "watermark": {
     "conversation": "18393131094c4acfb45d943764549f23",
-    "ingested_total": 33,
-    "last_index": 58916,
-    "last_timestamp": "2026-12-16T20:40:28.102876"
+    "ingested_total": 4,
+    "last_index": 60851,
+    "last_timestamp": "2026-12-17T06:19:18.776925"
   }
 }

@@ -27,10 +27,10 @@
       "sha256": "64d5bc043fe4db03a3066edfd719f76f66fcfa22759537cc379e3c0942672886"
     },
     {
-      "bytes": 102023,
+      "bytes": 103133,
       "path": "AGENTS.md",
       "register": "A-apparatus",
-      "sha256": "9133030d49fd895c1ca046b609b1cea6a7cea3cbbf31bb78ecaf9924c8ec15db"
+      "sha256": "49aabe451af67d434a722094a4412fb11dcca773e7c710e54055cfa15e78dc9c"
     },
     {
       "bytes": 172729,
@@ -57,10 +57,10 @@
       "sha256": "5d4a031b466b4f185b20e2a5f333373902abe3421c1b08fd4b2937e0f1f27b3e"
     },
     {
-      "bytes": 39715,
+      "bytes": 23546,
       "path": "TASKS.md",
       "register": "A-apparatus",
-      "sha256": "899d1ba407e076eb802f3515c2925485095c4dabdaec20bcb29fa49c6fc21012"
+      "sha256": "9c9e6ceb978c2b37d4c5615e4824cec88bc5ef31e79cbb6229b52aacc873910a"
     },
     {
       "bytes": 817,
@@ -519,10 +519,10 @@
       "sha256": "c43b0d8585cef56133abf6e6b6bde9fa92010dd6fc9c8d50943b0a0680f63122"
     },
     {
-      "bytes": 107944,
+      "bytes": 107959,
       "path": "app/src/main/assets/darkith-omega-omni-player.html",
       "register": "D-asset",
-      "sha256": "62630816091c92bb4b094400486d2fb26edd86b7f1e2b8607f6a2c6fd94a2c18"
+      "sha256": "b84f0fc4ecd791c7099675bf5d00c0766c39216fd5f84914440e6ae9fb290316"
     },
     {
       "bytes": 12478,
@@ -549,10 +549,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1387909,
+      "bytes": 1389886,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "3f9226746e3a9d6ad70a3c6d2859ef08d918055688252d7478759b9b17d1e14d"
+      "sha256": "72fe555a4f493cb23ace77b4a6b53eacfe3f8b0bb1538685848b8ea4ccfc2c7f"
     },
     {
       "bytes": 96790,
