@@ -6,7 +6,13 @@
 set -uo pipefail
 SRC="${1:-$(cd "$(dirname "$0")/.." && pwd)/tools/fetch_toolchain.sh}"
 [ -f "$SRC" ] || { echo "no script at $SRC"; exit 2; }
-PY3="$(command -v python3)"   # the script needs it to unpack; pin it, do not inherit PATH
+# The script under test needs python3 to unpack jars. Resolve it ONCE, absolutely, before
+# any PATH is narrowed. If it is missing the suite must say so: dropping python3 from the
+# child PATH turns every unpack into a bare exit 1 that looks like a code defect.
+PY3="$(command -v python3 || true)"
+[ -n "$PY3" ] || { echo "BLOCKED: python3 not on PATH; this suite cannot run"; exit 2; }
+PY3="$(readlink -f "$PY3")"
+PY3DIR="$(dirname "$PY3")"
 PASS=0; FAIL=0
 ok()   { PASS=$((PASS+1)); printf 'PASS %s\n' "$*"; }
 bad()  { FAIL=$((FAIL+1)); printf 'FAIL %s\n' "$*"; }
@@ -28,7 +34,11 @@ SH
 # mk <root> <arch> <javaver|none> <curlbody>
 mk() {
   local R="$1" ARCH="$2" JV="$3" BODY="$4"
+  # A real directory, never a symlink: the admission rehearsal symlinks the tree's
+  # .tools/ to the repo's populated cache, which would let the script "find" a JDK it was
+  # supposed to download. rm -rf removes a symlink itself, and mkdir then makes a real dir.
   rm -rf "$R/.tools"; mkdir -p "$R/shim" "$R/tools" "$R/.tools"
+  [ -L "$R/.tools" ] && { echo "FIXTURE ERROR: .tools is a symlink"; return 1; }
   cp "$SRC" "$R/tools/fetch_toolchain.sh"
   # uname shim
   printf '#!/bin/bash\ncase "$1" in -m) echo %s;; *) echo %s;; esac\n' "$ARCH" "$ARCH" > "$R/shim/uname"
@@ -49,7 +59,7 @@ runit() {  # runit <root>  -> sets RC, OUT
   # Hermetic for the TOOLS UNDER TEST (curl, uname, java) but the script legitimately
   # needs python3 to unpack jars. Keeping /usr/bin is not enough when python lives in
   # /usr/local/bin, so add its real directory explicitly rather than widening to $PATH.
-  OUT=$(cd "$1" && PATH="$1/shim:$(dirname "$PY3"):/usr/bin:/bin" FETCH_BACKOFF=0 \
+  OUT=$(cd "$1" && PATH="$1/shim:$PY3DIR:/usr/bin:/bin" FETCH_BACKOFF=0 \
         FETCH_TRIES="${FETCH_TRIES_T:-4}" bash tools/fetch_toolchain.sh 2>&1); RC=$?
 }
 
