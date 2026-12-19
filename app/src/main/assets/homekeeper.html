@@ -3825,8 +3825,18 @@ const PermKit=(()=>{
       if (!a.length || a[0] === "status") {
         var B3 = alpineBridge();
         if (!B3) return err("alpine: needs the APK bridge (graftAlpineExec) — this page is not running inside the app", 127);
-        var st; try { st = String(B3.graftStatus ? B3.graftStatus() : ""); } catch (e) { st = ""; }
-        var g = ""; try { var o = JSON.parse(st); g = o && o.alpine ? String(o.alpine) : ""; } catch (e) {}
+        /* The bridge method is graftAlpineStatus, not graftStatus, and it returns a
+           PLAIN STRING ("alpine ready" / "rootfs not installed"), not JSON. The old code
+           asked for a method that does not exist and then JSON.parse'd the empty result,
+           so `guest` was permanently "unknown (bridge did not report)" and the bridge's
+           own status() - which triggers the rootfs extraction - was never called. */
+        var g = "";
+        try {
+          if (typeof B3.graftAlpineStatus === "function") {
+            var st = String(B3.graftAlpineStatus() || "");
+            try { var o = JSON.parse(st); g = o && o.alpine ? String(o.alpine) : ""; } catch (e) { g = st; }
+          }
+        } catch (e) { g = "ERROR: " + ((e && e.message) || e); }
         out("guest    : " + (g || "unknown (bridge did not report)"));
         out("exec     : graftAlpineExec " + (typeof B3.graftAlpineExec === "function" ? "present" : "MISSING"));
         out("install  : graftAlpineAdd " + (typeof B3.graftAlpineAdd === "function" ? "present" : "MISSING"));

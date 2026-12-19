@@ -696,6 +696,14 @@ fi
     fi
   fi
 
+  # Every bridge method a page CALLS must exist on the bridge. TermKit called
+  # b.graftStatus() while the bridge exposes graftAlpineStatus, so the bridge's status()
+  # - and the rootfs extraction it triggers - was never reached, and `alpine status`
+  # said "bridge did not report" forever. A call/contract mismatch is mechanical.
+  if [ -f tools/bridge_call_gate.py ]; then
+    run "bridge call gate (no call to a missing method)" python3 tools/bridge_call_gate.py
+  fi
+
   # The browser's private-address gate must block every non-public host. Measured leaks
   # in the shipped regex: 172.16.0.1, 172.20.1.1, 172.31.255.255, 100.64.0.1, [fd00::1],
   # [::1]. A dotted-string regex cannot express 172.16/12 or 100.64/10.
