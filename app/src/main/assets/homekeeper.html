@@ -343,6 +343,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .ll{margin-bottom:3px;word-break:break-all;white-space:pre-wrap}.ll.ok{color:var(--green)}.ll.err{color:var(--red)}.ll.sys{color:var(--cyan)}
 
 /* viewer (restored -- the web/tab browser view had zero CSS) */
+/* Browser homepage launchpad. Renders inside the SAME #viewer surface as every tab,
+   so it is not a second UI. Grid of forged webapps + bookmarks + favourites, each
+   addressed by URI and deduped by URI. */
+.hk-home{padding:16px 14px 24px}
+.hk-home-h{font-family:var(--font-head,inherit);font-size:20px;font-weight:700;margin:0 0 2px;color:var(--text-primary,#e8ecf1)}
+.hk-home-sub{font-family:var(--mono,monospace);font-size:11px;color:var(--text-muted,#8b93a1);margin-bottom:14px}
+.hk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.hk-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:10px 11px;border-radius:14px;border:1px solid var(--line,rgba(255,255,255,.12));background:var(--surface-card,#12141a);color:var(--text-primary,#e8ecf1);text-align:left;font:inherit}
+.hk-tile:active{transform:scale(.97)}
+.hk-tile-lbl{font-size:12.5px;font-weight:600;line-height:1.25;word-break:break-word}
+.hk-tile-kind{font-family:var(--mono,monospace);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent,#e8c268);opacity:.85}
 #viewer{position:fixed;inset:0;z-index:35;background:var(--bg);display:none;flex-direction:column;padding-bottom:calc(var(--task-h) + var(--sab))}
 #viewer.on{display:flex}
 .viewer-top{display:flex;align-items:center;gap:8px;padding:calc(var(--sat) + 6px) 12px 8px;border-bottom:1px solid var(--line);background:var(--panel-solid)}
@@ -688,8 +699,18 @@ DK.openWeb = function (url) {
       return { ok: false, err: "refused: private address " + host };
     const holder = document.getElementById("viewer-frames");
     if (!holder) return { ok: false, err: "no viewer surface" };
+    /* IDEMPOTENT: the same URL already open focuses that frame instead of mounting a
+       second identical one. Keyed on the exact src, so two different URLs still get two
+       frames - the rule is one frame per address, not one frame total. */
+    const want = String(url);
+    const live = Array.prototype.slice.call(holder.querySelectorAll("iframe"));
+    const same = live.find(function (f) { return f.getAttribute("src") === want; });
+    if (same) {
+      live.forEach(function (f) { f.classList.toggle("show", f === same); });
+      return { ok: true, err: "", focused: true };
+    }
     const id = "web-" + Date.now().toString(36);
-    const f = DK.mountFrame(holder, { id: id, src: String(url), title: "Browser" });
+    const f = DK.mountFrame(holder, { id: id, src: want, title: "Browser" });
     f.classList.add("show");
     document.getElementById("viewer") && document.getElementById("viewer").classList.add("on");
     return { ok: true, err: "" };
@@ -1540,6 +1561,18 @@ if(m==='forgetest'){
 
   /* ------------------------------------------------------------ tabs / viewer / autophagy */
   openTab(o){
+    /* IDEMPOTENT. Opening a URI that is already open must FOCUS that tab, not stack a
+     * second identical frame. Without this every tap on a bookmark, a favourite or a
+     * webapp left another copy behind, which is the accumulation the Operator keeps
+     * hitting. Keyed on the resolved URI so the same page cannot exist twice. */
+    try {
+      const key = String((o && (o.uri || o.content)) || '').trim();
+      if (key) {
+        const dup = this.tabs.find(t => !t.bin && String(t.uri || '') === key);
+        if (dup) { this.showTab(dup.id); return dup; }
+      }
+    } catch (_) {}
+
     /* Only real web pages go to the native browser. It has no javascript bridge
        by design (it loads untrusted internet content), so sending a suite app
        there stripped it of window.darkith and every file call became a no-op. */
@@ -1566,6 +1599,38 @@ if(m==='forgetest'){
     const v=$('#viewer'),was=v.classList.contains('on');v.classList.add('on');
     if(!was)this.anim(v,[{transform:'translateY(14%) scale(.96)',opacity:0},{transform:'none',opacity:1}]);
     this.toggleVault(false);this.renderTasks();this.tickWidgets();
+  },
+  /* The browser's default tab. A tab is a launchpad: this one is the browser HOMEPAGE,
+   * a drawer of the webapps already forged (APP_ASSETS), plus bookmarks and favourites,
+   * addressed by URI. It renders in the SAME single browser surface as every other tab,
+   * so there is no second UI and nothing to diverge. */
+  homeLaunchpad(){
+    const rows = [];
+    const seen = Object.create(null);
+    const add = (name, uri, kind) => {
+      const u = String(uri || '').trim();
+      if (!u || seen[u]) return;          // dedupe by URI, not by label
+      seen[u] = 1;
+      rows.push({ name: String(name || u), uri: u, kind: kind });
+    };
+    try { Object.keys(APP_ASSETS).forEach(k => add(k, 'aegis://asset/' + APP_ASSETS[k], 'webapp')); } catch (_) {}
+    try { (this.bookmarks || []).forEach(b => add(b.title || b.uri, b.uri, 'bookmark')); } catch (_) {}
+    try { (this.favorites || []).forEach(b => add(b.title || b.uri, b.uri, 'favorite')); } catch (_) {}
+    const items = rows.map(r =>
+      '<button class="hk-tile" data-act="open" data-uri="' + esc(r.uri) + '" data-kind="' + r.kind + '">' +
+      '<span class="hk-tile-lbl">' + esc(r.name) + '</span>' +
+      '<span class="hk-tile-kind">' + r.kind + '</span></button>').join('');
+    return '<div class="hk-home">' +
+           '<div class="hk-home-h">Browser</div>' +
+           '<div class="hk-home-sub">' + rows.length + ' launchable · forged webapps, bookmarks, favourites</div>' +
+           '<div class="hk-grid">' + (items || '<div class="hk-home-sub">No webapps, bookmarks or favourites yet.</div>') + '</div>' +
+           '</div>';
+  },
+  openHome(){
+    const html = this.homeLaunchpad();
+    const existing = this.tabs.find(t => t.kind === 'home');
+    if (existing) { existing.content = html; this.showTab(existing.id); return existing; }
+    return this.openTab({ uri: 'aegis://home', title: 'Browser', content: html, isUrl: false, trusted: true, kind: 'home' });
   },
   minimizeViewer(){
     const v=$('#viewer');if(!v.classList.contains('on'))return;
