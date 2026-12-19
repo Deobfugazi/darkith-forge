@@ -1,7 +1,7 @@
 {
   "directive": "DIRECTIVE PRIME TASK \u2014 the Operator's orders, ingested from chat",
   "directive_sha256": "a96f8d178c952e15baadabd759481b51b4282c7723093fec469ee4114d9ff90a",
-  "board_sha256": "4d7b327556b151c50c6aaa947a2b0bb14e05872801b4762df05c01200e6bc676",
+  "board_sha256": "0374ff2a62c7439d8cdc3731a70ae7321c2083ae62444be426ea56c887c6f4ac",
   "laws": {
     "declared": [
       "MUST #11",
@@ -59,6 +59,12 @@
       "path": "/workspace/conversations/18393131094c4acfb45d943764549f23/TASKS.json",
       "status": "current",
       "detail": "mirror"
+    },
+    {
+      "target": "worktree:HEAD",
+      "path": "/workspace/project/darkith-forge/HEAD/TASKS.md",
+      "status": "current",
+      "detail": ""
     },
     {
       "target": "worktree:rehearse",
