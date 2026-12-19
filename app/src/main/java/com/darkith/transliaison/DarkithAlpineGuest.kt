@@ -42,7 +42,13 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
      */
     @Synchronized
     fun ensureRootfs(): String {
-        if (rootfs.isDirectory && File(rootfs, "bin/sh").isFile) return "already"
+        /* bin/sh is an ABSOLUTE symlink to /bin/busybox. File.isFile follows it, so
+         * outside proot it resolves to the host's /bin/busybox and reports false even
+         * though the link is present. Test the link itself (exists() on the File object
+         * uses stat, which follows; File.exists() on a dangling link is false). Use the
+         * parent listing instead: the link's NAME is what we need to know is there. */
+        if (rootfs.isDirectory && File(rootfs, "bin").isDirectory &&
+            (File(rootfs, "bin/sh").exists() || File(rootfs, "bin/busybox").isFile)) return "already"
         val marker = File(base, ".extracted")
         if (marker.isFile && !rootfs.isDirectory) marker.delete()   // half-done: redo
         if (marker.isFile) return "already"
@@ -67,7 +73,9 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
             val pb = ProcessBuilder(tarBin, "-xzf", tar.absolutePath, "-C", rootfs.absolutePath)
                 .redirectErrorStream(true)
             val out = BoundedExec.run(pb, 180)
-            if (!rootfs.isDirectory) return "ERROR: extraction produced no rootfs: " + out.take(300)
+            val binDir = File(rootfs, "bin")
+            if (!rootfs.isDirectory || !binDir.isDirectory)
+                return "ERROR: extraction produced no rootfs: " + out.take(300)
             // /sdcard cannot hold exec bits; filesDir can. Make the shell runnable.
             val sh = File(rootfs, "bin/sh")
             if (sh.isFile) sh.setExecutable(true, false)
@@ -109,11 +117,16 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
         if (!rootfs.isDirectory) return "ERROR: rootfs not installed"
         if (cmd.isBlank()) return "ERROR: command required"
         return try {
-            BoundedExec.run(
-                ProcessBuilder(proot.absolutePath, "-r", rootfs.absolutePath,
-                    "/bin/sh", "-lc", cmd)
-                    .redirectErrorStream(true),
-                timeoutSecs)
+            /* /bin/sh is a symlink to /bin/busybox. Ask busybox for its sh applet by
+             * absolute path inside the rootfs so proot never has to resolve an absolute
+             * symlink before the root is in place. Falls back to /bin/sh if busybox is
+             * absent (some images ship a real sh). */
+            val shell = if (File(rootfs, "bin/busybox").isFile) "/bin/busybox" else "/bin/sh"
+            val argv = if (shell == "/bin/busybox")
+                arrayOf(proot.absolutePath, "-r", rootfs.absolutePath, shell, "sh", "-lc", cmd)
+            else
+                arrayOf(proot.absolutePath, "-r", rootfs.absolutePath, shell, "-lc", cmd)
+            BoundedExec.run(ProcessBuilder(*argv).redirectErrorStream(true), timeoutSecs)
         } catch (e: Exception) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
     }
 
@@ -125,7 +138,9 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
         return try {
             BoundedExec.run(
                 ProcessBuilder(proot.absolutePath, "-r", rootfs.absolutePath,
-                    "/bin/sh", "-c", "apk add --no-cache " + pkg)
+                    if (File(rootfs, "bin/busybox").isFile) "/bin/busybox" else "/bin/sh",
+                    *(if (File(rootfs, "bin/busybox").isFile) arrayOf("sh", "-c") else arrayOf("-c")),
+                    "apk add --no-cache " + pkg)
                     .redirectErrorStream(true),
                 timeoutSecs)
         } catch (e: Exception) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
