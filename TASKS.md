@@ -65,100 +65,55 @@
 
 <!-- PRAXIS:END -->
 
-## ⟐ HANDOFF TO THE PARALLEL PARENT AGENT — three named tasks, in priority order
+## ⟐ LIVE STATE — what is done, what is open (regenerated each cycle)
 
-**From:** the foreman session, HEAD `9fcdd53`/`9fcddbb` line, 2026-12-16.
-**Status of the base:** `bash tools/orchestration/gate.sh` → `ORCHESTRATION GATE: PASS`,
-148 checks, exit 0. Build clean: `Homekeeper_OMEGA.apk` 146,989,255 B
-`sha256 8247f7b3a731416d82d8f387dd853bf81cefddf1d6f8618f7dfa66bd32570e02`.
-**Everything below is unstarted.** Do not re-derive the base; take it as given and prove
-it yourself with the gate before you build on it (SPI-2, SPI-40).
+**As of:** HEAD `31c2550`. This block replaces the stale handoff that still claimed
+`9fcdd53` and listed finished work as unstarted. If it disagrees with `git log`, the log wins.
 
-Read `proof/SESSION_HANDOVER.md` first. It records what exists, what it costs, and what
-is BLOCKED. Do not duplicate work already closed there.
+### CLOSED — measured, in the shipped APK
 
-### T-A1 — `pre-commit` mirror: the apparatus must work with no agent harness at all
+| defect | how it was proven |
+|---|---|
+| APK shipped 22 assets, missing 6 pages | 27/27 parity, `apk_parity.py` |
+| pages called `window.Homekeeper` | bridge registers `"darkith"`; HKB adapter in every page |
+| termkit had no git/curl/wget, `cd` lost | `runGit`/`runCurl`/`runWget`/`HOME=/sdcard/Darkith` in packed bytes |
+| HOME was `filesDir` | `shellHome` -> `/sdcard/Darkith` |
+| `openWith`/`shareFiles` dead | `HkFileProvider` content provider, in dex |
+| 5 sandbox policies, 4 iframe mounts | 1 policy, 1 `createElement('iframe')`, 4 routed |
+| native address-bar browser overlay | removed from `HomekeeperActivity.kt`; `showBrowser` forwards to `DK.openWeb` |
+| private-address gate leaked 6 hosts | CIDR parse; 24 blocked / 9 allowed, `private_addr_gate.py` |
+| two terminal drawer entries | `sys11 aegis://term` removed; `app_termkit` kept |
+| `fetch_toolchain` died on one 429 | `dl()` retry+backoff, `.part` never promoted |
+| x86 JDK pulled on arm64 phone | arch guard refuses, says `pkg install openjdk-17` |
 
-**Why.** Every gate built so far is wired into `.openhands/hooks.json` and
-`.claude/settings.json`. Both need an agent. On the phone, the Operator runs bare `git`
-in Termux with no harness at all, and in that mode **none of it fires**. The apparatus is
-therefore conditional on a tool the Operator may not have running.
+### OPEN — not started, in dependency order
 
-**What to build.** `tools/orchestration/install_precommit.sh` that writes a
-`.git/hooks/pre-commit` invoking `guard.py` semantics plus the fast subset of the gate,
-using only `python3` and `sh`. It must:
+**T-A1. `pre-commit` mirror.** Every gate needs an agent harness. Bare `git` in Termux
+fires none of them. Build `tools/orchestration/install_precommit.sh`: refuse Gradle
+artefacts and signing material, run `apk_parity.py` only when `app/src/main/assets`
+changed, be idempotent, `--uninstall`, and never hard-fail on a missing tool.
 
-* refuse a commit when `guard.py` would refuse the staged content (SPI-1 Gradle artefacts,
-  signing material, `unzip` usage in changed scripts);
-* run `apk_parity.py` **only when the commit touches `app/src/main/assets`** and an APK is
-  on disk, because the full parity pass is not free;
-* be removable and idempotent (`--uninstall`, re-running installs once);
-* never block on a missing tool: print `SKIP: <tool> absent` and exit 0, because a hook
-  that hard-fails on a bare phone gets `--no-verify`'d forever.
+**T-A2. `claim.py` scope pre-warm.** The four pages share one bridge contract; claiming
+only the file being edited collides with a sibling editor. Discover the sibling set by
+reading `paths:` globs out of `.agents/skills/*.md` — not a hardcoded list.
 
-**Acceptance.** `test_precommit.py` must assert: a commit staging a Gradle file is
-refused (exit non-zero, message names SPI-1); a clean commit succeeds; uninstall removes
-the hook; a second install does not duplicate the block; and a repo with no `python3`
-prints SKIP and still commits.
+**T-A3. `fanout.py --offline`.** A hang on a signal-less phone is this project's recurring
+failure. `--offline` skips `"network": true` jobs as `SKIPPED_OFFLINE` (never PASS),
+`--record`/`--replay` reports `DRIFT`.
 
-### T-A2 — `claim.py` scope pre-warm for the four ported pages
+**T-B1. T1 streaming download on device.** `GitSync.download` streams to `.part` already;
+unproven on the phone. Needs `DEVICE_RAN`.
 
-**Why.** `claim.py acquire` currently makes the agent name scopes by hand. The four
-ported pages are edited together constantly and share one bridge contract, so an agent
-that claims only the file it is editing will collide with an agent editing a sibling —
-which is exactly the 2026-12-16 collision, one level down.
+**T-B2. T2 multi-asset `selfRepack`.** `selfRepackAssets(dirOrJson)` so one command swaps
+every changed asset, realigns, re-signs, verifies byte-identity, installs.
 
-**What to build.** A `--warm` mode (or `tools/orchestration/prewarm.py`) that, given a
-page path, resolves its sibling set from the repo rather than a hardcoded list:
+**T-B3. T3 launcher layout.** Hardcoded values are gone; the floating left rail still
+covers the Bridge panel text on device.
 
-* the page itself;
-* `app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt` and `HkFileProvider.kt`;
-* the shared law files under `.agents/skills/` that govern it.
+### BLOCKED — cannot be verified from here
 
-The set must be **discovered** (SPI-11), not hardcoded — read the `paths:` globs out of
-`.agents/skills/*.md` and match the page against them. A hardcoded list rots the first
-time a page is added.
-
-**Acceptance.** `test_prewarm.py` asserts: warming `darkith-omega-termkit.html` claims a
-set that includes `HomekeeperBridge.kt`; a second agent warming
-`darkith-omega-homekeeper.html` is **DENIED** (they share the bridge); an unrelated page
-such as `savf_core.html` does **not** claim the bridge; and adding a new
-`.agents/skills/*.md` with a matching glob changes the resolved set with no code edit.
-
-### T-A3 — `fanout.py --offline`: replayable when the phone has no signal
-
-**Why.** `fanout.py` shells out to commands. On a phone with no signal, or on a plane, the
-Operator still needs to know whether the tree is green. Today the answer is "run it and
-hope every job is local". Some jobs (anything touching `netRun`, `curl`, or a git remote)
-will hang instead of failing, and a hang is the failure mode this project keeps hitting.
-
-**What to build.** `--offline` plus `--replay <record.jsonl>`:
-
-* `--offline` sets a marker in the environment (`DARKITH_OFFLINE=1`) and **skips** jobs
-  that declare `"network": true`, reporting them as `SKIPPED_OFFLINE` — never `PASS`;
-* `--record` writes each job's exit code, duration and stdout digest so a run can be
-  compared later;
-* `--replay` re-runs the recorded set and reports `DRIFT` per job where the digest
-  changed, so a green run on the phone can be compared to the last online run.
-
-**Acceptance.** `test_fanout_offline.py` asserts: a network job under `--offline` is
-`SKIPPED_OFFLINE` and the run does **not** exit 0 as if everything passed; a record/replay
-round-trip of a deterministic job reports no drift; a changed output reports `DRIFT`; and
-`SKIPPED_OFFLINE` is never counted as a pass in the summary line.
-
-### Rules for all three
-
-1. **Harness first.** Write the test before the tool. If the test passes on the first
-   run, suspect it is not testing anything — the three tools I shipped this session each
-   failed their own harness at least once, and that is the only evidence a gate is real.
-2. **No new dependency.** `python3`, `sh`, `git` only. No Gradle (SPI-1), no androidx.
-3. **Wire it into `tools/orchestration/gate.sh`** in the same commit that adds it. A gate
-   that is not run is a note (SPI-15), and a missing `gate.sh` is `FAILED=1`, not a skip.
-4. **Report the evidence word honestly.** `SANDBOX_RAN` is not `DEVICE_RAN`. If you cannot
-   verify something, write `BLOCKED` and say what would unblock it.
-5. **Do not touch** `tools/orchestration/claim.py`'s two claim modes (`detached`/`held`)
-   or the `.claims` lock placement without re-running `test_kernel.py`. Both were fixed
-   after being measured broken; see `proof/SPEC_DEFECTS_FOUND.md` S1 and S10.
+`DEVICE_RAN` for everything above: no phone attached. `git push` works only with a token
+supplied per session. Both are stated, never assumed.
 
 ## CNS-DIRECTIVE (v1) — instantiated on every board and every peripheral at once
 

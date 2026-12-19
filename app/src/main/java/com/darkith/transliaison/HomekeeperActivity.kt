@@ -41,9 +41,6 @@ import java.net.URLDecoder
 class HomekeeperActivity : Activity() {
     lateinit var webView: WebView
     private lateinit var root: FrameLayout
-    private var browserLayer: LinearLayout? = null
-    private var browserView: WebView? = null
-    private var urlBar: EditText? = null
     private var progressBar: ProgressBar? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val FILE_CHOOSER_RESULT_CODE = 1
@@ -289,171 +286,55 @@ class HomekeeperActivity : Activity() {
         return t
     }
 
-    private fun ensureBrowser() {
-        if (browserLayer != null) return
-
-        val layer = LinearLayout(this)
-        layer.orientation = LinearLayout.VERTICAL
-        layer.setBackgroundColor(Color.parseColor("#050505"))
-        layer.visibility = View.GONE
-        layer.isClickable = true
-        layer.setOnApplyWindowInsetsListener { v, insets ->
-            v.setPadding(0, insets.systemWindowInsetTop, 0, insets.systemWindowInsetBottom)
-            insets
-        }
-
-        val bar = LinearLayout(this)
-        bar.orientation = LinearLayout.HORIZONTAL
-        bar.gravity = Gravity.CENTER_VERTICAL
-        bar.setBackgroundColor(Color.parseColor("#0a0c13"))
-        bar.setPadding(dp(4), dp(4), dp(4), dp(4))
-
-        val url = EditText(this)
-        url.setSingleLine(true)
-        url.hint = "Search or enter address"
-        url.setTextColor(Color.parseColor("#f0f2f5"))
-        url.setHintTextColor(Color.parseColor("#8b93a1"))
-        url.textSize = 14f
-        url.setBackgroundColor(Color.parseColor("#14161d"))
-        url.setPadding(dp(12), dp(8), dp(12), dp(8))
-        url.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-        url.imeOptions = EditorInfo.IME_ACTION_GO
-        url.setOnEditorActionListener { v, actionId, event ->
-            if (actionId == EditorInfo.IME_ACTION_GO || (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER)) {
-                browserGo(v.text.toString())
-                true
-            } else {
-                false
-            }
-        }
-        urlBar = url
-
-        bar.addView(toolButton("◀") { browserBack() })
-        bar.addView(toolButton("▶") { browserView?.let { if (it.canGoForward()) it.goForward() } })
-        bar.addView(toolButton("↻") { browserView?.reload() })
-        bar.addView(url, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        bar.addView(toolButton("★") {
-            val u = browserView?.url ?: ""
-            if (u.isNotEmpty()) {
-                webView.evaluateJavascript("window.hkBookmark&&window.hkBookmark(" + JSONObject.quote(u) + ")", null)
-            }
-        })
-        bar.addView(toolButton("↗") {
-            val u = browserView?.url ?: ""
-            if (u.isNotEmpty()) {
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)))
-                } catch (e: Exception) { android.util.Log.w("Darkith", "external open failed", e) }
-            }
-        })
-        bar.addView(toolButton("✕") { hideBrowser() })
-        layer.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-
-        val pb = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
-        pb.max = 100
-        pb.visibility = View.GONE
-        progressBar = pb
-        layer.addView(pb, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)))
-
-        val bw = WebView(this)
-        bw.settings.javaScriptEnabled = true
-        bw.settings.domStorageEnabled = true
-        bw.settings.setSupportZoom(true)
-        bw.settings.builtInZoomControls = true
-        bw.settings.displayZoomControls = false
-        bw.settings.loadWithOverviewMode = true
-        bw.settings.useWideViewPort = true
-        bw.settings.allowFileAccess = false
-        bw.settings.setSupportMultipleWindows(false)
-        bw.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                val u = request?.url?.toString() ?: return false
-                val low = u.lowercase()
-                if (low.startsWith("http://") || low.startsWith("https://")) return false
-                if (low.startsWith("tel:") || low.startsWith("mailto:") || low.startsWith("sms:")) {
-                    try {
-                        this@HomekeeperActivity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)))
-                    } catch (e: Exception) { android.util.Log.w("Darkith", "scheme handler failed", e) }
-                }
-                return true
-            }
-
-            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                if (url != null && !url.startsWith("about:")) this@HomekeeperActivity.urlBar?.setText(url)
-                this@HomekeeperActivity.progressBar?.visibility = View.VISIBLE
-            }
-
-            override fun onPageFinished(view: WebView?, url: String?) {
-                this@HomekeeperActivity.progressBar?.visibility = View.GONE
-            }
-        }
-        bw.webChromeClient = object : WebChromeClient() {
-            override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                this@HomekeeperActivity.progressBar?.progress = newProgress
-            }
-
-            override fun onShowFileChooser(
-                webView: WebView?,
-                callback: ValueCallback<Array<Uri>>?,
-                fileChooserParams: FileChooserParams?
-            ): Boolean {
-                return this@HomekeeperActivity.launchChooser(callback, fileChooserParams)
-            }
-        }
-        attachSovereignDownloadHandler(bw, this)
-        browserView = bw
-        layer.addView(bw, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-
-        root.addView(
-            layer,
-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        )
-        browserLayer = layer
-    }
+    /* ── ONE BROWSER ─────────────────────────────────────────────────────────────
+     * This file used to build a SECOND browser: a native LinearLayout with its own
+     * EditText address bar, its own ◀ ▶ ↻ ★ ↗ ✕ toolbar and its own WebView, layered
+     * over the shell. That is the "static fixed window old browser" the Operator kept
+     * landing in - a URL opened from DiamondKeep or the drawer rendered in the native
+     * overlay while every other page rendered in the in-page viewer, so the app had two
+     * browsers that could not agree.
+     *
+     * The overlay is gone. showBrowser() now forwards the URL to the page's single
+     * browser (DK.openWeb -> DK.mountFrame), which is the same layer every app uses.
+     * There is no address bar in Kotlin any more, no second WebView, and nothing to
+     * diverge. If the page has not booted yet the URL is queued and replayed once it
+     * has, so a cold start cannot silently swallow it.
+     */
+    @Volatile private var pendingWebUrl: String? = null
 
     fun showBrowser(input: String?) {
-        ensureBrowser()
-        browserLayer?.visibility = View.VISIBLE
-        browserLayer?.requestApplyInsets()
-        if (input != null && input.isNotBlank()) browserGo(input)
+        val u = (input ?: "").trim()
+        if (u.isEmpty()) return
+        pendingWebUrl = u
+        deliverPendingWeb()
+    }
+
+    private fun deliverPendingWeb() {
+        val u = pendingWebUrl ?: return
+        val js = "(function(){try{var u=" + JSONObject.quote(u) + ";" +
+                 "if(window.DK&&typeof DK.openWeb==='function'){var r=DK.openWeb(u);" +
+                 "if(r&&r.ok){window.__dkPendingWeb=null;return 'ok';}}" +
+                 "window.__dkPendingWeb=u;return 'queued';}catch(e){return 'err:'+e}})()"
+        runOnUiThread {
+            try {
+                webView.evaluateJavascript(js) { res ->
+                    if (res != null && res.contains("ok")) pendingWebUrl = null
+                }
+            } catch (_: Exception) { /* the page will replay it on boot */ }
+        }
     }
 
     fun hideBrowser() {
-        urlBar?.clearFocus()
-        browserLayer?.visibility = View.GONE
-    }
-
-    private fun browserGo(raw: String) {
-        val t = raw.trim()
-        if (t.isEmpty()) return
-        val low = t.lowercase()
-        val target = when {
-            // A local asset, a file, or an internal aegis:// route is not a search
-            // term. Prepending https:// turned every suite page into
-            // https://file:///android_asset/... and every aegis:// route into
-            // https://aegis://..., so neither could ever load.
-            low.startsWith("file://") || low.startsWith("about:") || low.startsWith("content://") -> t
-            low.startsWith("aegis://") -> t
-            low.startsWith("http://") || low.startsWith("https://") -> t
-            t.contains(" ") || !t.contains(".") -> "https://duckduckgo.com/?q=" + Uri.encode(t)
-            else -> "https://" + t
+        // Nothing to hide: the in-page browser closes with the viewer.
+        runOnUiThread {
+            try { webView.evaluateJavascript("(function(){var v=document.getElementById('viewer');if(v)v.classList.remove('on');return 1})()", null) }
+            catch (_: Exception) {}
         }
-        browserView?.loadUrl(target)
-    }
-
-    private fun browserBack() {
-        val bw = browserView
-        if (bw != null && bw.canGoBack()) bw.goBack() else hideBrowser()
     }
 
     // ------------------------------------------------------------------ lifecycle
     @Deprecated("legacy back handling")
     override fun onBackPressed() {
-        val bl = browserLayer
-        if (bl != null && bl.visibility == View.VISIBLE) {
-            browserBack()
-            return
-        }
         webView.evaluateJavascript("(window.hkBack?window.hkBack():false)") { v ->
             if (v != "true") finish()
         }
@@ -478,15 +359,10 @@ class HomekeeperActivity : Activity() {
             webView.post {
                 webView.evaluateJavascript("window.triggerMemoryYield && window.triggerMemoryYield()", null)
             }
-            val bl = browserLayer
-            if (bl != null && bl.visibility != View.VISIBLE) browserView?.loadUrl("about:blank")
         }
     }
 
     override fun onDestroy() {
-        try {
-            browserView?.destroy()
-        } catch (_: Exception) {}
         alerts?.let { AlertBus.detach(it); it.detachAll() }
         alerts = null
         PendingPump.stop()

@@ -667,6 +667,34 @@ DK.mountFrame = function (parent, opts) {
   if (parent) parent.appendChild(f);
   return f;
 };
+/* DK.openWeb(url) -> {ok, err}. The ONE way a page asks for a web URL.
+ * It mounts in the single browser layer (DK.mountFrame) inside the viewer, so there is
+ * no second address-bar window and no native WebView overlay to diverge from it. */
+DK.openWeb = function (url) {
+  try {
+    if (!/^https?:\/\//i.test(String(url || ""))) return { ok: false, err: "not an http(s) url" };
+    /* Host extraction that cannot depend on a `URL` binding being in scope. A page
+       evaluated in a wrapper (or a frame with a shadowed global) lost `URL` and every
+       public URL was refused with an empty host. The regex is the fallback, not the
+       primary, so a correct URL object still wins where one exists. */
+    function _hostOf(u) {
+      try { if (typeof URL === "function") return new URL(u).hostname || ""; } catch (e) {}
+      const m = /^https?:\/\/([^\/?#:]+)/i.exec(String(u));
+      return m ? m[1] : "";
+    }
+    const host = _hostOf(url);
+    if (!host) return { ok: false, err: "cannot determine host" };
+    if (typeof isPrivateHost === "function" && isPrivateHost(host))
+      return { ok: false, err: "refused: private address " + host };
+    const holder = document.getElementById("viewer-frames");
+    if (!holder) return { ok: false, err: "no viewer surface" };
+    const id = "web-" + Date.now().toString(36);
+    const f = DK.mountFrame(holder, { id: id, src: String(url), title: "Browser" });
+    f.classList.add("show");
+    document.getElementById("viewer") && document.getElementById("viewer").classList.add("on");
+    return { ok: true, err: "" };
+  } catch (e) { return { ok: false, err: String((e && e.message) || e) }; }
+};
 /* ── DK.BROWSER:END ──────────────────────────────────────────────────────────── */
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -993,7 +1021,6 @@ const App={
     {id:'sys8',label:'Logs',glyph:SVG.logs,action:'aegis://logs',category:'System',count:0},
     {id:'sys9',label:'Codebase',glyph:SVG.code,action:'aegis://codebase',category:'System',count:0},
     {id:'sys10',label:'Tasks',glyph:SVG.cpu,action:'aegis://tasks',category:'System',count:0},
-    {id:'sys11',label:'Terminal',glyph:SVG.cpu,action:'aegis://term',category:'System',count:0},
     {id:'sys12',label:'Assistant',glyph:SVG.cpu,action:'aegis://ai',category:'System',count:0},
     {id:'app_termkit',label:'Omega TermKit',glyph:SVG.code,action:'aegis://asset/darkith-omega-termkit.html',category:'Apps',count:0},
     {id:'app_browser',label:'DiamondKeep',glyph:SVG.web,action:'aegis://asset/darkith-omega-diamondkeep.html',category:'Apps',count:0},
@@ -1174,9 +1201,20 @@ const App={
            Handing it to browserOpen produced https://aegis://... and a dead page. */
         if(/^aegis:\/\//i.test(url)){this.resolve(url);return}
         if(!/^https?:\/\//i.test(url)){this.log('open refused: '+url,'err');return}
+        /* ONE browser. This used to hand the URL to the native WebView overlay, which
+           is a second browser surface with its own address bar - the "static fixed
+           window old browser" the Operator kept hitting. A web URL now opens in the
+           same DK.mountFrame layer every other page uses, so there is exactly one
+           browser in the app. */
+        if(DK&&typeof DK.openWeb==='function'){
+          const r=DK.openWeb(url);
+          this.log('browser → '+url+(r&&r.ok?'':' ('+(r&&r.err||'failed')+')'),r&&r.ok?'sys':'err');
+          if(r&&r.ok)this.minimizeViewer();
+          return;
+        }
         const nb=bcall('browserOpen',url);
         if(nb.ok){this.log('browser → '+url,'sys');this.minimizeViewer()}
-        else this.log('native browser failed: '+nb.err,'err');
+        else this.log('browser failed: '+nb.err,'err');
         return;
       }
       if(d.__hk!=='nav')return;

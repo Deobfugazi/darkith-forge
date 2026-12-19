@@ -696,6 +696,13 @@ fi
     fi
   fi
 
+  # The browser's private-address gate must block every non-public host. Measured leaks
+  # in the shipped regex: 172.16.0.1, 172.20.1.1, 172.31.255.255, 100.64.0.1, [fd00::1],
+  # [::1]. A dotted-string regex cannot express 172.16/12 or 100.64/10.
+  if [ -f tools/private_addr_gate.py ]; then
+    run "private-address gate (no loopback/CGNAT leak)" python3 tools/private_addr_gate.py
+  fi
+
   # ONE browser layer. Measured drift: four iframe mount sites with five different
   # sandbox strings, so a page's capabilities depended on which code path mounted it.
   # The gate self-tests against a planted duplicate, so a green run means it can fire.
