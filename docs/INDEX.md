@@ -9,7 +9,7 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**128 readable files across 8 registers.**
+**129 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
@@ -178,6 +178,12 @@ content (B), one retrieval surface (C), one canonical copy (D).
 |---|---|---|---|
 | `darkith-omega-homekeeper/README.md` | 2,479 | `beea5851ef25` | Darkith Omega Homekeeper |
 | `darkith-omega-homekeeper/src/reader-shell.html` | 24,606 | `03d97349bb43` | Repository — A Unit in Four Registers |
+
+## UNFILED — a defect
+
+| file | bytes | sha256 |
+|---|---|---|
+| `Claude limited interrupted.md` | 29,797 | `7dbd28cf5d1e` |
 
 ## Declared mirrors (one surface, two names — kept byte-identical)
 

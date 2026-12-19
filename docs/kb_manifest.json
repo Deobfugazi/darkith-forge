@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 128,
+  "count": 129,
   "files": [
     {
       "bytes": 1977,
@@ -769,6 +769,12 @@
       "path": "darkith-omega-homekeeper/src/reader-shell.html",
       "register": "H-homekeeper-app",
       "sha256": "03d97349bb43d516623e93d703ad5eedf8e0516c40e7de2b5e35e20f407bbd06"
+    },
+    {
+      "bytes": 29797,
+      "path": "Claude limited interrupted.md",
+      "register": "UNFILED",
+      "sha256": "7dbd28cf5d1eded3142a9dc1942640e472875bfe6de915351acb07ea022f004c"
     }
   ],
   "mirrors": [
