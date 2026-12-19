@@ -87,3 +87,7 @@ app/src/main/assets/donors/alpine-guest/alpine.tar.gz
 # publish; tracking it makes a second copy of source that drifts from the first
 # (NEVER #11), and the drift gate then reads the build as an unsynced twin.
 docs/_site/
+
+# A file/dir literally named HEAD at the repo root breaks any tool that reads it as a
+# git ref (convergence_gate refused a push over exactly this). Never commit one.
+/HEAD
