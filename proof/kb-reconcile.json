@@ -15,6 +15,7 @@
     ".plugin/skills/bridge-contract-law.md",
     ".plugin/skills/raw-chain-build-law.md",
     "AGENTS.md",
+    "Claude limited interrupted.md",
     "Claude linit.md",
     "DARKITH.md",
     "DEFICITS.json",
@@ -136,8 +137,7 @@
     "tools/fractures.txt",
     "kit/COORDINASYNC.md",
     "darkith-omega-homekeeper/README.md",
-    "darkith-omega-homekeeper/src/reader-shell.html",
-    "Claude limited interrupted.md"
+    "darkith-omega-homekeeper/src/reader-shell.html"
   ],
   "missing": [],
   "registers": 8,
