@@ -1034,7 +1034,7 @@ const App={
   sortMode:'title', groupMode:false,
   tabs:[], tabSeq:0, currentTab:null,
   apps:[
-    {id:'sys1',label:'Forge',glyph:SVG.forge,action:'aegis://codebase',category:'System',count:0},
+    {id:'sys1',label:'Forge',glyph:SVG.forge,action:'aegis://forge',category:'System',count:0},
     {id:'sys2',label:'Settings',glyph:SVG.settings,action:'aegis://settings',category:'System',count:0},
     {id:'sys5',label:'Bookmarks',glyph:SVG.bookmark,action:'aegis://bookmarks',category:'System',count:0},
     {id:'sys6',label:'Spinner',glyph:SVG.spinner,action:'aegis://spinner',category:'System',count:0},
@@ -1044,7 +1044,8 @@ const App={
     {id:'sys10',label:'Tasks',glyph:SVG.cpu,action:'aegis://tasks',category:'System',count:0},
     {id:'sys12',label:'Assistant',glyph:SVG.cpu,action:'aegis://ai',category:'System',count:0},
     {id:'app_termkit',label:'Omega TermKit',glyph:SVG.code,action:'aegis://asset/darkith-omega-termkit.html',category:'Apps',count:0},
-    {id:'app_browser',label:'DiamondKeep',glyph:SVG.web,action:'aegis://asset/darkith-omega-diamondkeep.html',category:'Apps',count:0},
+    {id:'app_webbrowser',label:'Browser',glyph:SVG.web,action:'aegis://browser',category:'Apps',count:0},
+    {id:'app_browser',label:'DiamondKeep',glyph:SVG.cpu,action:'aegis://asset/darkith-omega-diamondkeep.html',category:'Apps',count:0},
     {id:'app_omni',label:'Omni Player',glyph:SVG.file,action:'aegis://asset/darkith-omega-omni-player.html',category:'Apps',count:0},
     {id:'app_files',label:'File Commander',glyph:SVG.files,action:'aegis://asset/darkith-omega-file-commander.html',category:'Apps',count:0}
   ],
@@ -1467,6 +1468,16 @@ const App={
     this.history.push(v);this.save();this.toggleOmni(false);this.resolve(v,true);
   },
 
+  /* Is this URI one of the suite app assets? The browser owns web URLs; suite apps
+   * own aegis://asset/*.html. The task strip needs to tell them apart so the browser
+   * shows as ONE chip instead of one chip per tab. */
+  appAssetOf(uri){
+    const u=String(uri||'');
+    if(!u.startsWith('aegis://asset/'))return null;
+    const f=u.slice('aegis://asset/'.length).split(/[?#]/)[0];
+    return APP_ASSET_LIST.indexOf(f)>=0?f:null;
+  },
+
   /* ------------------------------------------------------------ resolver */
   async resolve(input,fromOmni){
     input=(input||'').trim();const t=classify(input);
@@ -1515,6 +1526,11 @@ const App={
     if(m==='logs')return this.toggleLogs(true);
     if(m==='vault')return this.toggleVault(true);
     if(m==='home')return this.nav('home');
+    /* The Browser tile. A tab is a launchpad, and the browser's default tab is its
+       HOMEPAGE launcher - the drawer of forged webapps, bookmarks and favourites. This
+       route is why the drawer's Browser tile used to open nothing: the tile was added
+       but the route was never handled, so resolve() fell through to "not installed". */
+    if(m==='browser'||m==='web')return this.openHome();
     if(m.startsWith('asset/')){
       const rest=m.slice(6).replace(/^\/+/,'');
       const file=rest.split(/[?#]/)[0];
@@ -1591,12 +1607,12 @@ if(m==='forgetest'){
     if(t.bin){this.resurrect(id);return}
     if(!t.frame)this.makeFrame(t);
     $$('#viewer-frames iframe').forEach(f=>f.classList.toggle('show',f===t.frame));
-    this.currentTab=id;t.t=Date.now();
-    $('#viewer-title').textContent=t.title+' · '+t.uri;
+    this.currentTab=id;t.t=Date.now();if(t.kind==='home'||(t.isUrl&&!this.appAssetOf(t.uri)))this.lastBrowserTab=id;
+    $('#viewer-title').textContent=(t.kind==='home')?'Browser':(t.title+' · '+t.uri);
     $('#viewer-note').style.display=t.isUrl?'block':'none';
     $('#viewer-mint').style.display=t.isUrl?'none':'flex';
     $('#viewer-bm').style.display=t.isUrl?'flex':'none';
-    const v=$('#viewer'),was=v.classList.contains('on');v.classList.add('on');
+    const v=$('#viewer'),was=v.classList.contains('on');v._min=false;v.classList.add('on');
     if(!was)this.anim(v,[{transform:'translateY(14%) scale(.96)',opacity:0},{transform:'none',opacity:1}]);
     this.toggleVault(false);this.renderTasks();this.tickWidgets();
   },
@@ -1635,7 +1651,7 @@ if(m==='forgetest'){
   minimizeViewer(){
     const v=$('#viewer');if(!v.classList.contains('on'))return;
     const a=this.anim(v,[{transform:'none',opacity:1},{transform:'translateY(14%) scale(.96)',opacity:0}],{fast:true});
-    a.onfinish=()=>{v.classList.remove('on');a.cancel()};this.currentTab=null;this.renderTasks();
+    v._min=true;a.onfinish=()=>{if(v._min)v.classList.remove('on');a.cancel()};this.currentTab=null;this.renderTasks();
   },
   destroyFrame(t){if(t.frame){try{t.frame.src='about:blank'}catch(_){}t.frame.remove();t.frame=null}},
   closeTab(id){
@@ -1666,8 +1682,18 @@ if(m==='forgetest'){
     const viewerOn=$('#viewer').classList.contains('on');
     let h=`<div class="task-tab ${this.view==='home'&&!viewerOn?'active':''}" data-act="nav-home"><span class="t">⌂ Home</span></div>
       <div class="task-tab ${this.drawerP>0?'active':''}" data-act="drawer-open"><span class="t">☰ Drawer</span></div>`;
-    const live=this.tabs.filter(t=>!t.bin);
-    if(live.length)h+='<div class="task-sep"></div>';
+    /* The browser is ONE app in the task strip; its tabs live in its own header strip.
+       A chip per browser tab grew the strip without bound - the accumulation the Operator
+       kept hitting. App tabs keep their own chip because each one is a separate window. */
+    const isBrowserTab=t=>t.kind==='home'||(t.isUrl&&!this.appAssetOf(t.uri));
+    const bt=this.tabs.filter(t=>!t.bin&&isBrowserTab(t));
+    const live=this.tabs.filter(t=>!t.bin&&!isBrowserTab(t));
+    if(live.length||bt.length)h+='<div class="task-sep"></div>';
+    if(bt.length){
+      const web=bt.filter(t=>t.kind!=='home').length;
+      const on=viewerOn&&bt.some(t=>t.id===cur);
+      h+=`<div class="task-tab ${on?'active':''}" data-act="browser-show"><span class="t">◫ Browser${web?' · '+web:''}</span></div>`;
+    }
     h+=live.map(t=>`<div class="task-tab ${viewerOn&&t.id===cur?'active':''}" data-act="tab-open" data-id="${t.id}"><span class="t">${esc(t.title)}</span><span class="x" data-act="tab-close" data-id="${t.id}">✕</span></div>`).join('');
     const wl=this.winList();
     if(wl.length){if(!live.length)h+='<div class="task-sep"></div>';h+=wl.map(w=>`<div class="task-tab wtab ${!w.min&&this.curWin===w.id?'active':''}" data-act="win-open" data-id="${w.id}"><span class="t">${w.min?'▁ ':'◫ '}${esc(w.title)}</span><span class="x" data-act="win-close" data-id="${w.id}">✕</span></div>`).join('')}
@@ -2354,6 +2380,11 @@ if(m==='forgetest'){
       case'logs-close':return this.toggleLogs(false);
       case'logs-clear':$('#log-body').innerHTML='';return;
       case'viewer-min':return this.minimizeViewer();
+      case'browser-show':{
+        const id=this.tabs.some(t=>t.id===this.lastBrowserTab&&!t.bin)?this.lastBrowserTab:
+                 (this.tabs.find(t=>!t.bin&&(t.kind==='home'||(t.isUrl&&!this.appAssetOf(t.uri))))||{}).id;
+        return id?this.showTab(id):this.openHome();
+      }
       case'viewer-reload':return this.viewerReload();
       case'viewer-ext':return this.viewerExt();
       case'cb-new':return this.openUnifiedEditor(null);

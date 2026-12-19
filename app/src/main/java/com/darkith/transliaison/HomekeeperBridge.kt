@@ -705,6 +705,25 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
 
     @JavascriptInterface fun openExternal(url: String?): String = try { host.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); "OK" } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun copyText(text: String?): String = try { host.runOnUiThread { (host.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("d", text)) }; "OK" } catch (e: Throwable) { err(e) }
+    /* ── ALPINE GUEST ─────────────────────────────────────────────────────────────
+     * TermKit's git/apk/real-busybox path runs inside the Alpine guest. Those two
+     * methods live on DarkithBridge, which HomekeeperActivity does NOT register - it
+     * registers THIS class as "darkith". So a page calling graftAlpineExec got
+     * "undefined is not a function" and every git command silently failed on the
+     * device. The guest is a shared capability, so the shell's own bridge must expose
+     * it too. One guest instance per bridge, lazily created.
+     */
+    private val alpineGuest by lazy { DarkithAlpineGuest(host) }
+
+    @JavascriptInterface fun graftAlpineAdd(pkg: String?): String =
+        try { alpineGuest.apkAdd(pkg ?: "") } catch (e: Throwable) { err(e) }
+
+    @JavascriptInterface fun graftAlpineExec(cmd: String?, timeoutSecs: Int): String =
+        try { alpineGuest.exec(cmd ?: "", timeoutSecs) } catch (e: Throwable) { err(e) }
+
+    @JavascriptInterface fun graftAlpineStatus(): String =
+        try { alpineGuest.status() } catch (e: Throwable) { err(e) }
+
     @JavascriptInterface fun browserOpen(url: String?): String = try { host.runOnUiThread { host.showBrowser(url) }; "OK" } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun browserClose(): String = try { host.runOnUiThread { host.hideBrowser() }; "OK" } catch (e: Throwable) { err(e) }
 
