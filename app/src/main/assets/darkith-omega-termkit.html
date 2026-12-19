@@ -1835,7 +1835,7 @@
                   try { const o = JSON.parse(st); g = o && o.alpine ? String(o.alpine) : ""; } catch (e) { g = st; }
                 }
               } catch (e) { g = "ERROR: " + ((e && e.message) || e); }
-              appendLine("guest    : " + (g || "bridge returned nothing"), g && g.indexOf("ready") >= 0 ? PASS : PRIM);
+              appendLine("guest    : " + (g || "bridge returned nothing"), g && g.indexOf("ready") >= 0 ? PASSC : PRIM);
               appendLine("exec     : graftAlpineExec present", PRIM);
               appendLine("install  : graftAlpineAdd " + (typeof b.graftAlpineAdd === "function" ? "present" : "MISSING"), typeof b.graftAlpineAdd === "function" ? PRIM : BLK);
               appendLine("note     : a command with no output is not proof it ran; use  alpine <cmd>; echo rc=$?", MUTED);

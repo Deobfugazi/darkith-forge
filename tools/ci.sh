@@ -696,6 +696,21 @@ fi
     fi
   fi
 
+  # THE PRERUNNER HARNESS for the Alpine path. Drives the real page in Chromium against
+  # a fake bridge that mirrors HomekeeperBridge exactly - graftAlpineExec, graftAlpineAdd,
+  # graftAlpineStatus, and NO graftStatus. Asserts caps has no MISSING line, `alpine
+  # status` CALLS graftAlpineStatus and shows the real state, and `alpine echo hi` reaches
+  # graftAlpineExec and prints hi. Verified to FAIL on the pre-fix page (3 failures), so a
+  # green run here means something.
+  if have node && [ -f tools/test_alpine_status.js ]; then
+    if node -e 'require("playwright")' >/dev/null 2>&1; then
+      run "alpine status + echo hi (fake bridge, real page)" \
+        node tools/test_alpine_status.js
+    else
+      echo "SKIP: playwright not installed — alpine status harness NOT run"
+    fi
+  fi
+
   # Every bridge method a page CALLS must exist on the bridge. TermKit called
   # b.graftStatus() while the bridge exposes graftAlpineStatus, so the bridge's status()
   # - and the rootfs extraction it triggers - was never reached, and `alpine status`
