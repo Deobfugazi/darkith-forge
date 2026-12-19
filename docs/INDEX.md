@@ -20,6 +20,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `.plugin/skills/bridge-contract-law.md` | 1,977 | `9a68776c0a4a` | --- |
 | `.plugin/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
 | `AGENTS.md` | 103,133 | `49aabe451af6` | AGENTS.md — Darkith |
+| `Claude limited interrupted.md` | 29,797 | `7dbd28cf5d1e` | I told you to fucking fix the browser!! I had your cut off work contin |
 | `Claude linit.md` | 141,656 | `909e64728826` | Fucking fix everything already!!! Check my live main repo too! |
 | `DARKITH.md` | 172,729 | `86bed640ea83` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
@@ -178,12 +179,6 @@ content (B), one retrieval surface (C), one canonical copy (D).
 |---|---|---|---|
 | `darkith-omega-homekeeper/README.md` | 2,479 | `beea5851ef25` | Darkith Omega Homekeeper |
 | `darkith-omega-homekeeper/src/reader-shell.html` | 24,606 | `03d97349bb43` | Repository — A Unit in Four Registers |
-
-## UNFILED — a defect
-
-| file | bytes | sha256 |
-|---|---|---|
-| `Claude limited interrupted.md` | 29,797 | `7dbd28cf5d1e` |
 
 ## Declared mirrors (one surface, two names — kept byte-identical)
 

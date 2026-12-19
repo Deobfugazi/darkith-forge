@@ -68,6 +68,7 @@ GOVERNANCE = {
     # Leaving them unregistered made kb_index report them misfiled and blocked absolution.
     "Standing Progress Prime Directive.md",
     "Claude linit.md",
+    "Claude limited interrupted.md",
 }
 READABLE_EXTS = {".md", ".txt", ".html"}
 
