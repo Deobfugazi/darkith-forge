@@ -57,7 +57,14 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
             }
             val tarBin = which("tar")
                 ?: return "ERROR: no tar on this device; cannot unpack the rootfs"
-            val pb = ProcessBuilder(tarBin, "-xzf", tar.absolutePath, "-C", base.absolutePath)
+            /* EXTRACT INTO rootfs, NOT INTO base.
+             * The tarball's members are ./bin/sh, ./etc/, ./usr/ ... with no top-level
+             * directory of its own. Extracting with -C base put them at base/bin/sh, but
+             * `rootfs` is base/alpine, so rootfs.isDirectory stayed false and every call
+             * still said "rootfs not installed" even after a successful extraction.
+             * -C rootfs makes base/alpine/bin/sh the real path the bridge checks. */
+            rootfs.mkdirs()
+            val pb = ProcessBuilder(tarBin, "-xzf", tar.absolutePath, "-C", rootfs.absolutePath)
                 .redirectErrorStream(true)
             val out = BoundedExec.run(pb, 180)
             if (!rootfs.isDirectory) return "ERROR: extraction produced no rootfs: " + out.take(300)
