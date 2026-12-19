@@ -1792,7 +1792,7 @@
             r.out.split(/\r?\n/).slice(0, 60).forEach((ln) => appendLine(ln, PRIM)); return true;
           }
           case "caps": {
-            const names = ["shellExecT", "fileList", "fileStat", "fileRead", "fileWrite", "netRun", "graftAlpineExec", "graftAlpineAdd", "graftStatus", "selfRepack", "installApkNative"];
+            const names = ["shellExecT", "fileList", "fileStat", "fileRead", "fileWrite", "netRun", "graftAlpineExec", "graftAlpineAdd", "graftAlpineStatus", "selfRepack", "installApkNative"];
             names.forEach((n) => appendLine(`${bridgeHas(n) ? "present" : "MISSING"}  ${n}`, bridgeHas(n) ? PRIM : BLK));
             appendLine("guest fallback: " + (cfg.guest ? "on" : "off") + "  ·  timeout: " + cfg.timeout + "s", MUTED);
             return true;
@@ -1822,9 +1822,20 @@
             if (!args || args === "status") {
               const b = alpineBridge();
               if (!b) { appendLine("[BLOCKED] alpine: needs the Homekeeper bridge (graftAlpineExec). Open TermKit from the Homekeeper tile; a standalone shim APK may not have it.", BLK); return true; }
-              let st = ""; try { st = String(typeof b.graftStatus === "function" ? b.graftStatus() : ""); } catch (e) { st = ""; }
-              let g = ""; try { const o = JSON.parse(st); g = o && o.alpine ? String(o.alpine) : ""; } catch (e) {}
-              appendLine("guest    : " + (g || "unknown (bridge did not report)"), PRIM);
+              /* graftAlpineStatus() returns a PLAIN STRING ("alpine ready",
+                 "rootfs not installed", ...). The old code called graftStatus - a method
+                 that does not exist on the bridge - and then tried to JSON.parse the
+                 result and read .alpine, so `guest` was always empty and always printed
+                 "bridge did not report" no matter what the rootfs state was. Read the
+                 string, and accept a JSON envelope too in case a future bridge returns one. */
+              let g = "";
+              try {
+                if (typeof b.graftAlpineStatus === "function") {
+                  const st = String(b.graftAlpineStatus() || "");
+                  try { const o = JSON.parse(st); g = o && o.alpine ? String(o.alpine) : ""; } catch (e) { g = st; }
+                }
+              } catch (e) { g = "ERROR: " + ((e && e.message) || e); }
+              appendLine("guest    : " + (g || "bridge returned nothing"), g && g.indexOf("ready") >= 0 ? PASS : PRIM);
               appendLine("exec     : graftAlpineExec present", PRIM);
               appendLine("install  : graftAlpineAdd " + (typeof b.graftAlpineAdd === "function" ? "present" : "MISSING"), typeof b.graftAlpineAdd === "function" ? PRIM : BLK);
               appendLine("note     : a command with no output is not proof it ran; use  alpine <cmd>; echo rc=$?", MUTED);
