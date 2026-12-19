@@ -27,13 +27,67 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
         return null
     }
 
+    /**
+     * FIRST-RUN INSTALL — the missing half of the guest.
+     *
+     * The APK ships assets/donors/alpine-guest/alpine.tar.gz (3.9 MB), but nothing ever
+     * unpacked it, so filesDir/donors/alpine-guest/alpine never existed and every call
+     * returned "rootfs not installed". The tarball was dead weight in the package.
+     *
+     * This extracts it once, on the app's own private storage (exec-capable, unlike
+     * /sdcard which is noexec), and is idempotent: a marker file records a completed
+     * extraction, so a second call is a no-op and a half-finished extraction is redone.
+     * Runs off the UI thread callers already use; BoundedExec-style errors are returned,
+     * never thrown.
+     */
+    @Synchronized
+    fun ensureRootfs(): String {
+        if (rootfs.isDirectory && File(rootfs, "bin/sh").isFile) return "already"
+        val marker = File(base, ".extracted")
+        if (marker.isFile && !rootfs.isDirectory) marker.delete()   // half-done: redo
+        if (marker.isFile) return "already"
+        return try {
+            base.mkdirs()
+            val tar = File(base, "alpine.tar.gz")
+            // Copy the shipped archive out of assets exactly once.
+            if (!tar.isFile || tar.length() == 0L) {
+                context.assets.open("donors/alpine-guest/alpine.tar.gz").use { input ->
+                    java.io.FileOutputStream(tar).use { out -> input.copyTo(out) }
+                }
+            }
+            val tarBin = which("tar")
+                ?: return "ERROR: no tar on this device; cannot unpack the rootfs"
+            val pb = ProcessBuilder(tarBin, "-xzf", tar.absolutePath, "-C", base.absolutePath)
+                .redirectErrorStream(true)
+            val out = BoundedExec.run(pb, 180)
+            if (!rootfs.isDirectory) return "ERROR: extraction produced no rootfs: " + out.take(300)
+            // /sdcard cannot hold exec bits; filesDir can. Make the shell runnable.
+            val sh = File(rootfs, "bin/sh")
+            if (sh.isFile) sh.setExecutable(true, false)
+            File(rootfs, "bin/busybox").takeIf { it.isFile }?.setExecutable(true, false)
+            marker.writeText("ok")
+            "extracted"
+        } catch (e: Throwable) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
+    }
+
+    private fun which(name: String): String? {
+        for (d in listOf("/system/bin", "/system/xbin", "/vendor/bin")) {
+            val f = File(d, name)
+            if (f.isFile && f.canExecute()) return f.absolutePath
+        }
+        return null
+    }
+
     fun isAvailable(): Boolean = prootBin() != null && rootfs.isDirectory
 
-    fun status(): String = when {
+    fun status(): String = run {
+        if (!rootfs.isDirectory) ensureRootfs()      // first run installs, then reports
+        when {
         isAvailable() -> "alpine ready"
         prootBin() == null && rootfs.isDirectory -> "rootfs present but proot is not executable (noexec storage)"
         prootBin() != null -> "rootfs not installed"
         else -> "not installed"
+        }
     }
 
     /**
@@ -44,6 +98,7 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
      */
     fun exec(cmd: String, timeoutSecs: Int = 30): String {
         val proot = prootBin() ?: return "ERROR: alpine guest not installed"
+        if (!rootfs.isDirectory) ensureRootfs()
         if (!rootfs.isDirectory) return "ERROR: rootfs not installed"
         if (cmd.isBlank()) return "ERROR: command required"
         return try {
@@ -58,6 +113,7 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
     fun apkAdd(pkg: String, timeoutSecs: Int = 60): String {
         val proot = prootBin() ?: return "ERROR: alpine guest not installed"
         if (pkg.isBlank()) return "ERROR: package name required"
+        if (!rootfs.isDirectory) ensureRootfs()
         if (!rootfs.isDirectory) return "ERROR: rootfs not installed"
         return try {
             BoundedExec.run(
