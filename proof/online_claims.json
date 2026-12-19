@@ -24,13 +24,13 @@
  {
   "id": "ON-BLOB-W",
   "kind": "W",
-  "referent": "both WebViews attach the blob/data download handler and BlobCore is tested",
+  "referent": "the ONE WebView attaches the blob/data download handler and BlobCore is tested; there is no second browser to attach it to",
   "evidence": {
-   "cmd": "python3 -c \"a=open('app/src/main/java/com/darkith/transliaison/HomekeeperActivity.kt').read();s=open('tools/ci.sh').read();assert a.count('attachSovereignDownloadHandler')>=2 and 'blob_download_test.sh' in s;print('ON-BLOB-W')\"",
+   "cmd": "python3 -c \"a=open('app/src/main/java/com/darkith/transliaison/HomekeeperActivity.kt').read();s=open('tools/ci.sh').read();assert a.count('attachSovereignDownloadHandler')==1 and 'blob_download_test.sh' in s and 'browserLayer' not in a and 'ensureBrowser' not in a;print('ON-BLOB-W')\"",
    "expect": "ON-BLOB-W",
    "external": true
   },
-  "note": "Wiring only; the MediaStore write is device-unverified."
+  "note": "Wiring only; the MediaStore write is device-unverified. Count is 1 because the native browser overlay - and its second WebView - was deleted on 2026-12-19. The witness now also asserts the overlay stays gone."
  },
  {
   "id": "ON-LAYOUT-W",
