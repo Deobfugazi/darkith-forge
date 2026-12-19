@@ -26,7 +26,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `README.md` | 87,969 | `be7ce1dac09d` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
 | `Standing Progress Prime Directive.md` | 46,269 | `ba7e40f5f983` | Standing Progress Prime Directive — Omega Adversarial Gate, Diagnostic |
-| `TASKS.md` | 23,546 | `9c9e6ceb978c` | TASKS — the durable board |
+| `TASKS.md` | 20,642 | `f60f2cc2c082` | TASKS — the durable board |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
 
@@ -114,7 +114,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `app/src/main/assets/darkith-omega-clock.html` | 18,082 | `36855cd22a42` | DARKITH Ω — clock |
 | `app/src/main/assets/darkith-omega-contacts.html` | 14,256 | `c6d386c47677` | DARKITH Ω — contacts |
 | `app/src/main/assets/darkith-omega-diamondkeep-ledger.html` | 605,842 | `6d22b4af2320` | Darkith Omega — DiamondKeep-Styled Gate Console |
-| `app/src/main/assets/darkith-omega-diamondkeep.html` | 118,254 | `44da159dce9c` | Diamond Arkith — Sovereign Browser |
+| `app/src/main/assets/darkith-omega-diamondkeep.html` | 121,295 | `2082acea3ba6` | Diamond Arkith — Sovereign Browser |
 | `app/src/main/assets/darkith-omega-file-commander.html` | 92,913 | `69252390f5e2` | Files — Total Exec Commander |
 | `app/src/main/assets/darkith-omega-homekeeper.html` | 53,777 | `a054f221ffc0` | Homekeeper — Sovereign Launcher |
 | `app/src/main/assets/darkith-omega-messages.html` | 13,791 | `c43b0d8585ce` | DARKITH Ω — messages |
@@ -123,7 +123,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `app/src/main/assets/darkith-omega-termkit.html` | 95,306 | `fa6f9a273511` | TermKit 2.0 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,389,886 | `72fe555a4f49` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,392,068 | `241e824a5c09` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |

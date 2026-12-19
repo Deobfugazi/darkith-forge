@@ -69,10 +69,10 @@
       "sha256": "ba7e40f5f983ff846eddad682dbd9bca0918e73f93de74a781791a72cfb7e73d"
     },
     {
-      "bytes": 23546,
+      "bytes": 20642,
       "path": "TASKS.md",
       "register": "A-apparatus",
-      "sha256": "9c9e6ceb978c2b37d4c5615e4824cec88bc5ef31e79cbb6229b52aacc873910a"
+      "sha256": "f60f2cc2c082621a1fa759d3c58b769cd0004da7708dc80a0f1092f447f6f679"
     },
     {
       "bytes": 817,
@@ -507,10 +507,10 @@
       "sha256": "6d22b4af23208d6b5f137fed7cd270a97b6f7efbd2bcf6a3fef29a41ffc98bbf"
     },
     {
-      "bytes": 118254,
+      "bytes": 121295,
       "path": "app/src/main/assets/darkith-omega-diamondkeep.html",
       "register": "D-asset",
-      "sha256": "44da159dce9c53ecf1715ba9a5b87902465eb71d5ded395d3a89e52a5d2496f9"
+      "sha256": "2082acea3ba6cb9e59d16c51df793ac6b1be35c9b8b771d02f87a02716a095ef"
     },
     {
       "bytes": 92913,
@@ -561,10 +561,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1389886,
+      "bytes": 1392068,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "72fe555a4f493cb23ace77b4a6b53eacfe3f8b0bb1538685848b8ea4ccfc2c7f"
+      "sha256": "241e824a5c09dd7a4e4ba2f931fbbeb4613bf6b5e50d62e69c894194d77112a0"
     },
     {
       "bytes": 96790,
