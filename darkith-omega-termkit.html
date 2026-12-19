@@ -1,0 +1,2238 @@
+﻿<!DOCTYPE html><html lang="en" data-theme="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TermKit 3.1 — Omega Shell &amp; Task Manager</title>
+  <style data-stitch-css-vh="bd014dcadce2dec3===
+    :root, [data-theme=&#34;dark&#34;] {
+      color-scheme: dark;
+      --bg-base: #050508;
+      --surface-card: #11141B;
+      --surface-inset: #0B0D12;
+      --glass-bg: rgba(18, 20, 26, 0.84);
+      --border-subtle: rgba(255, 255, 255, 0.13);
+      --text-primary: #E8ECF1;
+      --text-muted: #8B93A1;
+      --accent: #E8C268;
+      --accent-on: #251A00;
+      --status-pass: #7EE787;
+      --status-warn: #FFB454;
+      --status-block: #FF4757;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: &#34;Geist&#34;, &#34;Inter&#34;, system-ui, -apple-system, sans-serif;
+      --font-head: &#34;Space Grotesk&#34;, &#34;Geist&#34;, system-ui, sans-serif;
+      --font-mono: &#34;Geist Mono&#34;, ui-monospace, SFMono-Regular, Menlo, monospace;
+      --touch-min: 44px;
+      --term-size: 12.5px;
+    }
+    [data-theme=&#34;light&#34;] {
+      color-scheme: light;
+      --bg-base: #EEF2F8;
+      --surface-card: #FFFFFF;
+      --surface-inset: #F1F5F9;
+      --glass-bg: rgba(255, 255, 255, 0.90);
+      --border-subtle: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-muted: #475569;
+      --accent: #B47D12;
+      --accent-on: #FFFFFF;
+      --status-pass: #15803D;
+      --status-warn: #B45309;
+      --status-block: #B91C1C;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 240ms var(--spring), color 240ms var(--spring);
+    }
+    button, input, select, a { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+    a { text-decoration: none; }
+
+    /* Selectable text across all static &amp; dynamic results */
+    .selectable, .selectable * {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+    ::selection { background: rgba(232, 194, 104, 0.34); color: var(--text-primary); }
+
+    .dk-shell {
+      min-height: 100vh; height: 100dvh;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .dk-card { background-color: var(--surface-card); border: 1px solid var(--border-subtle); }
+    .dk-inset { background-color: var(--surface-inset); border: 1px solid var(--border-subtle); }
+    .glass-hud {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)), var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border: 1px solid var(--border-subtle);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Header */
+    .tk-header {
+      position: sticky; top: 0; z-index: 20;
+      padding: 10px 14px 6px;
+      display: flex; flex-direction: column; gap: 8px; flex: none;
+    }
+    .tk-hud-bar {
+      border-radius: 14px; padding: 8px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .tk-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .tk-badge {
+      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border-color: var(--accent); color: var(--accent);
+    }
+    .tk-title-wrap { min-width: 0; }
+    .tk-title { margin: 0; font-family: var(--font-head); font-size: 14px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.2; }
+    .tk-sub { margin: 2px 0 0; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+    .tk-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tk-pill-btn {
+      min-height: 38px; padding: 0 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      border-color: var(--accent); color: var(--accent);
+    }
+    .tk-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); }
+    .tk-icon-btn {
+      width: 38px; height: 38px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Mode &amp; Session Bar */
+    .dk-collapsible {
+      overflow: hidden; max-height: 160px; opacity: 1;
+      transition: max-height 280ms var(--spring), opacity 200ms ease;
+    }
+    .dk-collapsible.dk-collapsed { max-height: 0 !important; opacity: 0 !important; pointer-events: none; }
+    #btn-collapse-hud svg { transition: transform 280ms var(--spring); }
+    #btn-collapse-hud[aria-expanded=&#34;false&#34;] svg { transform: rotate(180deg); }
+
+    .tk-mode-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .tk-tabs {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    }
+    .tk-tabs::-webkit-scrollbar { display: none; }
+    .tk-tab {
+      min-height: 36px; padding: 0 11px; border-radius: 10px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border-subtle); background: var(--surface-card); color: var(--text-muted);
+    }
+    .tk-tab.is-active { background: var(--accent); color: var(--accent-on); border-color: transparent; }
+    .tk-dedupe-pill {
+      font-family: var(--font-mono); font-size: 10px; padding: 6px 8px;
+      border-radius: 9px; color: var(--text-muted); flex-shrink: 0;
+    }
+
+    /* Main Workspace */
+    .tk-main {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; flex-direction: column;
+      padding: 4px 14px 8px; gap: 8px;
+    }
+    .tk-view {
+      flex: 1 1 auto; min-height: 0;
+      display: none; flex-direction: column; gap: 8px;
+    }
+    .tk-view.is-active { display: flex; }
+
+    /* Terminal Output */
+    .tk-out {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      border-radius: 14px; padding: 12px;
+      font-family: var(--font-mono); font-size: var(--term-size); line-height: 1.5;
+      display: flex; flex-direction: column; gap: 5px;
+      word-break: break-word;
+    }
+    .tk-out.nowrap .tk-line { white-space: pre; overflow-x: auto; }
+    .tk-line {
+      padding: 3px 6px; border-radius: 6px;
+      transition: background-color 120ms ease;
+    }
+    .tk-line:hover { background: rgba(255, 255, 255, 0.04); }
+    .tk-line-ts { color: var(--text-muted); font-size: 10px; margin-right: 6px; }
+
+    .tk-quick-bar {
+      flex: none; display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; scrollbar-width: none; padding: 2px 0;
+    }
+    .tk-quick-bar::-webkit-scrollbar { display: none; }
+    .tk-key {
+      min-height: 36px; padding: 0 11px; border-radius: 9px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .tk-form {
+      flex: none; display: flex; align-items: center; gap: 8px;
+      padding: 5px 7px 5px 12px; border-radius: 14px; border-color: var(--accent);
+    }
+    .tk-prompt { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+    .tk-input {
+      flex: 1 1 auto; min-width: 0; background: transparent; border: 0; outline: none;
+      font-family: var(--font-mono); font-size: 12.5px; color: var(--text-primary);
+    }
+    .tk-input::placeholder { color: var(--text-muted); opacity: 0.75; }
+    .tk-submit {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      background: var(--accent); color: var(--accent-on);
+    }
+
+    /* Services &amp; Windows Task Manager */
+    .tm-kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none;
+    }
+    .tm-kpi {
+      border-radius: 10px; padding: 7px 8px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .tm-kpi-lbl { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); text-transform: uppercase; }
+    .tm-kpi-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--accent); }
+
+    .tm-toolbar {
+      display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: wrap;
+    }
+    .tm-search {
+      flex: 1 1 130px; min-width: 0; min-height: 36px; padding: 0 10px;
+      border-radius: 9px; border: 1px solid var(--border-subtle); background: var(--surface-inset);
+      font-family: var(--font-mono); font-size: 11px; color: var(--text-primary); outline: none;
+    }
+    .tm-sel {
+      min-height: 36px; padding: 0 8px; border-radius: 9px;
+      border: 1px solid var(--border-subtle); background: var(--surface-inset);
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--text-primary);
+    }
+    .tm-list {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      border-radius: 14px; padding: 8px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .svc-card {
+      border-radius: 10px; padding: 9px 10px;
+      background: var(--surface-card); border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: var(--term-size);
+    }
+    .svc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .svc-name { font-family: var(--font-mono); font-size: 1em; font-weight: 700; }
+    .svc-badge {
+      font-family: var(--font-mono); font-size: 0.78em; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border-subtle);
+    }
+    .svc-badge.running { color: var(--status-pass); border-color: rgba(126, 231, 135, 0.35); }
+    .svc-badge.stopped { color: var(--status-block); border-color: rgba(255, 71, 87, 0.35); }
+    .svc-badge.suspended { color: var(--status-warn); border-color: rgba(255, 180, 84, 0.35); }
+    .svc-metrics {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+      font-family: var(--font-mono); font-size: 0.82em; color: var(--text-muted);
+    }
+    .svc-metrics b { color: var(--text-primary); }
+    .svc-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .svc-btn {
+      min-height: 30px; padding: 0 9px; border-radius: 7px;
+      border: 1px solid var(--border-subtle); background: var(--surface-inset);
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    }
+    .svc-btn.gold { border-color: var(--accent); color: var(--accent); }
+
+    /* Memory &amp; File Properties Inspector */
+    .props-scroll {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+      font-size: var(--term-size);
+    }
+    .props-card {
+      border-radius: 10px; padding: 10px;
+      background: var(--surface-card); border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .props-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: var(--font-head); font-size: 1em; font-weight: 700; color: var(--accent);
+      border-bottom: 1px solid var(--border-subtle); padding-bottom: 5px;
+    }
+    .props-dl {
+      display: grid; grid-template-columns: 112px 1fr; gap: 4px 10px;
+      margin: 0; font-family: var(--font-mono); font-size: 0.88em;
+    }
+    .props-dl dt { color: var(--text-muted); }
+    .props-dl dd { margin: 0; color: var(--text-primary); word-break: break-all; }
+
+    /* Right-Click / Long-Press Collapsible Context Dropdown Menu */
+    #tk-ctx-menu {
+      position: fixed; z-index: 90; width: 252px; max-height: 74dvh; overflow-y: auto;
+      border-radius: 14px; padding: 8px;
+      display: none; flex-direction: column; gap: 5px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
+    }
+    #tk-ctx-menu.is-open { display: flex; }
+    .ctx-title {
+      font-family: var(--font-mono); font-size: 10px; color: var(--accent); font-weight: 700;
+      padding: 2px 6px 4px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .ctx-item {
+      min-height: 34px; padding: 0 8px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: var(--font-mono); font-size: 11px; text-align: left; width: 100%;
+    }
+    .ctx-item:hover { background: rgba(232, 194, 104, 0.14); color: var(--accent); }
+    .ctx-group {
+      border-radius: 9px; border: 1px solid var(--border-subtle);
+      background: var(--surface-inset); overflow: hidden;
+    }
+    .ctx-group-btn {
+      width: 100%; min-height: 34px; padding: 0 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+    }
+    .ctx-group-body { display: none; flex-direction: column; gap: 3px; padding: 4px 6px 6px; border-top: 1px solid var(--border-subtle); }
+    .ctx-group.is-open .ctx-group-body { display: flex; }
+    .ctx-chip-row { display: flex; gap: 4px; flex-wrap: wrap; padding: 2px 0; }
+    .ctx-chip {
+      padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono); font-size: 10px; background: var(--surface-card);
+    }
+    .ctx-chip.on { border-color: var(--accent); color: var(--accent); }
+
+    /* Toast */
+    #tk-toast {
+      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%) translateY(10px);
+      z-index: 95; pointer-events: none; opacity: 0;
+      padding: 7px 14px; border-radius: 10px; font-family: var(--font-mono); font-size: 11px;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+    #tk-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Unified Homekeeper Bottom Task Strip */
+    .tk-footer {
+      position: sticky; bottom: 0; z-index: 20; flex: none;
+      border-left: 0; border-right: 0; border-bottom: 0;
+    }
+    .tk-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px 10px; }
+    .tk-nav-item {
+      min-height: var(--touch-min); padding: 0 6px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      min-width: 0; font-size: 11px; font-weight: 600; color: var(--text-muted);
+    }
+    .tk-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
+  ">
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-base: #050508;
+      --surface-card: #11141B;
+      --surface-inset: #0B0D12;
+      --glass-bg: rgba(18, 20, 26, 0.84);
+      --border-subtle: rgba(255, 255, 255, 0.13);
+      --text-primary: #E8ECF1;
+      --text-muted: #8B93A1;
+      --accent: #E8C268;
+      --accent-on: #251A00;
+      --status-pass: #7EE787;
+      --status-warn: #FFB454;
+      --status-block: #FF4757;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+      --font-head: "Space Grotesk", "Geist", system-ui, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --touch-min: 44px;
+      --term-size: 12.5px;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-base: #EEF2F8;
+      --surface-card: #FFFFFF;
+      --surface-inset: #F1F5F9;
+      --glass-bg: rgba(255, 255, 255, 0.90);
+      --border-subtle: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-muted: #475569;
+      --accent: #B47D12;
+      --accent-on: #FFFFFF;
+      --status-pass: #15803D;
+      --status-warn: #B45309;
+      --status-block: #B91C1C;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 240ms var(--spring), color 240ms var(--spring);
+    }
+    button, input, select, a { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+    a { text-decoration: none; }
+
+    /* Selectable text across all static & dynamic results */
+    .selectable, .selectable * {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+    ::selection { background: rgba(232, 194, 104, 0.34); color: var(--text-primary); }
+
+    .dk-shell {
+      min-height: 884px; height: 884px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .dk-card { background-color: var(--surface-card); border: 1px solid var(--border-subtle); }
+    .dk-inset { background-color: var(--surface-inset); border: 1px solid var(--border-subtle); }
+    .glass-hud {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)), var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border: 1px solid var(--border-subtle);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Header */
+    .tk-header {
+      position: sticky; top: 0; z-index: 20;
+      padding: 10px 14px 6px;
+      display: flex; flex-direction: column; gap: 8px; flex: none;
+    }
+    .tk-hud-bar {
+      border-radius: 14px; padding: 8px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .tk-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .tk-badge {
+      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border-color: var(--accent); color: var(--accent);
+    }
+    .tk-title-wrap { min-width: 0; }
+    .tk-title { margin: 0; font-family: var(--font-head); font-size: 14px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.2; }
+    .tk-sub { margin: 2px 0 0; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+    .tk-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tk-pill-btn {
+      min-height: 38px; padding: 0 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      border-color: var(--accent); color: var(--accent);
+    }
+    .tk-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); }
+    .tk-icon-btn {
+      width: 38px; height: 38px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Mode & Session Bar */
+    .dk-collapsible {
+      overflow: hidden; max-height: 160px; opacity: 1;
+      transition: max-height 280ms var(--spring), opacity 200ms ease;
+    }
+    .dk-collapsible.dk-collapsed { max-height: 0 !important; opacity: 0 !important; pointer-events: none; }
+    #btn-collapse-hud svg { transition: transform 280ms var(--spring); }
+    #btn-collapse-hud[aria-expanded="false"] svg { transform: rotate(180deg); }
+
+    .tk-mode-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .tk-tabs {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    }
+    .tk-tabs::-webkit-scrollbar { display: none; }
+    .tk-tab {
+      min-height: 36px; padding: 0 11px; border-radius: 10px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border-subtle); background: var(--surface-card); color: var(--text-muted);
+    }
+    .tk-tab.is-active { background: var(--accent); color: var(--accent-on); border-color: transparent; }
+    .tk-dedupe-pill {
+      font-family: var(--font-mono); font-size: 10px; padding: 6px 8px;
+      border-radius: 9px; color: var(--text-muted); flex-shrink: 0;
+    }
+
+    /* Main Workspace */
+    .tk-main {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; flex-direction: column;
+      padding: 4px 14px 8px; gap: 8px;
+    }
+    .tk-view {
+      flex: 1 1 auto; min-height: 0;
+      display: none; flex-direction: column; gap: 8px;
+    }
+    .tk-view.is-active { display: flex; }
+
+    /* Terminal Output */
+    .tk-out {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      border-radius: 14px; padding: 12px;
+      font-family: var(--font-mono); font-size: var(--term-size); line-height: 1.5;
+      display: flex; flex-direction: column; gap: 5px;
+      word-break: break-word;
+    }
+    .tk-out.nowrap .tk-line { white-space: pre; overflow-x: auto; }
+    .tk-line {
+      padding: 3px 6px; border-radius: 6px;
+      transition: background-color 120ms ease;
+    }
+    .tk-line:hover { background: rgba(255, 255, 255, 0.04); }
+    .tk-line-ts { color: var(--text-muted); font-size: 10px; margin-right: 6px; }
+
+    .tk-quick-bar {
+      flex: none; display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; scrollbar-width: none; padding: 2px 0;
+    }
+    .tk-quick-bar::-webkit-scrollbar { display: none; }
+    .tk-key {
+      min-height: 36px; padding: 0 11px; border-radius: 9px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .tk-form {
+      flex: none; display: flex; align-items: center; gap: 8px;
+      padding: 5px 7px 5px 12px; border-radius: 14px; border-color: var(--accent);
+    }
+    .tk-prompt { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+    .tk-input {
+      flex: 1 1 auto; min-width: 0; background: transparent; border: 0; outline: none;
+      font-family: var(--font-mono); font-size: 12.5px; color: var(--text-primary);
+    }
+    .tk-input::placeholder { color: var(--text-muted); opacity: 0.75; }
+    .tk-submit {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      background: var(--accent); color: var(--accent-on);
+    }
+
+    /* Services & Windows Task Manager */
+    .tm-kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none;
+    }
+    .tm-kpi {
+      border-radius: 10px; padding: 7px 8px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .tm-kpi-lbl { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); text-transform: uppercase; }
+    .tm-kpi-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--accent); }
+
+    .tm-toolbar {
+      display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: wrap;
+    }
+    .tm-search {
+      flex: 1 1 130px; min-width: 0; min-height: 36px; padding: 0 10px;
+      border-radius: 9px; border: 1px solid var(--border-subtle); background: var(--surface-inset);
+      font-family: var(--font-mono); font-size: 11px; color: var(--text-primary); outline: none;
+    }
+    .tm-sel {
+      min-height: 36px; padding: 0 8px; border-radius: 9px;
+      border: 1px solid var(--border-subtle); background: var(--surface-inset);
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--text-primary);
+    }
+    .tm-list {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      border-radius: 14px; padding: 8px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .svc-card {
+      border-radius: 10px; padding: 9px 10px;
+      background: var(--surface-card); border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: var(--term-size);
+    }
+    .svc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .svc-name { font-family: var(--font-mono); font-size: 1em; font-weight: 700; }
+    .svc-badge {
+      font-family: var(--font-mono); font-size: 0.78em; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border-subtle);
+    }
+    .svc-badge.running { color: var(--status-pass); border-color: rgba(126, 231, 135, 0.35); }
+    .svc-badge.stopped { color: var(--status-block); border-color: rgba(255, 71, 87, 0.35); }
+    .svc-badge.suspended { color: var(--status-warn); border-color: rgba(255, 180, 84, 0.35); }
+    .svc-metrics {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+      font-family: var(--font-mono); font-size: 0.82em; color: var(--text-muted);
+    }
+    .svc-metrics b { color: var(--text-primary); }
+    .svc-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .svc-btn {
+      min-height: 30px; padding: 0 9px; border-radius: 7px;
+      border: 1px solid var(--border-subtle); background: var(--surface-inset);
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    }
+    .svc-btn.gold { border-color: var(--accent); color: var(--accent); }
+
+    /* Memory & File Properties Inspector */
+    .props-scroll {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+      font-size: var(--term-size);
+    }
+    .props-card {
+      border-radius: 10px; padding: 10px;
+      background: var(--surface-card); border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .props-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: var(--font-head); font-size: 1em; font-weight: 700; color: var(--accent);
+      border-bottom: 1px solid var(--border-subtle); padding-bottom: 5px;
+    }
+    .props-dl {
+      display: grid; grid-template-columns: 112px 1fr; gap: 4px 10px;
+      margin: 0; font-family: var(--font-mono); font-size: 0.88em;
+    }
+    .props-dl dt { color: var(--text-muted); }
+    .props-dl dd { margin: 0; color: var(--text-primary); word-break: break-all; }
+
+    /* Right-Click / Long-Press Collapsible Context Dropdown Menu */
+    #tk-ctx-menu {
+      position: fixed; z-index: 90; width: 252px; max-height: 654px; overflow-y: auto;
+      border-radius: 14px; padding: 8px;
+      display: none; flex-direction: column; gap: 5px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
+    }
+    #tk-ctx-menu.is-open { display: flex; }
+    .ctx-title {
+      font-family: var(--font-mono); font-size: 10px; color: var(--accent); font-weight: 700;
+      padding: 2px 6px 4px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .ctx-item {
+      min-height: 34px; padding: 0 8px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: var(--font-mono); font-size: 11px; text-align: left; width: 100%;
+    }
+    .ctx-item:hover { background: rgba(232, 194, 104, 0.14); color: var(--accent); }
+    .ctx-group {
+      border-radius: 9px; border: 1px solid var(--border-subtle);
+      background: var(--surface-inset); overflow: hidden;
+    }
+    .ctx-group-btn {
+      width: 100%; min-height: 34px; padding: 0 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+    }
+    .ctx-group-body { display: none; flex-direction: column; gap: 3px; padding: 4px 6px 6px; border-top: 1px solid var(--border-subtle); }
+    .ctx-group.is-open .ctx-group-body { display: flex; }
+    .ctx-chip-row { display: flex; gap: 4px; flex-wrap: wrap; padding: 2px 0; }
+    .ctx-chip {
+      padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono); font-size: 10px; background: var(--surface-card);
+    }
+    .ctx-chip.on { border-color: var(--accent); color: var(--accent); }
+
+    /* Toast */
+    #tk-toast {
+      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%) translateY(10px);
+      z-index: 95; pointer-events: none; opacity: 0;
+      padding: 7px 14px; border-radius: 10px; font-family: var(--font-mono); font-size: 11px;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+    #tk-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Unified Homekeeper Bottom Task Strip */
+    .tk-footer {
+      position: sticky; bottom: 0; z-index: 20; flex: none;
+      border-left: 0; border-right: 0; border-bottom: 0;
+    }
+    .tk-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px 10px; }
+    .tk-nav-item {
+      min-height: var(--touch-min); padding: 0 6px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      min-width: 0; font-size: 11px; font-weight: 600; color: var(--text-muted);
+    }
+    .tk-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
+
+    /* ===== TermKit 3.0 ===== */
+    :root, [data-theme="dark"] { --a0: #5b6270; --a1: #ff6b6b; --a2: #7ee787; --a3: #e8c268; --a4: #6ea8fe; --a5: #c792ea; --a6: #56d4dd; --a7: #d1d5db; --a8: #8b93a1; --a9: #ff8f8f; --a10: #9ff0a6; --a11: #f2d98a; --a12: #9cc4ff; --a13: #dcb5f5; --a14: #86e6ee; --a15: #ffffff; }
+    [data-theme="light"] { --a0: #475569; --a1: #b91c1c; --a2: #15803d; --a3: #92600a; --a4: #1d4ed8; --a5: #7e22ce; --a6: #0e7490; --a7: #334155; --a8: #64748b; --a9: #dc2626; --a10: #16a34a; --a11: #b45309; --a12: #2563eb; --a13: #9333ea; --a14: #0891b2; --a15: #0f172a; }
+    .af0 { color: var(--a0); } .ab0 { background-color: var(--a0); }
+    .af1 { color: var(--a1); } .ab1 { background-color: var(--a1); }
+    .af2 { color: var(--a2); } .ab2 { background-color: var(--a2); }
+    .af3 { color: var(--a3); } .ab3 { background-color: var(--a3); }
+    .af4 { color: var(--a4); } .ab4 { background-color: var(--a4); }
+    .af5 { color: var(--a5); } .ab5 { background-color: var(--a5); }
+    .af6 { color: var(--a6); } .ab6 { background-color: var(--a6); }
+    .af7 { color: var(--a7); } .ab7 { background-color: var(--a7); }
+    .af8 { color: var(--a8); } .ab8 { background-color: var(--a8); }
+    .af9 { color: var(--a9); } .ab9 { background-color: var(--a9); }
+    .af10 { color: var(--a10); } .ab10 { background-color: var(--a10); }
+    .af11 { color: var(--a11); } .ab11 { background-color: var(--a11); }
+    .af12 { color: var(--a12); } .ab12 { background-color: var(--a12); }
+    .af13 { color: var(--a13); } .ab13 { background-color: var(--a13); }
+    .af14 { color: var(--a14); } .ab14 { background-color: var(--a14); }
+    .af15 { color: var(--a15); } .ab15 { background-color: var(--a15); }
+    .tk-ed { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg-base); color: var(--text-primary); flex-direction: column; }
+    .tk-ed[open] { display: flex; }
+    .tk-ed::backdrop { background: #000; }
+    .tk-ed-bar { display: flex; gap: 8px; align-items: center; padding: 8px 10px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
+    .tk-ed-bar .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+    #ed-text { flex: 1; min-height: 0; width: 100%; resize: none; border: 0; outline: 0; padding: 10px; background: var(--surface-inset); color: var(--text-primary); font: var(--term-size, 12.5px)/1.5 var(--font-mono, monospace); tab-size: 2; white-space: pre; overflow: auto; }
+    .tk-ed-foot { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); font-size: 11px; color: var(--text-muted); }
+    .a-b { font-weight: 700; } .a-u { text-decoration: underline; } .a-d { opacity: 0.65; }
+    .tk-stack { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    .tk-out { display: none; gap: 0; padding: 8px 6px; }
+    .tk-out.cur { display: flex; flex: 1 1 auto; min-height: 0; }
+    .tk-line { flex: 0 0 auto; padding: 0 6px; margin: 0; border-radius: 3px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; min-height: 1.5em; }
+    .tk-line:empty::before { content: "\00a0"; }
+    .tk-line[hidden] { display: none; }
+    .tk-out.nowrap .tk-line { white-space: pre; overflow-wrap: normal; }
+    .tk-out.nowrap { overflow-x: auto; }
+    .tk-line-ts { color: var(--text-muted); margin-right: 6px; }
+    .tk-sess-bar { display: flex; gap: 6px; align-items: center; flex: none; }
+    .tk-sess-tabs { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
+    .tk-sess-tabs::-webkit-scrollbar { display: none; }
+    .sess-chip.is-on { border-color: var(--accent); color: var(--accent); }
+    .sess-x { padding: 0 10px; }
+    .tk-find { display: flex; gap: 6px; align-items: center; padding: 6px 8px; flex: none; }
+    .tk-find[hidden] { display: none; }
+    .tk-find .tm-search { flex: 1 1 auto; min-width: 0; }
+    .tk-quick-bar { max-height: 96px; overflow-y: hidden; }
+    .tk-keys { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; flex: none; padding: 1px 0; }
+    .tk-keys::-webkit-scrollbar { display: none; }
+    .tk-keys .tk-key { flex: none; min-width: 38px; }
+    .tk-prompt { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div id="root" class="dk-shell">
+
+    <!-- Top Sovereign HUD Header -->
+    <header class="tk-header">
+      <div class="glass-hud tk-hud-bar">
+        <div class="tk-brand">
+          <div class="tk-badge dk-card">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          </div>
+          <div class="tk-title-wrap selectable">
+            <h1 class="tk-title truncate">TERMKIT 3.1</h1>
+            <p class="tk-sub tabular truncate" id="tk-sub-status">selectable · ctx-menu · task-mgr</p>
+          </div>
+        </div>
+
+        <div class="tk-actions">
+          <button id="btn-copy-sel" type="button" title="Copy selection or output" class="tk-pill-btn dk-card">Copy</button>
+          <button id="btn-ctx-open" type="button" title="Open configuration &amp; context menu" class="tk-pill-btn dk-card">Menu</button>
+          <button id="btn-theme-toggle" type="button" aria-label="Toggle dark and light theme" class="tk-icon-btn dk-card" style="color: var(--accent);"></button>
+          <button id="btn-collapse-hud" type="button" aria-expanded="true" aria-label="Collapse quick bar" class="tk-icon-btn dk-card" style="color: var(--text-primary);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher, Zoom ± & Dedupe Pill -->
+      <div id="tk-mode-bar" class="dk-collapsible tk-mode-strip">
+        <div class="tk-tabs" role="tablist">
+          <button type="button" role="tab" data-view="shell" aria-selected="true" class="tk-tab is-active">Shell</button>
+          <button type="button" role="tab" data-view="services" aria-selected="false" class="tk-tab">Services &amp; Tasks</button>
+          <button type="button" role="tab" data-view="props" aria-selected="false" class="tk-tab">Mem &amp; File Props</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+          <button id="btn-font-dec" type="button" title="Zoom out font (Ctrl -)" class="tk-dedupe-pill dk-card" style="padding:6px 8px;">A−</button>
+          <button id="btn-font-inc" type="button" title="Zoom in font (Ctrl +)" class="tk-dedupe-pill dk-card" style="padding:6px 8px;">A+</button>
+          <button id="btn-shot" type="button" title="Capture TermKit screenshot" class="tk-dedupe-pill dk-card" style="padding:6px 8px; color:var(--accent);">Shot</button>
+          <span id="tk-dedupe-pill" class="tk-dedupe-pill dk-card tabular selectable">DEDUPE: 0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="tk-main">
+      <!-- VIEW 1: Selectable Shell -->
+      <section id="view-shell" class="tk-view is-active">
+        <div id="tk-sess-bar" class="dk-collapsible tk-sess-bar">
+          <div id="sess-tabs" class="tk-sess-tabs" role="tablist" aria-label="Sessions"></div>
+          <button id="sess-new" type="button" class="tk-key dk-card" aria-label="New session" title="New session">+</button>
+          <button id="sess-find" type="button" class="tk-key dk-card" aria-label="Filter output" title="Filter output">Filter</button>
+        </div>
+        <div id="find-bar" class="tk-find dk-card" hidden>
+          <input id="find-in" type="search" placeholder="show only lines containing…" aria-label="Filter terminal output" class="tm-search" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <span id="find-count" class="mono" style="font-size:10px;color:var(--text-muted);"></span>
+          <button id="find-x" type="button" class="tk-key dk-card" aria-label="Close filter">×</button>
+        </div>
+
+        <div id="term-stack" class="tk-stack"></div>
+
+        <div id="tk-quick-bar" role="toolbar" aria-label="Terminal quick commands" class="dk-collapsible tk-quick-bar"></div>
+
+        <div id="tk-keys" role="toolbar" aria-label="Extra keys" class="dk-collapsible tk-keys">
+          <button type="button" class="tk-key dk-card" data-key="esc">Esc</button>
+          <button type="button" class="tk-key dk-card" data-key="tab" style="border-color: var(--accent); color: var(--accent);">Tab</button>
+          <button type="button" class="tk-key dk-card" data-key="up" aria-label="History previous">↑</button>
+          <button type="button" class="tk-key dk-card" data-key="down" aria-label="History next">↓</button>
+          <button type="button" class="tk-key dk-card" data-key="left" aria-label="Cursor left">←</button>
+          <button type="button" class="tk-key dk-card" data-key="right" aria-label="Cursor right">→</button>
+          <button type="button" class="tk-key dk-card" data-ins="/">/</button>
+          <button type="button" class="tk-key dk-card" data-ins="-">-</button>
+          <button type="button" class="tk-key dk-card" data-ins="|">|</button>
+          <button type="button" class="tk-key dk-card" data-ins="~">~</button>
+          <button type="button" class="tk-key dk-card" data-ins="$">$</button>
+          <button type="button" class="tk-key dk-card" data-ins="*">*</button>
+          <button type="button" class="tk-key dk-card" data-ins=".">.</button>
+          <button type="button" class="tk-key dk-card" data-ins="&gt;">&gt;</button>
+          <button type="button" class="tk-key dk-card" data-ins="&amp;">&amp;</button>
+          <button type="button" class="tk-key dk-card" data-ins='"'>"</button>
+          <button type="button" class="tk-key dk-card" data-key="^C">^C</button>
+          <button type="button" class="tk-key dk-card" data-key="^L">^L</button>
+          <button type="button" class="tk-key dk-card" data-key="^U">^U</button>
+          <button type="button" class="tk-key dk-card" data-key="^K">^K</button>
+          <button type="button" class="tk-key dk-card" data-key="^W">^W</button>
+          <button type="button" class="tk-key dk-card" data-key="^A">^A</button>
+          <button type="button" class="tk-key dk-card" data-key="^E">^E</button>
+          <button type="button" class="tk-key dk-card" data-key="^R">^R</button>
+        </div>
+
+        <form id="term-form" class="tk-form dk-card">
+          <span id="tk-prompt" class="tk-prompt">Ω $</span>
+          <input id="term-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="send" aria-label="Terminal command input" placeholder="command · Tab completes · help" class="tk-input">
+          <button type="submit" aria-label="Execute command" class="tk-submit">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 10 4 15 9 20"></polyline><path d="M20 4v7a4 4 0 0 1-4 4H4"></path></svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- VIEW 2: Windows-Style Running Services & Task Manager -->
+      <section id="view-services" class="tk-view">
+        <div class="tm-kpi-grid selectable">
+          <div class="tm-kpi dk-card"><span class="tm-kpi-lbl">CPU Load</span><span class="tm-kpi-val" id="tm-cpu">—</span></div>
+          <div class="tm-kpi dk-card"><span class="tm-kpi-lbl">RAM Used</span><span class="tm-kpi-val" id="tm-ram">—</span></div>
+          <div class="tm-kpi dk-card"><span class="tm-kpi-lbl">Services</span><span class="tm-kpi-val" id="tm-svc-count">0/0</span></div>
+          <div class="tm-kpi dk-card"><span class="tm-kpi-lbl">Threads</span><span class="tm-kpi-val" id="tm-threads">—</span></div>
+        </div>
+
+        <div class="tm-toolbar">
+          <input id="tm-search" type="search" placeholder="Filter service, PID, or path…" class="tm-search" aria-label="Filter running services">
+          <select id="tm-sort" class="tm-sel" aria-label="Sort services">
+            <option value="mem">Mem ↓</option>
+            <option value="pid">PID ↑</option>
+            <option value="name">Name A-Z</option>
+          </select>
+          <button id="tm-refresh" type="button" class="svc-btn gold">Refresh</button>
+          <button id="tm-auto" type="button" class="svc-btn">Auto: OFF</button>
+        </div>
+
+        <div id="tm-list" class="tm-list dk-inset selectable"></div>
+      </section>
+
+      <!-- VIEW 3: Complete Memory & File Properties Readout -->
+      <section id="view-props" class="tk-view">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input id="props-path-in" type="text" value="/sdcard/Darkith/" class="tm-search" aria-label="Inspect file path">
+          <button id="btn-inspect-path" type="button" class="svc-btn gold">Inspect</button>
+          <button id="btn-copy-props" type="button" class="svc-btn">Copy All</button>
+        </div>
+
+        <div id="props-scroll" class="props-scroll dk-inset selectable">
+          <div class="props-card">
+            <div class="props-head">
+              <span>Memory Properties Readout</span>
+              <span class="mono" id="prop-mem-tag" style="font-size:10px; color:var(--text-muted);">LIVE</span>
+            </div>
+            <dl class="props-dl" id="dl-memory"></dl>
+          </div>
+
+          <div class="props-card">
+            <div class="props-head">
+              <span>System</span>
+              <span class="mono" style="font-size:10px; color:var(--text-muted);">LIVE</span>
+            </div>
+            <dl class="props-dl" id="dl-sys"></dl>
+          </div>
+
+          <div class="props-card">
+            <div class="props-head">
+              <span>File Properties Readout</span>
+              <span class="mono" id="prop-file-tag" style="font-size:10px; color:var(--text-muted);">STAT</span>
+            </div>
+            <dl class="props-dl" id="dl-file"></dl>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right-Click / Long-Press Collapsible Dropdown Context Menu -->
+    <div id="tk-ctx-menu" role="menu" class="glass-hud">
+      <div class="ctx-title truncate" id="ctx-target-label">Context Menu · TermKit 3.1</div>
+
+      <button type="button" class="ctx-item" data-ctx="copy-sel"><span>Copy Selected Text</span><span class="mono" style="color:var(--text-muted);">Ctrl+C</span></button>
+      <button type="button" class="ctx-item" data-ctx="copy-line"><span>Copy Target Row / Line</span><span class="mono" style="color:var(--text-muted);">Row</span></button>
+      <button type="button" class="ctx-item" data-ctx="copy-all"><span>Copy All Output</span><span class="mono" style="color:var(--text-muted);">All</span></button>
+      <button type="button" class="ctx-item" data-ctx="select-all"><span>Select All Text</span><span class="mono" style="color:var(--text-muted);">Ctrl+A</span></button>
+
+      <!-- Collapsible Dropdown: Terminal & View Config -->
+      <div class="ctx-group is-open" id="ctx-grp-cfg">
+        <button type="button" class="ctx-group-btn" data-toggle-grp="ctx-grp-cfg">
+          <span>Configuration</span><span>▾</span>
+        </button>
+        <div class="ctx-group-body">
+          <div class="ctx-chip-row">
+            <button type="button" class="ctx-chip" id="ctx-font-dec">A−</button>
+            <button type="button" class="ctx-chip" data-font="8px">8px</button>
+            <button type="button" class="ctx-chip" data-font="10px">10px</button>
+            <button type="button" class="ctx-chip on" data-font="12.5px">12.5px</button>
+            <button type="button" class="ctx-chip" data-font="15px">15px</button>
+            <button type="button" class="ctx-chip" id="ctx-font-inc">A+</button>
+          </div>
+          <div class="mono" style="font-size:10px; color:var(--text-muted); padding:0 4px;">Font Size: <b id="ctx-val-font" style="color:var(--accent);">12.5px</b></div>
+          <button type="button" class="ctx-item" data-ctx="toggle-wrap"><span>Word Wrap</span><span id="ctx-val-wrap" class="mono">ON</span></button>
+          <button type="button" class="ctx-item" data-ctx="toggle-ts"><span>UTC+8 Timestamps</span><span id="ctx-val-ts" class="mono">OFF</span></button>
+          <button type="button" class="ctx-item" data-ctx="toggle-scroll"><span>Auto-Scroll</span><span id="ctx-val-scroll" class="mono">ON</span></button>
+          <button type="button" class="ctx-item" data-ctx="toggle-ansi"><span>ANSI Colour</span><span id="ctx-val-ansi" class="mono">ON</span></button>
+          <button type="button" class="ctx-item" data-ctx="toggle-theme"><span>Theme</span><span id="ctx-val-theme" class="mono">DARK</span></button>
+          <button type="button" class="ctx-item" data-ctx="take-shot"><span>Save Screenshot (.png)</span><span class="mono" style="color:var(--accent);">Shot</span></button>
+        </div>
+      </div>
+
+      <!-- Collapsible Dropdown: Sessions & Output -->
+      <div class="ctx-group" id="ctx-grp-sess">
+        <button type="button" class="ctx-group-btn" data-toggle-grp="ctx-grp-sess">
+          <span>Sessions &amp; Output</span><span>▾</span>
+        </button>
+        <div class="ctx-group-body">
+          <button type="button" class="ctx-item" data-ctx="new-sess"><span>New Session</span><span class="mono" style="color:var(--text-muted);">+</span></button>
+          <button type="button" class="ctx-item" data-ctx="close-sess"><span>Close Session</span></button>
+          <button type="button" class="ctx-item" data-ctx="find"><span>Filter Output</span></button>
+          <button type="button" class="ctx-item" data-ctx="save-log"><span>Save Session Log (.log)</span></button>
+        </div>
+      </div>
+
+      <!-- Collapsible Dropdown: Services & File Inspector -->
+      <div class="ctx-group" id="ctx-grp-svc">
+        <button type="button" class="ctx-group-btn" data-toggle-grp="ctx-grp-svc">
+          <span>Services &amp; Properties</span><span>▾</span>
+        </button>
+        <div class="ctx-group-body">
+          <button type="button" class="ctx-item" data-ctx="open-services"><span>Open Task Manager</span></button>
+          <button type="button" class="ctx-item" data-ctx="open-props"><span>Memory &amp; File Props</span></button>
+          <button type="button" class="ctx-item" data-ctx="route-files"><span>Open in FilesCommander</span></button>
+          <button type="button" class="ctx-item" data-ctx="route-code"><span>Edit in ForgeCodebase</span></button>
+        </div>
+      </div>
+
+      <button type="button" class="ctx-item" data-ctx="clear-term" style="color:var(--status-warn);"><span>Clear Terminal Output</span></button>
+    </div>
+
+    <dialog id="ed-dialog" class="tk-ed" aria-label="Text editor">
+    <div class="tk-ed-bar">
+      <span id="ed-title" class="mono t"></span>
+      <button id="ed-save" type="button" class="tk-key dk-card" style="border-color: var(--accent); color: var(--accent);">Save</button>
+      <button id="ed-close" type="button" class="tk-key dk-card">Close</button>
+    </div>
+    <textarea id="ed-text" wrap="off" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" aria-label="File contents"></textarea>
+    <div class="tk-ed-foot"><span id="ed-msg" class="mono"></span><span id="ed-pos" class="mono"></span></div>
+  </dialog>
+  <div id="tk-toast" class="glass-hud" role="status" aria-live="polite"></div>
+
+    <!-- Unified Homekeeper Bottom Task Strip -->
+    <footer class="tk-footer glass-hud">
+      <nav aria-label="Homekeeper task strip" class="tk-nav">
+        <a href="launcher.html" class="tk-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path></svg>
+          <span class="truncate">Home</span>
+        </a>
+        <a href="browser.html" class="tk-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 21 9 12 22 3 9 12 2"></polygon></svg>
+          <span class="truncate">Browser</span>
+        </a>
+        <a href="#" data-absent="1" aria-disabled="true" title="Not in this build" class="tk-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          <span class="truncate">Code</span>
+        </a>
+        <a href="files.html" class="tk-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+          <span class="truncate">Files</span>
+        </a>
+        <a href="termkit.html" aria-current="page" class="tk-nav-item is-active">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span class="truncate">TermKit</span>
+        </a>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    "use strict";
+    (() => {
+      const W = window, D = document;
+      const $id = (id) => D.getElementById(id);
+      /* HKB:BEGIN — shared bridge adapter. Real contract: window.darkith (HomekeeperBridge.kt). */
+      const HKB = (() => {
+        const raw = () => window.darkith || window.Homekeeper || null;
+        const isErr = (s) => typeof s === "string" && s.indexOf("ERROR") === 0;
+        const has = (m) => { const b = raw(); return !!b && typeof b[m] === "function"; };
+        const call = (m, ...a) => {
+          if (!has(m)) return { live: false, ok: false, out: "", err: "bridge method '" + m + "' absent" };
+          try {
+            const o = raw()[m](...a);
+            const s = o == null ? "" : String(o);
+            return isErr(s) ? { live: true, ok: false, out: s, err: s.replace(/^ERROR:\s*/, "") } : { live: true, ok: true, out: s, err: "" };
+          } catch (e) { return { live: true, ok: false, out: "", err: String((e && e.message) || e) }; }
+        };
+        const shq = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
+        const sh = (cmd, secs) => {
+          const r = secs ? call("shellExecT", cmd, secs) : call("shellExec", cmd);
+          if (!r.ok) return r;
+          const m = /^exit=(-?\d+)\n?/.exec(r.out);
+          const code = m ? Number(m[1]) : 0;
+          const body = m ? r.out.slice(m[0].length) : r.out;
+          return { live: true, ok: code === 0, code, out: body, err: code === 0 ? "" : ("exit " + code + ": " + body.trim().slice(0, 160)) };
+        };
+        const list = (path) => {
+          const r = call("fileList", path);
+          if (!r.ok) return r;
+          try { const items = JSON.parse(r.out); if (!Array.isArray(items)) throw new Error("not an array"); return { live: true, ok: true, items, out: "", err: "" }; }
+          catch (e) { return { live: true, ok: false, out: r.out, err: "fileList returned non-JSON" }; }
+        };
+        return { has, call, sh, shq, list, live: () => has("fileList") };
+      })();
+      /* HKB:END */
+
+      const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const BLK = "var(--status-block)", PASSC = "var(--status-pass)", MUTED = "var(--text-muted)", PRIM = "var(--text-primary)", ACC = "var(--accent)";
+      const VERSION = "3.1";
+
+      /* ----------------------------------------------------------- Storage */
+      const K = "dk_termkit3_";
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(K + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+        set(k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch {} }
+      };
+
+      /* --------------------------------------------------- Synchrony Clock (UTC+8) */
+      const pad2 = (n) => (n < 10 ? "0" : "") + n;
+      const manilaStamp = () => {
+        const now = new Date();
+        const t = new Date(now.getTime() + (8 * 60 + now.getTimezoneOffset()) * 60000);
+        return `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())} ${pad2(t.getHours())}:${pad2(t.getMinutes())}:${pad2(t.getSeconds())} +08:00`;
+      };
+
+      /* -------------------------------------------------------- Theme Sync */
+      const THEME_KEY = "dk_browser_theme";
+      const sunSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      const moonSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+      const themeBtn = $id("btn-theme-toggle");
+      function applyTheme(t) {
+        const mode = t === "light" ? "light" : "dark";
+        D.documentElement.setAttribute("data-theme", mode);
+        themeBtn.innerHTML = mode === "light" ? moonSvg : sunSvg;
+        $id("ctx-val-theme").textContent = mode.toUpperCase();
+        try { localStorage.setItem(THEME_KEY, mode); } catch {}
+      }
+      applyTheme((() => { try { return localStorage.getItem(THEME_KEY); } catch { return "dark"; } })() || "dark");
+      themeBtn.addEventListener("click", () => applyTheme(D.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light"));
+
+      /* --------------------------------------------------- Toast & Clipboard */
+      const toastEl = $id("tk-toast");
+      let toastTimer = null;
+      function toast(msg) {
+        toastEl.textContent = msg; toastEl.classList.add("on");
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("on"), 2100);
+      }
+      async function copyText(str, label = "Copied to clipboard") {
+        const txt = String(str || "");
+        if (!txt) { toast("Nothing to copy"); return false; }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txt);
+            toast(label); return true;
+          }
+        } catch {}
+        try {
+          const ta = D.createElement("textarea");
+          ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+          D.body.appendChild(ta); ta.select();
+          const ok = D.execCommand("copy");
+          D.body.removeChild(ta);
+          if (ok) { toast(label); return true; }
+        } catch {}
+        toast("Copy blocked by sandbox");
+        return false;
+      }
+
+      /* --------------------------------------------------- Idempotent Dispatch */
+      const seenKeys = new Map();
+      const dedupeStats = { applied: 0, deduped: 0 };
+      const hashKey = (str) => {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+        return (h >>> 0).toString(16).padStart(8, "0");
+      };
+      W.dispatchIdempotent = (actionKey, fn, windowMs = 500) => {
+        const now = Date.now(), digest = hashKey(String(actionKey));
+        const prev = seenKeys.get(digest);
+        if (prev && now - prev < windowMs) {
+          dedupeStats.deduped += 1;
+          $id("tk-dedupe-pill").textContent = `DEDUPE: ${dedupeStats.deduped}`;
+          return { status: "DEDUPED", key: digest, stats: { ...dedupeStats } };
+        }
+        seenKeys.set(digest, now);
+        dedupeStats.applied += 1;
+        return { status: "APPLIED", key: digest, result: typeof fn === "function" ? fn() : undefined, stats: { ...dedupeStats } };
+      };
+
+      /* ------------------------------------------------------------ State */
+      const FONT_KEY = "dk_termkit_font_px";
+      const savedPx = (() => { try { return parseFloat(localStorage.getItem(FONT_KEY) || "12.5"); } catch { return 12.5; } })();
+      const cfg = {
+        fontPx: (isFinite(savedPx) && savedPx >= 7 && savedPx <= 24) ? savedPx : 12.5,
+        wrap: true, timestamps: false, autoScroll: true,
+        ansi: store.get("ansi", true),
+        guest: store.get("guest", true),
+        timeout: (() => { const t = Number(store.get("timeout", 30)); return t >= 1 && t <= 600 ? t : 30; })()
+      };
+      const validName = (k) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(k);
+      const DEFAULT_FAVS = ["services", "mem", "ls -la", "pwd", "df -h /sdcard", "uname -a", "id", "history", "clear"];
+      const S = {
+        home: "/sdcard/Darkith",
+        aliases: (() => { const a = store.get("alias", null); return a && typeof a === "object" && !Array.isArray(a) ? a : { ll: "ls -la", la: "ls -A" }; })(),
+        env: (() => { const e = store.get("env", {}); const o = {}; if (e && typeof e === "object") Object.keys(e).forEach((k) => { if (validName(k)) o[k] = String(e[k]); }); return o; })(),
+        favs: (() => { const f = store.get("favs", null); return Array.isArray(f) && f.length ? f.map(String) : DEFAULT_FAVS.slice(); })(),
+        hist: (() => { const h = store.get("hist", []); return Array.isArray(h) ? h.map(String).slice(-500) : []; })()
+      };
+      const MAX_SCROLLBACK = 4000, MAX_CMD_LINES = 1500, SENT = "__DKTK_CWD_9c41e7__";
+
+      const sessions = [];
+      let cur = null, out = null, sidSeq = 0;
+      const stack = $id("term-stack");
+      const input = $id("term-input");
+      const promptEl = $id("tk-prompt");
+      const findBar = $id("find-bar"), findIn = $id("find-in"), findCount = $id("find-count");
+
+      /* ------------------------------------------------- Config & rendering */
+      const measureCtx = D.createElement("canvas").getContext("2d");
+      function termCols() {
+        if (!out || !out.clientWidth) return 80;
+        measureCtx.font = `${cfg.fontPx}px ${getComputedStyle(out).fontFamily}`;
+        const cw = measureCtx.measureText("M").width || 7;
+        return Math.max(20, Math.min(400, Math.floor((out.clientWidth - 36) / cw)));
+      }
+      function termRows() {
+        if (!out || !out.clientHeight) return 24;
+        return Math.max(8, Math.min(200, Math.floor((out.clientHeight - 24) / (cfg.fontPx * 1.5))));
+      }
+      function applyCfg() {
+        const pxStr = cfg.fontPx.toFixed(1).replace(/\.0$/, "") + "px";
+        D.documentElement.style.setProperty("--term-size", pxStr);
+        sessions.forEach((s) => s.el.classList.toggle("nowrap", !cfg.wrap));
+        $id("ctx-val-wrap").textContent = cfg.wrap ? "ON" : "OFF";
+        $id("ctx-val-ts").textContent = cfg.timestamps ? "ON" : "OFF";
+        $id("ctx-val-scroll").textContent = cfg.autoScroll ? "ON" : "OFF";
+        $id("ctx-val-ansi").textContent = cfg.ansi ? "ON" : "OFF";
+        const vf = $id("ctx-val-font"); if (vf) vf.textContent = pxStr;
+        D.querySelectorAll("[data-font]").forEach((b) => b.classList.toggle("on", parseFloat(b.dataset.font) === cfg.fontPx));
+      }
+      function setFontPx(px, silent) {
+        cfg.fontPx = Math.max(7, Math.min(24, Math.round(px * 2) / 2));
+        try { localStorage.setItem(FONT_KEY, String(cfg.fontPx)); } catch {}
+        applyCfg();
+        if (!silent) toast("Font " + cfg.fontPx + "px");
+      }
+
+      /* ------------------------------------------------------- ANSI engine */
+      const ANSI_SGR = /\x1b\[([0-9;]*)m/g;
+      const ANSI_OTHER = /\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[0-9;?]*[ -\/]*[@-ln-~]|\x1b[()][0-2AB]|\x1b[=>78]/g;
+      const c256 = (n) => {
+        if (n < 16) return { k: "c", v: n };
+        if (n >= 232) { const g = 8 + (n - 232) * 10; return { k: "s", v: `rgb(${g},${g},${g})` }; }
+        n -= 16; const r = Math.floor(n / 36), g = Math.floor((n % 36) / 6), b = n % 6;
+        const f = (x) => (x ? 55 + x * 40 : 0);
+        return { k: "s", v: `rgb(${f(r)},${f(g)},${f(b)})` };
+      };
+      function applySgr(st, params) {
+        const p = params === "" ? [0] : params.split(";").map((x) => (x === "" ? 0 : Number(x)));
+        for (let i = 0; i < p.length; i++) {
+          const c = p[i];
+          if (c === 0) { st.fg = null; st.bg = null; st.b = st.u = st.d = false; }
+          else if (c === 1) st.b = true; else if (c === 2) st.d = true; else if (c === 4) st.u = true;
+          else if (c === 22) { st.b = false; st.d = false; } else if (c === 24) st.u = false;
+          else if (c >= 30 && c <= 37) st.fg = { k: "c", v: c - 30 }; else if (c === 39) st.fg = null;
+          else if (c >= 90 && c <= 97) st.fg = { k: "c", v: c - 90 + 8 };
+          else if (c >= 40 && c <= 47) st.bg = { k: "c", v: c - 40 }; else if (c === 49) st.bg = null;
+          else if (c >= 100 && c <= 107) st.bg = { k: "c", v: c - 100 + 8 };
+          else if ((c === 38 || c === 48) && p[i + 1] === 5 && i + 2 < p.length) { const col = c256(p[i + 2] | 0); if (c === 38) st.fg = col; else st.bg = col; i += 2; }
+          else if ((c === 38 || c === 48) && p[i + 1] === 2 && i + 4 < p.length) {
+            const cl = (x) => Math.max(0, Math.min(255, x | 0));
+            const col = { k: "s", v: `rgb(${cl(p[i + 2])},${cl(p[i + 3])},${cl(p[i + 4])})` };
+            if (c === 38) st.fg = col; else st.bg = col; i += 4;
+          }
+        }
+      }
+      function renderAnsi(div, line) {
+        const st = { fg: null, bg: null, b: false, u: false, d: false };
+        let last = 0, m;
+        const push = (txt) => {
+          if (!txt) return;
+          if (!st.fg && !st.bg && !st.b && !st.u && !st.d) { div.appendChild(D.createTextNode(txt)); return; }
+          const sp = D.createElement("span");
+          const cls = [];
+          if (st.fg && st.fg.k === "c") cls.push("af" + st.fg.v); else if (st.fg) sp.style.color = st.fg.v;
+          if (st.bg && st.bg.k === "c") cls.push("ab" + st.bg.v); else if (st.bg) sp.style.backgroundColor = st.bg.v;
+          if (st.b) cls.push("a-b"); if (st.u) cls.push("a-u"); if (st.d) cls.push("a-d");
+          sp.className = cls.join(" "); sp.textContent = txt; div.appendChild(sp);
+        };
+        ANSI_SGR.lastIndex = 0;
+        while ((m = ANSI_SGR.exec(line))) { push(line.slice(last, m.index)); last = ANSI_SGR.lastIndex; applySgr(st, m[1]); }
+        push(line.slice(last));
+      }
+      const cleanLine = (ln) => {
+        let t = ln.replace(ANSI_OTHER, "");
+        if (t.indexOf("\r") >= 0) { const segs = t.split("\r").filter((x) => x !== ""); t = segs.length ? segs[segs.length - 1] : ""; }
+        return t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1a\x1c-\x1f\x7f]/g, "");
+      };
+
+      /* ------------------------------------------------------ Output lines */
+      let findQ = "";
+      function addLine(s, text, colorVar, rich) {
+        const div = D.createElement("div");
+        div.className = "tk-line tabular";
+        if (colorVar) div.style.color = colorVar;
+        if (cfg.timestamps) {
+          const ts = D.createElement("span");
+          ts.className = "tk-line-ts";
+          ts.textContent = "[" + manilaStamp().slice(11, 19) + "]";
+          div.appendChild(ts);
+        }
+        if (rich) {
+          const t = cleanLine(String(text));
+          if (cfg.ansi) renderAnsi(div, t); else div.appendChild(D.createTextNode(t.replace(ANSI_SGR, "")));
+        } else div.appendChild(D.createTextNode(String(text)));
+        if (s === cur && findQ) div.hidden = !div.textContent.toLowerCase().includes(findQ);
+        s.el.appendChild(div);
+        while (s.el.childElementCount > MAX_SCROLLBACK) s.el.removeChild(s.el.firstElementChild);
+        if (cfg.autoScroll && s === cur) s.el.scrollTop = s.el.scrollHeight;
+        return div;
+      }
+      const appendLine = (text, colorVar) => addLine(cur, text, colorVar || PRIM, false);
+
+      /* ---------------------------------------------------------- Sessions */
+      function shortCwd(p) {
+        let t = p || "/";
+        if (S.home && (t === S.home || t.startsWith(S.home + "/"))) t = "~" + t.slice(S.home.length);
+        return t.length > 30 ? "…" + t.slice(-29) : t;
+      }
+      function updatePrompt() { promptEl.textContent = "Ω " + shortCwd(cur ? cur.cwd : S.home) + " $"; promptEl.title = cur ? cur.cwd : ""; }
+      function banner(s) {
+        addLine(s, `Darkith Forge / Omega · TermKit ${VERSION} (arm64-v8a · text selectable · right-click/hold for menu)`, MUTED, false);
+        addLine(s, "No evidence is claimed here. Commands run in the Android shell through the bridge; type help.", MUTED, false);
+      }
+      function renderSessBar() {
+        const box = $id("sess-tabs");
+        box.replaceChildren();
+        sessions.forEach((s) => {
+          const b = D.createElement("button");
+          b.type = "button"; b.className = "tk-key dk-card sess-chip" + (s === cur ? " is-on" : "");
+          b.textContent = s.name; b.setAttribute("aria-pressed", String(s === cur));
+          b.addEventListener("click", () => switchSession(s));
+          box.appendChild(b);
+          if (s === cur && sessions.length > 1) {
+            const x = D.createElement("button");
+            x.type = "button"; x.className = "tk-key dk-card sess-x"; x.textContent = "×"; x.setAttribute("aria-label", "Close session " + s.name);
+            x.addEventListener("click", () => closeSession(s));
+            box.appendChild(x);
+          }
+        });
+      }
+      function switchSession(s) {
+        cur = s; out = s.el;
+        sessions.forEach((x) => x.el.classList.toggle("cur", x === s));
+        renderSessBar(); updatePrompt(); applyFind();
+        out.scrollTop = out.scrollHeight;
+      }
+      function newSession(silent) {
+        if (sessions.length >= 6) { toast("Maximum 6 sessions"); return null; }
+        const el = D.createElement("div");
+        el.className = "tk-out dk-inset selectable"; el.setAttribute("role", "log"); el.setAttribute("aria-live", "polite");
+        stack.appendChild(el);
+        const s = { id: ++sidSeq, name: "S" + sidSeq, cwd: S.home, el };
+        sessions.push(s); banner(s); applyCfg(); switchSession(s);
+        if (!silent) toast("Session " + s.name);
+        return s;
+      }
+      function closeSession(s) {
+        if (sessions.length <= 1) { toast("Last session cannot be closed"); return; }
+        const i = sessions.indexOf(s);
+        sessions.splice(i, 1); s.el.remove();
+        switchSession(sessions[Math.max(0, i - 1)]);
+        toast("Closed " + s.name);
+      }
+
+      /* ---------------------------------------------------------- Find/filter */
+      function applyFind() {
+        findQ = (findIn.value || "").toLowerCase();
+        let shown = 0, total = 0;
+        if (out) [...out.children].forEach((l) => { total++; const hide = !!findQ && !l.textContent.toLowerCase().includes(findQ); l.hidden = hide; if (!hide) shown++; });
+        findCount.textContent = findQ ? `${shown}/${total}` : "";
+      }
+      function openFind(q) {
+        findBar.hidden = false;
+        if (typeof q === "string") findIn.value = q;
+        applyFind(); findIn.focus();
+      }
+      function closeFind() { findIn.value = ""; applyFind(); findBar.hidden = true; }
+      findIn.addEventListener("input", applyFind);
+      $id("find-x").addEventListener("click", closeFind);
+      $id("sess-find").addEventListener("click", () => (findBar.hidden ? openFind() : closeFind()));
+      $id("sess-new").addEventListener("click", () => newSession());
+
+      /* --------------------------------------------------------- View tabs */
+      function switchView(name) {
+        D.querySelectorAll(".tk-tab").forEach((t) => {
+          const on = t.dataset.view === name;
+          t.classList.toggle("is-active", on);
+          t.setAttribute("aria-selected", String(on));
+        });
+        D.querySelectorAll(".tk-view").forEach((v) => v.classList.toggle("is-active", v.id === "view-" + name));
+        if (name === "services") refreshServices();
+        if (name === "props") renderProps($id("props-path-in").value.trim());
+        if (name !== "services") setAuto(false);
+      }
+      D.querySelectorAll(".tk-tab").forEach((t) => t.addEventListener("click", () => switchView(t.dataset.view)));
+
+      const collapseBtn = $id("btn-collapse-hud");
+      collapseBtn.addEventListener("click", () => {
+        const next = collapseBtn.getAttribute("aria-expanded") === "false";
+        collapseBtn.setAttribute("aria-expanded", String(next));
+        ["tk-mode-bar", "tk-quick-bar", "tk-keys", "tk-sess-bar"].forEach((id) => $id(id).classList.toggle("dk-collapsed", !next));
+      });
+
+      /* --------------------------------------- Running Services & Task Manager */
+      let services = [];
+      let selectedSvc = null;
+      let svcNote = "";
+      let prevCpu = null, cpuPct = null, loadNote = "";
+      let autoTimer = null;
+      function setAuto(on) {
+        clearInterval(autoTimer); autoTimer = null;
+        const b = $id("tm-auto"); if (b) { b.textContent = on ? "Auto: 3s" : "Auto: OFF"; b.classList.toggle("gold", on); }
+        if (on) autoTimer = setInterval(() => { if ($id("view-services").classList.contains("is-active")) refreshServices(); else setAuto(false); }, 3000);
+      }
+      function parsePs(text) {
+        const rows = [];
+        text.split(/\r?\n/).forEach((ln) => {
+          const m = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(.+?)\s*$/.exec(ln);
+          if (m) rows.push({ pid: Number(m[1]), rssMb: Number(m[2]) / 1024, status: /^T/.test(m[3]) ? "Suspended" : "Running", name: m[4], path: "" });
+        });
+        if (rows.length) return rows;
+        text.split(/\r?\n/).forEach((ln) => {
+          const f = ln.trim().split(/\s+/);
+          if (f.length >= 9 && /^\d+$/.test(f[1]) && /^\d+$/.test(f[4])) rows.push({ pid: Number(f[1]), rssMb: Number(f[4]) / 1024, status: /^T/.test(f[7]) ? "Suspended" : "Running", name: f.slice(8).join(" "), path: "" });
+        });
+        return rows;
+      }
+      function refreshServices() {
+        if (!HKB.live()) { services = []; svcNote = "BLOCKED · no bridge (window.darkith absent). Nothing to list."; cpuPct = null; renderServices(); return; }
+        const script = "ps -A -o PID,RSS,STAT,NAME 2>/dev/null; echo ==PS2==; ps 2>/dev/null; echo ==STAT==; head -1 /proc/stat 2>/dev/null; echo ==TH==; cat /proc/[0-9]*/status 2>/dev/null | grep '^Threads:'; echo ==LA==; cat /proc/loadavg 2>/dev/null; true";
+        const r = HKB.sh(script, 15);
+        if (!r.ok) { services = []; svcNote = "BLOCKED · ps failed: " + r.err; cpuPct = null; renderServices(); return; }
+        const sec = {}; let key = "ps1"; sec[key] = [];
+        r.out.split(/\r?\n/).forEach((ln) => { const mm = /^==(PS2|STAT|TH|LA)==$/.exec(ln); if (mm) { key = mm[1]; sec[key] = []; } else sec[key].push(ln); });
+        let rows = parsePs((sec.ps1 || []).join("\n"));
+        if (!rows.length) rows = parsePs((sec.PS2 || []).join("\n"));
+        services = rows;
+        const cm = /^cpu\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/.exec((sec.STAT || [""])[0] || "");
+        if (cm) {
+          const n = cm.slice(1).map(Number); const total = n.reduce((a, b) => a + b, 0), idle = n[3] + n[4];
+          if (prevCpu && total > prevCpu.total) cpuPct = Math.max(0, Math.min(100, 100 * ((total - prevCpu.total) - (idle - prevCpu.idle)) / (total - prevCpu.total)));
+          else if (!prevCpu) cpuPct = -1;
+          prevCpu = { total, idle };
+        } else { cpuPct = null; prevCpu = null; }
+        let th = 0, thSeen = false;
+        (sec.TH || []).forEach((ln) => { const m = /^Threads:\s+(\d+)/.exec(ln); if (m) { th += Number(m[1]); thSeen = true; } });
+        S.threads = thSeen ? th : null;
+        loadNote = ((sec.LA || [""])[0] || "").trim().split(/\s+/).slice(0, 3).join(" ");
+        svcNote = rows.length ? "Processes visible to this app (Android hides other apps' processes)." + (cm ? "" : " CPU: /proc/stat not readable here.") + (loadNote ? " Load " + loadNote + "." : "") : "ps returned no rows";
+        if (selectedSvc) selectedSvc = services.find((x) => x.pid === selectedSvc.pid) || null;
+        renderServices();
+      }
+      function renderServices() {
+        const q = ($id("tm-search").value || "").toLowerCase().trim();
+        const sortBy = $id("tm-sort").value;
+        const list = services.filter((s) => !q || s.name.toLowerCase().includes(q) || String(s.pid).includes(q));
+        list.sort((a, b) => {
+          if (sortBy === "mem") return b.rssMb - a.rssMb;
+          if (sortBy === "pid") return a.pid - b.pid;
+          return a.name.localeCompare(b.name);
+        });
+        const running = services.filter((s) => s.status === "Running");
+        const totalRam = running.reduce((acc, s) => acc + s.rssMb, 0);
+        $id("tm-cpu").textContent = cpuPct === null ? "—" : cpuPct < 0 ? "…" : cpuPct.toFixed(0) + "%";
+        $id("tm-ram").textContent = services.length ? (totalRam / 1024).toFixed(2) + " GB" : "—";
+        $id("tm-svc-count").textContent = `${running.length}/${services.length}`;
+        $id("tm-threads").textContent = S.threads == null ? "—" : String(S.threads);
+        const box = $id("tm-list");
+        const note = svcNote ? `<div class="mono" style="font-size:11px;color:${/^BLOCKED/.test(svcNote) ? "var(--status-block)" : "var(--text-muted)"};padding:6px 4px;">${esc(svcNote)}</div>` : "";
+        box.innerHTML = note + list.map((s) => `
+          <div class="svc-card" data-pid="${s.pid}">
+            <div class="svc-top">
+              <span class="svc-name">${esc(s.name)} <span style="color:var(--text-muted); font-weight:400;">#${s.pid}</span></span>
+              <span class="svc-badge ${s.status.toLowerCase()}">${s.status}</span>
+            </div>
+            <div class="svc-metrics"><span>RSS <b>${s.rssMb.toFixed(1)}MB</b></span></div>
+            <div class="svc-actions">
+              <button type="button" class="svc-btn" data-svc-act="stop" data-pid="${s.pid}">Stop (SIGTERM)</button>
+              <button type="button" class="svc-btn gold" data-svc-act="props" data-pid="${s.pid}">Mem &amp; File Props</button>
+            </div>
+          </div>
+        `).join("");
+      }
+      $id("tm-list").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-svc-act]");
+        if (!btn) return;
+        const pid = parseInt(btn.dataset.pid, 10);
+        const svc = services.find((s) => s.pid === pid);
+        if (!svc) return;
+        selectedSvc = svc;
+        const act = btn.dataset.svcAct;
+        if (act === "stop") {
+          const k = HKB.sh(`kill ${pid}`, 10);
+          if (!k.ok) { toast(`Stop BLOCKED · ${k.err}`); return; }
+          const still = HKB.sh(`kill -0 ${pid}`, 10).ok;
+          refreshServices();
+          toast(still ? `SIGTERM sent to #${pid}, it is still running` : `#${pid} ${svc.name} stopped`);
+        } else if (act === "props") {
+          switchView("props");
+        }
+      });
+      $id("tm-search").addEventListener("input", renderServices);
+      $id("tm-sort").addEventListener("change", renderServices);
+      $id("tm-refresh").addEventListener("click", () => { refreshServices(); toast("Services refreshed"); });
+      $id("tm-auto").addEventListener("click", () => setAuto(!autoTimer));
+
+      /* --------------------------------------- Memory & File Properties Readout */
+      const kv = (rows) => rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+      const fmtB = (n) => { n = Number(n) || 0; return n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : n < 1073741824 ? (n / 1048576).toFixed(2) + " MB" : (n / 1073741824).toFixed(2) + " GB"; };
+      const fmtUp = (sec) => { sec = Math.floor(Number(sec) || 0); const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60); return (d ? d + "d " : "") + h + "h " + m + "m"; };
+      function absPath(p, base) {
+        p = String(p || "").trim();
+        if (!p || p === ".") return base || "/";
+        if (p === "~" || p.startsWith("~/")) p = S.home + p.slice(1);
+        if (!p.startsWith("/")) p = String(base || "/").replace(/\/+$/, "") + "/" + p;
+        const parts = [];
+        p.split("/").forEach((x) => { if (!x || x === ".") return; if (x === "..") parts.pop(); else parts.push(x); });
+        return "/" + parts.join("/");
+      }
+      function renderProps(path) {
+        const p = absPath((path || "").trim() || "/sdcard/Darkith/", cur ? cur.cwd : "/sdcard");
+        let memRows = [];
+        if (!HKB.live()) memRows = [["Status", "BLOCKED · no bridge (window.darkith absent)"]];
+        else {
+          const mi = HKB.sh("cat /proc/meminfo", 10);
+          if (mi.ok) {
+            const g = (k) => { const m = new RegExp("^" + k + ":\\s+(\\d+) kB", "m").exec(mi.out); return m ? Number(m[1]) * 1024 : null; };
+            [["MemTotal", "Device RAM total"], ["MemAvailable", "Device RAM available"], ["SwapTotal", "Swap total"], ["SwapFree", "Swap free"]].forEach(([k, label]) => { const v = g(k); if (v !== null) memRows.push([label, fmtB(v)]); });
+          } else memRows.push(["Device RAM", "BLOCKED · " + mi.err]);
+          if (selectedSvc) {
+            const st = HKB.sh(`grep -E '^(Name|VmRSS|VmSize|Threads|State):' /proc/${selectedSvc.pid}/status`, 10);
+            memRows.unshift(["Process", `${selectedSvc.name} (PID ${selectedSvc.pid})`]);
+            if (st.ok) st.out.split(/\r?\n/).filter(Boolean).forEach((ln) => { const i = ln.indexOf(":"); memRows.push([ln.slice(0, i), ln.slice(i + 1).trim()]); });
+            else memRows.push(["/proc status", "BLOCKED · " + st.err]);
+          }
+        }
+        $id("dl-memory").innerHTML = kv(memRows);
+
+        let sysRows = [];
+        if (!HKB.live()) sysRows = [["Status", "BLOCKED · no bridge (window.darkith absent)"]];
+        else {
+          const sy = HKB.sh('echo "model=$(getprop ro.product.model)"; echo "android=$(getprop ro.build.version.release)"; echo "abi=$(getprop ro.product.cpu.abi)"; echo "kernel=$(uname -r)"; echo "uptime=$(cut -d\' \' -f1 /proc/uptime 2>/dev/null)"; echo "load=$(cut -d\' \' -f1-3 /proc/loadavg 2>/dev/null)"; echo "sdcard=$(df -k /sdcard 2>/dev/null | tail -1)"; true', 10);
+          if (!sy.ok) sysRows = [["System", "BLOCKED · " + sy.err]];
+          else {
+            const o = {}; sy.out.split(/\r?\n/).forEach((ln) => { const i = ln.indexOf("="); if (i > 0) o[ln.slice(0, i)] = ln.slice(i + 1).trim(); });
+            if (o.model) sysRows.push(["Model", o.model]);
+            if (o.android) sysRows.push(["Android", o.android]);
+            if (o.abi) sysRows.push(["CPU ABI", o.abi]);
+            if (o.kernel) sysRows.push(["Kernel", o.kernel]);
+            if (o.uptime && isFinite(Number(o.uptime))) sysRows.push(["Uptime", fmtUp(o.uptime)]);
+            if (o.load) sysRows.push(["Load avg", o.load]);
+            const f = (o.sdcard || "").split(/\s+/);
+            if (f.length >= 5 && /^\d+$/.test(f[1]) && /^\d+$/.test(f[2]) && /^\d+$/.test(f[3])) sysRows.push(["/sdcard", `${fmtB(Number(f[2]) * 1024)} used of ${fmtB(Number(f[1]) * 1024)} · ${fmtB(Number(f[3]) * 1024)} free`]);
+            if (!sysRows.length) sysRows = [["System", "no readable values"]];
+          }
+        }
+        $id("dl-sys").innerHTML = kv(sysRows);
+
+        let fileRows = [];
+        if (!HKB.live()) fileRows = [["Status", "BLOCKED · no bridge (window.darkith absent)"]];
+        else {
+          const st = HKB.call("fileStat", p);
+          if (!st.ok) fileRows = [["Path", p], ["Status", "BLOCKED · " + st.err]];
+          else {
+            let o = {}; try { o = JSON.parse(st.out); } catch (e) { o = {}; }
+            fileRows = [["Name", o.name], ["Full path", o.path], ["Type", o.type], ["Size", `${fmtB(o.bytes)} (${Number(o.bytes).toLocaleString()} bytes)`], ["Modified", new Date(Number(o.mtime)).toLocaleString()]];
+            const ld = HKB.sh(`ls -ld ${HKB.shq(p)}`, 10);
+            if (ld.ok && ld.out.trim()) fileRows.push(["Mode / owner", ld.out.trim().split(/\s+/).slice(0, 4).join(" ")]);
+            if (o.type === "file") {
+              const h = HKB.sh(`sha256sum ${HKB.shq(p)}`, 30);
+              fileRows.push(["SHA-256", h.ok ? h.out.trim().split(/\s+/)[0] : "BLOCKED · " + h.err]);
+            } else if (o.type === "dir") {
+              const l = HKB.list(p);
+              if (l.ok) fileRows.push(["Entries", String(l.items.length)]);
+            }
+          }
+        }
+        $id("dl-file").innerHTML = kv(fileRows);
+      }
+      $id("btn-inspect-path").addEventListener("click", () => { renderProps($id("props-path-in").value.trim()); toast("Properties refreshed"); });
+      $id("btn-copy-props").addEventListener("click", () => {
+        const sec = (id) => [...$id(id).querySelectorAll("dt")].map((dt) => `${dt.textContent}: ${dt.nextElementSibling.textContent}`).join("\n");
+        copyText(`=== MEMORY PROPERTIES ===\n${sec("dl-memory")}\n\n=== SYSTEM ===\n${sec("dl-sys")}\n\n=== FILE PROPERTIES ===\n${sec("dl-file")}`, "Copied Memory & File Properties");
+      });
+      const dumpDl = (id) => [...$id(id).querySelectorAll("dt")].forEach((dt) => appendLine(`${dt.textContent}: ${dt.nextElementSibling.textContent}`, PRIM));
+
+      /* -------------------------------------------------------- Shell Execution */
+      function buildScript(cmd, s) {
+        let pre = `export COLUMNS=${termCols()} LINES=${termRows()}\n` + PRELUDE;
+        Object.keys(S.env).forEach((k) => { pre += `export ${k}=${HKB.shq(S.env[k])}\n`; });
+        pre += `cd ${HKB.shq(s.cwd)} 2>/dev/null || cd "$HOME" 2>/dev/null\n`;
+        return pre + cmd + `\n__dk_rc=$?\nprintf '\\n${SENT}%s\\n' "$PWD"\nexit $__dk_rc`;
+      }
+      function shellRun(cmd) {
+        const s = cur;
+        if (!HKB.live()) { addLine(s, "[BLOCKED] no bridge (window.darkith absent). Nothing was executed.", BLK, false); return; }
+        const t0 = Date.now();
+        const r = HKB.sh(buildScript(cmd, s), cfg.timeout);
+        const dt = (Date.now() - t0) / 1000;
+        if (!r.live) { addLine(s, `[BLOCKED] ${r.err}`, BLK, false); return; }
+        if (typeof r.code !== "number") {
+          addLine(s, `[BLOCKED] ${r.err || r.out}`, BLK, false);
+          if (/time/i.test(r.err || "")) addLine(s, `command exceeded ${cfg.timeout}s; raise the limit with: tmo <seconds> (max 600)`, MUTED, false);
+          return;
+        }
+        let body = r.out || "";
+        const i = body.lastIndexOf(SENT);
+        if (i >= 0) {
+          const rest = body.slice(i + SENT.length), nl = rest.indexOf("\n");
+          const nc = (nl < 0 ? rest : rest.slice(0, nl)).trim(), tail = nl < 0 ? "" : rest.slice(nl + 1);
+          body = body.slice(0, i); if (body.endsWith("\n")) body = body.slice(0, -1);
+          if (tail) body += (body ? "\n" : "") + tail.replace(/\n$/, "");
+          if (nc.startsWith("/")) { s.cwd = nc; if (s === cur) updatePrompt(); }
+        }
+        const notFound = r.code === 127 && /not found|inaccessible/i.test(body);
+        if (notFound && cfg.guest && SIMPLE_RE.test(cmd) && !SECRET_RE.test(cmd) && alpineBridge()) {
+          addLine(s, "[not an Android command → trying the Alpine guest]", MUTED, false);
+          runGuest(s, cmd, cfg.timeout);
+          return;
+        }
+        emitBody(s, body);
+        addLine(s, `[exit ${r.code}${dt >= 1 ? " · " + dt.toFixed(1) + "s" : ""}]`, r.code === 0 ? MUTED : BLK, false);
+        if (notFound) addLine(s, alpineBridge() ? "hint: not an Android command. Run it in the Alpine guest with: alpine " + cmd.split(/\s+/)[0] + " …   (single simple commands retry there on their own: guest on|off)" : "hint: not an Android command. Packages and real bash need the Alpine guest: check with  alpine status  (Homekeeper tile only)", MUTED, false);
+      }
+
+      /* --------------------------------------------------- Local commands */
+
+      /* ------------------------------------------------ Bridge extras (3.1) */
+      const SECRET_RE = /\bgit\s+token\s+set\s+\S+/;
+      const maskSecret = (t) => String(t).replace(/(\bgit\s+token\s+set\s+)\S+/g, "$1********");
+      const SD_RE = /^\/(sdcard|storage\/emulated\/0)(\/|$)/;
+      const SIMPLE_RE = /^[^\s;&|<>`$()\\]+(\s+[^;&|<>`$()\\]*)?$/;
+      const bridgeObj = (m) => { const c = [W.darkith, W.Homekeeper, W.DarkithBridge]; for (const b of c) if (b && typeof b[m] === "function") return b; return null; };
+      const bridgeHas = (m) => !!bridgeObj(m);
+      const alpineBridge = () => bridgeObj("graftAlpineExec");
+      function alpineCall(verb, arg, secs) {
+        const b = alpineBridge();
+        if (!b) return { ok: false, err: "alpine: needs the Homekeeper bridge (graftAlpineExec). Open TermKit from the Homekeeper tile; a standalone shim APK may not have it.", status: 127 };
+        let raw;
+        try { raw = verb === "add" ? String(b.graftAlpineAdd(String(arg))) : String(b.graftAlpineExec(String(arg), secs || 30)); }
+        catch (e) { return { ok: false, err: "alpine: " + ((e && e.message) || e), status: 1 }; }
+        if (/^ERROR:/.test(raw)) return { ok: false, err: raw.replace(/^ERROR:\s*/, "alpine: "), status: 1 };
+        const m = /^exit=(-?\d+)\n/.exec(raw);
+        return { ok: true, text: raw.replace(/^exit=-?\d+\n/, ""), status: m ? parseInt(m[1], 10) : 0 };
+      }
+      function netCall(o) {
+        const b = bridgeObj("netRun");
+        if (!b) return { ok: false, err: "needs the Homekeeper bridge (netRun). Open TermKit from the Homekeeper tile." };
+        try { return JSON.parse(String(b.netRun(JSON.stringify(o)))); } catch (e) { return { ok: false, err: "bridge: " + ((e && e.message) || e) }; }
+      }
+      function emitBody(s, body) {
+        if (!body) return;
+        const lines = String(body).replace(/\r\n/g, "\n").split("\n");
+        if (lines.length && lines[lines.length - 1] === "") lines.pop();
+        const shown = lines.slice(0, MAX_CMD_LINES);
+        shown.forEach((ln) => addLine(s, ln, PRIM, true));
+        if (lines.length > shown.length) addLine(s, `… ${lines.length - shown.length} more lines not shown (limit ${MAX_CMD_LINES}); pipe through head, tail or grep`, MUTED, false);
+      }
+      function runGuest(s, cmd, secs) {
+        const t0 = Date.now();
+        const r = alpineCall("exec", cmd, secs);
+        if (!r.ok) { addLine(s, "[BLOCKED] " + r.err, BLK, false); return; }
+        emitBody(s, r.text);
+        const dt = (Date.now() - t0) / 1000;
+        addLine(s, `[exit ${r.status} · guest${dt >= 1 ? " · " + dt.toFixed(1) + "s" : ""}]`, r.status === 0 ? MUTED : BLK, false);
+      }
+      const sdPath = (p, base) => { const a = absPath(p, base); return SD_RE.test(a) ? a : null; };
+      const shq = HKB.shq;
+
+      /* calc: BigInt-exact integers, no eval */
+      function calcEval(src) {
+        const re = /\s*(0x[0-9a-fA-F]+|\d+\.\d+|\d+|\*\*|<<|>>|[-+*\/%&|^~()])/y;
+        const toks = []; let pos = 0, m;
+        src = String(src).trim();
+        while (pos < src.length) { re.lastIndex = pos; m = re.exec(src); if (!m) throw new Error("unexpected character '" + src[pos] + "'"); toks.push(m[1]); pos = re.lastIndex; if (/^\s*$/.test(src.slice(pos))) break; }
+        if (!toks.length) throw new Error("empty expression");
+        const dec = toks.some((t) => /^\d+\.\d+$/.test(t));
+        const num = (t) => dec ? Number(t) : BigInt(t);
+        let i = 0;
+        const peek = () => toks[i], next = () => toks[i++];
+        const isInt = (v) => typeof v === "bigint";
+        const bin = (op, a, b) => {
+          if (isInt(a)) {
+            switch (op) {
+              case "+": return a + b; case "-": return a - b; case "*": return a * b;
+              case "/": if (b === 0n) throw new Error("division by zero"); return a / b;
+              case "%": if (b === 0n) throw new Error("division by zero"); return a % b;
+              case "&": return a & b; case "|": return a | b; case "^": return a ^ b;
+              case "<<": if (b < 0n || b > 4096n) throw new Error("shift out of range"); return a << b;
+              case ">>": if (b < 0n || b > 4096n) throw new Error("shift out of range"); return a >> b;
+              case "**": if (b < 0n || b > 4096n) throw new Error("exponent out of range (0..4096)"); { const r = a ** b; if (r.toString(2).length > 20000) throw new Error("result too large"); return r; }
+            }
+          } else {
+            switch (op) {
+              case "+": return a + b; case "-": return a - b; case "*": return a * b;
+              case "/": if (b === 0) throw new Error("division by zero"); return a / b;
+              case "%": if (b === 0) throw new Error("division by zero"); return a % b;
+              case "**": return Math.pow(a, b);
+              default: throw new Error("operator " + op + " needs whole numbers");
+            }
+          }
+        };
+        const levels = [["|"], ["^"], ["&"], ["<<", ">>"], ["+", "-"], ["*", "/", "%"]];
+        function level(n) {
+          if (n === levels.length) return unary();
+          let v = level(n + 1);
+          while (levels[n].indexOf(peek()) >= 0) { const op = next(); v = bin(op, v, level(n + 1)); }
+          return v;
+        }
+        function unary() {
+          const t = peek();
+          if (t === "-") { next(); const v = unary(); return -v; }
+          if (t === "+") { next(); return unary(); }
+          if (t === "~") { next(); const v = unary(); if (!isInt(v)) throw new Error("~ needs a whole number"); return ~v; }
+          return power();
+        }
+        function power() {
+          const b = atom();
+          if (peek() === "**") { next(); const e = unary(); return bin("**", b, e); }
+          return b;
+        }
+        function atom() {
+          const t = next();
+          if (t === undefined) throw new Error("unexpected end");
+          if (t === "(") { const v = level(0); if (next() !== ")") throw new Error("missing )"); return v; }
+          if (/^(0x[0-9a-fA-F]+|\d+\.\d+|\d+)$/.test(t)) return num(t);
+          throw new Error("unexpected '" + t + "'");
+        }
+        const v = level(0);
+        if (i < toks.length) throw new Error("unexpected '" + toks[i] + "'");
+        return v;
+      }
+
+      /* edit: full-screen textarea editor (no pty needed) */
+      const ed = { dlg: $id("ed-dialog"), ta: $id("ed-text"), title: $id("ed-title"), pos: $id("ed-pos"), msg: $id("ed-msg"), path: null, orig: "", armed: false };
+      function edStatus() {
+        const v = ed.ta.value, p = ed.ta.selectionStart || 0, up = v.slice(0, p);
+        ed.pos.textContent = `${up.split("\n").length}:${p - up.lastIndexOf("\n")} · ${v.length} chars${v !== ed.orig ? " · modified" : ""}`;
+      }
+      function edSetMsg(t, c) { ed.msg.textContent = t; ed.msg.style.color = c || MUTED; }
+      function edSave() {
+        const w = HKB.call("fileWrite", ed.path, ed.ta.value);
+        if (!w.ok) { edSetMsg("[BLOCKED] not saved: " + w.err, BLK); return false; }
+        ed.orig = ed.ta.value; ed.armed = false; edSetMsg("[PASS] saved " + ed.ta.value.length + " chars", PASSC); edStatus(); return true;
+      }
+      function edClose(force) {
+        if (!force && ed.ta.value !== ed.orig && !ed.armed) { ed.armed = true; edSetMsg("Unsaved changes: press Close again to discard, or Save", BLK); return false; }
+        ed.armed = false;
+        if (ed.dlg.close) ed.dlg.close(); else ed.dlg.removeAttribute("open");
+        if (input) input.focus();
+        return true;
+      }
+      function openEditor(path) {
+        if (!HKB.live() || !HKB.has("fileRead") || !HKB.has("fileWrite")) { appendLine("[BLOCKED] edit needs fileRead and fileWrite from the bridge", BLK); return; }
+        const ex = HKB.sh(`[ -e ${shq(path)} ]`, 8);
+        let text = "";
+        if (typeof ex.code !== "number") { appendLine(`[BLOCKED] cannot check ${path}: ${ex.err}`, BLK); return; }
+        if (ex.code === 0) {
+          const d = HKB.sh(`[ -d ${shq(path)} ]`, 8);
+          if (d.code === 0) { appendLine(`edit: ${path}: is a directory`, BLK); return; }
+          const r = HKB.call("fileRead", path);
+          if (!r.ok) { appendLine(`edit: cannot read ${path}: ${r.err}`, BLK); return; }
+          text = r.out;
+          if (text.length > 1000000) { appendLine(`edit: ${path}: larger than the 1 MB editor limit`, BLK); return; }
+        }
+        ed.path = path; ed.orig = text; ed.armed = false; ed.ta.value = text;
+        ed.title.textContent = (ex.code === 0 ? "" : "NEW · ") + path;
+        edSetMsg("Ctrl+S saves · Tab inserts two spaces", MUTED); edStatus();
+        if (ed.dlg.showModal) { if (!ed.dlg.open) ed.dlg.showModal(); } else ed.dlg.setAttribute("open", "");
+        ed.ta.focus(); ed.ta.setSelectionRange(0, 0); ed.ta.scrollTop = 0;
+      }
+      $id("ed-save").addEventListener("click", edSave);
+      $id("ed-close").addEventListener("click", () => edClose(false));
+      ed.dlg.addEventListener("cancel", (e) => { if (!edClose(false)) e.preventDefault(); });
+      ed.ta.addEventListener("input", edStatus);
+      ed.ta.addEventListener("keyup", edStatus);
+      ed.ta.addEventListener("click", edStatus);
+      ed.ta.addEventListener("keydown", (e) => {
+        if (e.key === "Tab" && !e.ctrlKey && !e.altKey) { e.preventDefault(); const a = ed.ta.selectionStart, b = ed.ta.selectionEnd; ed.ta.value = ed.ta.value.slice(0, a) + "  " + ed.ta.value.slice(b); ed.ta.setSelectionRange(a + 2, a + 2); edStatus(); }
+        else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); edSave(); }
+      });
+
+      const PRELUDE =
+        'export TMPDIR="$HOME/.tmp"; mkdir -p "$TMPDIR" 2>/dev/null\n' +
+        'now() { s=$(date +%s); n=$(date +%N 2>/dev/null); case $n in [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) echo "$s${n%??????}";; *) echo "${s}000";; esac; }\n' +
+        'source() { . "$@"; }\n';
+      const BUILTINS = ["help", "clear", "cls", "history", "alias", "unalias", "export", "unset", "fav", "session", "filter", "savelog", "tmo", "ansi", "guest", "caps", "services", "mem", "stat", "props", "evidence", "shot", "copy", "edit", "calc", "now", "alpine", "alp", "pkg", "curl", "wget", "git", "selfbuild"];
+      function unq(v) { v = String(v).trim(); if (v.length >= 2 && ((v[0] === "'" && v[v.length - 1] === "'") || (v[0] === '"' && v[v.length - 1] === '"'))) return v.slice(1, -1); return v; }
+      function histPush(raw) {
+        if (/^\s/.test(raw) || SECRET_RE.test(raw)) return;
+        const c = raw.trim(); if (!c) return;
+        if (S.hist[S.hist.length - 1] !== c) S.hist.push(c);
+        if (S.hist.length > 500) S.hist.splice(0, S.hist.length - 500);
+        store.set("hist", S.hist);
+      }
+      function saveLog() {
+        const s = cur;
+        const text = [...s.el.children].map((l) => l.textContent).join("\n") + "\n";
+        const path = `/sdcard/Darkith/termkit-${manilaStamp().slice(0, 19).replace(/\D/g, "").replace(/^(\d{8})(\d{6})$/, "$1-$2")}-${s.name}.log`;
+        if (!HKB.has("fileWrite")) { addLine(s, "[BLOCKED] bridge method 'fileWrite' absent. Log not saved.", BLK, false); return; }
+        const w = HKB.call("fileWrite", path, text);
+        if (!w.ok) { addLine(s, `[BLOCKED] log not saved: ${w.err}`, BLK, false); return; }
+        addLine(s, `[PASS] saved ${text.length} chars to ${path}`, PASSC, false);
+      }
+      function localCmd(cmd) {
+        const s = cur;
+        const sp = cmd.split(/\s+/); const w0 = sp[0]; const args = cmd.slice(w0.length).trim();
+        switch (w0) {
+          case "clear": case "cls": s.el.replaceChildren(); applyFind(); return true;
+          case "help":
+            [["Local  : help clear history alias unalias export unset fav session filter savelog tmo ansi guest caps edit calc now services mem stat props evidence shot copy", PRIM],
+             ["Online : curl wget git (GitHub REST sync, https only) · selfbuild  — these use the Homekeeper bridge, so open TermKit from the Homekeeper tile. git token set <PAT> is never echoed or stored in history.", MUTED],
+             ["Guest  : alpine <cmd> | alpine add <pkg> | alpine status run in the Alpine Linux guest (real busybox, apk, python3, git). pkg install <name> = alpine add. A command Android does not know is retried there when it is one simple command.", MUTED],
+             ["Shell  : everything else runs in the Android shell (mksh) through window.darkith.shellExecT: pipes, redirects, globs, quoting. cd and exports are kept. TMPDIR is set, source and now exist. Android's mksh is 32-bit and has no bash-only options (use calc for exact integers; use the guest for bash).", MUTED],
+             ["Keys   : Tab completes · ↑/↓ history · ^R search · ^C clears the line · ^L clear · !! !N !prefix · edit <file> opens a full-screen editor (Ctrl+S saves)", MUTED],
+             ["Layout : session new|close|N|ls (up to 6) · filter <text> narrows output · savelog writes the session to /sdcard/Darkith", MUTED],
+             ["Limits : there is no pty. Full-screen programs (vim, top, ssh, nano) will not work (use edit for files), and a running command cannot be interrupted: it ends when it finishes or at its timeout (" + cfg.timeout + "s, change with tmo N).", MUTED]]
+              .forEach(([t, c]) => appendLine(t, c));
+            return true;
+          case "history": {
+            if (args === "-c") { S.hist.length = 0; store.set("hist", S.hist); appendLine("history cleared", MUTED); return true; }
+            const n = /^\d+$/.test(args) ? Number(args) : S.hist.length;
+            const from = Math.max(0, S.hist.length - n);
+            S.hist.slice(from).forEach((h, i) => appendLine(`${String(from + i + 1).padStart(4)}  ${h}`, PRIM));
+            if (!S.hist.length) appendLine("(no history yet)", MUTED);
+            return true;
+          }
+          case "alias": {
+            if (!args) { const k = Object.keys(S.aliases); if (!k.length) appendLine("(no aliases)", MUTED); k.forEach((n) => appendLine(`alias ${n}='${S.aliases[n]}'`, PRIM)); return true; }
+            const m = /^([A-Za-z0-9_.-]+)=([\s\S]*)$/.exec(args);
+            if (!m) { const v = S.aliases[args]; appendLine(v === undefined ? `alias: ${args}: not found` : `alias ${args}='${v}'`, v === undefined ? BLK : PRIM); return true; }
+            if (BUILTINS.indexOf(m[1]) >= 0 && m[1] !== "clear") { appendLine(`alias: ${m[1]} is a TermKit command; pick another name`, BLK); return true; }
+            S.aliases[m[1]] = unq(m[2]); store.set("alias", S.aliases); appendLine(`alias ${m[1]}='${S.aliases[m[1]]}'`, MUTED); return true;
+          }
+          case "unalias": if (S.aliases[args] === undefined) appendLine(`unalias: ${args}: not found`, BLK); else { delete S.aliases[args]; store.set("alias", S.aliases); appendLine("removed alias " + args, MUTED); } return true;
+          case "export": {
+            if (!args) { const k = Object.keys(S.env); if (!k.length) appendLine("(no page-level exports; the shell's own variables: run  set  or  env)", MUTED); k.forEach((n) => appendLine(`export ${n}=${HKB.shq(S.env[n])}`, PRIM)); return true; }
+            const m = /^([A-Za-z_][A-Za-z0-9_]*)=([\s\S]*)$/.exec(args);
+            if (!m) { appendLine("export: use NAME=value", BLK); return true; }
+            S.env[m[1]] = unq(m[2]); store.set("env", S.env); appendLine(`export ${m[1]}=${HKB.shq(S.env[m[1]])}`, MUTED); return true;
+          }
+          case "unset": if (!validName(args) || S.env[args] === undefined) appendLine(`unset: ${args}: not a TermKit export`, BLK); else { delete S.env[args]; store.set("env", S.env); appendLine("unset " + args, MUTED); } return true;
+          case "fav": {
+            const sub = sp[1], rest = cmd.slice(w0.length).trim().slice((sub || "").length).trim();
+            if (sub === "add" && rest) { if (S.favs.indexOf(rest) < 0) S.favs.push(rest); store.set("favs", S.favs); renderFavs(); appendLine("added: " + rest, MUTED); }
+            else if (sub === "rm" && /^\d+$/.test(rest) && S.favs[Number(rest) - 1] !== undefined) { const g = S.favs.splice(Number(rest) - 1, 1)[0]; store.set("favs", S.favs); renderFavs(); appendLine("removed: " + g, MUTED); }
+            else if (sub === "reset") { S.favs = DEFAULT_FAVS.slice(); store.set("favs", S.favs); renderFavs(); appendLine("quick bar reset", MUTED); }
+            else if (!sub || sub === "ls") S.favs.forEach((f, i) => appendLine(`${String(i + 1).padStart(3)}  ${f}`, PRIM));
+            else appendLine("usage: fav [ls] | fav add <command> | fav rm <n> | fav reset   (tap a chip to run, long-press to edit first)", MUTED);
+            return true;
+          }
+          case "session": {
+            if (args === "new" || args === "") { newSession(); }
+            else if (args === "close") closeSession(s);
+            else if (args === "ls") sessions.forEach((x) => appendLine(`${x === cur ? "*" : " "} ${x.name}  ${x.cwd}`, PRIM));
+            else if (/^\d+$/.test(args)) { const t = sessions.find((x) => x.name === "S" + args); if (t) switchSession(t); else appendLine("no session S" + args, BLK); }
+            else appendLine("usage: session new | close | ls | <n>", MUTED);
+            return true;
+          }
+          case "filter": if (!args) closeFind(); else openFind(args); return true;
+          case "savelog": saveLog(); return true;
+          case "tmo": {
+            const n = Number(args);
+            if (!args) appendLine(`timeout is ${cfg.timeout}s (tmo <1-600> to change)`, MUTED);
+            else if (!(n >= 1 && n <= 600)) appendLine("tmo: give seconds between 1 and 600", BLK);
+            else { cfg.timeout = Math.round(n); store.set("timeout", cfg.timeout); appendLine(`timeout set to ${cfg.timeout}s`, MUTED); }
+            return true;
+          }
+          case "ansi": if (args === "on" || args === "off") { cfg.ansi = args === "on"; store.set("ansi", cfg.ansi); applyCfg(); appendLine("ansi colour " + args + " (applies to new output)", MUTED); } else appendLine("ansi colour is " + (cfg.ansi ? "on" : "off") + " (ansi on|off)", MUTED); return true;
+          case "services": switchView("services"); return true;
+          case "mem": renderProps($id("props-path-in").value.trim()); dumpDl("dl-memory"); return true;
+          case "props": case "stat": {
+            const p = w0 === "stat" ? absPath(args, s.cwd) : $id("props-path-in").value.trim();
+            $id("props-path-in").value = p; renderProps(p); dumpDl("dl-file"); return true;
+          }
+          case "evidence": {
+            const path = args ? absPath(args, s.cwd) : "/sdcard/Darkith/evidence_ledger.json";
+            const r = HKB.call("fileRead", path);
+            if (!r.ok) { appendLine(`evidence [BLOCKED] · ${r.err} (looked for ${path})`, BLK); return true; }
+            r.out.split(/\r?\n/).slice(0, 60).forEach((ln) => appendLine(ln, PRIM)); return true;
+          }
+          case "caps": {
+            const names = ["shellExecT", "fileList", "fileStat", "fileRead", "fileWrite", "netRun", "graftAlpineExec", "graftAlpineAdd", "graftStatus", "selfRepack", "installApkNative"];
+            names.forEach((n) => appendLine(`${bridgeHas(n) ? "present" : "MISSING"}  ${n}`, bridgeHas(n) ? PRIM : BLK));
+            appendLine("guest fallback: " + (cfg.guest ? "on" : "off") + "  ·  timeout: " + cfg.timeout + "s", MUTED);
+            return true;
+          }
+          case "guest": {
+            if (args === "on" || args === "off") { cfg.guest = args === "on"; store.set("guest", cfg.guest); appendLine("guest fallback " + args, MUTED); }
+            else appendLine("guest fallback is " + (cfg.guest ? "on" : "off") + " (guest on|off); bridge: " + (alpineBridge() ? "graftAlpineExec present" : "MISSING"), MUTED);
+            return true;
+          }
+          case "now": {
+            const f = args || "-ms", ms = Date.now();
+            if (f === "-ms") appendLine(String(ms), PRIM); else if (f === "-s") appendLine(String(Math.floor(ms / 1000)), PRIM);
+            else if (f === "-us") appendLine(String(ms * 1000), PRIM); else if (f === "--iso") appendLine(new Date(ms).toISOString(), PRIM);
+            else if (f === "-mono") appendLine(performance.now().toFixed(3), PRIM); else appendLine("usage: now [-ms|-s|-us|-mono|--iso]", BLK);
+            return true;
+          }
+          case "calc": {
+            if (!args) { appendLine("usage: calc <expression>   exact integers (BigInt): + - * / % ** << >> & | ^ ~ ( ) 0x..; decimals use floating point", MUTED); return true; }
+            try { appendLine(String(calcEval(args)), PRIM); } catch (e) { appendLine("calc: " + e.message, BLK); }
+            return true;
+          }
+          case "edit": {
+            if (!args) { appendLine("usage: edit <file>   (full-screen editor; creates the file if it does not exist)", MUTED); return true; }
+            openEditor(absPath(unq(args), s.cwd)); return true;
+          }
+          case "alpine": case "alp": {
+            if (!args || args === "status") {
+              const b = alpineBridge();
+              if (!b) { appendLine("[BLOCKED] alpine: needs the Homekeeper bridge (graftAlpineExec). Open TermKit from the Homekeeper tile; a standalone shim APK may not have it.", BLK); return true; }
+              let st = ""; try { st = String(typeof b.graftStatus === "function" ? b.graftStatus() : ""); } catch (e) { st = ""; }
+              let g = ""; try { const o = JSON.parse(st); g = o && o.alpine ? String(o.alpine) : ""; } catch (e) {}
+              appendLine("guest    : " + (g || "unknown (bridge did not report)"), PRIM);
+              appendLine("exec     : graftAlpineExec present", PRIM);
+              appendLine("install  : graftAlpineAdd " + (typeof b.graftAlpineAdd === "function" ? "present" : "MISSING"), typeof b.graftAlpineAdd === "function" ? PRIM : BLK);
+              appendLine("note     : a command with no output is not proof it ran; use  alpine <cmd>; echo rc=$?", MUTED);
+              return true;
+            }
+            let m2;
+            if ((m2 = /^add\s+([\s\S]+)$/.exec(args))) { const r = alpineCall("add", m2[1].trim(), 60); if (!r.ok) appendLine("[BLOCKED] " + r.err, BLK); else { emitBody(s, r.text); appendLine(`[exit ${r.status} · guest]`, r.status === 0 ? MUTED : BLK); } return true; }
+            let secs = cfg.timeout, c = args;
+            if ((m2 = /^-t\s+(\d+)\s+([\s\S]+)$/.exec(args))) { secs = Math.min(600, parseInt(m2[1], 10)); c = m2[2]; }
+            runGuest(s, c, secs); return true;
+          }
+          case "pkg": {
+            const m3 = /^(\S+)\s*([\s\S]*)$/.exec(args);
+            if (!m3) { appendLine("usage: pkg install|search|list|update|upgrade|remove|show …   (Alpine packages via apk, not Termux packages)", MUTED); return true; }
+            const sub = m3[1], rest = m3[2].trim();
+            if (!/^[\w.+@:=<>~ -]*$/.test(rest)) { appendLine("pkg: package names may only contain letters, digits and . + @ : = < > ~ -", BLK); return true; }
+            let line = null;
+            if (["install", "i", "add"].indexOf(sub) >= 0) { if (!rest) { appendLine("usage: pkg install <name…>", BLK); return true; } const r = alpineCall("add", rest, 60); if (!r.ok) appendLine("[BLOCKED] " + r.err, BLK); else { emitBody(s, r.text); appendLine(`[exit ${r.status} · guest]`, r.status === 0 ? MUTED : BLK); } return true; }
+            else if (sub === "search") line = "apk search " + rest; else if (sub === "list" || sub === "list-installed") line = "apk info";
+            else if (sub === "update") line = "apk update"; else if (sub === "upgrade") line = "apk upgrade";
+            else if (sub === "remove" || sub === "uninstall" || sub === "del") line = "apk del " + rest;
+            else if (sub === "show" || sub === "info") line = "apk info -a " + rest;
+            if (!line) { appendLine("pkg: unknown subcommand '" + sub + "' (install search list update upgrade remove show)", BLK); return true; }
+            runGuest(s, line, Math.max(cfg.timeout, 60)); return true;
+          }
+          case "curl": {
+            if (!bridgeHas("netRun")) return false;
+            const a = args.match(/'[^']*'|"[^"]*"|\S+/g) || [], o = { op: "curl", method: "GET", headers: {}, url: "" };
+            let save = null, inc = false, fail = false, head = false;
+            for (let i = 0; i < a.length; i++) {
+              const t = a[i];
+              if (t === "-X") o.method = unq(a[++i] || "GET").toUpperCase();
+              else if (t === "-H") { const h = unq(a[++i] || ""), k = h.indexOf(":"); if (k > 0) o.headers[h.slice(0, k).trim()] = h.slice(k + 1).trim(); }
+              else if (t === "-d" || t === "--data") { o.data = unq(a[++i] || ""); if (o.method === "GET") o.method = "POST"; }
+              else if (t === "-o") save = unq(a[++i] || "");
+              else if (t === "-O") save = "";
+              else if (t === "-i") inc = true;
+              else if (t === "-I") { head = true; o.method = "HEAD"; }
+              else if (t === "-f") fail = true;
+              else if (t === "-k") { appendLine("curl: -k (skip TLS verification) is refused by design", BLK); return true; }
+              else if (t === "-s" || t === "-S" || t === "-L") {}
+              else if (t[0] !== "-") o.url = unq(t);
+              else { appendLine("curl: unsupported option " + t, BLK); return true; }
+            }
+            if (!o.url) { appendLine("usage: curl [-X M] [-H 'K: V'] [-d DATA] [-o FILE|-O] [-i] [-I] [-f] <https-url>", BLK); return true; }
+            if (save !== null) {
+              if (save === "") { const mm = o.url.replace(/[?#].*$/, "").match(/\/([^\/]+)$/); save = mm ? mm[1] : "index.html"; }
+              const rp = sdPath(save, s.cwd); if (!rp) { appendLine("curl: -o " + save + ": must be under /sdcard (cd /sdcard/Darkith first)", BLK); return true; }
+              o.saveTo = rp;
+            }
+            const r = netCall(o);
+            if (!r.ok) { appendLine("curl: " + r.err, BLK); return true; }
+            if (inc || head) { appendLine("HTTP " + r.status, PRIM); Object.keys(r.headers || {}).sort().forEach((k2) => appendLine(k2 + ": " + r.headers[k2], PRIM)); appendLine("", PRIM); }
+            if (r.saved) appendLine("saved " + r.bytes + " bytes -> " + r.saved, PASSC); else if (!head && r.text) emitBody(s, r.text);
+            appendLine(`[exit ${fail && r.status >= 400 ? 22 : 0}]`, fail && r.status >= 400 ? BLK : MUTED);
+            return true;
+          }
+          case "wget": {
+            if (!bridgeHas("netRun")) return false;
+            const a = args.match(/'[^']*'|"[^"]*"|\S+/g) || []; let url = "", name = null;
+            for (let i = 0; i < a.length; i++) { if (a[i] === "-O") name = unq(a[++i] || ""); else if (a[i][0] !== "-") url = unq(a[i]); }
+            if (!url) { appendLine("usage: wget [-O FILE] <https-url>", BLK); return true; }
+            if (!name) { const mm = url.replace(/[?#].*$/, "").match(/\/([^\/]+)$/); name = mm ? mm[1] : "index.html"; }
+            const rp = sdPath(name, s.cwd); if (!rp) { appendLine("wget: " + name + ": must be under /sdcard (cd /sdcard/Darkith first)", BLK); return true; }
+            const r = netCall({ op: "curl", method: "GET", headers: {}, url, saveTo: rp });
+            if (!r.ok) { appendLine("wget: " + r.err, BLK); return true; }
+            if (r.status >= 400) { appendLine("wget: server returned " + r.status, BLK); return true; }
+            appendLine("saved " + r.bytes + " bytes -> " + r.saved, PASSC); return true;
+          }
+          case "git": {
+            if (!bridgeHas("netRun")) return false;
+            const a = (args.match(/'[^']*'|"[^"]*"|\S+/g) || []).map(unq), sub = a[0];
+            if (!sub) { appendLine("usage: git token|clone|status|pull|push|sync|log|doctor   (GitHub REST sync, not the git binary; real git: alpine add git)", MUTED); return true; }
+            if (sub === "token") {
+              const act = a[1];
+              if (act === "set" && a[2]) { const r0 = netCall({ op: "token", action: "set", value: a[2] }); appendLine(r0.ok ? "token saved (app-private, sent only to GitHub hosts). It was not echoed or kept in history." : "git: " + r0.err, r0.ok ? PASSC : BLK); return true; }
+              if (act === "clear") { const r1 = netCall({ op: "token", action: "clear" }); appendLine(r1.ok ? "token cleared" : "git: " + r1.err, r1.ok ? MUTED : BLK); return true; }
+              if (act === "status") { const r2 = netCall({ op: "token", action: "status" }); if (!r2.ok) appendLine("git: " + r2.err, BLK); else emitBody(s, r2.out); return true; }
+              appendLine("usage: git token set <PAT> | clear | status", BLK); return true;
+            }
+            const o = { op: "git", sub };
+            if (sub === "clone") {
+              let spec = a[1]; if (!spec) { appendLine("usage: git clone owner/repo[@branch] [dir]", BLK); return true; }
+              spec = spec.replace(/^https:\/\/github\.com\//, ""); let br = null; const at = spec.indexOf("@");
+              if (at > 0) { br = spec.slice(at + 1); spec = spec.slice(0, at); }
+              spec = spec.replace(/\/$/, "").replace(/\.git$/, ""); o.repo = spec; if (br) o.branch = br;
+              const d = a[2] || ("/sdcard/Darkith/repos/" + spec.split("/").pop()), rp = sdPath(d, s.cwd);
+              if (!rp) { appendLine("git: " + d + ": must be under /sdcard", BLK); return true; }
+              o.dir = rp;
+            } else if (["status", "pull", "push", "sync", "log", "doctor"].indexOf(sub) >= 0) {
+              const cwd = SD_RE.test(s.cwd) ? s.cwd : null;
+              if (!cwd) { appendLine("git: cd into a cloned folder under /sdcard first (git doctor works anywhere under /sdcard)", BLK); return true; }
+              o.dir = cwd;
+              for (let i = 1; i < a.length; i++) { if (a[i] === "-m") o.message = a[++i]; else if (a[i] === "-n") o.n = parseInt(a[++i], 10) || 5; else { appendLine("git " + sub + ": unsupported option " + a[i], BLK); return true; } }
+            } else { appendLine("git: '" + sub + "' is not supported here (token, clone, status, pull, push, sync, log, doctor). Real git: alpine add git, then alpine git " + sub + " …", BLK); return true; }
+            appendLine("[git " + sub + " — talking to GitHub; this tab waits until it finishes]", MUTED);
+            const r = netCall(o);
+            if (!r.ok) { appendLine("git: " + r.err, BLK); return true; }
+            emitBody(s, r.out); return true;
+          }
+          case "selfbuild": {
+            const b = bridgeObj("selfRepack");
+            if (!b) { appendLine("selfbuild: this APK has no selfRepack. Open TermKit from the Homekeeper tile.", BLK); return true; }
+            let noInst = false, file = null;
+            args.split(/\s+/).filter(Boolean).forEach((x) => { if (x === "--no-install") noInst = true; else file = x; });
+            const path = file ? absPath(file, s.cwd) : "/sdcard/Download/homekeeper.html";
+            appendLine("selfbuild: repacking " + path + " (the screen pauses a few seconds)", MUTED);
+            let r; try { r = String(b.selfRepack(path)); } catch (e) { appendLine("selfbuild: " + ((e && e.message) || e), BLK); return true; }
+            if (r.indexOf("OK:") !== 0) { appendLine("selfbuild: " + r.replace(/^ERROR:\s*/, ""), BLK); return true; }
+            const apk = r.slice(3);
+            appendLine("built    : " + apk + "  (page verified byte-identical inside)", PASSC);
+            const ib = bridgeObj("installApkNative");
+            if (noInst || !ib) { appendLine("not installed; open the APK from your file manager to install.", MUTED); return true; }
+            appendLine("install  : " + String(ib.installApkNative(apk)), MUTED);
+            appendLine("If Android reports a package conflict, the installed app was signed with a different key: uninstall it once (export your data first), then install " + apk, MUTED);
+            return true;
+          }
+          case "shot": captureScreenshot(); return true;
+          case "copy": copyText([...s.el.children].map((l) => l.textContent).join("\n"), "Copied terminal output"); return true;
+        }
+        return false;
+      }
+
+      let histIdx = 0, draft = "";
+      function runCmd(raw) {
+        let cmd = String(raw).replace(/[\r\n]+/g, " ").trim();
+        if (!cmd) return;
+        // history expansion
+        let m;
+        if (cmd === "!!") { const l = S.hist[S.hist.length - 1]; if (l === undefined) { appendLine("!!: event not found", BLK); return; } cmd = l; }
+        else if ((m = /^!(\d+)$/.exec(cmd))) { const l = S.hist[Number(m[1]) - 1]; if (l === undefined) { appendLine(`!${m[1]}: event not found`, BLK); return; } cmd = l; }
+        else if ((m = /^!(\S.*)$/.exec(cmd))) { let l; for (let i = S.hist.length - 1; i >= 0; i--) if (S.hist[i].startsWith(m[1])) { l = S.hist[i]; break; } if (l === undefined) { appendLine(`!${m[1]}: event not found`, BLK); return; } cmd = l; }
+        if (!/^\s/.test(String(raw))) histPush(cmd);
+        histIdx = S.hist.length; draft = "";
+        const res = W.dispatchIdempotent(`cmd:${cur.id}:${cmd}`, () => {
+          const s = cur;
+          addLine(s, `Ω ${shortCwd(s.cwd)} $ ${maskSecret(cmd)}`, ACC, false);
+          // alias (one level)
+          const w0 = cmd.split(/\s+/)[0];
+          let eff = cmd;
+          if (Object.prototype.hasOwnProperty.call(S.aliases, w0)) eff = S.aliases[w0] + cmd.slice(w0.length);
+          if (localCmd(eff)) return;
+          shellRun(eff);
+        });
+        if (res.status === "DEDUPED") appendLine(`[DEDUPED] ${maskSecret(cmd)} (${res.key})`, MUTED);
+      }
+
+      /* ------------------------------------------------------ Input & keys */
+      function insertAtCaret(txt) {
+        const a = input.selectionStart == null ? input.value.length : input.selectionStart, b = input.selectionEnd == null ? a : input.selectionEnd;
+        input.value = input.value.slice(0, a) + txt + input.value.slice(b);
+        const c = a + txt.length; input.setSelectionRange(c, c); input.focus();
+      }
+      function histPrev() { if (histIdx === S.hist.length) draft = input.value; if (histIdx > 0) { histIdx -= 1; input.value = S.hist[histIdx] || ""; } const l = input.value.length; input.setSelectionRange(l, l); }
+      function histNext() { if (histIdx < S.hist.length) { histIdx += 1; input.value = histIdx === S.hist.length ? draft : (S.hist[histIdx] || ""); } const l = input.value.length; input.setSelectionRange(l, l); }
+      let rs = { q: null, idx: 0 }, rsSet = false;
+      function histSearch() {
+        if (rs.q === null) { rs.q = input.value; rs.idx = S.hist.length; }
+        for (let i = rs.idx - 1; i >= 0; i--) if (S.hist[i].includes(rs.q)) { rs.idx = i; rsSet = true; input.value = S.hist[i]; toast("^R " + (rs.q || "…") + " → #" + (i + 1)); return; }
+        toast("^R: no earlier match");
+      }
+      input.addEventListener("input", () => { if (rsSet) rsSet = false; else rs.q = null; });
+
+      let cmdCache = null;
+      function lcp(a) { let p = a[0]; for (const x of a) { while (!x.startsWith(p)) p = p.slice(0, -1); } return p; }
+      const escIns = (t) => t.replace(/([ ()&;'"$`\\!#*?<>|])/g, "\\$1");
+      function complete() {
+        const v = input.value, pos = input.selectionStart == null ? v.length : input.selectionStart;
+        const head = v.slice(0, pos), tail = v.slice(pos);
+        const tok = /(\S*)$/.exec(head)[1], start = head.length - tok.length;
+        const first = head.slice(0, start).trim() === "";
+        let cands = [], dirty = false;
+        if (first && tok && !/[\/.~]/.test(tok[0]) && tok.indexOf("/") < 0) {
+          if (!cmdCache && HKB.live()) { const r = HKB.sh("ls -1 /system/bin /system/xbin 2>/dev/null; true", 8); cmdCache = r.ok ? r.out.split(/\r?\n/).filter((x) => x && !/:$/.test(x)) : []; }
+          const pool = BUILTINS.concat(Object.keys(S.aliases), (cmdCache || []));
+          cands = [...new Set(pool.filter((c) => c.startsWith(tok)))].sort();
+        } else {
+          if (!/^[\w.\/~@%+=:,-]*$/.test(tok)) { toast("Tab: unsupported characters in word"); return; }
+          if (!HKB.live()) { toast("Tab: no bridge"); return; }
+          const r = HKB.sh(`cd ${HKB.shq(cur.cwd)} 2>/dev/null; ls -1dp -- ${tok}* 2>/dev/null || ls -1d -- ${tok}* 2>/dev/null; true`, 8);
+          cands = r.ok ? r.out.split(/\r?\n/).filter(Boolean) : [];
+          dirty = true;
+        }
+        if (!cands.length) { toast("Tab: no match"); return; }
+        let repl, addSpace = false;
+        if (cands.length === 1) { repl = cands[0]; addSpace = !(dirty && repl.endsWith("/")); }
+        else { repl = lcp(cands); if (repl.length <= tok.length) { appendLine(cands.slice(0, 80).join("   ") + (cands.length > 80 ? `   … +${cands.length - 80}` : ""), MUTED); return; } }
+        const ins = dirty ? escIns(repl) : repl;
+        input.value = head.slice(0, start) + ins + (addSpace ? " " : "") + tail;
+        const c = start + ins.length + (addSpace ? 1 : 0); input.setSelectionRange(c, c); input.focus();
+      }
+      function ctrlKey(k) {
+        switch (k) {
+          case "c": { if (input.value) addLine(cur, `Ω ${shortCwd(cur.cwd)} $ ${maskSecret(input.value)}^C`, MUTED, false); input.value = ""; histIdx = S.hist.length; break; }
+          case "l": cur.el.replaceChildren(); applyFind(); break;
+          case "u": { const p = input.selectionStart || 0; input.value = input.value.slice(p); input.setSelectionRange(0, 0); break; }
+          case "k": { const p = input.selectionStart == null ? input.value.length : input.selectionStart; input.value = input.value.slice(0, p); break; }
+          case "w": { const p = input.selectionStart == null ? input.value.length : input.selectionStart; const h = input.value.slice(0, p).replace(/\s+$/, "").replace(/\S*$/, ""); input.value = h + input.value.slice(p); input.setSelectionRange(h.length, h.length); break; }
+          case "a": input.setSelectionRange(0, 0); break;
+          case "e": { const l = input.value.length; input.setSelectionRange(l, l); break; }
+          case "r": histSearch(); break;
+        }
+        input.focus();
+      }
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowUp") { e.preventDefault(); histPrev(); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); histNext(); }
+        else if (e.key === "Tab") { e.preventDefault(); complete(); }
+        else if (e.key === "Escape") { input.value = ""; }
+        else if (e.ctrlKey && !e.altKey && !e.metaKey && "lukwaer".indexOf(e.key.toLowerCase()) >= 0 && e.key.length === 1) { e.preventDefault(); e.stopPropagation(); ctrlKey(e.key.toLowerCase()); }
+        else if (e.ctrlKey && e.key.toLowerCase() === "c" && input.selectionStart === input.selectionEnd) { e.preventDefault(); ctrlKey("c"); }
+      });
+      $id("term-form").addEventListener("submit", (e) => { e.preventDefault(); const v = input.value; input.value = ""; rs.q = null; runCmd(v); });
+
+      // extra keys row
+      $id("tk-keys").addEventListener("pointerdown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
+      $id("tk-keys").addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        const k = b.dataset.key;
+        if (k === "tab") complete();
+        else if (k === "esc") input.value = "";
+        else if (k === "up") histPrev(); else if (k === "down") histNext();
+        else if (k === "left") { const p = Math.max(0, (input.selectionStart || 0) - 1); input.setSelectionRange(p, p); input.focus(); }
+        else if (k === "right") { const p = Math.min(input.value.length, (input.selectionStart || 0) + 1); input.setSelectionRange(p, p); input.focus(); }
+        else if (k && k.startsWith("^")) ctrlKey(k.slice(1).toLowerCase());
+        else if (b.dataset.ins != null) insertAtCaret(b.dataset.ins);
+      });
+
+      // favourites bar: tap runs, long-press puts it in the input
+      function renderFavs() {
+        const bar = $id("tk-quick-bar"); bar.replaceChildren();
+        S.favs.forEach((c) => {
+          const b = D.createElement("button");
+          b.type = "button"; b.className = "tk-key dk-card"; b.dataset.cmd = c;
+          b.textContent = c.length > 18 ? c.slice(0, 17) + "…" : c; b.title = c;
+          if (BUILTINS.indexOf(c.split(/\s+/)[0]) >= 0 && c.split(/\s+/)[0] !== "clear") { b.style.borderColor = ACC; b.style.color = ACC; }
+          if (c === "clear") b.style.color = MUTED;
+          let timer = null, long = false;
+          b.addEventListener("pointerdown", () => { long = false; timer = setTimeout(() => { long = true; input.value = c; input.focus(); toast("Edit, then Enter"); }, 550); });
+          ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => b.addEventListener(ev, () => clearTimeout(timer)));
+          b.addEventListener("click", () => { if (long) { long = false; return; } runCmd(c); });
+          bar.appendChild(b);
+        });
+      }
+
+      /* ------------------------- Right-Click / Long-Press Context Dropdown Menu */
+      const ctxMenu = $id("tk-ctx-menu");
+      let ctxTargetEl = null;
+      function openCtxMenu(x, y, target) {
+        ctxTargetEl = target;
+        const svcCard = target && target.closest ? target.closest(".svc-card") : null;
+        if (svcCard) {
+          const pid = parseInt(svcCard.dataset.pid, 10);
+          const found = services.find((s) => s.pid === pid);
+          if (found) selectedSvc = found;
+          $id("ctx-target-label").textContent = selectedSvc ? `Service: ${selectedSvc.name} (#${selectedSvc.pid})` : "Context Menu · TermKit " + VERSION;
+        } else {
+          $id("ctx-target-label").textContent = "Context Menu · TermKit " + VERSION;
+        }
+        ctxMenu.classList.add("is-open");
+        const mw = 252, mh = Math.min(ctxMenu.scrollHeight || 360, W.innerHeight * 0.74);
+        const left = Math.max(8, Math.min(x, W.innerWidth - mw - 8));
+        const top = Math.max(8, Math.min(y, W.innerHeight - mh - 8));
+        ctxMenu.style.left = left + "px";
+        ctxMenu.style.top = top + "px";
+      }
+      function closeCtxMenu() { ctxMenu.classList.remove("is-open"); }
+      D.getElementById("root").addEventListener("contextmenu", (e) => { e.preventDefault(); openCtxMenu(e.clientX, e.clientY, e.target); });
+      $id("btn-ctx-open").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const r = e.currentTarget.getBoundingClientRect();
+        openCtxMenu(r.right - 252, r.bottom + 6, D.activeElement);
+      });
+      D.addEventListener("click", (e) => { if (!e.target.closest("#tk-ctx-menu") && !e.target.closest("#btn-ctx-open")) closeCtxMenu(); });
+      D.querySelectorAll("[data-toggle-grp]").forEach((btn) => btn.addEventListener("click", () => $id(btn.dataset.toggleGrp).classList.toggle("is-open")));
+      D.querySelectorAll("[data-font]").forEach((btn) => btn.addEventListener("click", () => setFontPx(parseFloat(btn.dataset.font))));
+      $id("btn-font-dec").addEventListener("click", () => setFontPx(cfg.fontPx - 1));
+      $id("btn-font-inc").addEventListener("click", () => setFontPx(cfg.fontPx + 1));
+      $id("ctx-font-dec").addEventListener("click", () => setFontPx(cfg.fontPx - 1));
+      $id("ctx-font-inc").addEventListener("click", () => setFontPx(cfg.fontPx + 1));
+
+      /* ------------------------------------------------------- Screenshot */
+      function captureScreenshot() {
+        const isDark = D.documentElement.getAttribute("data-theme") !== "light";
+        const view = D.querySelector(".tk-view.is-active");
+        let rows;
+        if (view && view.id === "view-shell") rows = [...out.children].filter((l) => !l.hidden).map((l) => l.textContent);
+        else rows = String(view ? view.innerText : "").split(/\r?\n/).filter((l) => l.trim() !== "");
+        const w = 780, pad = 28, fpx = Math.max(8, cfg.fontPx), lineH = Math.max(15, Math.round(fpx * 1.45));
+        const font = `${fpx}px ui-monospace, monospace`;
+        measureCtx.font = font;
+        const cw = measureCtx.measureText("M").width || 6, cols = Math.max(20, Math.floor((w - pad * 2) / cw));
+        let wrapped = [];
+        rows.forEach((r) => {
+          const t = String(r).replace(/\t/g, "    ");
+          if (t.length <= cols) wrapped.push(t); else for (let i = 0; i < t.length; i += cols) wrapped.push(t.slice(i, i + cols));
+        });
+        const maxLines = Math.max(10, Math.floor((7000 - pad * 2 - 48) / lineH));
+        let omitted = 0;
+        if (wrapped.length > maxLines) { omitted = wrapped.length - maxLines; wrapped = wrapped.slice(-maxLines); }
+        const lines = omitted ? [`… ${omitted} earlier wrapped lines omitted`].concat(wrapped) : wrapped;
+        const h = Math.max(420, pad * 2 + 48 + lines.length * lineH);
+        const c = D.createElement("canvas");
+        c.width = w * 2; c.height = h * 2;
+        const g = c.getContext("2d");
+        g.scale(2, 2);
+        g.fillStyle = isDark ? "#050508" : "#EEF2F8";
+        g.fillRect(0, 0, w, h);
+        g.strokeStyle = isDark ? "rgba(232,194,104,0.45)" : "rgba(180,125,18,0.45)";
+        g.strokeRect(10, 10, w - 20, h - 20);
+        g.fillStyle = isDark ? "#E8C268" : "#B47D12";
+        g.font = "700 13px ui-monospace, monospace";
+        g.fillText(`TERMKIT ${VERSION} · ${manilaStamp()} · FONT ${cfg.fontPx}px`, pad, pad + 14);
+        g.fillStyle = isDark ? "#E8ECF1" : "#0F172A";
+        g.font = font;
+        lines.forEach((ln, idx) => g.fillText(ln, pad, pad + 44 + idx * lineH));
+        c.toBlob((blob) => {
+          if (!blob) { toast("Screenshot blocked"); return; }
+          const a = D.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `termkit-shot-${Date.now()}.png`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          toast("TermKit screenshot saved");
+        }, "image/png");
+      }
+      $id("btn-shot").addEventListener("click", captureScreenshot);
+
+      // Two-finger pinch-to-zoom font size
+      const mainEl = D.querySelector(".tk-main");
+      let pinchDist = 0, pinchBasePx = cfg.fontPx;
+      mainEl.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length === 2) {
+          pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchBasePx = cfg.fontPx;
+        }
+      }, { passive: true });
+      mainEl.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches.length === 2 && pinchDist > 0) {
+          e.preventDefault();
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          setFontPx(pinchBasePx * (d / Math.max(12, pinchDist)), true);
+        }
+      }, { passive: false });
+      mainEl.addEventListener("touchend", () => { pinchDist = 0; }, { passive: true });
+      mainEl.addEventListener("wheel", (e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); setFontPx(cfg.fontPx + (e.deltaY < 0 ? 1 : -1)); } }, { passive: false });
+      D.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === "=" || e.key === "+")) { e.preventDefault(); setFontPx(cfg.fontPx + 1); }
+        else if ((e.ctrlKey || e.metaKey) && e.key === "-") { e.preventDefault(); setFontPx(cfg.fontPx - 1); }
+        else if ((e.ctrlKey || e.metaKey) && e.key === "0") { e.preventDefault(); setFontPx(12.5); }
+      });
+
+      $id("btn-copy-sel").addEventListener("click", () => {
+        const sel = W.getSelection ? String(W.getSelection()).trim() : "";
+        if (sel) copyText(sel, "Copied selected text");
+        else copyText(out.innerText, "Copied terminal output");
+      });
+
+      ctxMenu.addEventListener("click", (e) => {
+        const item = e.target.closest("[data-ctx]");
+        if (!item) return;
+        const act = item.dataset.ctx;
+        if (act === "copy-sel") {
+          const sel = W.getSelection ? String(W.getSelection()).trim() : "";
+          copyText(sel || out.innerText, sel ? "Copied selection" : "Copied output");
+        } else if (act === "copy-line") {
+          const row = ctxTargetEl && ctxTargetEl.closest ? (ctxTargetEl.closest(".tk-line, .svc-card, .props-card")) : null;
+          copyText(row ? row.innerText : out.innerText, "Copied target row");
+        } else if (act === "copy-all") {
+          copyText(out.innerText, "Copied all terminal output");
+        } else if (act === "select-all") {
+          const range = D.createRange();
+          range.selectNodeContents($id("view-shell").classList.contains("is-active") ? out : $id("root"));
+          const sel = W.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+          toast("Text selected — ready to copy");
+        } else if (act === "toggle-wrap") { cfg.wrap = !cfg.wrap; applyCfg();
+        } else if (act === "toggle-ts") { cfg.timestamps = !cfg.timestamps; applyCfg();
+        } else if (act === "toggle-scroll") { cfg.autoScroll = !cfg.autoScroll; applyCfg();
+        } else if (act === "toggle-ansi") { cfg.ansi = !cfg.ansi; store.set("ansi", cfg.ansi); applyCfg();
+        } else if (act === "toggle-theme") { applyTheme(D.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+        } else if (act === "take-shot") { captureScreenshot();
+        } else if (act === "new-sess") { switchView("shell"); newSession();
+        } else if (act === "close-sess") { closeSession(cur);
+        } else if (act === "find") { switchView("shell"); openFind();
+        } else if (act === "save-log") { switchView("shell"); saveLog();
+        } else if (act === "open-services") { switchView("services");
+        } else if (act === "open-props") { switchView("props");
+        } else if (act === "route-files") { W.location.href = `files.html?path=${encodeURIComponent($id("props-path-in").value.trim() || "/sdcard/Darkith/")}`;
+        } else if (act === "route-code") { toast("Forge Codebase is not in this build");
+        } else if (act === "clear-term") { out.replaceChildren(); applyFind(); toast("Terminal cleared");
+        }
+        if (!act.startsWith("toggle-")) closeCtxMenu();
+      });
+
+      /* ------------------------------------------------------------- Boot */
+      if (HKB.live()) {
+        const h = HKB.sh('printf "%s" "$HOME"', 8);
+        if (h.ok && h.out.trim().startsWith("/")) S.home = h.out.trim();
+      }
+      renderFavs();
+      newSession(true);
+      applyCfg();
+      setAuto(false);
+      refreshServices();
+      renderProps($id("props-path-in").value);
+    })();
+    </script>
+
+
+<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-absent]");if(a){e.preventDefault();}},true);</script>
+</body></html>
