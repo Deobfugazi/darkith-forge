@@ -1841,6 +1841,16 @@
               appendLine("note     : a command with no output is not proof it ran; use  alpine <cmd>; echo rc=$?", MUTED);
               return true;
             }
+            if (args === "diagnose" || args === "diag") {
+              const b = alpineBridge();
+              if (!b) { appendLine("[BLOCKED] alpine: no bridge", BLK); return true; }
+              if (typeof b.graftAlpineDiagnose === "function") {
+                String(b.graftAlpineDiagnose() || "").split(/\r?\n/).forEach((ln) => appendLine(ln, PRIM));
+              } else {
+                appendLine("alpine diagnose: this bridge build has no graftAlpineDiagnose", BLK);
+              }
+              return true;
+            }
             let m2;
             if ((m2 = /^add\s+([\s\S]+)$/.exec(args))) { const r = alpineCall("add", m2[1].trim(), 60); if (!r.ok) appendLine("[BLOCKED] " + r.err, BLK); else { emitBody(s, r.text); appendLine(`[exit ${r.status} · guest]`, r.status === 0 ? MUTED : BLK); } return true; }
             let secs = cfg.timeout, c = args;

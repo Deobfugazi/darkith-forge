@@ -724,6 +724,10 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     @JavascriptInterface fun graftAlpineStatus(): String =
         try { alpineGuest.status() } catch (e: Throwable) { err(e) }
 
+    /** Every coordinate the guest needs, named. So a failure is never "Wtf". */
+    @JavascriptInterface fun graftAlpineDiagnose(): String =
+        try { alpineGuest.diagnose() } catch (e: Throwable) { err(e) }
+
     @JavascriptInterface fun browserOpen(url: String?): String = try { host.runOnUiThread { host.showBrowser(url) }; "OK" } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun browserClose(): String = try { host.runOnUiThread { host.hideBrowser() }; "OK" } catch (e: Throwable) { err(e) }
 

@@ -111,6 +111,38 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
      * the rest of the Alpine repo stay unreachable from TermKit. BoundedExec keeps the same
      * deadline/capture contract as apkAdd so a runaway guest process cannot wedge the app.
      */
+    /**
+     * Build the proot ProcessBuilder with the DYNAMIC LINKER PATH SET.
+     *
+     * Device evidence:
+     *   CANNOT LINK EXECUTABLE ".../lib/arm64/libproot.so":
+     *   library "libtalloc.so" not found: needed by main executable
+     *
+     * libproot.so's DT_NEEDED (read from its .dynamic section, not guessed) is
+     *   libtalloc.so, libandroid-shmem.so, libc.so
+     * Both talloc and shmem ARE packaged in jniLibs/arm64-v8a and ARE extracted, because
+     * android:extractNativeLibs="true". They are simply not on the linker's search path
+     * for a child process: Android sets that path up for the APP's own dlopen, not for a
+     * binary spawned with ProcessBuilder.
+     *
+     * HomekeeperBridge already sets env["LD_LIBRARY_PATH"] = nativeLibraryDir for its
+     * shellExecT process and that path works on the device. This class never did, which
+     * is the whole difference. Same fix, applied here.
+     */
+    private fun guestProcess(vararg argv: String): ProcessBuilder {
+        val pb = ProcessBuilder(*argv)
+        val nd = nativeDir.absolutePath
+        pb.environment()["LD_LIBRARY_PATH"] = nd
+        pb.environment()["PROOT_TMP_DIR"] = File(context.cacheDir, "proot-tmp").apply { mkdirs() }.absolutePath
+        pb.environment()["PROOT_NO_SECCOMP"] = "1"
+        /* This proot build carries the PROOT_LOADER string and /proc/self/exe, so it uses
+           its own embedded loader and needs no proot-loader file. Point it at itself
+           anyway: an explicit self-reference is what the upstream code does when the
+           loader is embedded, and it removes the ambiguity without adding a dependency. */
+        pb.environment()["PROOT_LOADER"] = File(nd, "libproot.so").absolutePath
+        return pb.redirectErrorStream(true)
+    }
+
     fun exec(cmd: String, timeoutSecs: Int = 30): String {
         val proot = prootBin() ?: return "ERROR: alpine guest not installed"
         if (!rootfs.isDirectory) ensureRootfs()
@@ -126,8 +158,31 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
                 arrayOf(proot.absolutePath, "-r", rootfs.absolutePath, shell, "sh", "-lc", cmd)
             else
                 arrayOf(proot.absolutePath, "-r", rootfs.absolutePath, shell, "-lc", cmd)
-            BoundedExec.run(ProcessBuilder(*argv).redirectErrorStream(true), timeoutSecs)
+            BoundedExec.run(guestProcess(*argv), timeoutSecs)
         } catch (e: Exception) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
+    }
+
+    /** Name every coordinate the guest depends on, so a failure is never "Wtf". */
+    fun diagnose(): String {
+        val nd = nativeDir
+        val proot = File(nd, "libproot.so")
+        val tally = File(nd, "libtalloc.so")
+        val shmem = File(nd, "libandroid-shmem.so")
+        val bb = File(rootfs, "bin/busybox")
+        val musl = File(rootfs, "lib/ld-musl-aarch64.so.1")
+        fun row(label: String, f: File) =
+            "  %-22s %s  %s".format(label, if (f.isFile) "OK  " else "MISSING", f.absolutePath)
+        return listOf(
+            "guest diagnostics",
+            row("proot binary", proot),
+            row("libtalloc.so", tally),
+            row("libandroid-shmem.so", shmem),
+            row("rootfs busybox", bb),
+            row("musl loader", musl),
+            "  LD_LIBRARY_PATH        " + nd.absolutePath,
+            "  rootfs                 " + rootfs.absolutePath + (if (rootfs.isDirectory) "  OK" else "  MISSING"),
+            "  status                 " + status()
+        ).joinToString("\n")
     }
 
     fun apkAdd(pkg: String, timeoutSecs: Int = 60): String {
@@ -137,11 +192,10 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
         if (!rootfs.isDirectory) return "ERROR: rootfs not installed"
         return try {
             BoundedExec.run(
-                ProcessBuilder(proot.absolutePath, "-r", rootfs.absolutePath,
+                guestProcess(proot.absolutePath, "-r", rootfs.absolutePath,
                     if (File(rootfs, "bin/busybox").isFile) "/bin/busybox" else "/bin/sh",
                     *(if (File(rootfs, "bin/busybox").isFile) arrayOf("sh", "-c") else arrayOf("-c")),
-                    "apk add --no-cache " + pkg)
-                    .redirectErrorStream(true),
+                    "apk add --no-cache " + pkg),
                 timeoutSecs)
         } catch (e: Exception) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
     }
