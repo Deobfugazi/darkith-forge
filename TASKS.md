@@ -353,23 +353,10 @@ Named skips this cycle (SKIP is never PASS): clearanceloop webapp gate (headless
 
 ## ★ DIRECTIVE PRIME TASK — the Operator's orders, ingested from chat
 
-_Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. Latest order `2026-12-17T06:19:18.776925`. This section is regenerated, never hand-edited._
+_Source: conversation `18393131094c4acfb45d943764549f23`, ingested by `tools/chat_gatekeeper.py`. No order in window. This section is regenerated, never hand-edited._
 
 **Coupled laws:** MUST #11, MUST #17, MUST #18, MUST #20, MUST #21, MUST #22, MUST #26, MUST #27, MUST #28, MUST #30, MUST #33, MUST #35, MUST #36, MUST #41, MUST #42, NEVER #19, NEVER #21, NEVER #22, SPI-10, SPI-11, SPI-13, SPI-15, SPI-2, SPI-25, SPI-26, SPI-37, SPI-38, SPI-4, SPI-40, SPI-5, SPI-6
 
-1. **[forbid]** Dont fucking tell me i still have to reitirate my instructions since last night!!!🤬🤬🤬🤬🤬🤬
-   - prompt index `60251` at `2026-12-17T00:35:48.281704`
-   - sha256 `f506a23d4e3f22bf`
-2. **[order]** I had specific instruction set for you to fucking make sure its taken cared of already while you sweep rounds of adversarial exercises to harness pro…
-   - prompt index `60297` at `2026-12-17T00:37:02.793015`
-   - **Coupled laws:** MUST #20, SPI-4
-   - sha256 `ad89a7533ac2adbf`
-3. **[order]** Did you push it already?
-   - prompt index `60840` at `2026-12-17T02:31:12.767696`
-   - sha256 `e4f8ae1091bdddb3`
-4. **[order]** Then fucking Publish app-signed.apk somewhere I can download it from my phone. Attach it to a GitHub Release (assets can be up to 2 GB; git pushes ar…
-   - prompt index `60851` at `2026-12-17T06:19:18.776925`
-   - **Coupled laws:** MUST #35, MUST #36, NEVER #21
-   - sha256 `3f843a107aa854c0`
+_No executive prompt past the watermark._
 
 <!-- CHAT-GATE:END -->

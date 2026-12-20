@@ -1,7 +1,7 @@
 {
   "directive": "DIRECTIVE PRIME TASK \u2014 the Operator's orders, ingested from chat",
-  "directive_sha256": "a96f8d178c952e15baadabd759481b51b4282c7723093fec469ee4114d9ff90a",
-  "board_sha256": "0374ff2a62c7439d8cdc3731a70ae7321c2083ae62444be426ea56c887c6f4ac",
+  "directive_sha256": "9c29489442cb3d904b3012b1769861af6a19aab34b869f6eea6c5dae218f6a01",
+  "board_sha256": "3c6b98ad025b2dde71c4d4f367851831becfa78e0e8088c9c0e8928c9b1865e6",
   "laws": {
     "declared": [
       "MUST #11",
@@ -37,7 +37,6 @@
       "SPI-6"
     ],
     "derived_advisory": [
-      "MUST #37",
       "MUST #38"
     ]
   },

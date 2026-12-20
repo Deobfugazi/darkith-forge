@@ -1,43 +1,7 @@
 {
-  "block_sha256": "a4455e8192005d5c880f2e2b921578a690241c2d02a7f741cc818acc16a0f596",
+  "block_sha256": "a9c099fb1a2075b79c17b395d55bdd3a77c6f81565b675a8e2d76157a795e4ad",
   "conversation": "18393131094c4acfb45d943764549f23",
-  "ingested": [
-    {
-      "index": 60251,
-      "kind": "forbid",
-      "laws": [],
-      "sha256": "f506a23d4e3f22bf72378c19b287fabac3c02f19939765c3e6999c856aca89da",
-      "timestamp": "2026-12-17T00:35:48.281704"
-    },
-    {
-      "index": 60297,
-      "kind": "order",
-      "laws": [
-        "MUST #20",
-        "SPI-4"
-      ],
-      "sha256": "ad89a7533ac2adbfe743cf6b2ed7eafc7a394d03bfe55195ab8759124379055b",
-      "timestamp": "2026-12-17T00:37:02.793015"
-    },
-    {
-      "index": 60840,
-      "kind": "order",
-      "laws": [],
-      "sha256": "e4f8ae1091bdddb3c75a40f35b1aa0cbbbb949aca65741b572e554ea6c4f711e",
-      "timestamp": "2026-12-17T02:31:12.767696"
-    },
-    {
-      "index": 60851,
-      "kind": "order",
-      "laws": [
-        "MUST #35",
-        "MUST #36",
-        "NEVER #21"
-      ],
-      "sha256": "3f843a107aa854c024319f4118faa86ad715d66641207910848b5fae737163a5",
-      "timestamp": "2026-12-17T06:19:18.776925"
-    }
-  ],
+  "ingested": [],
   "occupation": {
     "gapHours": 0.031,
     "phase": "rest/digest/restore",
@@ -45,8 +9,8 @@
   },
   "watermark": {
     "conversation": "18393131094c4acfb45d943764549f23",
-    "ingested_total": 4,
-    "last_index": 60851,
-    "last_timestamp": "2026-12-17T06:19:18.776925"
+    "ingested_total": 0,
+    "last_index": 61003,
+    "last_timestamp": "2026-12-19T16:17:58.886177"
   }
 }

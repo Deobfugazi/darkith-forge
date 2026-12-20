@@ -9,7 +9,7 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**129 readable files across 8 registers.**
+**130 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
@@ -20,14 +20,14 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `.plugin/skills/bridge-contract-law.md` | 1,977 | `9a68776c0a4a` | --- |
 | `.plugin/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
 | `AGENTS.md` | 103,133 | `49aabe451af6` | AGENTS.md — Darkith |
-| `Claude limited interrupted.md` | 29,797 | `7dbd28cf5d1e` | I told you to fucking fix the browser!! I had your cut off work contin |
+| `Claude limited interrupted.md` | 126,286 | `a2c7882541d1` | I told you to fucking fix the browser!! I had your cut off work contin |
 | `Claude linit.md` | 141,656 | `909e64728826` | Fucking fix everything already!!! Check my live main repo too! |
 | `DARKITH.md` | 172,729 | `86bed640ea83` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
 | `README.md` | 87,969 | `be7ce1dac09d` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
 | `Standing Progress Prime Directive.md` | 46,269 | `ba7e40f5f983` | Standing Progress Prime Directive — Omega Adversarial Gate, Diagnostic |
-| `TASKS.md` | 20,642 | `f60f2cc2c082` | TASKS — the durable board |
+| `TASKS.md` | 18,748 | `d44d23261756` | TASKS — the durable board |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
 
@@ -101,6 +101,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `darkith-omega-media-player.html` | 60,965 | `afe4285205cb` | DARKITH Ω — media player |
 | `darkith-omega-messages.html` | 9,399 | `c160d93c8630` | DARKITH Ω — messages |
 | `darkith-omega-phone.html` | 8,086 | `53db3fb7719c` | DARKITH Ω — phone |
+| `darkith-omega-termkit.html` | 137,560 | `82ad5887234b` | TermKit 3.1 — Omega Shell &amp; Task Manager |
 | `icon_forge.html` | 64,437 | `9cf24b11b3ee` | Ω Icon Forge |
 | `omega-reader.html` | 24,606 | `03d97349bb43` | Repository — A Unit in Four Registers |
 | `omega.html` | 89,894 | `0bebef245cf4` | DARKITH Ω — terminal + local assistant |
@@ -121,10 +122,10 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `app/src/main/assets/darkith-omega-messages.html` | 13,791 | `c43b0d8585ce` | DARKITH Ω — messages |
 | `app/src/main/assets/darkith-omega-omni-player.html` | 107,959 | `b84f0fc4ecd7` | OCP-1 Omniversal Media Player — Darkith Ω |
 | `app/src/main/assets/darkith-omega-phone.html` | 12,478 | `2bccb0ab5978` | DARKITH Ω — phone |
-| `app/src/main/assets/darkith-omega-termkit.html` | 95,306 | `fa6f9a273511` | TermKit 2.0 — Omega Shell &amp; Task Manager |
+| `app/src/main/assets/darkith-omega-termkit.html` | 148,996 | `fda87cb22d15` | TermKit 3.1 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,392,068 | `241e824a5c09` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,398,996 | `44583721861e` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |

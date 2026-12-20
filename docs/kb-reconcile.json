@@ -1,14 +1,14 @@
 {
-  "declared_count": 129,
+  "declared_count": 130,
   "drifted": [
     {
-      "bytes_declared": 20642,
-      "bytes_on_disk": 26883,
+      "bytes_declared": 18748,
+      "bytes_on_disk": 24989,
       "delta": 6241,
       "path": "TASKS.md"
     }
   ],
-  "entries": 129,
+  "entries": 130,
   "matched": [
     ".agents/skills/bridge-contract-law.md",
     ".agents/skills/raw-chain-build-law.md",
@@ -85,6 +85,7 @@
     "darkith-omega-media-player.html",
     "darkith-omega-messages.html",
     "darkith-omega-phone.html",
+    "darkith-omega-termkit.html",
     "icon_forge.html",
     "omega-reader.html",
     "omega.html",
