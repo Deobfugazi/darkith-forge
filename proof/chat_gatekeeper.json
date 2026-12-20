@@ -3,8 +3,8 @@
   "conversation": "18393131094c4acfb45d943764549f23",
   "ingested": [],
   "occupation": {
-    "gapHours": 0.031,
-    "phase": "rest/digest/restore",
+    "gapHours": 0.028,
+    "phase": "wake/active",
     "state": "engaged"
   },
   "watermark": {

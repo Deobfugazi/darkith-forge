@@ -28,6 +28,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
 | `Standing Progress Prime Directive.md` | 46,269 | `ba7e40f5f983` | Standing Progress Prime Directive — Omega Adversarial Gate, Diagnostic |
 | `TASKS.md` | 18,748 | `d44d23261756` | TASKS — the durable board |
+| `termkit alpine fuckery.txt` | 143,709 | `c8dcdb34d7b8` | The Alpine wall is finally closed. Here is the chain, in order. |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
 
@@ -180,12 +181,6 @@ content (B), one retrieval surface (C), one canonical copy (D).
 |---|---|---|---|
 | `darkith-omega-homekeeper/README.md` | 2,479 | `beea5851ef25` | Darkith Omega Homekeeper |
 | `darkith-omega-homekeeper/src/reader-shell.html` | 24,606 | `03d97349bb43` | Repository — A Unit in Four Registers |
-
-## UNFILED — a defect
-
-| file | bytes | sha256 |
-|---|---|---|
-| `termkit alpine fuckery.txt` | 143,709 | `c8dcdb34d7b8` |
 
 ## Declared mirrors (one surface, two names — kept byte-identical)
 

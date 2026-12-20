@@ -69,6 +69,7 @@ GOVERNANCE = {
     "Standing Progress Prime Directive.md",
     "Claude linit.md",
     "Claude limited interrupted.md",
+    "termkit alpine fuckery.txt",
 }
 READABLE_EXTS = {".md", ".txt", ".html"}
 

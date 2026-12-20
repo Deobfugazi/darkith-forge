@@ -1,19 +1,19 @@
 {
-  "absolved": 2,
+  "absolved": 0,
   "active": 3,
-  "extraction": 1,
+  "extraction": 3,
   "law": "NT XI: W_in - E = S != 0; absolution as E/W_in -> 0",
   "producers": 3,
-  "ratio": 0.333333,
+  "ratio": 1.0,
   "results": [
     {
       "evidence": {
-        "docs/kb-reconcile.json": "db224be2cea5f8fdafea83167a8f1806c2fe193cb46a69fafb103046e942d16f",
-        "proof/kb-reconcile.json": "db224be2cea5f8fdafea83167a8f1806c2fe193cb46a69fafb103046e942d16f"
+        "docs/kb-reconcile.json": "ee102b0b6357ae14ab7a1878a96f75bc74ac0be225efa15a4bd6594c88b53bfa",
+        "proof/kb-reconcile.json": "ee102b0b6357ae14ab7a1878a96f75bc74ac0be225efa15a4bd6594c88b53bfa"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "374e1707541c2ea0890ed20b5b6e866616c1a53eb05ab82c72e9c7f71b84c6b1",
+      "first_tree_sha256": "78550d90f1cd63330b820784e552bab739c83388e1c985131b4ecb709edc1bed",
       "fixed_point": true,
       "owns": [
         "docs/kb-reconcile.json",
@@ -21,19 +21,22 @@
       ],
       "producer": "kb_reconcile",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "374e1707541c2ea0890ed20b5b6e866616c1a53eb05ab82c72e9c7f71b84c6b1",
-      "verdict": "ABSOLVED",
-      "why": "fixed point, and every byte it owns is carried by git",
-      "wrote": []
+      "second_tree_sha256": "78550d90f1cd63330b820784e552bab739c83388e1c985131b4ecb709edc1bed",
+      "verdict": "CARRIAGE_REQUIRED",
+      "why": "rewrite is a fixed point but has left the system: docs/kb-reconcile.json, proof/kb-reconcile.json",
+      "wrote": [
+        "docs/kb-reconcile.json",
+        "proof/kb-reconcile.json"
+      ]
     },
     {
       "evidence": {
-        "docs/INDEX.md": "8640a0f7ccc0a713c93d8eb49bff3e8ddf5cb7670f2732b604a1e0f3f3378b40",
-        "docs/kb_manifest.json": "ce0499c9fe7360879389171525f316e35c5ff2f37a3e5156b4b3e49f9438ee63"
+        "docs/INDEX.md": "79456b7cdce2fb81e29cbdecdeca7cc7dbef2427cda0868d530cd47b433d9bf6",
+        "docs/kb_manifest.json": "67d00e6110ba878f5dbcf73dee8889287dc5623f578078132f17bd60ae7c28c1"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "889c5ad8a3c8bb5921a6519b0031fe1be0f67314687c1f2a5499a1c569089110",
+      "first_tree_sha256": "78550d90f1cd63330b820784e552bab739c83388e1c985131b4ecb709edc1bed",
       "fixed_point": true,
       "owns": [
         "docs/INDEX.md",
@@ -41,24 +44,21 @@
       ],
       "producer": "kb_index",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "889c5ad8a3c8bb5921a6519b0031fe1be0f67314687c1f2a5499a1c569089110",
+      "second_tree_sha256": "78550d90f1cd63330b820784e552bab739c83388e1c985131b4ecb709edc1bed",
       "verdict": "CARRIAGE_REQUIRED",
       "why": "rewrite is a fixed point but has left the system: docs/INDEX.md, docs/kb_manifest.json",
-      "wrote": [
-        "docs/INDEX.md",
-        "docs/kb_manifest.json"
-      ]
+      "wrote": []
     },
     {
       "evidence": {
         "TASKS.md": "3c6b98ad025b2dde71c4d4f367851831becfa78e0e8088c9c0e8928c9b1865e6",
-        "proof/chat_gatekeeper.json": "361d7f85a92d0e42abae7efa7fca62535bda212b9487b0b19c7505ba4286e16c",
+        "proof/chat_gatekeeper.json": "b2bf571fcfcb561cbe0d643ef6a8025fc203a89668a765febbf9c73ea26e3f37",
         "proof/chat_pings.json": null,
         "proof/chat_watermark.json": "8d5e077576d9cc144557a34bf61f49af99a07eafd4aa5ad34cf4d623a7d54660"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "889c5ad8a3c8bb5921a6519b0031fe1be0f67314687c1f2a5499a1c569089110",
+      "first_tree_sha256": "78550d90f1cd63330b820784e552bab739c83388e1c985131b4ecb709edc1bed",
       "fixed_point": true,
       "owns": [
         "TASKS.md",
@@ -68,9 +68,9 @@
       ],
       "producer": "chat_gatekeeper",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "889c5ad8a3c8bb5921a6519b0031fe1be0f67314687c1f2a5499a1c569089110",
-      "verdict": "ABSOLVED",
-      "why": "fixed point, and every byte it owns is carried by git",
+      "second_tree_sha256": "78550d90f1cd63330b820784e552bab739c83388e1c985131b4ecb709edc1bed",
+      "verdict": "CARRIAGE_REQUIRED",
+      "why": "rewrite is a fixed point but has left the system: proof/chat_gatekeeper.json",
       "wrote": []
     }
   ],
