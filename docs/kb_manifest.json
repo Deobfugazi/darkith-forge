@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 130,
+  "count": 131,
   "files": [
     {
       "bytes": 1977,
@@ -781,6 +781,12 @@
       "path": "darkith-omega-homekeeper/src/reader-shell.html",
       "register": "H-homekeeper-app",
       "sha256": "03d97349bb43d516623e93d703ad5eedf8e0516c40e7de2b5e35e20f407bbd06"
+    },
+    {
+      "bytes": 143709,
+      "path": "termkit alpine fuckery.txt",
+      "register": "UNFILED",
+      "sha256": "c8dcdb34d7b8c25f0fb9a0a8c8ca4a8ed25c7b79a5cb80079c087d479cc5d2e1"
     }
   ],
   "mirrors": [

@@ -1,5 +1,5 @@
 {
-  "declared_count": 130,
+  "declared_count": 131,
   "drifted": [
     {
       "bytes_declared": 18748,
@@ -8,7 +8,7 @@
       "path": "TASKS.md"
     }
   ],
-  "entries": 130,
+  "entries": 131,
   "matched": [
     ".agents/skills/bridge-contract-law.md",
     ".agents/skills/raw-chain-build-law.md",
@@ -138,7 +138,8 @@
     "tools/fractures.txt",
     "kit/COORDINASYNC.md",
     "darkith-omega-homekeeper/README.md",
-    "darkith-omega-homekeeper/src/reader-shell.html"
+    "darkith-omega-homekeeper/src/reader-shell.html",
+    "termkit alpine fuckery.txt"
   ],
   "missing": [],
   "registers": 8,
