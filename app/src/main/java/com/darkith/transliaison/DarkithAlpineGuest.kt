@@ -28,19 +28,6 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
     }
 
     /**
-     * FIRST-RUN INSTALL — the missing half of the guest.
-     *
-     * The APK ships assets/donors/alpine-guest/alpine.tar.gz (3.9 MB), but nothing ever
-     * unpacked it, so filesDir/donors/alpine-guest/alpine never existed and every call
-     * returned "rootfs not installed". The tarball was dead weight in the package.
-     *
-     * This extracts it once, on the app's own private storage (exec-capable, unlike
-     * /sdcard which is noexec), and is idempotent: a marker file records a completed
-     * extraction, so a second call is a no-op and a half-finished extraction is redone.
-     * Runs off the UI thread callers already use; BoundedExec-style errors are returned,
-     * never thrown.
-     */
-    /**
      * STAGE THE PROOT LOADER — the piece that made every command fail.
      *
      * Measured from libproot.so's .dynamic section:
@@ -58,31 +45,26 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
      * The APK now ships both as assets/donors/proot/loader. They are copied to filesDir
      * (exec-capable; /sdcard is noexec) and PROOT_LOADER points at the copy.
      */
-    private val loaderFile: File get() = File(base, "loader")
+    /* PROOT_LOADER MUST LIVE IN nativeLibraryDir, NOT filesDir.
+     *
+     * Android 10+ SELinux allows mmap(PROT_EXEC) from app_data_file but DENIES
+     * execute_no_trans on execve(). PRoot's only real execve() is the loader, so a loader
+     * staged in filesDir fails with EACCES - which proot then reports against the guest
+     * path, e.g.  execve("/bin/busybox"): Permission denied.
+     *
+     * nativeLibraryDir is apk_data_file, which IS execve-able, because
+     * android:extractNativeLibs="true" and build.sh stores lib/ .so entries as STORED 0755.
+     * Packaging the loader as jniLibs/arm64-v8a/libproot-loader.so makes Android extract
+     * it there under a name the loader table accepts. */
+    private val loaderFile: File get() = File(nativeDir, "libproot-loader.so")
 
+    /** The loader ships in jniLibs, so Android extracts it to nativeLibraryDir itself.
+     *  This only reports whether that happened - it never copies to filesDir, which
+     *  SELinux would refuse to execve. */
     @Synchronized
-    fun ensureLoader(): String {
-        if (loaderFile.isFile && loaderFile.length() > 0) {
-            loaderFile.setExecutable(true, false)
-            return "already"
-        }
-        return try {
-            base.mkdirs()
-            context.assets.open("donors/proot/loader").use { i ->
-                java.io.FileOutputStream(loaderFile).use { o -> i.copyTo(o) }
-            }
-            loaderFile.setExecutable(true, false)
-            // loader32 is only needed for 32-bit guests; stage it when present.
-            runCatching {
-                val l32 = File(base, "loader32")
-                context.assets.open("donors/proot/loader32").use { i ->
-                    java.io.FileOutputStream(l32).use { o -> i.copyTo(o) }
-                }
-                l32.setExecutable(true, false)
-            }
-            "extracted"
-        } catch (e: Throwable) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
-    }
+    fun ensureLoader(): String =
+        if (loaderFile.isFile && loaderFile.length() > 0) "already"
+        else "ERROR: libproot-loader.so missing from nativeLibraryDir (${loaderFile.absolutePath})"
 
     @Synchronized
     fun ensureRootfs(): String {
