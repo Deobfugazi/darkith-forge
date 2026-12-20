@@ -40,6 +40,50 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
      * Runs off the UI thread callers already use; BoundedExec-style errors are returned,
      * never thrown.
      */
+    /**
+     * STAGE THE PROOT LOADER — the piece that made every command fail.
+     *
+     * Measured from libproot.so's .dynamic section:
+     *   RUNPATH /data/data/com.termux/files/usr/lib
+     *   DT_NEEDED libtalloc.so, libandroid-shmem.so, libc.so
+     * and from its strings:
+     *   /data/data/com.termux/files/usr/libexec/proot/loader
+     *
+     * This is Termux's proot binary. RUNPATH is searched BEFORE LD_LIBRARY_PATH, and it
+     * points at a Termux directory that does not exist inside our app - so the linker
+     * gave up before it ever consulted the LD_LIBRARY_PATH I set. That is why the
+     * libtalloc fix could not work on its own.
+     *
+     * The binary also needs its companion loader, which Termux keeps in libexec/proot.
+     * The APK now ships both as assets/donors/proot/loader. They are copied to filesDir
+     * (exec-capable; /sdcard is noexec) and PROOT_LOADER points at the copy.
+     */
+    private val loaderFile: File get() = File(base, "loader")
+
+    @Synchronized
+    fun ensureLoader(): String {
+        if (loaderFile.isFile && loaderFile.length() > 0) {
+            loaderFile.setExecutable(true, false)
+            return "already"
+        }
+        return try {
+            base.mkdirs()
+            context.assets.open("donors/proot/loader").use { i ->
+                java.io.FileOutputStream(loaderFile).use { o -> i.copyTo(o) }
+            }
+            loaderFile.setExecutable(true, false)
+            // loader32 is only needed for 32-bit guests; stage it when present.
+            runCatching {
+                val l32 = File(base, "loader32")
+                context.assets.open("donors/proot/loader32").use { i ->
+                    java.io.FileOutputStream(l32).use { o -> i.copyTo(o) }
+                }
+                l32.setExecutable(true, false)
+            }
+            "extracted"
+        } catch (e: Throwable) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
+    }
+
     @Synchronized
     fun ensureRootfs(): String {
         /* bin/sh is an ABSOLUTE symlink to /bin/busybox. File.isFile follows it, so
@@ -97,11 +141,19 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
 
     fun status(): String = run {
         if (!rootfs.isDirectory) ensureRootfs()      // first run installs, then reports
+        if (loaderFile.let { !it.isFile || it.length() == 0L }) ensureLoader()
         when {
-        isAvailable() -> "alpine ready"
-        prootBin() == null && rootfs.isDirectory -> "rootfs present but proot is not executable (noexec storage)"
-        prootBin() != null -> "rootfs not installed"
-        else -> "not installed"
+        prootBin() == null -> "not installed (no proot binary)"
+        !rootfs.isDirectory -> "rootfs not installed"
+        !loaderFile.isFile -> "proot loader missing (assets/donors/proot/loader)"
+        else -> {
+            /* A stat is not a run. The previous version returned "alpine ready" from two
+               file-existence checks and was green while every real command died with
+               CANNOT LINK EXECUTABLE. Probe for real: ask the guest to echo a token. */
+            val probe = exec("echo ALPINE_PROBE_OK", 20)
+            if (probe.contains("ALPINE_PROBE_OK")) "alpine ready"
+            else "alpine present but the guest did not run: " + probe.trim().take(200)
+        }
         }
     }
 
@@ -139,7 +191,8 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
            its own embedded loader and needs no proot-loader file. Point it at itself
            anyway: an explicit self-reference is what the upstream code does when the
            loader is embedded, and it removes the ambiguity without adding a dependency. */
-        pb.environment()["PROOT_LOADER"] = File(nd, "libproot.so").absolutePath
+        ensureLoader()
+        pb.environment()["PROOT_LOADER"] = loaderFile.absolutePath
         return pb.redirectErrorStream(true)
     }
 
