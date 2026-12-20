@@ -1,8 +1,8 @@
 {
   "issued": "2026-12-19T16:17:58.886177",
   "occupation": {
-    "gapHours": 0.031,
-    "phase": "rest/digest/restore",
+    "gapHours": 0.028,
+    "phase": "wake/active",
     "state": "engaged"
   },
   "orders": 0,
