@@ -107,7 +107,7 @@ def residue() -> tuple:
 
     complete_clean = (
         "AUTOPHAGY: CLEAN — newborn tree" in out
-        and any(line.strip() == "residue: 0   skipped: 0" for line in out.splitlines())
+        and any("residue: 0" in line and "skipped: 0" in line for line in out.splitlines())
         and not dirty
         and not skipped
     )
@@ -192,15 +192,15 @@ def main(argv: list) -> int:
         original_run = globals()["run"]
         checks = []
         try:
-            globals()["run"] = lambda cmd: (1, "remaining:\\n    - injected_mutant: deliberate residue")
+            globals()["run"] = lambda cmd: (1, "remaining:\n    - injected_mutant: deliberate residue")
             code, dirty = residue()
             checks.append(("dirty mutant is named and refused", code == 1 and dirty == ["injected_mutant"]))
 
-            globals()["run"] = lambda cmd: (3, "AUTOPHAGY: INCOMPLETE — 1 class(es) could not be examined\\n  passes: 1   classes: 20   residue: 0   skipped: 1")
+            globals()["run"] = lambda cmd: (3, "AUTOPHAGY: INCOMPLETE — 1 class(es) could not be examined\n  passes: 1   classes: 20   residue: 0   skipped: 1")
             code, dirty = residue()
             checks.append(("zero residue with a skipped probe remains indeterminate", code == 3 and bool(dirty)))
 
-            globals()["run"] = lambda cmd: (0, "AUTOPHAGY: CLEAN — newborn tree\\n  passes: 1   classes: 20   residue: 0   skipped: 0")
+            globals()["run"] = lambda cmd: (0, "AUTOPHAGY: CLEAN — newborn tree\n  passes: 1   classes: 20   residue: 0   skipped: 0")
             code, dirty = residue()
             checks.append(("only complete zero-residue coverage is clean", code == 0 and not dirty))
 
@@ -223,7 +223,7 @@ def main(argv: list) -> int:
     if args.check:
         code, dirty = residue()
         if code == 3:
-            print("absolution_phase: SKIP — no defect-class registry to absolve")
+            print("absolution_phase: INDETERMINATE — complete probe coverage unavailable; hashing blocked")
             return 3
         if code == 0:
             print("absolution_phase: CLEAN — residue 0, the tree is safe to hash")
