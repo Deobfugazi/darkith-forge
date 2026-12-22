@@ -51,8 +51,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 INGEST = (
     ("chat gatekeeper ingest", ("python3", "tools/chat_gatekeeper.py", "--write")),
     ("praxis propagation", ("python3", "tools/praxis_propagate.py")),
-    ("kb manifest reconcile", ("python3", "tools/burden/kb_reconcile.py", "--write")),
     ("knowledge-base index", ("python3", "tools/kb_index.py", "--write")),
+    ("kb manifest reconcile", ("python3", "tools/burden/kb_reconcile.py", "--write")),
     # A run that dies mid-cycle (automation disconnect, phone killed, tab closed) leaves
     # CURRENT pointing at a directory that will never be finished, and every later run then
     # fails forever on "I1 chain gap" with no way out. Retire it here, at the front, so the
@@ -78,41 +78,44 @@ def run(cmd: tuple) -> tuple:
 
 
 def residue() -> tuple:
-    """(code, dirty class names) — code 0 clean, 1 dirty, 3 registry absent."""
+    """Return (0, []) only for a complete CLEAN verdict; 1 dirty; 3 indeterminate."""
     if os.environ.get("AUTOPHAGY_PROBE"):
-        # autophagy is probing this class right now. Re-entering it would recurse forever,
-        # and a detector that hangs is not a detector. Inside a probe the honest answer is
-        # "nothing to say here" — the ORDER check below is what the class actually asserts.
-        return 3, []
+        # Recursive probing is not evidence. The caller must treat this as INDETERMINATE.
+        return 3, ["autophagy_probe_recursion"]
+
     code, out = run(("python3", "tools/autophagy.py", "--check"))
-    # Exit 3 is NOT one fact. autophagy uses it both for "there is no registry at all" and
-    # for "the registry ran, found residue 0, but some classes were unexaminable" (a skipped
-    # probe needs a toolchain this machine lacks). Collapsing those two into "absent" made
-    # this phase report an indefinite verdict on a tree whose residue was provably zero, and
-    # the selftest - correctly - refused to call that a definite answer. The summary line is
-    # the ground truth; read it instead of trusting the exit code.
-    residue_zero = any(l.strip().startswith("residue: 0")
-                       or "residue: 0 " in l or l.strip().endswith("residue: 0")
-                       for l in out.splitlines())
-    if code == 3 and not out.strip():
-        return 3, []
-    if code == 3 and residue_zero:
-        return 0, []
-    # autophagy prints residue under "remaining:" as "    - <class>: <why>". Read the class
-    # name from that block rather than from the summary line, so the refusal can name what
-    # it refused — an unnamed refusal is indistinguishable from a crash.
-    dirty, in_block = [], False
+    dirty, skipped, in_block = [], [], False
     for line in out.splitlines():
-        if line.strip().startswith("remaining:"):
+        stripped = line.strip()
+        if stripped.startswith("remaining:"):
             in_block = True
             continue
         if in_block:
-            stripped = line.strip()
-            if stripped.startswith("=") or not stripped:
-                break
-            if stripped.startswith("- "):
+            if not stripped or stripped.startswith("="):
+                in_block = False
+            elif stripped.startswith("- "):
                 dirty.append(stripped[2:].split(":", 1)[0].strip())
-    return (0 if code == 0 else 1), dirty
+        if " SKIP " in line:
+            skipped.append(line.split(" SKIP ", 1)[1].split()[0])
+
+    # Exit 3 means at least one class was not examined OR the registry is unavailable.
+    # A printed residue: 0 cannot override that incomplete coverage.
+    if code == 3:
+        return 3, sorted(set(skipped or ["autophagy_incomplete_coverage"]))
+    if code != 0:
+        return 1, dirty or [f"autophagy_exit_{code}"]
+
+    complete_clean = (
+        "AUTOPHAGY: CLEAN — newborn tree" in out
+        and any(line.strip() == "residue: 0   skipped: 0" for line in out.splitlines())
+        and not dirty
+        and not skipped
+    )
+    if complete_clean:
+        return 0, []
+
+    # Exit 0 without the complete machine-readable CLEAN witness is not admission evidence.
+    return 3, ["autophagy_verdict_or_coverage_unproven"]
 
 
 def order_violations() -> list:
@@ -141,12 +144,28 @@ def order_violations() -> list:
     return bad
 
 
-def heal_once() -> None:
+def heal_once() -> bool:
+    """Run every ingest step and propagate every nonzero result; never repair past a failed ingest."""
+    failures = []
     for name, cmd in INGEST:
         code, out = run(cmd)
         print(f"  ingest  {name:<24} exit {code}")
+        if out:
+            print(f"    {out}")
+        if code != 0:
+            failures.append(f"{name}: exit {code}")
+    if failures:
+        print("  ingest refusal: " + "; ".join(failures))
+        return False
+
     print("  repair  autophagy --repair")
-    run(("python3", "tools/autophagy.py", "--repair"))
+    code, out = run(("python3", "tools/autophagy.py", "--repair"))
+    if out:
+        print(f"    {out}")
+    if code != 0:
+        print(f"  repair refusal: autophagy --repair exited {code}")
+        return False
+    return True
 
 
 def main(argv: list) -> int:
@@ -170,12 +189,36 @@ def main(argv: list) -> int:
     if args.selftest:
         # The phase must be able to REFUSE. A healer that always reports zero is the blind
         # bot again, so the test proves the refusal path is reachable and named.
-        code, dirty = residue()
-        refuses = (code == 1 and bool(dirty)) or code == 0
-        print(f"absolution_phase selftest: {'ok' if refuses else 'FAIL'} — "
-              f"residue probe returns a definite verdict (code {code}, "
-              f"{len(dirty)} named)")
-        return 0 if refuses else 1
+        original_run = globals()["run"]
+        checks = []
+        try:
+            globals()["run"] = lambda cmd: (1, "remaining:\\n    - injected_mutant: deliberate residue")
+            code, dirty = residue()
+            checks.append(("dirty mutant is named and refused", code == 1 and dirty == ["injected_mutant"]))
+
+            globals()["run"] = lambda cmd: (3, "AUTOPHAGY: INCOMPLETE — 1 class(es) could not be examined\\n  passes: 1   classes: 20   residue: 0   skipped: 1")
+            code, dirty = residue()
+            checks.append(("zero residue with a skipped probe remains indeterminate", code == 3 and bool(dirty)))
+
+            globals()["run"] = lambda cmd: (0, "AUTOPHAGY: CLEAN — newborn tree\\n  passes: 1   classes: 20   residue: 0   skipped: 0")
+            code, dirty = residue()
+            checks.append(("only complete zero-residue coverage is clean", code == 0 and not dirty))
+
+            calls = []
+            def failed_ingest(cmd):
+                calls.append(cmd)
+                return (7, "injected ingest failure")
+            globals()["run"] = failed_ingest
+            checks.append(("ingest failure propagates and blocks repair", not heal_once()
+                           and len(calls) == len(INGEST)))
+        finally:
+            globals()["run"] = original_run
+
+        for name, ok in checks:
+            print(f"  {'ok  ' if ok else 'FAIL'} {name}")
+        good = all(ok for _, ok in checks)
+        print(f"absolution_phase selftest: {'PASS' if good else 'FAIL'} ({sum(ok for _,ok in checks)}/{len(checks)})")
+        return 0 if good else 1
 
     if args.check:
         code, dirty = residue()
@@ -200,7 +243,9 @@ def main(argv: list) -> int:
                   f"the tree is consistent and may now be hashed")
             return 0
         print(f"  pass {attempt}: {len(dirty)} dirty class(es) — healing")
-        heal_once()
+        if not heal_once():
+            print("absolution_phase: REFUSED — an ingest or repair step failed; hashing must not proceed")
+            return 1
 
     code, dirty = residue()
     if code == 0:
