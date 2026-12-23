@@ -18,13 +18,81 @@ This README is the public bridge into the work—and must practice the ergonomic
 ---
 
 <!-- LIVE-STATE:BEGIN — update this block in every change that moves the state; the log wins on disagreement -->
-## Live state (2026-12-21)
+## Live state (2026-12-23)
 
-- **Browser:** one in-page browser. Every spelling of a URL, from every entry point, is one tab; Home is the launcher (webapps and de-duplicated bookmarks); private and hostile targets are refused. Evidence: SANDBOX_RAN (Chromium, fake bridge), `tools/test_browser_single.js` 31/31. Not DEVICE_RAN. Sites that refuse framing stay blank; use the open-externally button.
-- **Alpine guest:** proot loader ships as `libproot-loader.so` in the native library dir. `alpine status` says "alpine ready" only after a guest probe returns. Evidence: SOURCE and static ELF checks (`tools/alpine_loader_gate.py`). Not DEVICE_RAN.
-- **Compiled:** nothing in this block is COMPILED; Kotlin is verified by CI only.
-- **Open work, in order:** [docs/TRIAGE-QUEUE.md](docs/TRIAGE-QUEUE.md).
+- **Endpoint Blueprint:** **`DK-SG-4.41` / `DK-OMEGA-ENDPOINT-FINAL` (`v4.41-FINAL / Rev 1.4`)** — Design/blueprint residual **`ZD = 0`** (all 9 cross-document conflicts reconciled). Live-repo residual **`ZS = 10`** and physical TECNO KM4k device residual **`ZR = 3`** remain open until executed and evidenced on their real venues.
+- **Browser (Omega Harness Proofed — Sandbox):** One in-page browser (`homekeeper.html`) with compact/collapsible/bottom chrome, floating movable/resizable window mode, canonical URL + redirect deduplication, sandboxed `data:` URI & local HTML/doc viewer (zero bridge access), default-deny per-origin camera/mic/geo prompts, `onShowFileChooser` wiring, sanitized `DownloadManager` downloads, find-in-page, reader mode, bookmarks export/import, and searchable settings. **Verified by [`tools/omega_browser_harness.py`](tools/omega_browser_harness.py):** **9/9 PASS (0 FAIL, 0 SKIP)** — 151 Playwright Chromium assertions (`31` single-browser, `23` app windows, `38` browser gate, `59` web surfaces), 2 mutant-rejection self-tests, and 3 static/security gates. Bound receipt: [`proof/receipts/omega-browser-harness.json`](proof/receipts/omega-browser-harness.json) (`sha256: cc600e85c1eb5433fd113b6db1a11678734ccc8321f05cb4e1c7622a4d00c80e`; `--verify` + `--selftest` PASS; `LOCAL_CLOCK_UNVERIFIED`).
+- **Compiled APK (CI):** Commit `2fcd166` built green via GitHub Actions [`build-apk` run `51392753000`](https://github.com/Deobfugazi/darkith-forge/actions/runs/51392753000) (`Homekeeper_OMEGA.apk`, `36,258,068` bytes, `sha256: 64ffd06aeb156e765ab5d877b13ce7060352bd0730f30420640fe91ecf6fb94a`). Kotlin changes (`WebSurfaces.kt`, `HomekeeperBridge.kt`, `HomekeeperActivity.kt`) are **`COMPILED`**, not yet fully **`DEVICE_RAN`** across camera/mic/geo prompts, file chooser uploads, `DownloadManager`, and Android 15 Doze checks on TECNO KM4k.
+- **Alpine guest:** `proot` loader ships as `libproot-loader.so` in `nativeLibraryDir`. `alpine status` reports ready only after a guest probe returns. Evidence: `SOURCE` + static ELF checks (`tools/alpine_loader_gate.py`). Not `DEVICE_RAN`.
+- **Canonical Blueprint Source:** [`public/assets/aistudio/DARKITH-OMEGA-ENDPOINT-DIAMOND-HOMEKEEPER-v4.41_694946c5.md`](public/assets/aistudio/DARKITH-OMEGA-ENDPOINT-DIAMOND-HOMEKEEPER-v4.41_694946c5.md).
 <!-- LIVE-STATE:END -->
+
+---
+
+# Omega Endpoint Blueprint (`v4.41-FINAL`)
+
+> **Terminal definition:** *The machine is a truthful dispatching gatekeeping smith. Civilization is the machinery.*  
+> **Core invariant:** `LOCAL_AUTHORITY → ENCRYPT_BEFORE_EGRESS → SCATTER_VERIFY → RECEIPT_BIND`  
+> **Admission invariant:** `REALITY ↔ TRUTHFUL ACCOUNTS ↔ AUTHORIZED DISPATCH ↔ INDEPENDENTLY EVIDENCED OUTCOME`
+
+- **Canonical Standard IDs:** `DK-SG-4.41` unified with `DK-OMEGA-ENDPOINT-FINAL` (`v4.41-FINAL / Rev 1.4`)
+- **Target Hardware Floor:** TECNO KM4k (Android 15, ARM64, 4 GB RAM) — honest about Android 15 Doze (on-demand/foreground execution, never fake 24/7 background daemons)
+- **Genesis Cap (bounded, non-speculative accounting receipt):** `10,000,000 ◈` (never mined, yielded, or traded)
+- **Golden Vector SHA-256 Reference:** `e8ecd4bed7e0894277a1b89cbda9cfcc0f0b580e85868ccccd1505ab6f3384e7`
+
+## Five-Layer Sovereign Stack (`L0–L4`)
+
+| Layer | Responsibility | Hardware-Honest Reality (4 GB RAM / Android 15) | Authoritative Artifact |
+|---|---|---|---|
+| **L0 — Local Custody** | Append-only ledger (10 domains, 4-field seconds, `◈` receipts) + periodic clinical snapshots (`SELF_MEASURED` vs `CLINIC_DOCUMENTED`; BMI strictly anthropometric, never a diagnosis) | App-private encrypted storage at rest; foreground on-demand reads only (respects Doze) | `ledger.jsonl`, `clinical.enc`, `seq_head.json` |
+| **L1 — Deterministic Seal** | Freeze snapshot, compute canonical SHA-256 digests, bind monotonic `seq`, stamp `LOCAL_CLOCK_UNVERIFIED` when offline | Local CPU/storage; owner passphrase-derived key (device-independent recovery) | `capsule_<seq>_<sha12>.enc`, `forge_<seq>.bundle`, `manifest.sha256` |
+| **L2 — Pre-Egress Encryption** | Encrypt payload and filenames before touching any network socket | `rclone crypt` (XSalsa20 + Poly1305) in Termux or local PBKDF2-SHA256 + AES-256-CBC + HMAC-SHA256 harness | Opaque ciphertext blob |
+| **L3 — Multi-Vendor Scatter** | Fan out identical capsule + checksum sidecar to every configured remote (USB, Google Drive, Dropbox, Filen, SFTP) | On-demand foreground run; partial failure returns nonzero exit and reports per-remote `OK`/`FAIL` (never masked) | Per-remote `OK`/`FAIL` log + readback |
+| **L4 — Disaster Recovery & Analog Root** | Recover from any surviving copy on a replacement phone using only the passphrase; log lost tail as `UNRECOVERABLE_GAP` | Printed/laminated wallet card with emergency blood type/allergies + latest `seq` & SHA-256 head | `recovery_receipt.json` + Analog Root Sheet |
+
+## Honest Residual & Verification Matrix
+
+| Dimension | Status | Evidence Boundary |
+|---|---|---|
+| **Design / Blueprint (`ZD`)** | **`0` — FINAL** | All 9 cross-document conflicts (`CR-01`–`CR-09`) reconciled in `v4.41-FINAL / Rev 1.4` |
+| **Browser Omega Harness** | **`PASS` (`9/9`, `0 FAIL`, `0 SKIP`)** | `SANDBOX_RAN`: [`tools/omega_browser_harness.py`](tools/omega_browser_harness.py) → [`proof/receipts/omega-browser-harness.json`](proof/receipts/omega-browser-harness.json) (mutant controls + 151 Chromium assertions + tamper-checked raw logs) |
+| **Android APK Compilation** | **`COMPILED`** | GitHub Actions `build-apk` run `51392753000` on `2fcd166` (`Homekeeper_OMEGA.apk`) |
+| **Backup/Recovery PoC (`POC-01`–`POC-05`)** | **Local `PASS` / Cloud `NOT_RUN`** | Blueprint local Linux reference passed all 5 vectors + missing-`rclone` `INDETERMINATE` (exit 3); live `rclone` multi-remote scatter awaits Termux run |
+| **Live Repo Source Residual (`ZS`)** | **`10` open** | Strict 4-state CI exit enforcement (`SKIP != PASS`), locked `npm ci` + 3-engine Playwright provisioning, unified APK-to-delivery handoff, signing custody cleanup, and live replay of `A-ABS-01`–`A-ABS-14` |
+| **Physical Device Residual (`ZR`)** | **`3` open** | TECNO KM4k (Android 15) receipts still required for: (1) `DK-SIC-001` IME/clipboard (`K-01`–`K-14`), (2) native WebView runtime sensors/file chooser/`DownloadManager` + Alpine/self-repack, (3) signer custody & Doze behavior |
+
+### Reproduce the Browser Omega Harness
+
+```sh
+python3 tools/omega_browser_harness.py            # run all 9 gates & browser suites, write SHA-256 bound receipt
+python3 tools/omega_browser_harness.py --verify   # verify every source file, raw log byte length & SHA-256
+python3 tools/omega_browser_harness.py --selftest # negative control: prove 1-byte tamper & false-green receipt fail
+```
+
+The harness follows the `v4.41` rule strictly: `PASS` requires `failed == 0 && skipped == 0`. Missing prerequisites exit `3` (`INDETERMINATE`), never green.
+
+<details>
+<summary><strong>Truthful Smith Accounting, 10 Domains &amp; 10-Step Non-Substitution Chain</strong></summary>
+
+- **Four-field attribution (`A-1..A-4`):** Every labor/time entry records `(bearer, requirement, imposer, duration_seconds)`. Missing any field keeps the item `OUTSTANDING` — never `CLEARED`.
+- **No rigged or scalarized scores (`SB-1..SB-4`, `CR-04`):** `Std(T)` anchors to verified expert delivery with zero payer/beneficiary seats and bearer-checkable publication. Single-entry obligation units may multiply `rate × seconds`; cross-domain/cross-entry totals remain **strictly non-scalar** (disjoint buckets).
+- **10 non-collapsible resource domains:** Matter, Energy, Ecology, Time/Labor, Knowledge, Capacity, Money, Rights/Entitlements, Obligations, Risk/Exposure.
+- **10-step non-substitution chain:** `CONTRIBUTION → EVIDENCE → VALIDATION → ACCOUNTING → ELIGIBILITY → AUTHORIZATION → DISPATCH → RECEIPT → OUTCOME_VERIFICATION → REGENERATION`. Prior-step evidence never proves the next step.
+- **Standing boundary (`Stand(C)`):** Software records, verifies, and refuses counterfeit closure. It cannot self-issue forgiveness or close bearer-held residual liabilities; only the affected bearer class holding `Stand(C)` can clear them at zero cost to the bearer.
+- **Falsifier register:** `F-01`–`F-15` void claims that drop attribution, pay below peak without independent judgment, record coerced rates as fair, shift costs silently, substitute chain steps, or audit extractive mechanisms into legitimacy.
+
+</details>
+
+<details>
+<summary><strong>Roles (`O-00`, `A01–A08`), Venues (`V01–V08`) &amp; Admission Predicate (`P01–P15`)</strong></summary>
+
+- **Single convergent path:** `Owner → V02 Canonical Source → A01 Decomposition → A02 Patch + Tests → A03 Independent Attack → A05 Provisioned CI (V03/V04) → A04 Artifact SHA Binding → A08 Independent Replay (V07) → A06 Physical Device (V01) → A07 Evidence Reconciliation (V06) → A01 Recommendation → Owner Admission (P15)`
+- **Separation of duties:** `O-00` (Owner — sole final authority), `A01` (Foreman/Architect), `A02` (Primary Implementer), `A03` (Adversarial Reviewer, never `A02`), `A04` (Release/CI Operator), `A05` (Deterministic Non-LLM Gates), `A06` (Physical TECNO KM4k Engineer), `A07` (Knowledge Curator), `A08` (Independent Replay Researcher).
+- **Hardware venue rule:** Only `V01` (physical TECNO KM4k, Android 15) can establish `DEVICE_RAN`. Emulators, JVM tests, and sandboxes are supplemental and never substitute.
+- **Admission predicate:** `ADMISSION_READY = AND(P01..P14)` · `ADMITTED = ADMISSION_READY AND OWNER_DECISION(P15)`. Currently **`P01` and `P02` are `PASS`**; **`P03`–`P15` remain `OPEN`** pending live `ZS` closure, `ZR` TECNO KM4k receipts, and Owner sign-off.
+- **Full specification:** [`public/assets/aistudio/DARKITH-OMEGA-ENDPOINT-DIAMOND-HOMEKEEPER-v4.41_694946c5.md`](public/assets/aistudio/DARKITH-OMEGA-ENDPOINT-DIAMOND-HOMEKEEPER-v4.41_694946c5.md).
+
+</details>
 
 ---
 
@@ -140,6 +208,8 @@ The invitation is not to accept the doctrine. Inspect the source, run the checks
 
 | I want to… | Start here |
 |---|---|
+| Read the Omega Endpoint v4.41 blueprint | [Omega Endpoint Blueprint (`v4.41-FINAL`)](#omega-endpoint-blueprint-v441-final) |
+| Reproduce the Browser Omega Harness | [Reproduce the Browser Omega Harness](#reproduce-the-browser-omega-harness) |
 | Understand the governing doctrine | [Principles](#2-the-governing-principles) |
 | Build/install the Android app | [Build and install](#9-build-install-and-run) |
 | Run repository checks | [Verification](#10-verification-and-evidence) |

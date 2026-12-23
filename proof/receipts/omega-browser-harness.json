@@ -1,0 +1,241 @@
+{
+  "schema": "darkith.omega.browser.harness.receipt/v4.41-final",
+  "standard_ids": [
+    "DK-SG-4.41",
+    "DK-OMEGA-ENDPOINT-FINAL"
+  ],
+  "timestamp": {
+    "iso_utc": "2026-12-23T17:48:59Z",
+    "trust_state": "LOCAL_CLOCK_UNVERIFIED"
+  },
+  "environment": {
+    "os": "Linux",
+    "release": "4.19.0-gvisor",
+    "machine": "x86_64",
+    "python": "Python 3.11.2",
+    "node": "v22.24.0",
+    "chromium_executable": "/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell",
+    "chromium_source": "ms-playwright-headless-shell",
+    "physical_device_tecno_km4k": false
+  },
+  "source_digests": {
+    "app/src/main/assets/homekeeper.html": "bee83d8052f814b72478b29d551932bf32701efef7348fcb2423c09a16b5398f",
+    "app/src/main/java/com/darkith/transliaison/WebSurfaces.kt": "e26ababc272cc0d3814213ee1a0ecc7ddcae0b389e9de5157457dfb5523ce8bd",
+    "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt": "f7700137c5d7101485c60733dccbeaf08e5329f3e735a93911b6d3ad582ef04b",
+    "app/src/main/java/com/darkith/transliaison/HomekeeperActivity.kt": "b1bfc78e7dfc03a3dc4167c89c4119e80ce3c5c3c025e49ba2be2a238431fa8f",
+    "tools/web_surface_gate.py": "1a8eb7be71a21f366b28bbe0a21af96d6e2877270ebc1439074db823c203ae27",
+    "tools/browser_singularity_gate.py": "a3264740024c007b9e221b3e9662ad8b76e0e9fd1270d06298d707edccac5a93",
+    "tools/private_addr_gate.py": "690c5e9c515ec011a78eb59724ab4c55769ea95539affe0d1481d02eb0764252",
+    "tools/test_browser_single.js": "f852a1120183f1725e8d59c5d399854d1a1a3849c88c5e813509fbfadb4cee17",
+    "tools/test_app_windows.js": "21a49f427871c484b5cc1888258591637170c56c5cbbd081a83452b95fbdec75",
+    "tools/test_browser_gate.js": "5cd4ea595b50e7530b07c1d5d131ceb864b6768bfe0bd37cc6add88d15db65eb",
+    "tools/test_web_surfaces.js": "94c54a9da07c1000d27cca884c002729ae8dc22f23571e1622de236be9624705",
+    "tools/lib/fakebridge.js": "75b290766d5f652dccce5f3f35f2c962d3f158dae2a027c376cffd834f6369cc",
+    "tools/lib/fakesurface.js": "e5ced613f4af2a48a88f8fee73c995a4f6d606b9c999ec08d3e8206c295900e2",
+    "tools/omega_browser_harness.py": "1be581d75aae65dfc1831702176878169b5008cd4029f933e7ca02dea77e21b8"
+  },
+  "runs": [
+    {
+      "id": "BSG-MUT",
+      "name": "browser_singularity_gate selftest (mutant duplicate/policy rejected)",
+      "kind": "MUTANT_CONTROL",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "duration_ms": 53,
+      "counts": null,
+      "raw_stdout": {
+        "path": "proof/receipts/omega-browser-logs/BSG-MUT.stdout.log",
+        "bytes": 73,
+        "sha256": "848d78f46866f24ab48d95033e5083e8d1eb065bf963b5054d22300214d0abab"
+      },
+      "raw_stderr": {
+        "path": "proof/receipts/omega-browser-logs/BSG-MUT.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "BSG-LIVE",
+      "name": "browser_singularity_gate (real homekeeper.html: 1 policy, 1 mount, 2 entries)",
+      "kind": "STATIC_GATE",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "duration_ms": 142,
+      "counts": null,
+      "raw_stdout": {
+        "path": "proof/receipts/omega-browser-logs/BSG-LIVE.stdout.log",
+        "bytes": 157,
+        "sha256": "e5d4b21b0b46c7a3457161fee0353b862c40aff4c12bda5491f29044fbec5418"
+      },
+      "raw_stderr": {
+        "path": "proof/receipts/omega-browser-logs/BSG-LIVE.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "WSG-MUT",
+      "name": "web_surface_gate selftest (bridged/unsafe WebView mutants rejected)",
+      "kind": "MUTANT_CONTROL",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "duration_ms": 111,
+      "counts": null,
+      "raw_stdout": {
+        "path": "proof/receipts/omega-browser-logs/WSG-MUT.stdout.log",
+        "bytes": 55,
+        "sha256": "ad69d126b99c9df9f13f3a0bed557d997636e0f4e93cafb51e6350ff2000ef53"
+      },
+      "raw_stderr": {
+        "path": "proof/receipts/omega-browser-logs/WSG-MUT.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "WSG-LIVE",
+      "name": "web_surface_gate (WebSurfaces.kt + 11-method bridge parity + S10 security)",
+      "kind": "STATIC_GATE",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "duration_ms": 94,
+      "counts": null,
+      "raw_stdout": {
+        "path": "proof/receipts/omega-browser-logs/WSG-LIVE.stdout.log",
+        "bytes": 2166,
+        "sha256": "55da70229313b9a3b8b28df115e10ecdd347e29abe56cae6cdb06ef5cc660bc8"
+      },
+      "raw_stderr": {
+        "path": "proof/receipts/omega-browser-logs/WSG-LIVE.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "LAN-SHIELD",
+      "name": "private_addr_gate (loopback/RFC1918/CGNAT/IPv6 blocked, public allowed)",
+      "kind": "SECURITY_GATE",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "duration_ms": 146,
+      "counts": null,
+      "raw_stdout": {
+        "path": "proof/receipts/omega-browser-logs/LAN-SHIELD.stdout.log",
+        "bytes": 86,
+        "sha256": "c7d494e5f673a16cec5605020a42d003561bc02a3dfa6e514bbcea71647ca9c6"
+      },
+      "raw_stderr": {
+        "path": "proof/receipts/omega-browser-logs/LAN-SHIELD.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "PW-SINGLE",
+      "name": "test_browser_single.js (canonical URL dedupe, launcher, hostile refusal)",
+      "kind": "SANDBOX_RAN",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "duration_ms": 11004,
+      "counts": {
+        "passed": 31,
+        "failed": 0
+      },
+      "raw_stdout": {
+        "path": "proof/receipts/omega-browser-logs/PW-SINGLE.stdout.log",
+        "bytes": 2036,
+        "sha256": "0472e327b03749cd586f46ba7ba6f6d5f934bd71475efb2af9b254d378ce2ce8"
+      },
+      "raw_stderr": {
+        "path": "proof/receipts/omega-browser-logs/PW-SINGLE.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "PW-WINDOWS",
+      "name": "test_app_windows.js (window chrome, minimize/restore, task strip)",
+      "kind": "SANDBOX_RAN",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "duration_ms": 3059,
+      "counts": {
+        "passed": 23,
+        "failed": 0
+      },
+      "raw_stdout": {
+        "path": "proof/receipts/omega-browser-logs/PW-WINDOWS.stdout.log",
+        "bytes": 1614,
+        "sha256": "a1ee4c9d29f74c6a2cd04d0e08a61663100ead934428ba01d0cef8cfa63d0761"
+      },
+      "raw_stderr": {
+        "path": "proof/receipts/omega-browser-logs/PW-WINDOWS.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "PW-GATE",
+      "name": "test_browser_gate.js (sandbox policy, bridge isolation, nav guards)",
+      "kind": "SANDBOX_RAN",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "duration_ms": 1805,
+      "counts": {
+        "passed": 38,
+        "failed": 0
+      },
+      "raw_stdout": {
+        "path": "proof/receipts/omega-browser-logs/PW-GATE.stdout.log",
+        "bytes": 2423,
+        "sha256": "38ba4907166e9adcedb1d5ebe96ec3ff0da332dd770e6cee9e00793cf7156ef8"
+      },
+      "raw_stderr": {
+        "path": "proof/receipts/omega-browser-logs/PW-GATE.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "PW-SURFACES",
+      "name": "test_web_surfaces.js (floating mode, pill, permissions, downloads, data: sandbox)",
+      "kind": "SANDBOX_RAN",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "duration_ms": 27178,
+      "counts": {
+        "passed": 59,
+        "failed": 0
+      },
+      "raw_stdout": {
+        "path": "proof/receipts/omega-browser-logs/PW-SURFACES.stdout.log",
+        "bytes": 3547,
+        "sha256": "45f1562f0ea4bee20f9f0e37af462161f67da216215aec759f1614f5f5b1c4cf"
+      },
+      "raw_stderr": {
+        "path": "proof/receipts/omega-browser-logs/PW-SURFACES.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "completeness": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "all_mandatory_passed": true,
+    "verdict": "PASS"
+  },
+  "honest_boundaries": {
+    "SANDBOX_RAN": "Chromium headless + fake Android bridge + static & mutant source gates executed in Linux container.",
+    "COMPILED_CI_REFERENCE": "GitHub Actions build-apk run 51392753000 compiled commit 2fcd1666f9590a19cbd4c515f11394b06452bfb8 (Homekeeper_OMEGA.apk, sha256 64ffd06aeb156e765ab5d877b13ce7060352bd0730f30420640fe91ecf6fb94a).",
+    "NOT_RUN": [
+      "DEVICE_RAN on physical TECNO KM4k (Android 15, 4 GB RAM): real camera/mic/geo runtime prompts.",
+      "DEVICE_RAN native onShowFileChooser document/image upload picker inside live Android WebView.",
+      "DEVICE_RAN DownloadManager disk write, notification, and Android 15 Doze behavior.",
+      "Cross-engine Firefox and WebKit Playwright runs (only Chromium installed in this sandbox)."
+    ],
+    "stand_c_boundary": "Software executes checks and hashes logs; only physical-device receipts and Owner decision close P12/P15."
+  }
+}
