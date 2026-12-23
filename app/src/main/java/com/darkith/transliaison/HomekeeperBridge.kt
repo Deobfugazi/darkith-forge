@@ -536,6 +536,68 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     }
     // OMEGA-SELFREPACK:END
 
+    // OMEGA-SELFREPACK-ASSETS:BEGIN
+    /**
+     * Rebuild THIS app with every file under [dirPath] swapped into assets/ (path relative to the
+     * folder becomes the path under assets/), so one command delivers every changed page.
+     * Hidden files are skipped. Caps (page assets only, and the heap is about 192 MB): 64 files,
+     * 8 MiB per file, 24 MiB in all. Each packed entry is read back from the signed APK and must be
+     * byte-identical to its source file. Returns "OK:<apk path>\n<replaced> replaced, <added> added"
+     * or "ERROR: ...". Install the APK with installApkNative.
+     */
+    @JavascriptInterface
+    fun selfRepackAssets(dirPath: String?): String {
+        return try {
+            val root = java.io.File(norm(dirPath))
+            if (!root.isDirectory) return "ERROR: not a folder: " + root.path
+            val reps = java.util.LinkedHashMap<String, ByteArray>()
+            var total = 0L
+            for (f in root.walkTopDown()) {
+                if (!f.isFile) continue
+                val rel = f.relativeTo(root).path.replace(java.io.File.separatorChar, '/')
+                if (rel.split('/').any { it.startsWith(".") }) continue
+                if (reps.size >= 64) return "ERROR: more than 64 files under " + root.path
+                if (f.length() > 8L * 1024 * 1024) return "ERROR: over 8 MiB, not a page asset: " + rel
+                total += f.length()
+                if (total > 24L * 1024 * 1024) return "ERROR: over 24 MiB in all under " + root.path
+                reps["assets/" + rel] = f.readBytes()
+            }
+            if (reps.isEmpty()) return "ERROR: no files under " + root.path
+            for ((name, bytes) in reps) {
+                if (!SelfRepack.isAssetEntry(name)) return "ERROR: refusing entry name: " + name
+                if (name.endsWith(".html")) {
+                    val head = String(bytes, 0, minOf(bytes.size, 4096), Charsets.UTF_8).lowercase()
+                    if (!head.contains("<html") && !head.contains("<!doctype html")) return "ERROR: not an HTML page: " + name
+                }
+            }
+            val hk = reps["assets/homekeeper.html"]
+            if (hk != null && hk.size < 1024) return "ERROR: assets/homekeeper.html is too small to be the launcher page"
+            val base = java.io.File(host.applicationInfo.sourceDir)
+            val work = java.io.File(host.cacheDir, "selfrepack-assets")
+            work.deleteRecursively(); work.mkdirs()
+            val unsigned = java.io.File(work, "unsigned.apk")
+            val res = SelfRepack.rewriteMany(base, unsigned, reps)
+            val aligned = java.io.File(work, "aligned.apk")
+            NativeTools.zipalign(host, unsigned, aligned)
+            val signed = java.io.File(work, "signed.apk")
+            ApkSignerRunner(host).sign(aligned, signed)
+            val dl = java.io.File("/sdcard/Download"); dl.mkdirs()
+            val dst = java.io.File(dl, "Homekeeper_self_" + System.currentTimeMillis() + ".apk")
+            signed.copyTo(dst, overwrite = true)
+            java.util.zip.ZipFile(dst).use { zf ->
+                for ((name, bytes) in reps) {
+                    val ent = zf.getEntry(name) ?: return "ERROR: verify: entry missing: " + name
+                    if (!zf.getInputStream(ent).readBytes().contentEquals(bytes)) return "ERROR: verify: packed " + name + " differs from its source"
+                }
+                if (zf.getEntry("AndroidManifest.xml") == null || zf.getEntry("classes.dex") == null) return "ERROR: verify: manifest or classes.dex missing"
+            }
+            work.deleteRecursively()
+            "OK:" + dst.path + "\n" + res.replaced + " replaced, " + res.added + " added, " + res.carried + " carried"
+        } catch (e: Throwable) { err(e) }
+    }
+    // OMEGA-SELFREPACK-ASSETS:END
+
+
     // ---- Omega: HTML -> Compose translator, Healer, Substrate Ingestor (wire_final.sh) ----
     private fun omegaEsc(s: String): String = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\\n", " ").replace("\\r", " ")
 
@@ -729,6 +791,71 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         try { alpineGuest.diagnose() } catch (e: Throwable) { err(e) }
 
     @JavascriptInterface fun browserOpen(url: String?): String = try { host.runOnUiThread { host.showBrowser(url) }; "OK" } catch (e: Throwable) { err(e) }
+    /* ── WEB SURFACES: the rendering half of the one browser (see WebSurfaces.kt) ──────────────
+     * The page owns tabs, chrome and dedupe; these only draw and steer one WebView per web tab.
+     * This object is injected into EVERY frame of the shell, so each method validates for itself:
+     * the id must be a page-minted tab id and the URL must pass SurfaceGuard (http/https, not a
+     * private address). Validation runs here, synchronously, so the page gets the real reason. */
+    @JavascriptInterface fun webSurfaceOpen(id: String?, url: String?): String = try {
+        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
+        else SurfaceGuard.refusal(url)?.let { "ERROR: $it" } ?: run {
+            host.runOnUiThread { try { host.surfaces.open(id!!, url!!) } catch (e: Throwable) { android.util.Log.w("Darkith", "webSurfaceOpen", e) } }
+            "OK"
+        }
+    } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun webSurfaceGoto(id: String?, url: String?): String = try {
+        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
+        else SurfaceGuard.refusal(url)?.let { "ERROR: $it" } ?: run {
+            host.runOnUiThread { try { host.surfaces.navigateTo(id!!, url!!) } catch (_: Throwable) {} }
+            "OK"
+        }
+    } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun webSurfaceBounds(id: String?, x: Double, y: Double, w: Double, h: Double, visible: Boolean): String = try {
+        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
+        else if (x.isNaN() || y.isNaN() || w.isNaN() || h.isNaN() || w > 10000 || h > 10000 || x < -10000 || y < -10000) "ERROR: bad rectangle"
+        else { host.runOnUiThread { try { host.surfaces.bounds(id!!, x, y, w, h, visible) } catch (_: Throwable) {} }; "OK" }
+    } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun webSurfaceNav(id: String?, action: String?): String = try {
+        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
+        else if (action != "back" && action != "forward" && action != "reload" && action != "stop") "ERROR: unknown action"
+        else { host.runOnUiThread { try { host.surfaces.nav(id!!, action!!) } catch (_: Throwable) {} }; "OK" }
+    } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun webSurfaceClose(id: String?): String = try {
+        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
+        else { host.runOnUiThread { try { host.surfaces.close(id!!) } catch (_: Throwable) {} }; "OK" }
+    } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun webSurfaceOpenData(id: String?, dataUri: String?, mime: String?): String = try {
+        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
+        else if (!SurfaceGuard.isSafeDataUri(dataUri)) "ERROR: unsupported data URI"
+        else { host.runOnUiThread { try { host.surfaces.openData(id!!, dataUri!!, mime) } catch (_: Throwable) {} }; "OK" }
+    } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun webSurfaceConfig(json: String?): String = try {
+        val s = (json ?: "{}").take(16384)
+        host.runOnUiThread { try { host.surfaces.configure(s) } catch (_: Throwable) {} }
+        "OK"
+    } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun webSurfacePermReply(reqId: String?, allow: Boolean, remember: Boolean): String = try {
+        if (reqId.isNullOrBlank() || !Regex("^perm_[0-9]+$").matches(reqId)) "ERROR: bad perm id"
+        else { host.runOnUiThread { try { host.surfaces.replyPermission(reqId, allow, remember) } catch (_: Throwable) {} }; "OK" }
+    } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun webSurfaceDownload(id: String?, url: String?, name: String?, mime: String?): String = try {
+        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
+        else {
+            val u = (url ?: "").trim()
+            if (u.startsWith("data:", ignoreCase = true) && !SurfaceGuard.isSafeDataUri(u)) "ERROR: unsafe data download"
+            else if (!u.startsWith("data:", ignoreCase = true) && SurfaceGuard.refusal(u) != null) "ERROR: ${SurfaceGuard.refusal(u)}"
+            else { host.runOnUiThread { try { host.surfaces.startDownload(id!!, u, name, mime) } catch (_: Throwable) {} }; "OK" }
+        }
+    } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun webSurfaceFind(id: String?, query: String?, dir: Int): String = try {
+        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
+        else { host.runOnUiThread { try { host.surfaces.find(id!!, (query ?: "").take(200), dir.coerceIn(-1, 1)) } catch (_: Throwable) {} }; "OK" }
+    } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun webSurfaceClearData(scope: String?): String = try {
+        val sc = (scope ?: "").trim()
+        if (sc != "cache" && sc != "cookies" && sc != "history" && sc != "all") "ERROR: unknown scope"
+        else { host.runOnUiThread { try { host.surfaces.clearData(sc) } catch (_: Throwable) {} }; "OK" }
+    } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun browserClose(): String = try { host.runOnUiThread { host.hideBrowser() }; "OK" } catch (e: Throwable) { err(e) }
 
     // ---- signer identity ----

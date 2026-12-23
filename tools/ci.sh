@@ -70,6 +70,8 @@ run() {
 # Each suite is skipped only when its runtime is genuinely absent, and a skip is
 # announced loudly — a silent skip is how a broken tree ships looking green.
 have() { command -v "$1" >/dev/null 2>&1; }
+# A skip announced by hand must still be COUNTED: an uncounted SKIP line is a false green (v4.41 SK-D04).
+skip() { printf 'SKIP: %s\n' "$*"; SKIPPED=$((SKIPPED+1)); }
 
 if have python3; then
   # ── ABSOLUTION IS A PRECONDITION OF HASHING, NOT A REPORT FILED AFTER IT ────────
@@ -475,7 +477,7 @@ if [ -d app/src/main/java ] && [ -f tools/fork_integrity_gate.sh ]; then
     run "§19 fork integrity gate (compile proof)" \
       bash tools/fork_integrity_gate.sh app/src/main/java/com/darkith/transliaison "$ANDROID_JAR" "$EXTRA_CP"
   else
-    echo "SKIP: no toolchain in .tools/ (run: bash tools/fetch_toolchain.sh) — §19 compile proof NOT run"
+    skip "no toolchain in .tools/ (run: bash tools/fetch_toolchain.sh) — §19 compile proof NOT run"
     echo "      (the §19 gate itself fails closed without it; this line only records the local skip)"
     FAILED=1
   fi
@@ -491,7 +493,7 @@ if [ -d app/src/main/java ] && [ -f tools/fork_integrity_gate.sh ]; then
     run "orchestration apparatus (lease, claim gate, hooks, apk parity)" \
       bash tools/orchestration/gate.sh
   else
-    echo "SKIP: no tools/orchestration/gate.sh — the lease/claim/parity apparatus is NOT gated"
+    skip "no tools/orchestration/gate.sh — the lease/claim/parity apparatus is NOT gated"
     FAILED=1
   fi
   # THE GATE THAT WOULD HAVE CAUGHT THE LAUNCH CRASH. classes.dex referenced
@@ -505,7 +507,7 @@ if [ -d app/src/main/java ] && [ -f tools/fork_integrity_gate.sh ]; then
       run "dex link gate (no unresolved classes)" python3 tools/dex_link_gate.py $APKS
       run "apk gate (icon + store laws)"        python3 tools/apk_gate.py $APKS
     else
-      echo "SKIP: no built APK on disk — dex link gate not run (build.sh produces one)"
+      skip "no built APK on disk — dex link gate not run (build.sh produces one)"
     fi
   fi
   if [ -f "$ROOT/tools/runner/runner_safety_test.sh" ]; then
@@ -672,7 +674,7 @@ fi
     if node -e 'require("jsdom")' >/dev/null 2>&1; then
       run "suite app tests (nav + bridge + generated state)" node tools/test_suite_apps.js
     else
-      echo "SKIP: jsdom not installed (npm install jsdom) — suite app tests NOT run"
+      skip "jsdom not installed (npm install jsdom) — suite app tests NOT run"
     fi
   fi
 
@@ -685,6 +687,58 @@ fi
     run "boot integrity (real surfaces)" python3 tools/boot_integrity_gate.py
   fi
 
+  # App windows are apps, not web pages. Refreshing a suite window used to push its own
+  # file:///android_asset/<app>.html into a search engine (and spawn https://file:///...).
+  # Driven in real Chromium; fails on the unpatched shell.
+  if have node && [ -f tools/test_app_windows.js ]; then
+    if node -e 'require("playwright")' >/dev/null 2>&1; then
+      run "app windows (no address bar, refresh stays an app, never a search)" node tools/test_app_windows.js
+    else
+      skip "playwright not installed — app window tests NOT run"
+    fi
+  fi
+
+  # Browser page: URL gate, DOM scan, sanitizer, and the "did it actually open" verdict, against a
+  # fake bridge with injected failures. Unpatched, https://[::1] and 172.20.x passed, dk://nonsense
+  # passed as "verified (AF_UNIX)", a nested <scr<script>ipt> survived, and PASS never opened a page.
+  if have node && [ -f tools/test_browser_gate.js ]; then
+    if node -e 'require("playwright")' >/dev/null 2>&1; then
+      run "browser gate + sanitizer + open verdict" node tools/test_browser_gate.js
+    else
+      skip "playwright not installed — browser gate tests NOT run"
+    fi
+  fi
+
+  # ONE browser: every spelling of a URL, from every entry point, is one tab in one in-page browser;
+  # Home is the launcher (webapps + bookmarks, deduped); private/hostile targets are refused, never skipped.
+  if have node && [ -f tools/test_browser_single.js ]; then
+    if node -e 'require("playwright")' >/dev/null 2>&1; then
+      run "one browser (canonical dedupe, Home launcher, single endpoint)" node tools/test_browser_single.js
+    else
+      skip "playwright not installed - one-browser test NOT run"
+    fi
+  fi
+
+  # Native web tabs, page half: placeholder rect, occlusion hides the surface, sphere clearance, in-place address bar.
+  if have node && [ -f tools/test_web_surfaces.js ]; then
+    if node -e 'require("playwright")' >/dev/null 2>&1; then
+      run "native web surfaces (page half: bounds, occlusion, chrome, caps, old-APK fallback)" node tools/test_web_surfaces.js
+    else
+      skip "playwright not installed - web surface test NOT run"
+    fi
+  fi
+
+  # TermKit selfbuild: the in-app upgrade path that replaces Termux for page changes. --assets reaches
+  # selfRepackAssets, a bridge ERROR is BLOCKED and never installs, an old APK says so instead of
+  # falling through to the Android shell.
+  if have node && [ -f tools/test_selfbuild.js ]; then
+    if node -e 'require("playwright")' >/dev/null 2>&1; then
+      run "termkit selfbuild (--assets, errors, old APK)" node tools/test_selfbuild.js
+    else
+      skip "playwright not installed — selfbuild tests NOT run"
+    fi
+  fi
+
   # Edge-swipe history is driven, not read. back()/forward() can both be right while
   # a strip is wired to the wrong one; only dispatching real pointer events shows it.
   # Needs jsdom with PointerEvent, so it skips honestly when absent — same rule as above.
@@ -692,7 +746,7 @@ fi
     if node -e 'require("jsdom")' >/dev/null 2>&1; then
       run "nav gestures (edge-swipe back/forward)" node tools/test_nav_gestures.js
     else
-      echo "SKIP: jsdom not installed (npm install jsdom) — nav gesture tests NOT run"
+      skip "jsdom not installed (npm install jsdom) — nav gesture tests NOT run"
     fi
   fi
 
@@ -707,7 +761,7 @@ fi
       run "alpine status + echo hi (fake bridge, real page)" \
         node tools/test_alpine_status.js
     else
-      echo "SKIP: playwright not installed — alpine status harness NOT run"
+      skip "playwright not installed — alpine status harness NOT run"
     fi
   fi
 
@@ -724,6 +778,14 @@ fi
   # [::1]. A dotted-string regex cannot express 172.16/12 or 100.64/10.
   if [ -f tools/private_addr_gate.py ]; then
     run "private-address gate (no loopback/CGNAT leak)" python3 tools/private_addr_gate.py
+  fi
+  # Native web tabs render REMOTE content in a WebView: no bridge, no file access, private addresses refused.
+  if [ -f tools/web_surface_gate.py ]; then
+    run "web surface gate selftest (a bridged WebView must be refused)" python3 tools/web_surface_gate.py --selftest
+    run "web surface gate (remote content gets no bridge, no files, no LAN)" python3 tools/web_surface_gate.py
+  fi
+  if [ -f tools/alpine_loader_gate.py ]; then
+    run "alpine loader gate (PROOT_LOADER is a real shipped loader, never proot itself)" python3 tools/alpine_loader_gate.py
   fi
 
   # ONE browser layer. Measured drift: four iframe mount sites with five different
@@ -783,7 +845,7 @@ if have node && [ -f tools/test_inscriber.js ]; then
   if node -e 'require("jsdom")' >/dev/null 2>&1; then
     run "inscriber studio tests" node tools/test_inscriber.js
   else
-    echo "SKIP: jsdom not installed (npm install jsdom) — inscriber studio test NOT run"
+    skip "jsdom not installed (npm install jsdom) — inscriber studio test NOT run"
   fi
 fi
 
@@ -804,7 +866,7 @@ fi
 if have python3 && python3 -c 'import playwright' >/dev/null 2>&1; then
   run "omega headless ui" python3 build/omega/ui-test.py
 else
-  echo "SKIP: playwright not installed (python3 -m pip install -r requirements-dev.txt)"
+  skip "playwright not installed (python3 -m pip install -r requirements-dev.txt)"
 fi
 
 # Byte-security invariant: signing key material must never be tracked in git.
@@ -820,7 +882,7 @@ if have git && git rev-parse --git-dir >/dev/null 2>&1; then
     printf -- '--- no signing material tracked: PASS\n'
   fi
 else
-  echo "SKIP: not a git checkout"
+  skip "not a git checkout"
 fi
 
 printf '\n=== APK store rule (SPI-21 repack law) ===\n'

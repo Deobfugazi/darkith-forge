@@ -944,23 +944,23 @@
     <!-- Unified Homekeeper Bottom Task Strip -->
     <footer class="tk-footer glass-hud">
       <nav aria-label="Homekeeper task strip" class="tk-nav">
-        <a href="launcher.html" class="tk-nav-item dk-card">
+        <a data-hk-nav="home" class="tk-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path></svg>
           <span class="truncate">Home</span>
         </a>
-        <a href="browser.html" class="tk-nav-item dk-card">
+        <a data-hk-nav="browser" class="tk-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 21 9 12 22 3 9 12 2"></polygon></svg>
           <span class="truncate">Browser</span>
         </a>
-        <a href="#" data-absent="1" aria-disabled="true" title="Not in this build" class="tk-nav-item dk-card">
+        <a data-hk-nav="code" class="tk-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
           <span class="truncate">Code</span>
         </a>
-        <a href="files.html" class="tk-nav-item dk-card">
+        <a data-hk-nav="files" class="tk-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
           <span class="truncate">Files</span>
         </a>
-        <a href="termkit.html" aria-current="page" class="tk-nav-item is-active">
+        <a data-hk-nav="termkit" aria-current="page" class="tk-nav-item is-active">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
           <span class="truncate">TermKit</span>
         </a>
@@ -974,8 +974,17 @@
       const W = window, D = document;
       const $id = (id) => D.getElementById(id);
       /* HKB:BEGIN — shared bridge adapter. Real contract: window.darkith (HomekeeperBridge.kt). */
-      const HKB = (() => {
-        const raw = () => window.darkith || window.Homekeeper || null;
+      const HKB = window.HKB = (() => {
+        /* Same probe order as the other suite pages: this frame, then the shell that hosts it
+           (the bridge lives on the parent when the page runs in the shell's iframe). */
+        const raw = () => {
+          const own = window.darkith || window.Homekeeper || window.darkithNative;
+          if (own) return own;
+          for (const f of [() => window.parent, () => window.top]) {
+            try { const w = f(); if (w && w !== window && (w.darkith || w.darkithNative)) return w.darkith || w.darkithNative; } catch (e) { /* cross-origin parent: no bridge */ }
+          }
+          return null;
+        };
         const isErr = (s) => typeof s === "string" && s.indexOf("ERROR") === 0;
         const has = (m) => { const b = raw(); return !!b && typeof b[m] === "function"; };
         const call = (m, ...a) => {
@@ -1575,6 +1584,8 @@
         emitBody(s, r.text);
         const dt = (Date.now() - t0) / 1000;
         addLine(s, `[exit ${r.status} · guest${dt >= 1 ? " · " + dt.toFixed(1) + "s" : ""}]`, r.status === 0 ? MUTED : BLK, false);
+        /* 139 = SIGSEGV. proot reports a crashing guest this way; "alpine ready" does not rule it out. */
+        if (r.status === 139 || /terminated with signal \d+/.test(String(r.text))) addLine(s, "[BLOCKED] the guest process crashed (not a command failure). Run  alpine diag  and send the output.", BLK, false);
       }
       const sdPath = (p, base) => { const a = absPath(p, base); return SD_RE.test(a) ? a : null; };
       const shq = HKB.shq;
@@ -1835,7 +1846,10 @@
                   try { const o = JSON.parse(st); g = o && o.alpine ? String(o.alpine) : ""; } catch (e) { g = st; }
                 }
               } catch (e) { g = "ERROR: " + ((e && e.message) || e); }
-              appendLine("guest    : " + (g || "bridge returned nothing"), g && g.indexOf("ready") >= 0 ? PASSC : PRIM);
+              /* Green only for the exact ready state. Anything else is BLOCKED and says why, so a
+                 status line can never look healthy while the guest cannot run. */
+              const ready = /^alpine ready\b/.test(g);
+              appendLine((ready ? "" : "[BLOCKED] ") + "guest    : " + (g || "bridge returned nothing"), ready ? PASSC : BLK);
               appendLine("exec     : graftAlpineExec present", PRIM);
               appendLine("install  : graftAlpineAdd " + (typeof b.graftAlpineAdd === "function" ? "present" : "MISSING"), typeof b.graftAlpineAdd === "function" ? PRIM : BLK);
               appendLine("note     : a command with no output is not proof it ran; use  alpine <cmd>; echo rc=$?", MUTED);
@@ -2327,27 +2341,70 @@
     })();
   }
 
-  /* HKNav: navigate the shell. Same contract as the other suite pages - post a nav
-     message to the parent frame; never navigate this frame away. */
+  /* HKNav: navigate the shell. Same contract as the other suite pages (data-hk-nav links, a
+     bind(), and a status string for every outcome). Never navigates this frame away. */
   window.HKNav = (function () {
-    var ABSENT = { code: "Forge Codebase", icons: "Sign & Icon Forge", studio: "Darkith Studio",
-                   terms: "Terminology Coupler", pulse: "Circadian Pulse",
-                   clinic: "DarkDevOps Clinic", perms: "Homekeeper Perms" };
+    var KEY = {
+      home:    null,          /* the shell itself: close the window instead */
+      files:   "files",
+      browser: "browser",
+      termkit: "termkit",
+      media:   "media"
+    };
+    /* Suite apps that the shell does not ship. Named so the UI can say so. */
+    var ABSENT = {
+      code:   "Forge Codebase",
+      icons:  "Sign & Icon Forge",
+      studio: "Darkith Studio",
+      terms:  "Terminology Coupler",
+      pulse:  "Circadian Pulse",
+      clinic: "DarkDevOps Clinic",
+      perms:  "Homekeeper Perms"
+    };
+    function label(k) { return ABSENT[k] || k; }
     function send(key, query) {
-      try { parent.postMessage({ __hk: "nav", key: key, query: query || "" }, "*"); return true; }
+      var msg = { __hk: "nav", key: key, query: query || "" };
+      try { parent.postMessage(msg, "*"); return true; }
       catch (e) { return false; }
     }
-    return {
-      go: function (key, query) {
-        key = String(key || "").toLowerCase();
-        if (ABSENT[key]) return "not-installed: " + ABSENT[key];
-        if (key === "home") { send("home"); return "shell"; }
-        send(key, query); return "sent";
-      },
-      label: function (k) { return ABSENT[k] || k; },
-      absent: function () { return Object.keys(ABSENT); }
-    };
+    /* Navigate to a suite app. Returns a status string so callers can log it. */
+    function go(key, query) {
+      key = String(key || "").toLowerCase();
+      if (ABSENT[key]) return "not-installed: " + ABSENT[key];
+      if (key === "home") { send("home"); return "shell"; }
+      if (!KEY[key]) return "unknown: " + key;
+      return send(key, query) ? "opened: " + key : "blocked";
+    }
+    function bind(root) {
+      (root || document).querySelectorAll("[data-hk-nav]").forEach(function (el) {
+        // An <a> with no href is not focusable, so a nav tile that used to carry a
+        // dead link would drop out of the tab order. Restore both the tab stop and
+        // the activation key, and expose the state to assistive tech.
+        if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+        if (!el.hasAttribute("role")) el.setAttribute("role", "link");
+        if (!el.hasAttribute("aria-disabled") && ABSENT[el.getAttribute("data-hk-nav")]) {
+          el.setAttribute("aria-disabled", "true");
+        }
+        el.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          activate(el);
+        });
+        el.addEventListener("keydown", function (ev) {
+          if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+          ev.preventDefault();
+          activate(el);
+        });
+      });
+    }
+    function activate(el) {
+      var st = go(el.getAttribute("data-hk-nav"), el.getAttribute("data-hk-query"));
+      if (/^(not-installed|unknown|blocked)/.test(st)) el.setAttribute("data-hk-state", st);
+      return st;
+    }
+    return { go: go, bind: bind, label: label, ABSENT: ABSENT };
   })();
+  /* This script sits after the footer markup, so the nav links already exist: bind now. */
+  HKNav.bind();
 
   /* route: open a uri through the one browser (DK.openWeb) or the shell, never by
      navigating this frame - a suite page that navigates itself away is a dead end. */

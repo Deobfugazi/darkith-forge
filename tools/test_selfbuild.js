@@ -1,0 +1,35 @@
+// TermKit `selfbuild` test (fake bridge, real Chromium). Run: node tools/test_selfbuild.js [page]
+const { chromium } = require("playwright"); const fs=require("fs");
+const FAKE=fs.readFileSync(__dirname+"/lib/fakebridge.js","utf8");
+const page=process.argv[2]||require("path").join(__dirname,"..","app","src","main","assets","darkith-omega-termkit.html");
+(async()=>{const b=await chromium.launch();let pass=0,fail=0;const ck=(n,o,d)=>{o?pass++:fail++;console.log((o?"PASS ":"FAIL ")+n+(o?"":" :: "+d))};
+async function run(extra,cmd){const pg=await b.newPage({viewport:{width:390,height:800}});const errs=[];pg.on("pageerror",e=>errs.push(String(e)));
+ await pg.addInitScript(FAKE+extra);await pg.goto("file://"+page);await pg.waitForTimeout(500);
+ await pg.fill("#term-form input, #term-input, input[type=text]",cmd).catch(()=>{});
+ const inp=await pg.evaluate(()=>{const f=document.getElementById("term-form");return f?f.querySelector("input")?.id||"noid":"noform"});
+ await pg.fill("#term-form input",cmd);await pg.press("#term-form input","Enter");await pg.waitForTimeout(400);
+ const txt=await pg.evaluate(()=>document.getElementById("term-out").textContent);const calls=await pg.evaluate(()=>window.__calls||[]);await pg.close();return {txt,calls,errs}}
+const OKA=`window.darkith.selfRepackAssets=function(p){window.__calls.push(["selfRepackAssets",p]);return "OK:/sdcard/Download/Homekeeper_self_1.apk\\n3 replaced, 1 added, 120 carried"};window.darkith.installApkNative=function(a){window.__calls.push(["install",a]);return "OK: installer opened"};window.darkith.selfRepack=function(p){window.__calls.push(["selfRepack",p]);return "OK:/sdcard/Download/Homekeeper_self_2.apk"};`;
+let r=await run(OKA,"selfbuild --assets /sdcard/Darkith/pages");
+ck("--assets -> selfRepackAssets(folder)",r.calls.some(c=>c[0]==="selfRepackAssets"&&c[1]==="/sdcard/Darkith/pages"),JSON.stringify(r.calls));
+ck("installs the apk it built",r.calls.some(c=>c[0]==="install"&&c[1]==="/sdcard/Download/Homekeeper_self_1.apk"),JSON.stringify(r.calls));
+ck("prints entry counts",/entries\s+: 3 replaced, 1 added, 120 carried/.test(r.txt),r.txt);
+ck("never reaches the Android shell",!r.calls.some(c=>c[0]==="shellExec"||c[0]==="shellExecT"),JSON.stringify(r.calls));
+ck("no page errors",r.errs.length===0,r.errs.join("|"));
+r=await run(`window.darkith.selfRepackAssets=function(p){return "ERROR: not a folder: "+p};window.darkith.installApkNative=function(a){window.__calls.push(["install",a]);return "OK"};`,"selfbuild --assets /nope");
+ck("bridge ERROR => BLOCKED line, no install",/BLOCKED · selfbuild: not a folder: \/nope/.test(r.txt)&&!r.calls.some(c=>c[0]==="install"),r.txt);
+r=await run(OKA,"selfbuild --assets /x --no-install");
+ck("--no-install builds only",r.calls.some(c=>c[0]==="selfRepackAssets")&&!r.calls.some(c=>c[0]==="install")&&/not installed/.test(r.txt),r.txt+JSON.stringify(r.calls));
+r=await run(OKA,"selfbuild /sdcard/Download/homekeeper.html --no-install");
+ck("single page -> selfRepack",r.calls.some(c=>c[0]==="selfRepack"&&c[1]==="/sdcard/Download/homekeeper.html"),JSON.stringify(r.calls));
+r=await run(`window.darkith.selfRepack=function(p){return "OK:/x"};`,"selfbuild --assets /x");
+ck("old APK => BLOCKED naming the missing method",/BLOCKED · selfbuild: this APK has no selfRepackAssets/.test(r.txt),r.txt);
+r=await run(OKA,"selfbuild --assets");
+ck("--assets without folder => usage",/usage: selfbuild --assets/.test(r.txt)&&!r.calls.some(c=>c[0]==="selfRepackAssets"),r.txt);
+r=await run(OKA,"selfbuild a.html --assets /x");
+ck("page + --assets => refused",/either a page or --assets/.test(r.txt)&&!r.calls.length,r.txt);
+r=await run(OKA,"selfbuild --bogus");
+ck("unknown option refused",/unknown option --bogus/.test(r.txt),r.txt);
+r=await run(`window.darkith.selfRepackAssets=function(p){return "OK:/sdcard/Download/a.apk"};window.darkith.installApkNative=function(a){return "ERROR: installer refused"};`,"selfbuild --assets /x");
+ck("installer ERROR => BLOCKED, not PASS",/BLOCKED · install: installer refused/.test(r.txt),r.txt);
+console.log(pass+" pass, "+fail+" fail");await b.close();process.exit(fail?1:0)})();

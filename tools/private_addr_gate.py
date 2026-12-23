@@ -60,6 +60,21 @@ def main():
         print("BLOCKED: the page has no isPrivateHost/_octets implementation")
         return 2
     body = src[a:b]
+    # The shell's DK.openWeb is the one web endpoint; it must carry the same function, byte for byte.
+    SHELL = os.path.join(os.path.dirname(PAGE), "homekeeper.html")
+    try:
+        ssrc = open(SHELL, encoding="utf-8", errors="replace").read()
+    except OSError as e:
+        print("BLOCKED: cannot read %s: %s" % (SHELL, e))
+        return 2
+    sa = ssrc.find("function _octets")
+    sb = ssrc.find("/* END isPrivateHost */")
+    if sa < 0 or sb < 0 or sb < sa:
+        print("BLOCKED: the shell has no isPrivateHost - DK.openWeb would skip the gate")
+        return 2
+    if ssrc[sa:sb] != body:
+        print("FAIL  the shell's isPrivateHost differs from the browser page's (drift)")
+        return 1
 
     js = body + "\nconst out=[];\n" \
          "for (const h of %s) out.push([h, isPrivateHost(h)]);\n" \

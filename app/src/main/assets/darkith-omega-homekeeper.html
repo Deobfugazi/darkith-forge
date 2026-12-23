@@ -851,13 +851,13 @@ window.HKB = (function () {
             <div class="hk-meter-wrap">
               <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
                 <circle cx="24" cy="24" r="20" fill="none" stroke="var(--border-subtle)" stroke-width="3.5"></circle>
-                <circle id="home-meter-arc" cx="24" cy="24" r="20" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="17.95" transform="rotate(-90 24 24)"></circle>
+                <circle id="home-meter-arc" cx="24" cy="24" r="20" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66" transform="rotate(-90 24 24)"></circle>
               </svg>
-              <span class="hk-meter-lbl tabular">6/7</span>
+              <span id="home-meter-lbl" class="hk-meter-lbl tabular">—</span>
             </div>
             <div class="hk-dpm-info">
               <h2 class="hk-dpm-title truncate">Native Home &amp; Device Owner</h2>
-              <p class="hk-dpm-sub tabular truncate">DPM: UNPROVISIONED · 6/7 GRANTS</p>
+              <p class="hk-dpm-sub tabular truncate">BRIDGE: checking…</p>
               <div class="hk-seg-bar" aria-hidden="true">
                 <span class="hk-seg"></span><span class="hk-seg"></span><span class="hk-seg"></span>
                 <span class="hk-seg"></span><span class="hk-seg"></span><span class="hk-seg"></span>
@@ -1075,11 +1075,23 @@ window.HKB = (function () {
 
       document.getElementById("btn-omega-check").addEventListener("click", () => {
         window.dispatchIdempotent("omega:check", () => {
+          /* A check reports what the device answered, or that it could not be asked.
+             It used to print a constant ("SANDBOX · 0b00101") whatever the bridge said. */
           const badge = document.getElementById("btn-omega-check");
-          document.getElementById("omega-label").textContent = "SANDBOX · 0b00101";
-          badge.style.borderColor = "var(--status-pass)";
-          badge.style.color = "var(--status-pass)";
-          document.getElementById("omega-dot").style.background = "var(--status-pass)";
+          const lab = document.getElementById("omega-label");
+          const dot = document.getElementById("omega-dot");
+          const paint = (ok, text) => {
+            lab.textContent = text;
+            const c = ok ? "var(--status-pass)" : "var(--status-block)";
+            badge.style.borderColor = c; badge.style.color = c; dot.style.background = c;
+          };
+          if (!HKB.live()) { paint(false, "BLOCKED · no bridge"); return; }
+          const mem = HKB.call("memInfo");
+          if (!mem.ok) { paint(false, "BLOCKED · memInfo: " + mem.err); return; }
+          let m = {};
+          try { m = JSON.parse(mem.out); } catch (_) { paint(false, "BLOCKED · memInfo unreadable"); return; }
+          if (typeof m.avail !== "number") { paint(false, "BLOCKED · memInfo unreadable"); return; }
+          paint(true, "LIVE · " + Math.round(m.avail / 1048576) + " MB free");
         });
       });
 
@@ -1159,6 +1171,10 @@ window.HKB = (function () {
             total = list.length;
             granted = list.filter((p) => p.granted).length;
           } catch (_) {}
+        }
+        if (total) {
+          document.getElementById("home-meter-lbl").textContent = granted + "/" + total;
+          document.getElementById("home-meter-arc").setAttribute("stroke-dashoffset", String(125.66 * (1 - granted / total)));
         }
         sub.textContent = total
           ? `BRIDGE: ACTIVE · ${granted}/${total} GRANTS`

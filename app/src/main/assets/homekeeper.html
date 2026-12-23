@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -356,10 +356,33 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .hk-tile-kind{font-family:var(--mono,monospace);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent,#e8c268);opacity:.85}
 #viewer{position:fixed;inset:0;z-index:35;background:var(--bg);display:none;flex-direction:column;padding-bottom:calc(var(--task-h) + var(--sab))}
 #viewer.on{display:flex}
-.viewer-top{display:flex;align-items:center;gap:8px;padding:calc(var(--sat) + 6px) 12px 8px;border-bottom:1px solid var(--line);background:var(--panel-solid)}
-#viewer-title{flex:1;font-family:var(--mono);font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ibtn{width:44px;height:44px;border-radius:14px;background:var(--line);border:1px solid var(--line-bright);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
-.ibtn svg{width:22px;height:22px}
+#viewer.floating{inset:auto;padding-bottom:0;border:1px solid var(--accent);border-radius:16px;box-shadow:0 18px 54px rgba(0,0,0,.72);overflow:hidden;min-width:260px;min-height:220px;max-width:100vw;max-height:calc(100vh - var(--ergo-dock,var(--task-h)) - var(--sab) - 6px);z-index:66}
+#viewer-drag{display:none;align-items:center;gap:6px;padding:3px 8px;height:26px;flex:none;background:var(--panel-solid);border-bottom:1px solid var(--line);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;font:10px var(--mono);color:var(--dim)}
+#viewer.floating #viewer-drag{display:flex}
+#viewer-drag .grip-dots{letter-spacing:2px;color:var(--accent);opacity:.8}
+#viewer-drag .drag-lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewer-drag button{width:22px;height:20px;border-radius:6px;border:1px solid var(--line-bright);background:var(--line);color:var(--ink);font-size:11px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+#viewer-resize{display:none;position:absolute;right:0;bottom:0;width:24px;height:24px;z-index:20;touch-action:none;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--accent) 50%,var(--accent) 62%,transparent 62%,transparent 76%,var(--accent) 76%)}
+#viewer.floating #viewer-resize{display:block}
+#viewer-chrome{display:flex;flex-direction:column;flex:none;background:var(--panel-solid);border-bottom:1px solid var(--line);z-index:6}
+#viewer.chrome-bottom #viewer-chrome{order:4;border-bottom:0;border-top:1px solid var(--line)}
+#viewer.chrome-bottom #viewer-prog{order:3}
+#viewer.chrome-min #viewer-chrome{display:none!important}
+#viewer-pill{display:none;position:absolute;top:calc(var(--sat) + 6px);right:8px;z-index:18;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;background:rgba(14,15,18,.82);backdrop-filter:blur(8px);border:1px solid var(--accent);color:var(--ink);font:11px var(--mono);cursor:pointer;max-width:65vw}
+#viewer.chrome-bottom.chrome-min #viewer-pill{top:auto;bottom:8px}
+#viewer.chrome-min #viewer-pill{display:flex}
+#viewer-pill .p-host{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34vw}
+#viewer-pill .p-cnt{color:var(--accent);font-weight:700}
+#viewer-tabs{display:none;gap:4px;padding:3px 6px;overflow-x:auto;border-bottom:1px solid var(--line,rgba(255,255,255,.12));flex:none;align-items:center;scrollbar-width:none}
+#viewer-tabs::-webkit-scrollbar{display:none}
+.vtab{display:flex;align-items:center;gap:5px;flex:none;max-width:42vw;height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--line,rgba(255,255,255,.12));font-size:11px;white-space:nowrap;cursor:pointer;background:rgba(255,255,255,.02)}
+.vtab .t{overflow:hidden;text-overflow:ellipsis}.vtab.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}.vtab .x{opacity:.75;padding:0 2px;font-size:11px}.vtab.add{justify-content:center;min-width:26px;padding:0 6px}
+.viewer-top{display:none;align-items:center;gap:6px;padding:calc(var(--sat) + 4px) 8px 4px;border-bottom:1px solid var(--line);background:var(--panel-solid)}
+#viewer.chrome-expanded .viewer-top{display:flex}
+#viewer.floating .viewer-top{padding-top:4px}
+#viewer-title{flex:1;font-family:var(--mono);font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ibtn{width:34px;height:34px;border-radius:10px;background:var(--line);border:1px solid var(--line-bright);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--ink);padding:0}
+.ibtn svg{width:17px;height:17px}
 /* Edge-swipe back. The iframe swallows touches, so the app pages get a 20px
    strip on each edge, above the frame (z-index), that drives the same back()
    as the hardware button. Drag follows the finger; release decides. */
@@ -375,10 +398,59 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 #edge-hint{position:absolute;top:0;bottom:0;left:0;width:56px;pointer-events:none;
   background:linear-gradient(90deg,var(--accent-dim),transparent);opacity:0;transition:opacity .16s}
 #edge-hint.on{opacity:1}
-#viewer-note{font-size:11px;color:var(--dim);padding:6px 14px;background:var(--accent-dim);display:none}
-#viewer-frames{flex:1;position:relative;min-height:0}
+#viewer-note{font-size:11px;color:var(--dim);padding:4px 10px;background:var(--accent-dim);display:none}
+#viewer-docbar{display:none;align-items:center;gap:6px;padding:4px 8px;background:var(--panel-solid);border-bottom:1px solid var(--line);font:11px var(--mono);flex:none}
+#viewer-docbar .db-badge{color:var(--accent);font-weight:700;padding:2px 6px;border-radius:6px;background:var(--accent-dim);white-space:nowrap}
+#viewer-docbar .db-sp{flex:1}
+#viewer-docbar button{height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--line-bright);background:var(--line);color:var(--ink);font:11px var(--mono);cursor:pointer;white-space:nowrap}
+#viewer-docbar button.on{border-color:var(--accent);color:var(--accent)}
+#viewer-find{display:none;align-items:center;gap:6px;padding:4px 8px;background:var(--panel-solid);border-bottom:1px solid var(--line);flex:none}
+#viewer-find.on{display:flex}
+#viewer-find input{flex:1;min-width:0;height:30px;border-radius:8px;border:1px solid var(--line-bright);background:var(--bg);color:var(--ink);font:12px var(--mono);padding:0 8px;outline:none}
+#viewer-find .f-cnt{font:11px var(--mono);color:var(--dim);min-width:36px;text-align:center}
+#viewer-find button{width:28px;height:28px;border-radius:7px;border:1px solid var(--line-bright);background:var(--line);color:var(--ink);cursor:pointer;padding:0}
+#viewer-frames{flex:1;position:relative;min-height:0;background:var(--bg)}
 #viewer-frames iframe{position:absolute;inset:0;width:100%;height:100%;border:none;background:#fff;display:none}
 #viewer-frames iframe.show{display:block}
+/* A web tab drawn by a native WebView: the page keeps only this empty rectangle, the app draws the site over it. */
+#viewer-frames .wsurf{position:absolute;inset:0;background:var(--bg);display:none}
+#viewer-frames .wsurf.show{display:block}
+#viewer-nav{display:none;align-items:center;gap:4px;padding:calc(var(--sat) + 3px) 6px 4px;background:var(--panel-solid)}
+#viewer.chrome-expanded #viewer-nav,#viewer.chrome-bottom #viewer-nav,#viewer.floating #viewer-nav{padding-top:4px}
+#viewer-nav .nbtn{width:32px;height:32px;border-radius:9px;background:var(--line);border:1px solid var(--line-bright);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0}
+#viewer-nav .nbtn svg{width:16px;height:16px}
+#viewer-nav .nbtn:disabled{opacity:.35;cursor:default}
+#viewer-addr-form{flex:1;min-width:0;margin:0;display:flex;align-items:center}
+#viewer-addr{width:100%;box-sizing:border-box;height:32px;border-radius:9px;border:1px solid var(--line-bright);background:var(--bg);color:var(--ink);font:12px var(--mono);padding:0 9px;outline:none}
+#viewer-addr:focus{border-color:var(--accent)}
+#viewer-bm.on{color:var(--accent);border-color:var(--accent)}
+#viewer-bm.on svg{fill:var(--accent)}
+#viewer-prog{height:2px;background:transparent;display:none;flex:none}
+#viewer-prog i{display:block;height:2px;width:0;background:var(--accent);transition:width .15s}
+/* Compact overflow menu, permission prompt, downloads drawer, and browser settings sheet */
+.v-ov{display:none;position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.62);align-items:flex-end;justify-content:center;padding:10px}
+.v-ov.on{display:flex}
+.v-card{width:100%;max-width:460px;max-height:84vh;display:flex;flex-direction:column;background:var(--panel-solid);border:1px solid var(--accent);border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+.v-card-h{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font:600 14px var(--font-head,inherit);color:var(--ink)}
+.v-card-h span{flex:1}
+.v-card-b{padding:10px 14px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:12.5px}
+.v-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.v-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:6px;border-radius:12px;border:1px solid var(--line-bright);background:var(--line);color:var(--ink);font:11px var(--mono);cursor:pointer;text-align:center}
+.v-act.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.v-sec{border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.v-sec-t{font:700 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:6px}
+.v-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+.v-row label{flex:1;min-width:0;color:var(--ink)}
+.v-row small{display:block;font-size:10.5px;color:var(--dim)}
+.v-row select,.v-row input[type=text],.v-row input[type=number]{background:var(--bg);color:var(--ink);border:1px solid var(--line-bright);border-radius:8px;padding:4px 7px;font:11.5px var(--mono);max-width:170px}
+.v-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.v-dl-item{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.v-dl-top{display:flex;align-items:center;gap:8px;font-weight:600;word-break:break-all}
+.v-dl-meta{font:10.5px var(--mono);color:var(--dim);word-break:break-all}
+.v-perm-btns{display:flex;gap:8px;margin-top:8px}
+.v-perm-btns button{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line-bright);background:var(--line);color:var(--ink);font-weight:600;cursor:pointer}
+.v-perm-btns button.pri{background:var(--accent);color:#111;border-color:var(--accent)}
+.v-perm-btns button.bad{border-color:var(--red,#f55);color:var(--red,#f55)}
 
 /* v5.3 floating preview windows */
 #wins{position:fixed;inset:0;z-index:64;pointer-events:none}
@@ -483,7 +555,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 #tc-sheet .pk-go{width:100%;min-height:54px;font-weight:800;background:var(--accent,#5ac8fa)!important;color:#000!important;border-radius:100px!important}
 </style>
 <!-- OMEGA-ERGO: phone-size ergonomics (dock never covers content, badges off the dock, floating controls in the dock row, compact bars, editor strip) -->
-<style id="omega-ergo">:root{--ergo-dock:44px}#view-stack{bottom:var(--ergo-dock)!important;height:auto!important}#task-strip{height:var(--ergo-dock)!important;min-height:0!important;padding-top:2px!important;padding-bottom:2px!important}#task-strip button{min-height:34px!important;height:34px!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important}#omega-clock,#dku-watch{top:1px!important;bottom:auto!important;font-size:9px!important;padding:0 5px!important;opacity:.7!important;pointer-events:none!important;line-height:14px!important;height:14px!important}#ergo-back{width:40px!important;height:40px!important;right:8px!important;left:auto!important;top:auto!important;bottom:2px!important;opacity:.9!important}#sphere-wrap{transform:scale(.6)!important;transform-origin:100% 100%!important;right:44px!important;left:auto!important;top:auto!important;bottom:0!important;opacity:.85!important}.view-header{padding-top:16px!important;padding-bottom:2px!important;min-height:0!important}.view-title{font-size:18px!important;line-height:24px!important;margin:0!important}.view-sub{display:none!important}.view-body{padding-top:2px!important}.fm-header{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}.fm-header button{padding:3px 10px!important;font-size:12px!important;min-height:26px!important;height:28px!important}.fm-actions{padding:3px 6px!important;gap:4px!important;min-height:0!important}.fm-actions button{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important}#tc-bar{padding:0!important}#tc-bar .tc-row{padding:2px 6px!important;gap:4px!important;min-height:0!important}#tc-bar .tc-b{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important}.cbhint,.cb-studio-note{display:none!important}#cb-studio-wrap{height:76vh!important;min-height:420px!important}#cb-chrome .chip,#cb-actions .chip,.cb-studio-bar .chip{min-height:28px!important;height:30px!important;padding:2px 10px!important;font-size:12px!important}#cb-actions{gap:6px!important;padding:2px 0!important}#cb-chrome .chips{gap:6px!important;margin:2px 0!important}</style><script id="omega-ergo-js">(function(){var C='#fabs{position:absolute!important;left:6px!important;right:6px!important;top:auto!important;bottom:68px!important;width:auto!important;height:52px!important;display:flex!important;flex-direction:row!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;background:rgba(14,15,18,.92)!important;padding:3px 4px!important;border-radius:10px!important;z-index:5!important;transform:none!important}#fabs>*{flex:0 0 auto!important;position:static!important;width:auto!important;min-width:50px!important;height:46px!important;margin:0!important;border-radius:10px!important;font-size:10px!important;line-height:1.1!important}#tip{display:none!important}';setInterval(function(){try{var f=document.getElementById('studio-frame'),d=f&&f.contentDocument;if(d&&d.head&&!d.getElementById('omega-ergo-in')){var s=d.createElement('style');s.id='omega-ergo-in';s.textContent=C;d.head.appendChild(s)}}catch(e){}},600)})();</script>
+<style id="omega-ergo">:root{--ergo-dock:44px}#view-stack{bottom:var(--ergo-dock)!important;height:auto!important}#task-strip{height:var(--ergo-dock)!important;min-height:0!important;padding-top:2px!important;padding-bottom:2px!important;padding-right:92px!important}#task-strip button{min-height:34px!important;height:34px!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important}#omega-clock,#dku-watch{top:1px!important;bottom:auto!important;font-size:9px!important;padding:0 5px!important;opacity:.55!important;pointer-events:none!important;line-height:13px!important;height:13px!important}#ergo-back{width:36px!important;height:36px!important;right:4px!important;left:auto!important;top:auto!important;bottom:4px!important;opacity:.92!important}#sphere-wrap{transform:scale(.54)!important;transform-origin:100% 100%!important;right:44px!important;left:auto!important;top:auto!important;bottom:5px!important;opacity:.88!important}.view-header{padding-top:16px!important;padding-bottom:2px!important;min-height:0!important}.view-title{font-size:18px!important;line-height:24px!important;margin:0!important}.view-sub{display:none!important}.view-body{padding-top:2px!important}.fm-header{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}.fm-header button{padding:3px 10px!important;font-size:12px!important;min-height:26px!important;height:28px!important}.fm-actions{padding:3px 6px!important;gap:4px!important;min-height:0!important}.fm-actions button{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important}#tc-bar{padding:0!important}#tc-bar .tc-row{padding:2px 6px!important;gap:4px!important;min-height:0!important}#tc-bar .tc-b{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important}.cbhint,.cb-studio-note{display:none!important}#cb-studio-wrap{height:76vh!important;min-height:420px!important}#cb-chrome .chip,#cb-actions .chip,.cb-studio-bar .chip{min-height:28px!important;height:30px!important;padding:2px 10px!important;font-size:12px!important}#cb-actions{gap:6px!important;padding:2px 0!important}#cb-chrome .chips{gap:6px!important;margin:2px 0!important}</style><script id="omega-ergo-js">(function(){var C='#fabs{position:absolute!important;left:6px!important;right:6px!important;top:auto!important;bottom:68px!important;width:auto!important;height:52px!important;display:flex!important;flex-direction:row!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;background:rgba(14,15,18,.92)!important;padding:3px 4px!important;border-radius:10px!important;z-index:5!important;transform:none!important}#fabs>*{flex:0 0 auto!important;position:static!important;width:auto!important;min-width:50px!important;height:46px!important;margin:0!important;border-radius:10px!important;font-size:10px!important;line-height:1.1!important}#tip{display:none!important}';setInterval(function(){try{var f=document.getElementById('studio-frame'),d=f&&f.contentDocument;if(d&&d.head&&!d.getElementById('omega-ergo-in')){var s=d.createElement('style');s.id='omega-ergo-in';s.textContent=C;d.head.appendChild(s)}}catch(e){}},600)})();</script>
 </head>
 <body class="nav-dock">
 <div id="wp-base"></div><div id="wp-anim-layer"></div>
@@ -593,17 +665,110 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
   <div class="edge-back right" data-edge="right" aria-label="Swipe left to go forward"></div>
 </div>
 <div id="viewer">
-  <div class="viewer-top">
-    <button class="ibtn" data-act="viewer-min" aria-label="Minimize"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-    <div id="viewer-title">—</div>
-    <button class="ibtn" data-act="viewer-reload" aria-label="Reload"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg></button>
-    <button class="ibtn" data-act="viewer-ext" aria-label="Open externally"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg></button>
-    <button class="ibtn" id="viewer-bm" data-act="viewer-bm" aria-label="Bookmark"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
-    <button class="ibtn" id="viewer-mint" data-act="viewer-mint" aria-label="Mint" style="color:var(--accent)"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg></button>
-    <button class="ibtn" data-act="viewer-close" aria-label="Close tab" style="color:var(--red)"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  <div id="viewer-drag" aria-label="Drag floating browser">
+    <span class="grip-dots">⋮⋮</span>
+    <span class="drag-lbl" id="viewer-drag-lbl">Browser</span>
+    <button type="button" data-act="viewer-float-max" aria-label="Toggle fullscreen">⤢</button>
+    <button type="button" data-act="viewer-min" aria-label="Minimize">▁</button>
+    <button type="button" data-act="viewer-close" aria-label="Close tab" style="color:var(--red)">✕</button>
   </div>
+  <div id="viewer-chrome">
+    <div class="viewer-top">
+      <button class="ibtn" data-act="viewer-min" aria-label="Minimize"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div id="viewer-title">—</div>
+      <button class="ibtn" data-act="viewer-reload" aria-label="Reload"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg></button>
+      <button class="ibtn" data-act="viewer-ext" aria-label="Open externally"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg></button>
+      <button class="ibtn" id="viewer-mint" data-act="viewer-mint" aria-label="Mint" style="color:var(--accent)"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg></button>
+      <button class="ibtn" data-act="viewer-close" aria-label="Close tab" style="color:var(--red)"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="viewer-nav" aria-label="Page controls">
+      <button class="nbtn" data-act="viewer-chrome-toggle" aria-label="Collapse bar" title="Hide bar"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="nbtn" id="web-back" data-act="web-back" aria-label="Back" disabled><svg class="svg-icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="nbtn" id="web-fwd" data-act="web-fwd" aria-label="Forward" disabled><svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <form id="viewer-addr-form" autocomplete="off"><input id="viewer-addr" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Search, URL, or data:text/html,…" aria-label="Address or search"></form>
+      <button class="nbtn" id="web-rl" data-act="web-reload" aria-label="Reload"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg></button>
+      <button class="nbtn" id="viewer-bm" data-act="viewer-bm" aria-label="Bookmark"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+      <button class="nbtn" id="viewer-float-btn" data-act="viewer-float" aria-label="Toggle floating window" title="Float window">⊞</button>
+      <button class="nbtn" id="viewer-menu-btn" data-act="viewer-menu" aria-label="Browser menu and settings">⋯</button>
+    </div>
+    <div id="viewer-tabs" role="tablist" aria-label="Browser tabs"></div>
+    <div id="viewer-docbar">
+      <span class="db-badge" id="viewer-doc-badge">SANDBOXED</span>
+      <span class="db-sp"></span>
+      <button type="button" id="doc-mode-render" class="on" data-act="doc-view" data-mode="render">Render</button>
+      <button type="button" id="doc-mode-source" data-act="doc-view" data-mode="source">Source</button>
+      <button type="button" data-act="viewer-open-file">Open file</button>
+    </div>
+    <div id="viewer-find">
+      <input id="viewer-find-inp" type="text" placeholder="Find in page…" aria-label="Find in page">
+      <span class="f-cnt" id="viewer-find-cnt">0/0</span>
+      <button type="button" data-act="find-prev" aria-label="Previous match">↑</button>
+      <button type="button" data-act="find-next" aria-label="Next match">↓</button>
+      <button type="button" data-act="find-close" aria-label="Close find">✕</button>
+    </div>
+  </div>
+  <div id="viewer-prog"><i></i></div>
   <div id="viewer-note">Many sites refuse to load inside frames. If this stays blank, use ↗ to open it outside.</div>
+  <button type="button" id="viewer-pill" data-act="viewer-chrome-toggle" aria-label="Show browser bar">
+    <span class="p-host" id="viewer-pill-host">Browser</span>
+    <span class="p-cnt" id="viewer-pill-cnt">1</span>
+    <span>▾</span>
+  </button>
   <div id="viewer-frames"></div>
+  <div id="viewer-resize" aria-label="Resize floating browser"></div>
+  <input type="file" id="viewer-local-file" accept=".html,.htm,.md,.txt,.json,.svg,.csv,text/*,image/*" hidden>
+  <input type="file" id="viewer-bm-import" accept=".json,application/json" hidden>
+</div>
+<div id="viewer-menu" class="v-ov" data-act="viewer-menu-close">
+  <div class="v-card" onclick="event.stopPropagation()">
+    <div class="v-card-h"><span>Browser controls</span><button type="button" class="round-x" data-act="viewer-menu-close">✕</button></div>
+    <div class="v-card-b">
+      <div class="v-grid">
+        <button type="button" class="v-act" data-act="viewer-float"><span>⊞</span>Float / Full</button>
+        <button type="button" class="v-act" data-act="viewer-chrome-toggle"><span>▴</span>Hide / Show bar</button>
+        <button type="button" class="v-act" data-act="viewer-min"><span>▁</span>Minimize</button>
+        <button type="button" class="v-act" data-act="viewer-open-file"><span>📄</span>Open HTML / File</button>
+        <button type="button" class="v-act" data-act="viewer-open-data"><span>⌘</span>Open data: URI</button>
+        <button type="button" class="v-act" data-act="find-open"><span>🔍</span>Find in page</button>
+        <button type="button" class="v-act" data-act="viewer-downloads"><span>↓</span>Downloads</button>
+        <button type="button" class="v-act" data-act="viewer-reader"><span>▤</span>Reader mode</button>
+        <button type="button" class="v-act" data-act="viewer-ext"><span>↗</span>Open outside</button>
+        <button type="button" class="v-act" data-act="viewer-settings"><span>⚙</span>Settings</button>
+        <button type="button" class="v-act" data-act="browser-home"><span>⌂</span>Home</button>
+        <button type="button" class="v-act" data-act="viewer-close" style="color:var(--red)"><span>✕</span>Close tab</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="viewer-downloads" class="v-ov" data-act="viewer-dl-close">
+  <div class="v-card" onclick="event.stopPropagation()">
+    <div class="v-card-h"><span>Downloads</span><button type="button" class="chip" data-act="viewer-dl-clear">Clear</button><button type="button" class="round-x" data-act="viewer-dl-close">✕</button></div>
+    <div class="v-card-b" id="viewer-dl-body"></div>
+  </div>
+</div>
+<div id="viewer-perm" class="v-ov">
+  <div class="v-card" onclick="event.stopPropagation()">
+    <div class="v-card-h"><span id="vperm-title">Site permission request</span></div>
+    <div class="v-card-b">
+      <div id="vperm-origin" style="font:700 12px var(--mono);color:var(--accent);word-break:break-all"></div>
+      <div id="vperm-desc" style="color:var(--ink)"></div>
+      <div style="font-size:11px;color:var(--dim)">Default is deny until you approve. You can change or revoke any site in Browser Settings.</div>
+      <div class="v-perm-btns">
+        <button type="button" class="bad" data-act="vperm-reply" data-choice="deny">Block</button>
+        <button type="button" data-act="vperm-reply" data-choice="once">Allow once</button>
+        <button type="button" class="pri" data-act="vperm-reply" data-choice="always">Always allow</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="viewer-settings" class="v-ov" data-act="viewer-settings-close">
+  <div class="v-card" onclick="event.stopPropagation()">
+    <div class="v-card-h"><span>Browser Settings</span><button type="button" class="round-x" data-act="viewer-settings-close">✕</button></div>
+    <div class="v-card-b">
+      <input id="vset-search" type="text" placeholder="Filter settings…" style="height:34px;border-radius:10px;border:1px solid var(--line-bright);background:var(--bg);color:var(--ink);font:12px var(--mono);padding:0 10px;outline:none">
+      <div id="vset-body"></div>
+    </div>
+  </div>
 </div>
 
 <div id="vault" class="sheet glass">
@@ -662,6 +827,58 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
  * under itself.
  */
 const DK_SANDBOX_POLICY = 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads';
+const DK_SANDBOX_UNTRUSTED = 'allow-scripts allow-forms';
+/* isPrivateHost: byte-identical to the DiamondKeep gate (tools/private_addr_gate.py checks both pages). */
+function _octets(h) {
+      const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+      if (!m) return null;
+      const o = [+m[1], +m[2], +m[3], +m[4]];
+      return o.some((x) => x > 255) ? null : o;
+    }
+    function isPrivateHost(raw) {
+      let h = String(raw || "").trim().toLowerCase();
+      if (!h) return true;
+      // strip IPv6 brackets and any zone id
+      if (h.startsWith("[")) h = h.slice(1, h.indexOf("]") === -1 ? undefined : h.indexOf("]"));
+      h = h.split("%")[0];
+      if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".")) return true;
+      if (h.includes("nip.io")) return true;
+      // hex / octal / decimal-integer aliases of an address
+      if (/^0x[0-9a-f]+$/.test(h) || /^0[0-7]+$/.test(h) || /^\d+$/.test(h)) return true;
+      // IPv6: loopback, link-local, unique-local, v4-mapped loopback
+      if (h === "::1" || h === "::") return true;
+      if (/^f[cd][0-9a-f]{0,2}:/.test(h)) return true;              // fc00::/7
+      if (/^fe[89ab][0-9a-f]?:/.test(h)) return true;              // fe80::/10
+      if (h.includes("::ffff:")) {                                 // v4-mapped: re-test the v4 tail
+        const tail = h.slice(h.lastIndexOf(":") + 1);
+        if (tail) return isPrivateHost(tail);
+        return true;
+      }
+      let o = _octets(h);
+      if (!o) {
+        // Short form: "127.1" is 127.0.0.1, "10.1" is 10.0.0.1. Browsers expand these, so
+        // a gate that only understands four octets lets 127.1 through to the loopback.
+        // a.b.c pads the LAST octet (192.168.1 == 192.168.1.0), a.b pads the last two.
+        const three = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+        const two = /^(\d{1,3})\.(\d{1,3})$/.exec(h);
+        if (three) o = [+three[1], +three[2], +three[3], 0];
+        else if (two) o = [+two[1], +two[2], 0, 0];
+        if (o && o.some((x) => x > 255)) o = null;
+      }
+      if (!o) return false;
+      const [a, b] = o;
+      if (a === 0) return true;                                    // 0.0.0.0/8
+      if (a === 10) return true;                                   // 10/8
+      if (a === 127) return true;                                  // 127/8
+      if (a === 169 && b === 254) return true;                     // 169.254/16
+      if (a === 172 && b >= 16 && b <= 31) return true;            // 172.16/12
+      if (a === 192 && b === 168) return true;                     // 192.168/16
+      if (a === 100 && b >= 64 && b <= 127) return true;           // 100.64/10 (CGNAT)
+      if (a === 198 && (b === 18 || b === 19)) return true;        // 198.18/15 bench
+      if (a >= 224) return true;                                   // multicast + reserved
+      return false;
+    }
+    /* END isPrivateHost */
 const DK = window.DK || (window.DK = {});
 DK.SANDBOX = DK_SANDBOX_POLICY;
 /* DK.mountFrame(parent, opts) -> the iframe. opts: {id, src, srcdoc, title}
@@ -671,7 +888,7 @@ DK.mountFrame = function (parent, opts) {
   const f = document.createElement('iframe');
   if (opts.id) f.dataset.id = opts.id;
   if (opts.title) f.title = opts.title;
-  f.setAttribute('sandbox', DK_SANDBOX_POLICY);
+  f.setAttribute('sandbox', opts.untrusted ? DK_SANDBOX_UNTRUSTED : DK_SANDBOX_POLICY);
   f.setAttribute('referrerpolicy', 'no-referrer');
   if (opts.src != null) f.src = opts.src;
   else f.srcdoc = opts.srcdoc == null ? '' : opts.srcdoc;
@@ -695,27 +912,104 @@ DK.openWeb = function (url) {
     }
     const host = _hostOf(url);
     if (!host) return { ok: false, err: "cannot determine host" };
-    if (typeof isPrivateHost === "function" && isPrivateHost(host))
-      return { ok: false, err: "refused: private address " + host };
-    const holder = document.getElementById("viewer-frames");
-    if (!holder) return { ok: false, err: "no viewer surface" };
-    /* IDEMPOTENT: the same URL already open focuses that frame instead of mounting a
-       second identical one. Keyed on the exact src, so two different URLs still get two
-       frames - the rule is one frame per address, not one frame total. */
-    const want = String(url);
-    const live = Array.prototype.slice.call(holder.querySelectorAll("iframe"));
-    const same = live.find(function (f) { return f.getAttribute("src") === want; });
-    if (same) {
-      live.forEach(function (f) { f.classList.toggle("show", f === same); });
-      return { ok: true, err: "", focused: true };
-    }
-    const id = "web-" + Date.now().toString(36);
-    const f = DK.mountFrame(holder, { id: id, src: want, title: "Browser" });
-    f.classList.add("show");
-    document.getElementById("viewer") && document.getElementById("viewer").classList.add("on");
-    return { ok: true, err: "" };
+    if (isPrivateHost(host)) return { ok: false, err: "refused: private address " + host };
+    /* ONE browser: the page's tab surface. DK.openWeb owns no frames of its own any more
+       (it used to mount an unregistered frame keyed on the raw src string), so a tab opened
+       here has a header, can be closed, and dedupes with every other entry point. */
+    if (!window.App || typeof App.openWebUri !== "function") return { ok: false, err: "browser not ready" };
+    const r = App.openWebUri(String(url));
+    return r && r.id ? { ok: true, err: "", focused: !!r.focused, id: r.id } : { ok: false, err: "browser refused" };
   } catch (e) { return { ok: false, err: String((e && e.message) || e) }; }
 };
+/* DK.surface - the page half of native web surfaces. The page owns tabs, chrome and dedupe;
+ * the app draws one WebView per web tab over the tab body's rectangle. A native view paints
+ * ABOVE every page element, so the page hides it the moment anything of its own would be
+ * covered: the viewer is minimised or animating, another tab is current, or any element
+ * other than the tab body is the topmost thing at any sampled point of that rectangle. The
+ * occlusion test is generic (elementFromPoint), so a new overlay needs no registration. */
+DK.surface = (function () {
+  const shown = {};          /* tab id -> last rectangle key reported ('h' = hidden) */
+  let running = false, last = 0;
+  function api() { return window.darkith || null; }
+  function on() { const b = api(); return !!(b && typeof b.webSurfaceOpen === 'function' && typeof b.webSurfaceBounds === 'function' && typeof b.webSurfaceClose === 'function'); }
+  function call(m) {
+    const b = api(), a = Array.prototype.slice.call(arguments, 1);
+    try { const v = b[m].apply(b, a); return typeof v === 'string' && v.indexOf('ERROR:') === 0 ? { ok: false, err: v } : { ok: true, v: v }; }
+    catch (e) { return { ok: false, err: String((e && e.message) || e) }; }
+  }
+  function covered(el, r) {
+    const STEP = 40, IN = 28;
+    const x0 = r.left + IN, x1 = r.right - IN, y0 = r.top + IN, y1 = r.bottom - IN;
+    if (x1 <= x0 || y1 <= y0) return true;
+    const cols = Math.max(3, Math.ceil((x1 - x0) / STEP) + 1), rows = Math.max(3, Math.ceil((y1 - y0) / STEP) + 1);
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+      const x = x0 + (x1 - x0) * i / (cols - 1), y = y0 + (y1 - y0) * j / (rows - 1);
+      const e = document.elementFromPoint(x, y);
+      if (!e || !(e === el || el.contains(e))) return true;
+    }
+    return false;
+  }
+  /* The omni sphere is the app's always-present control and can be dragged anywhere. A native view
+     would bury it, so instead of hiding the whole page the surface shrinks to the largest part of
+     its rectangle that clears the sphere. Null when too little would be left. */
+  function clearOfSphere(r) {
+    const sp = document.getElementById('sphere-wrap'); if (!sp) return r;
+    const s = sp.getBoundingClientRect(), M = 8;
+    if (!(s.width > 0) || s.right <= r.left || s.left >= r.right || s.bottom <= r.top || s.top >= r.bottom) return r;
+    const c = [
+      { left: r.left, top: r.top, right: r.right, bottom: s.top - M },
+      { left: r.left, top: s.bottom + M, right: r.right, bottom: r.bottom },
+      { left: r.left, top: r.top, right: s.left - M, bottom: r.bottom },
+      { left: s.right + M, top: r.top, right: r.right, bottom: r.bottom }
+    ].map(function (q) { q.width = q.right - q.left; q.height = q.bottom - q.top; return q; })
+     .filter(function (q) { return q.width >= 60 && q.height >= 60; })
+     .sort(function (a, b) { return b.width * b.height - a.width * a.height; });
+    if (!c.length) return null;
+    return c[0].width * c[0].height >= 0.4 * r.width * r.height ? c[0] : null;
+  }
+  /* pointer-events:none overlays are invisible to elementFromPoint, so the ones that can sit over the page are checked by name. */
+  function ghostOver(r) {
+    const g = document.querySelectorAll('#toast.on,#edge-hint.on');
+    for (let i = 0; i < g.length; i++) { const q = g[i].getBoundingClientRect(); if (q.width > 0 && !(q.right <= r.left || q.left >= r.right || q.bottom <= r.top || q.top >= r.bottom)) return true; }
+    return false;
+  }
+  function sync() {
+    const A = window.App;
+    if (!A || !on()) return false;
+    const v = document.getElementById('viewer');
+    const t = A.curTab ? A.curTab() : null;
+    let live = false;
+    if (t && t.native && t.ph && v && v.classList.contains('on') && !v._min &&
+        !(v.getAnimations && v.getAnimations().some(function (a) { return a.playState === 'running' || a.playState === 'pending'; }))) {
+      const full = t.ph.getBoundingClientRect();
+      const r = full.width >= 60 && full.height >= 60 ? clearOfSphere(full) : null;
+      if (r && !ghostOver(r) && !covered(t.ph, r)) {
+        const key = Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.width) + ',' + Math.round(r.height);
+        if (shown[t.id] !== key) { call('webSurfaceBounds', t.id, r.left, r.top, r.width, r.height, true); shown[t.id] = key; }
+        live = t.id;
+      }
+    }
+    for (const id of Object.keys(shown)) if (id !== live && shown[id] !== 'h') { call('webSurfaceBounds', id, 0, 0, 0, 0, false); shown[id] = 'h'; }
+    return !!live;
+  }
+  function needed() {
+    const A = window.App, v = document.getElementById('viewer');
+    return !!(A && on() && v && v.classList.contains('on') && A.tabs.some(function (t) { return t.native && !t.bin; }));
+  }
+  function loop(ts) {
+    if (ts - last >= 90) { last = ts; sync(); }
+    if (needed()) requestAnimationFrame(loop); else { sync(); running = false; }
+  }
+  function kick() { sync(); if (!running) { running = true; requestAnimationFrame(loop); } }
+  function drop(id) { if (on()) call('webSurfaceClose', id); delete shown[id]; }
+  function event(o) { try { if (window.App && App.surfaceEvent) App.surfaceEvent(o); } catch (e) {} }
+  /* Anything the person touches may open an overlay: re-test at once, and again after it settles. */
+  ['pointerdown', 'pointerup', 'click', 'keydown', 'touchstart'].forEach(function (n) {
+    document.addEventListener(n, function () { if (on()) { requestAnimationFrame(sync); setTimeout(sync, 80); } }, true);
+  });
+  addEventListener('resize', function () { if (on()) kick(); });
+  return { on: on, call: call, sync: sync, kick: kick, drop: drop, event: event, _shown: shown };
+})();
 /* ── DK.BROWSER:END ──────────────────────────────────────────────────────────── */
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -789,14 +1083,67 @@ const APP_ASSETS=Object.assign(Object.create(null),{
   files:'darkith-omega-file-commander.html'
 });
 const APP_ASSET_LIST=Object.keys(APP_ASSETS).map(k=>APP_ASSETS[k]);
+/* A page this APK ships (file:///android_asset/<app>.html, optional ?query) is an APP, not a
+   web address. It must never be classified as a search term, never be shown an address bar,
+   and never be handed to a search engine: refreshing a suite window used to push its own asset
+   URL into the Marginalia search box ("No search results found"). Only allow-listed pages match. */
+/* ONE identity for a web page. Every entry point (omni bar, bookmarks, DiamondKeep, the shell
+   terminal, the browser homepage) dedupes on this key, so https://Example.com, https://example.com/
+   and https://example.com/#top are the same page and can never exist twice. Only the scheme, host,
+   default port, empty path and fragment are normalised; path and query are never rewritten. */
+function canonUri(u){
+  const t=String(u==null?'':u).trim();
+  const m=/^(https?):\/\/([^\/?#]*)([^?#]*)(\?[^#]*)?(#.*)?$/i.exec(t);
+  if(!m)return t;
+  let host=m[2].toLowerCase(),sch=m[1].toLowerCase();
+  host=host.replace(/^([^@]*@)?(.*?)(?::(\d+))?$/,(a,ui,h,pt)=>(ui||'')+h+((pt&&!((sch==='http'&&pt==='80')||(sch==='https'&&pt==='443')))?':'+pt:''));
+  return sch+'://'+host+(m[3]||'/')+(m[4]||'');
+}
+function appAssetOf(u){
+  const m=/^file:\/\/\/android_asset\/([A-Za-z0-9._-]+)([?#].*)?$/.exec(String(u||'').trim());
+  if(!m||APP_ASSET_LIST.indexOf(m[1])<0)return null;
+  return{file:m[1],query:m[2]||''};
+}
 
+const SAFE_DATA_RE=/^data:(text\/(html|plain|markdown|css|csv|xml)|image\/(png|jpe?g|gif|webp|svg\+xml|bmp|x-icon)|application\/(json|xhtml\+xml))(;[a-z0-9._-]+=[a-z0-9._+-]+)*(;base64)?,/i;
+function isSafeDataUri(s){return SAFE_DATA_RE.test(String(s||'').trim())}
+function decodeDataUri(u){
+  const s=String(u||'').trim();
+  const idx=s.indexOf(',');
+  if(idx<0)return{mime:'text/plain',text:'',isImg:false,raw:s};
+  const meta=s.slice(5,idx),payload=s.slice(idx+1);
+  const mime=(meta.split(';')[0]||'text/plain').toLowerCase();
+  const b64=/;base64$/i.test(meta);
+  const isImg=/^image\//i.test(mime)&&mime!=='image/svg+xml';
+  if(isImg)return{mime,text:'',isImg:true,raw:s};
+  try{
+    if(b64){
+      const bin=atob(payload.replace(/\s+/g,''));
+      const bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      return{mime,text:new TextDecoder('utf-8',{fatal:false}).decode(bytes),isImg:false,raw:s};
+    }
+    return{mime,text:decodeURIComponent(payload),isImg:false,raw:s};
+  }catch(_){return{mime,text:payload,isImg:false,raw:s}}
+}
+function browserSearchUrl(q){
+  const eng=(window.App&&App.browserCfg&&App.browserCfg.searchEngine)||'marginalia';
+  const enc=encodeURIComponent(q);
+  if(eng==='ddg')return'https://duckduckgo.com/?q='+enc;
+  if(eng==='google')return'https://www.google.com/search?q='+enc;
+  if(eng==='brave')return'https://search.brave.com/search?q='+enc;
+  if(eng==='custom'){const tpl=(window.App&&App.browserCfg&&App.browserCfg.customSearch)||'';if(tpl.includes('%s'))return tpl.replace(/%s/g,enc)}
+  return'https://search.marginalia.nu/search?query='+enc;
+}
 /* ---- input classifier (Aegis resolver types) ---- */
 function classify(s){
   s=(s||'').trim();
   if(!s)return'N';
+  if(isSafeDataUri(s))return'U';
   if(/^(javascript|vbscript|data|market):/i.test(s))return'X';
   if(s[0]===':'||s[0]==='>')return'D';
   if(/^aegis:\/\//i.test(s))return'B';
+  if(/^file:/i.test(s))return appAssetOf(s)?'B':'X';
   if(/^https?:\/\//i.test(s))return'C';
   if(/^(mailto|tel|sms):/i.test(s))return'I';
   if(s[0]==='/')return'A';
@@ -807,12 +1154,14 @@ function classify(s){
 function normalizeUrl(s){
   s=(s||'').trim();
   if(!s)return null;
+  if(isSafeDataUri(s))return{scheme:'data',url:s};
   if(/^(javascript|vbscript|data|market):/i.test(s))return{scheme:'blocked',url:s};
   if(/^aegis:\/\//i.test(s))return{scheme:'aegis',url:s};
   if(/^https?:\/\//i.test(s))return{scheme:'web',url:s};
   if(/^(mailto|tel|sms):/i.test(s))return{scheme:'external',url:s};
+  if(/^file:/i.test(s)){const a=appAssetOf(s);return a?{scheme:'aegis',url:'aegis://asset/'+a.file+a.query}:{scheme:'blocked',url:s}}
   if(/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/\S*)?$/i.test(s))return{scheme:'web',url:'https://'+s};
-  return{scheme:'web',url:'https://search.marginalia.nu/search?query='+encodeURIComponent(s)};
+  return{scheme:'web',url:browserSearchUrl(s)};
 }
 
 const I={
@@ -1090,7 +1439,7 @@ const App={
     window.hkBack=()=>this.back();
     window.triggerMemoryYield=()=>this.yieldAll();
     addEventListener('resize',()=>this.winList().forEach(w=>this.winLayout(w)));
-    window.hkBookmark=u=>{if(this.bookmarks.includes(u)){UI.toast('Already bookmarked');return}this.bookmarks.push(u);this.save();this.renderBookmarks();UI.toast('Bookmarked')};
+    window.hkBookmark=u=>{const k=canonUri(u);if(this.bookmarks.some(b=>canonUri(b)===k)){UI.toast('Already bookmarked');return}this.bookmarks.push(u);this.save();this.renderBookmarks();this.paintStar();UI.toast('Bookmarked')};
     $$('#drawer-tools [data-act=sort]').forEach(c=>c.classList.toggle('on',c.dataset.mode===this.sortMode));
     $$('#drawer-tools [data-act=group]').forEach(c=>c.classList.toggle('on',!!this.groupMode));
     this.log('Ω Homekeeper v5.3.1 online · Unified Codebase armed · bridge '+(bridge()?'connected':'absent'),'ok');
@@ -1101,14 +1450,18 @@ const App={
       if(d.settings)this.settings={...this.DEF,...d.settings};
       if(d.settings&&d.settings.trans==='slide'&&!store.get('darkith_v42',null))this.settings.trans='spring';
       if(Array.isArray(d.mintedApps))this.mintedApps=d.mintedApps.map(a=>({...a,glyph:SVG.web}));
-      if(Array.isArray(d.bookmarks))this.bookmarks=d.bookmarks;
+      if(Array.isArray(d.bookmarks)){const seenBm=new Set();this.bookmarks=d.bookmarks.filter(b=>{const u=typeof b==='string'?b:(b&&b.uri)||'';const k=canonUri(u);if(!k||seenBm.has(k))return false;seenBm.add(k);return true})}
       if(Array.isArray(d.history))this.history=d.history;
       if(d.sphere)this.sphere=d.sphere;
       if(d.prefs&&typeof d.prefs==='object')this.prefs=d.prefs;
       if(Array.isArray(d.order))this.order=d.order;
       if(d.ui){if(d.ui.sortMode)this.sortMode=d.ui.sortMode;this.groupMode=!!d.ui.groupMode}
     }
+    this.browserCfg={...this.DEFAULT_BROWSER_CFG,...(store.get('darkith_browser_cfg',null)||{})};
+    this.sitePerms=store.get('darkith_site_perms',{})||{};
+    this.downloads=store.get('darkith_downloads',[])||[];
     this.heat=store.get('darkith_heat',[]);
+    setTimeout(()=>{this.applyBrowserCfg();if(this.browserCfg.restoreTabs&&this.tabs.length===0){const saved=store.get('darkith_browser_tabs',[]);if(Array.isArray(saved)&&saved.length){const seen=new Set();saved.slice(0,this.browserCfg.tabLimit||6).forEach(u=>{const k=canonUri(u);if(k&&/^https?:\/\//i.test(k)&&!seen.has(k)){seen.add(k);this._mkTab({uri:k,title:(()=>{try{return new URL(k).hostname}catch(_){return 'Tab'}})(),content:k,isUrl:true},false)}})}}},80);
   },
   save(){
     clearTimeout(this._st);
@@ -1222,21 +1575,26 @@ const App={
         /* aegis:// is this app's own router, not something a WebView can load.
            Handing it to browserOpen produced https://aegis://... and a dead page. */
         if(/^aegis:\/\//i.test(url)){this.resolve(url);return}
+        if(isSafeDataUri(url)){this.openDataTab(url,'data: document');return}
         if(!/^https?:\/\//i.test(url)){this.log('open refused: '+url,'err');return}
-        /* ONE browser. This used to hand the URL to the native WebView overlay, which
-           is a second browser surface with its own address bar - the "static fixed
-           window old browser" the Operator kept hitting. A web URL now opens in the
-           same DK.mountFrame layer every other page uses, so there is exactly one
-           browser in the app. */
-        if(DK&&typeof DK.openWeb==='function'){
-          const r=DK.openWeb(url);
-          this.log('browser → '+url+(r&&r.ok?'':' ('+(r&&r.err||'failed')+')'),r&&r.ok?'sys':'err');
-          if(r&&r.ok)this.minimizeViewer();
-          return;
-        }
-        const nb=bcall('browserOpen',url);
-        if(nb.ok){this.log('browser → '+url,'sys');this.minimizeViewer()}
-        else this.log('browser failed: '+nb.err,'err');
+        /* ONE browser: DK.openWeb opens (or focuses) a tab. Nothing minimises the viewer afterwards;
+           that was the native overlay's hand-off and it hid the tab that had just opened. */
+        const r=DK.openWeb(url);
+        this.log('browser → '+url+(r.ok?(r.focused?' (focused existing tab)':''):' ('+(r.err||'failed')+')'),r.ok?'sys':'err');
+        return;
+      }
+      if(d.__hk==='go'){
+        const q=String(d.q||'').trim().slice(0,2048);
+        const k=q&&classify(q);
+        if(k==='C'||k==='S'||k==='U')this.resolve(q);else this.log('go refused: '+q.slice(0,60),'err');
+        return;
+      }
+      if(d.__hk==='tool'){
+        const act=String(d.act||'');
+        if(act==='open-file')this.openLocalFilePicker();
+        else if(act==='open-data')this.promptDataUri();
+        else if(act==='downloads')this.openDownloads(true);
+        else if(act==='settings')this.openBrowserSettings(true);
         return;
       }
       if(d.__hk!=='nav')return;
@@ -1311,6 +1669,7 @@ const App={
     if($('#vault').classList.contains('on')){this.toggleVault(false);return true}
     if(this.drawerP>0){this.closeDrawer();return true}
     {const tw=this.winTopVisible();if(tw){this.winMin(tw.id);return true}}
+    {const ct=this.curTab();if($('#viewer').classList.contains('on')&&ct&&ct.native&&ct.back){this.webNav('back');return true}}
     if($('#viewer').classList.contains('on')){this.minimizeViewer();return true}
     if(this.view==='settings'&&this.settingsPop())return true;
     if(this.navStack.length>1){const cur=this.navStack.pop();this.fwdStack.push(cur);this.nav(this.navStack[this.navStack.length-1],{back:true});return true}
@@ -1480,9 +1839,11 @@ const App={
 
   /* ------------------------------------------------------------ resolver */
   async resolve(input,fromOmni){
-    input=(input||'').trim();const t=classify(input);
+    input=(input||'').trim();{const a=appAssetOf(input);if(a)input='aegis://asset/'+a.file+a.query}
+    const t=classify(input);
     this.log('resolve['+t+'] '+input,'sys');this.buzz(12);
     this.closeDrawer();
+    if(t==='U'){this.openDataTab(input,'data: document');return}
     if(t==='X'){this.log('refused: '+input.split(':')[0]+':','err');UI.toast('Refused (blocked scheme)');return}
     if(t==='I'){location.href=input;return}
     if(t==='D'){
@@ -1493,7 +1854,7 @@ const App={
     }
     if(t==='C'||t==='S'){
       let url=input;
-      if(t==='S'){url=(input.includes('.')&&!input.includes(' '))?'https://'+input:'https://search.marginalia.nu/search?query='+encodeURIComponent(input)}
+      if(t==='S'){url=(input.includes('.')&&!input.includes(' '))?'https://'+input:browserSearchUrl(input)}
       let host='web';try{host=new URL(url).hostname}catch(_){}
       this.openTab({uri:url,title:host,content:url,isUrl:true});return;
     }
@@ -1515,6 +1876,7 @@ const App={
     /* The 4 Ω suite apps replace the old in-page Files and Terminal views.
        Keep the routes alive for old bookmarks and links, but land on the real app. */
     if(m==='term'||m==='terminal'||m==='shell')return this.openSuiteApp('termkit');
+    if(m==='browser'||m==='web')return this.openHome();
     if(m==='files'||m==='fs')return this.openSuiteApp('files');
     if(m==='ai'||m==='assistant'||m==='omega-ai')return this.nav('ai');
     if(m==='settings'||m.startsWith('settings/')){this.nav('settings');const p=m.split('/')[1];if(p)setTimeout(()=>this.settingsGo(p),60);return}
@@ -1577,88 +1939,312 @@ if(m==='forgetest'){
 
   /* ------------------------------------------------------------ tabs / viewer / autophagy */
   openTab(o){
-    /* IDEMPOTENT. Opening a URI that is already open must FOCUS that tab, not stack a
-     * second identical frame. Without this every tap on a bookmark, a favourite or a
-     * webapp left another copy behind, which is the accumulation the Operator keeps
-     * hitting. Keyed on the resolved URI so the same page cannot exist twice. */
-    try {
-      const key = String((o && (o.uri || o.content)) || '').trim();
-      if (key) {
-        const dup = this.tabs.find(t => !t.bin && String(t.uri || '') === key);
-        if (dup) { this.showTab(dup.id); return dup; }
-      }
-    } catch (_) {}
-
-    /* Only real web pages go to the native browser. It has no javascript bridge
-       by design (it loads untrusted internet content), so sending a suite app
-       there stripped it of window.darkith and every file call became a no-op. */
-    if(o.isUrl&&this.hasNative('browserOpen')&&/^https?:\/\//i.test(o.content)){const nb=bcall('browserOpen',o.content);if(nb.ok){this.log('browser → '+o.content,'sys');this.minimizeViewer();return null}this.log('native browser failed: '+nb.err+' · using frame','err')}
-    const ex=this.tabs.find(t=>t.uri===o.uri&&!t.bin&&o.isUrl);
-    if(ex){this.showTab(ex.id);return ex.id}
-    const t={id:'tab_'+(++this.tabSeq),uri:o.uri,title:o.title||'Tab',content:o.content,isUrl:!!o.isUrl,trusted:!!o.trusted,frame:null,bin:false,t:Date.now(),snap:null};
-    this.tabs.push(t);this.showTab(t.id);this.autoYield();return t.id;
+    /* The ONE tab endpoint. Dedupe is on canonUri(): the same page focuses its tab instead of
+     * stacking a copy. There is no native browser to hand off to (it was deleted), and calling
+     * browserOpen from here would bounce back through showBrowser -> DK.openWeb -> openTab. */
+    o=o||{};
+    const key=canonUri(o.uri||o.content||'');
+    const isWeb=!!o.isUrl&&/^https?:\/\//i.test(key);
+    if(key){
+      const same=t=>t.key===key||(t.cur&&canonUri(t.cur)===key);
+      const dup=this.tabs.find(t=>!t.bin&&same(t));
+      if(dup){this.showTab(dup.id);dup.focusedAgain=true;return dup.id}
+      const res=this.tabs.find(t=>t.bin&&same(t));
+      if(res){this.showTab(res.id);return res.id}
+    }
+    if(isWeb&&!this.tabs.some(t=>t.kind==='home'&&!t.bin))this._mkTab({uri:'aegis://browser',title:'Home',content:this.homeLaunchpad(),isUrl:false,trusted:true,kind:'home'},false);
+    const id=this._mkTab(o,true);
+    this.saveBrowserTabs();
+    return id;
+  },
+  _mkTab(o,show){
+    const key=canonUri(o.uri||o.content||'');
+    const t={id:'tab_'+(++this.tabSeq),key,uri:o.uri,title:o.title||'Tab',content:o.content,isUrl:!!o.isUrl,trusted:!!o.trusted,kind:o.kind||'',mime:o.mime||'',rawDoc:o.rawDoc||'',docMode:o.docMode||'render',untrusted:!!o.untrusted,reader:false,frame:null,bin:false,t:Date.now(),snap:null};
+    this.tabs.push(t);
+    if(show){this.showTab(t.id);this.autoYield()}
+    else this.renderViewerTabs();
+    return t.id;
+  },
+  saveBrowserTabs(){
+    if(!this.browserCfg||!this.browserCfg.restoreTabs)return;
+    const urls=[];const seen=new Set();
+    this.tabs.filter(t=>!t.bin&&t.isUrl&&!appAssetOf(t.uri)&&/^https?:\/\//i.test(t.cur||t.content||'')).forEach(t=>{const k=canonUri(t.cur||t.content);if(!seen.has(k)){seen.add(k);urls.push(k)}});
+    store.set('darkith_browser_tabs',urls.slice(-(this.browserCfg.tabLimit||6)));
+  },
+  /* A web address asked for by anything: returns {id, focused}. focused=true means an existing
+   * tab for the same page was reused. */
+  openWebUri(url,title){
+    const key=canonUri(url);
+    if(!/^https?:\/\//i.test(key))return{id:null,focused:false};
+    const before=this.tabs.find(t=>t.key===key||(t.cur&&canonUri(t.cur)===key));
+    let host='web';try{host=new URL(key).hostname}catch(_){}
+    const id=this.openTab({uri:key,title:title||host,content:key,isUrl:true});
+    return{id,focused:!!before};
+  },
+  /* Sandboxed local HTML / doc / data: URI reader. Never grants window.darkith bridge. */
+  openDataTab(dataUri,title){
+    if(!isSafeDataUri(dataUri)){UI.toast('Unsupported or unsafe data: MIME type');return null}
+    const dec=decodeDataUri(dataUri);
+    const key=canonUri(dataUri);
+    const dup=this.tabs.find(t=>!t.bin&&t.key===key);
+    if(dup){this.showTab(dup.id);return dup.id}
+    if(!this.tabs.some(t=>t.kind==='home'&&!t.bin))this._mkTab({uri:'aegis://browser',title:'Home',content:this.homeLaunchpad(),isUrl:false,trusted:true,kind:'home'},false);
+    const id=this._mkTab({uri:dataUri,title:title||('data: '+dec.mime),content:dataUri,isUrl:false,trusted:false,untrusted:true,kind:'data',mime:dec.mime,rawDoc:dec.text,docMode:'render'},true);
+    return id;
+  },
+  openDocTab(name,text,mime){
+    mime=mime||(/\.(html?|xhtml)$/i.test(name)?'text/html':/\.svg$/i.test(name)?'image/svg+xml':/\.md$/i.test(name)?'text/markdown':/\.json$/i.test(name)?'application/json':'text/plain');
+    const key='doc:'+name+':'+sha256(String(text||'')).slice(0,16);
+    const dup=this.tabs.find(t=>!t.bin&&t.key===key);
+    if(dup){this.showTab(dup.id);return dup.id}
+    if(!this.tabs.some(t=>t.kind==='home'&&!t.bin))this._mkTab({uri:'aegis://browser',title:'Home',content:this.homeLaunchpad(),isUrl:false,trusted:true,kind:'home'},false);
+    return this._mkTab({uri:key,title:name||'Document',content:String(text||''),isUrl:false,trusted:false,untrusted:true,kind:'doc',mime,rawDoc:String(text||''),docMode:'render'},true);
+  },
+  buildDocHtml(t){
+    const raw=t.rawDoc||t.content||'';
+    const mime=(t.mime||'text/plain').toLowerCase();
+    const isData=t.kind==='data';
+    if(t.docMode==='source'){
+      return '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><body style="margin:0;background:#0a0b0e;color:#e8ecf1"><pre style="margin:0;padding:14px;white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,monospace">'+esc(raw)+'</pre></body>';
+    }
+    if(isData){
+      const dec=decodeDataUri(t.uri);
+      if(dec.isImg)return '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'"><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0b0e"><img src="'+esc(dec.raw)+'" style="max-width:100%;max-height:100vh;object-fit:contain"></body>';
+      if(mime==='text/html'||mime==='application/xhtml+xml'||mime==='image/svg+xml')return dec.text;
+      if(mime==='application/json'){try{return '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#0a0b0e;color:#e8ecf1"><pre style="padding:14px;white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace">'+esc(JSON.stringify(JSON.parse(dec.text),null,2))+'</pre></body>'}catch(_){}}
+      return '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#0a0b0e;color:#e8ecf1"><pre style="padding:14px;white-space:pre-wrap;font:13px/1.55 ui-monospace,monospace">'+esc(dec.text)+'</pre></body>';
+    }
+    if(mime==='text/html'||mime==='application/xhtml+xml'||mime==='image/svg+xml')return raw;
+    if(mime==='application/json'){try{return '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#0a0b0e;color:#e8ecf1"><pre style="padding:14px;white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace">'+esc(JSON.stringify(JSON.parse(raw),null,2))+'</pre></body>'}catch(_){}}
+    if(mime==='text/markdown'){
+      const html=esc(raw).replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
+      return '<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:16px;background:#0a0b0e;color:#e8ecf1;font:14px/1.6 system-ui,sans-serif}code{background:#1c2028;padding:1px 5px;border-radius:4px;font-family:ui-monospace,monospace}h1,h2,h3{color:#e8c268}</style>'+html;
+    }
+    return '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#0a0b0e;color:#e8ecf1"><pre style="padding:14px;white-space:pre-wrap;font:13px/1.55 ui-monospace,monospace">'+esc(raw)+'</pre></body>';
+  },
+  openLocalFilePicker(){const inp=$('#viewer-local-file');if(inp){inp.value='';inp.click()}},
+  async promptDataUri(){
+    const u=await UI.prompt('Paste data: URI (HTML, text, JSON, SVG, image)','data:text/html,<h1>Hello Darkith</h1>',{msg:'Opens in a strictly sandboxed zero-bridge tab.',ok:'Open'});
+    if(!u)return;
+    const s=u.trim();
+    if(!isSafeDataUri(s)){UI.toast('Unsupported or unsafe data: URI');return}
+    this.openDataTab(s,'data: document');
+  },
+  toggleDocView(mode){
+    const t=this.curTab();if(!t||(t.kind!=='data'&&t.kind!=='doc'))return;
+    t.docMode=mode==='source'?'source':'render';
+    $('#doc-mode-render').classList.toggle('on',t.docMode==='render');
+    $('#doc-mode-source').classList.toggle('on',t.docMode==='source');
+    const html=this.buildDocHtml(t);
+    if(t.native&&DK.surface.on()){
+      const b64=btoa(unescape(encodeURIComponent(html)));
+      DK.surface.call('webSurfaceOpenData',t.id,'data:text/html;charset=utf-8;base64,'+b64,'text/html');
+    }else if(t.frame&&t.frame.tagName==='IFRAME'){
+      t.frame.srcdoc=html;
+    }
+  },
+  /* The browser's tab headers, inside the browser window. */
+  renderViewerTabs(){
+    const el=document.getElementById('viewer-tabs');if(!el)return;
+    const vis=this.tabs.filter(t=>!t.bin&&(t.kind==='home'||t.kind==='data'||t.kind==='doc'||(t.isUrl&&!appAssetOf(t.uri))));
+    el.innerHTML=vis.map(t=>`<div class="vtab ${t.id===this.currentTab?'on':''}" role="tab" aria-selected="${t.id===this.currentTab}" data-act="tab-open" data-id="${t.id}"><span class="t">${t.kind==='home'?'⌂ Home':esc(t.title)}</span>${t.kind==='home'?'':`<span class="x" data-act="tab-close" data-id="${t.id}" aria-label="Close tab">✕</span>`}</div>`).join('')
+      +'<div class="vtab add" role="button" data-act="browser-home" aria-label="Home tab">+</div>';
+    el.style.display=vis.length?'flex':'none';
+    const pc=$('#viewer-pill-cnt');if(pc)pc.textContent=String(vis.filter(t=>t.kind!=='home').length||1);
   },
   makeFrame(t){
+    const isDoc=t.kind==='data'||t.kind==='doc';
+    const web=t.isUrl&&!appAssetOf(t.uri);
+    if(isDoc){
+      const html=this.buildDocHtml(t);
+      if(DK.surface.on()&&typeof window.darkith.webSurfaceOpenData==='function'){
+        const ph=document.createElement('div');ph.className='wsurf';ph.dataset.id=t.id;$('#viewer-frames').appendChild(ph);
+        const uri=t.kind==='data'&&t.docMode==='render'?t.uri:'data:text/html;charset=utf-8;base64,'+btoa(unescape(encodeURIComponent(html)));
+        const r=DK.surface.call('webSurfaceOpenData',t.id,uri,t.mime||'text/html');
+        if(r.ok){t.native=true;t.ph=ph;t.frame=ph;t.cur=t.uri;t.loading=false;DK.surface.kick();return}
+        ph.remove();
+      }
+      t.frame=DK.mountFrame($('#viewer-frames'),{id:t.id,srcdoc:html,untrusted:true,title:t.title});
+      return;
+    }
+    if(web&&DK.surface.on()){
+      /* A phone cannot hold many live WebViews: bin the oldest other web tab before opening one more. */
+      const cap=Math.min(6,Math.max(2,(this.browserCfg&&this.browserCfg.tabLimit)||6))-1;
+      const nat=this.tabs.filter(x=>x.native&&!x.bin&&x!==t&&x.id!==this.currentTab).sort((a,b)=>a.t-b.t);
+      while(nat.length>=cap)this.yieldTab(nat.shift().id);
+      const url=(t.cur&&/^https?:\/\//i.test(t.cur))?t.cur:t.content;
+      const ph=document.createElement('div');ph.className='wsurf';ph.dataset.id=t.id;$('#viewer-frames').appendChild(ph);
+      const r=DK.surface.call('webSurfaceOpen',t.id,url);
+      if(r.ok){t.native=true;t.ph=ph;t.frame=ph;t.cur=url;t.loading=true;t.progress=5;t.back=false;t.fwd=false;DK.surface.kick();return}
+      ph.remove();
+      if(/refused|not an http|bad tab id/i.test(r.err||'')){t.refused=true;UI.toast('Not opened: '+String(r.err).replace(/^ERROR:\s*/,''));this.log('web surface refused '+url+': '+r.err,'err');return}
+      this.log('web surface unavailable ('+r.err+'); using a frame','err');
+    }
     const f=DK.mountFrame($('#viewer-frames'),t.isUrl?{id:t.id,src:t.content}:{id:t.id,srcdoc:t.content});
     t.frame=f;
+  },
+  /* Chrome that belongs to the current web tab: back/forward, address, reload-or-stop, progress. */
+  updateNav(){
+    this.paintStar();
+    const t=this.curTab(),nav=$('#viewer-nav'),prog=$('#viewer-prog'),db=$('#viewer-docbar');if(!nav)return;
+    const isDoc=!!t&&(t.kind==='data'||t.kind==='doc');
+    const web=!!t&&t.isUrl&&!appAssetOf(t.uri);
+    const showNav=web||isDoc||(!!t&&t.kind==='home');
+    nav.style.display=showNav?'flex':'none';
+    if(db){
+      db.style.display=isDoc?'flex':'none';
+      if(isDoc){
+        $('#viewer-doc-badge').textContent=(t.kind==='data'?'DATA URI':'LOCAL DOC')+' · '+(t.mime||'text/plain').toUpperCase()+' · NO BRIDGE';
+        $('#doc-mode-render').classList.toggle('on',t.docMode!=='source');
+        $('#doc-mode-source').classList.toggle('on',t.docMode==='source');
+      }
+    }
+    const ph=$('#viewer-pill-host');if(ph)ph.textContent=t?(t.title||'Browser'):'Browser';
+    const dl=$('#viewer-drag-lbl');if(dl)dl.textContent=t?(t.title||'Browser'):'Browser';
+    if(!showNav){prog.style.display='none';return}
+    const a=$('#viewer-addr');
+    if(document.activeElement!==a)a.value=(t.kind==='home'?'':(t.cur||t.content||t.uri||''));
+    $('#web-back').disabled=!(t.native&&t.back);$('#web-fwd').disabled=!(t.native&&t.fwd);
+    const rl=$('#web-rl');rl.dataset.act='web-reload';
+    rl.setAttribute('aria-label',t.loading&&t.native?'Stop':'Reload');
+    rl.innerHTML=t.loading&&t.native?'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>':'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg>';
+    prog.style.display=web&&t.native&&t.loading?'block':'none';
+    prog.firstElementChild.style.width=(web&&t.native&&t.loading?Math.max(5,Math.min(100,t.progress||5)):0)+'%';
+  },
+  /* Events pushed by the app for a native web tab (see WebSurfaces.kt). Titles and URLs are page-controlled: text only. */
+  surfaceEvent(o){
+    if(!o||typeof o.id!=='string')return;
+    const t=this.tabs.find(x=>x.id===o.id&&x.native);if(!t)return;
+    if(typeof o.url==='string'&&/^https?:\/\//i.test(o.url)){
+      const rk=canonUri(o.url);
+      const other=this.tabs.find(x=>x!==t&&!x.bin&&x.kind!=='home'&&(x.key===rk||(x.cur&&canonUri(x.cur)===rk)));
+      if(other){
+        this.log('redirect dedupe: merged '+t.id+' into '+other.id+' ('+rk+')','sys');
+        this.closeTab(t.id);
+        this.showTab(other.id);
+        return;
+      }
+      t.cur=o.url;t.key=rk;
+      this.saveBrowserTabs();
+    }
+    if(typeof o.title==='string'&&o.title)t.title=o.title.slice(0,80);
+    if('back' in o)t.back=!!o.back;
+    if('forward' in o)t.fwd=!!o.forward;
+    if('loading' in o)t.loading=!!o.loading;
+    if(typeof o.progress==='number')t.progress=o.progress;
+    if(o.blocked)UI.toast('Blocked: '+String(o.blocked).slice(0,80));
+    if(o.permPrompt&&typeof o.permPrompt==='object')this.showPermPrompt(o.permPrompt);
+    if(o.downloadState&&typeof o.downloadState==='object')this.upsertDownload(o.downloadState);
+    else if(o.download){
+      const du=String(o.download);
+      if(DK.surface.on()&&typeof window.darkith.webSurfaceDownload==='function'){
+        DK.surface.call('webSurfaceDownload',t.id,du,'','');
+        UI.toast('Download started — check Downloads');
+      }else{
+        this.upsertDownload({id:'dl_'+Date.now(),url:du,name:du.split('/').pop().split('?')[0]||'download',status:'queued',ts:Date.now()});
+        this.openDownloads(true);
+      }
+    }
+    if(o.findMatch&&typeof o.findMatch==='object'){
+      const fc=$('#viewer-find-cnt');if(fc)fc.textContent=(o.findMatch.count>0?(o.findMatch.active+1):0)+'/'+o.findMatch.count;
+    }
+    if(o.error)UI.toast("Couldn't load this page: "+String(o.error).slice(0,80));
+    this.renderViewerTabs();
+    if(t.id===this.currentTab){const ti=$('#viewer-title');if(ti)ti.textContent=t.title+' · '+(t.cur||t.uri);this.updateNav()}
+  },
+  /* The address bar. Navigates THIS tab in place, unless another tab already shows that page: then that tab is focused. */
+  viewerGo(q){
+    q=String(q||'').trim().slice(0,65536);if(!q)return;
+    const n=normalizeUrl(q);
+    if(!n){UI.toast('Not a web address');return}
+    if(n.scheme==='data'){this.openDataTab(n.url,'data: document');return}
+    if(n.scheme==='aegis'){this.resolve(n.url);return}
+    if(n.scheme!=='web'){UI.toast('Not a web address');return}
+    let host='';try{host=new URL(n.url).hostname}catch(_){}
+    if(!host){UI.toast('Not a web address');return}
+    if((!this.browserCfg||this.browserCfg.lanShield!==false)&&isPrivateHost(host)){UI.toast('Refused: private address '+host);return}
+    const key=canonUri(n.url);
+    const t=this.curTab();
+    if(!t||!t.isUrl||t.kind==='home'||t.kind==='data'||t.kind==='doc'){this.openWebUri(n.url,host);return}
+    const other=this.tabs.find(x=>x!==t&&!x.bin&&x.kind!=='home'&&(x.key===key||(x.cur&&canonUri(x.cur)===key)));
+    if(other){this.showTab(other.id);return}
+    if(t.native){const r=DK.surface.call('webSurfaceGoto',t.id,n.url);if(!r.ok){UI.toast(String(r.err).replace(/^ERROR:\s*/,''));return}t.loading=true;t.progress=5}
+    else if(t.frame){t.frame.src=n.url}
+    t.cur=n.url;t.content=n.url;t.key=key;
+    this.saveBrowserTabs();
+    this.renderViewerTabs();this.updateNav();
   },
   showTab(id){
     const t=this.tabs.find(x=>x.id===id);if(!t)return;
     if(t.bin){this.resurrect(id);return}
-    if(!t.frame)this.makeFrame(t);
-    $$('#viewer-frames iframe').forEach(f=>f.classList.toggle('show',f===t.frame));
-    this.currentTab=id;t.t=Date.now();if(t.kind==='home'||(t.isUrl&&!this.appAssetOf(t.uri)))this.lastBrowserTab=id;
-    $('#viewer-title').textContent=(t.kind==='home')?'Browser':(t.title+' · '+t.uri);
-    $('#viewer-note').style.display=t.isUrl?'block':'none';
-    $('#viewer-mint').style.display=t.isUrl?'none':'flex';
-    $('#viewer-bm').style.display=t.isUrl?'flex':'none';
+    if(t.kind==='home'){t.content=this.homeLaunchpad();if(t.frame)t.frame.srcdoc=t.content}
+    if(!t.frame&&!t.refused)this.makeFrame(t);
+    $$('#viewer-frames iframe,#viewer-frames .wsurf').forEach(f=>f.classList.toggle('show',f===t.frame));
+    this.currentTab=id;t.t=Date.now();
+    const isApp=t.isUrl&&!!appAssetOf(t.uri),isWeb=t.isUrl&&!isApp;
+    if(t.kind==='home'||isWeb||t.kind==='data'||t.kind==='doc')this.lastBrowserTab=id;
+    $('#viewer-title').textContent=t.kind==='home'?'Browser':(isApp?t.title:t.title+' · '+(t.cur||t.uri));
+    $('#viewer-note').style.display=isWeb&&!t.native?'block':'none';
+    $('#viewer-mint').style.display=(t.isUrl||t.kind==='home'||t.kind==='data'||t.kind==='doc')?'none':'flex';
+    $('#viewer-bm').style.display=isWeb?'flex':'none';
+    {const ve=document.querySelector('[data-act=viewer-ext]');if(ve)ve.style.display=isApp?'none':'';}
     const v=$('#viewer'),was=v.classList.contains('on');v._min=false;v.classList.add('on');
+    this.applyBrowserCfg();
     if(!was)this.anim(v,[{transform:'translateY(14%) scale(.96)',opacity:0},{transform:'none',opacity:1}]);
-    this.toggleVault(false);this.renderTasks();this.tickWidgets();
+    this.renderViewerTabs();this.updateNav();DK.surface.kick();this.toggleVault(false);this.renderTasks();this.tickWidgets();
   },
   /* The browser's default tab. A tab is a launchpad: this one is the browser HOMEPAGE,
-   * a drawer of the webapps already forged (APP_ASSETS), plus bookmarks and favourites,
-   * addressed by URI. It renders in the SAME single browser surface as every other tab,
-   * so there is no second UI and nothing to diverge. */
+   * a drawer of the webapps already forged (APP_ASSETS), plus bookmarks and quick tools,
+   * addressed by URI. It renders in the SAME single browser surface as every other tab. */
   homeLaunchpad(){
-    const rows = [];
-    const seen = Object.create(null);
-    const add = (name, uri, kind) => {
-      const u = String(uri || '').trim();
-      if (!u || seen[u]) return;          // dedupe by URI, not by label
-      seen[u] = 1;
-      rows.push({ name: String(name || u), uri: u, kind: kind });
-    };
-    try { Object.keys(APP_ASSETS).forEach(k => add(k, 'aegis://asset/' + APP_ASSETS[k], 'webapp')); } catch (_) {}
-    try { (this.bookmarks || []).forEach(b => add(b.title || b.uri, b.uri, 'bookmark')); } catch (_) {}
-    try { (this.favorites || []).forEach(b => add(b.title || b.uri, b.uri, 'favorite')); } catch (_) {}
-    const items = rows.map(r =>
-      '<button class="hk-tile" data-act="open" data-uri="' + esc(r.uri) + '" data-kind="' + r.kind + '">' +
-      '<span class="hk-tile-lbl">' + esc(r.name) + '</span>' +
-      '<span class="hk-tile-kind">' + r.kind + '</span></button>').join('');
-    return '<div class="hk-home">' +
-           '<div class="hk-home-h">Browser</div>' +
-           '<div class="hk-home-sub">' + rows.length + ' launchable · forged webapps, bookmarks, favourites</div>' +
-           '<div class="hk-grid">' + (items || '<div class="hk-home-sub">No webapps, bookmarks or favourites yet.</div>') + '</div>' +
-           '</div>';
+    const rows=[],seen=Object.create(null);
+    const add=(name,uri,kind)=>{const u=String(uri||'').trim();const k=canonUri(u);if(!u||seen[k])return;seen[k]=1;rows.push({name:String(name||u),uri:u,kind})};
+    const label={};(this.apps||[]).forEach(a=>{label[a.action]=a.label});
+    try{Object.keys(APP_ASSETS).forEach(k=>{const u='aegis://asset/'+APP_ASSETS[k];add(label[u]||k,u,'webapp')})}catch(_){}
+    try{(this.bookmarks||[]).forEach(b=>{const u=typeof b==='string'?b:(b&&b.uri)||'';let h=u;try{h=new URL(u).hostname||u}catch(_){}add((b&&b.title)||h,u,'bookmark')})}catch(_){}
+    const cs=getComputedStyle(document.documentElement);
+    const v=(n,d)=>(cs.getPropertyValue(n)||'').trim()||d;
+    const bg=v('--bg','#050505'),fg=v('--text-primary',v('--text','#e8ecf1')),acc=v('--accent','#e8c268'),dim=v('--dim','#8b93a1');
+    const tiles=rows.map(r=>`<button class="t" data-uri="${esc(r.uri)}"><span class="n">${esc(r.name)}</span><span class="k">${r.kind}</span></button>`).join('');
+    return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{color-scheme:dark light}html,body{margin:0;background:${bg};color:${fg};font:14px system-ui,sans-serif}
+.h{padding:14px 12px 24px}h1{font-size:19px;margin:0 0 2px}.s{font:11px ui-monospace,monospace;color:${dim};margin-bottom:10px}
+form{display:flex;gap:8px;margin-bottom:10px}input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid ${dim}55;background:transparent;color:inherit;font:inherit}
+.go{padding:0 14px;border-radius:12px;border:0;background:${acc};color:#111;font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tools button{padding:7px 10px;border-radius:10px;border:1px solid ${dim}55;background:rgba(255,255,255,.04);color:inherit;font:11px ui-monospace,monospace}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:60px;padding:9px 10px;border-radius:12px;border:1px solid ${dim}55;background:transparent;color:inherit;text-align:left;font:inherit}
+.t:active{transform:scale(.97)}.n{font-size:12px;font-weight:600;word-break:break-word}.k{font:9px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:${acc}}
+</style><div class="h"><h1>Browser</h1><div class="s">${rows.length} launchable · apps, bookmarks &amp; sandboxed HTML</div>
+<form id="f"><input id="q" placeholder="Search, URL, or data:text/html,…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="go" type="submit">Go</button></form>
+<div class="tools"><button type="button" data-tool="open-file">📄 Open HTML / File</button><button type="button" data-tool="open-data">⌘ Open data: URI</button><button type="button" data-tool="downloads">↓ Downloads</button><button type="button" data-tool="settings">⚙ Settings</button></div>
+<div class="g">${tiles||'<div class="s">No webapps or bookmarks yet.</div>'}</div></div>
+<script>document.addEventListener('click',function(e){var tl=e.target.closest('[data-tool]');if(tl){parent.postMessage({__hk:'tool',act:tl.getAttribute('data-tool')},'*');return}var b=e.target.closest('[data-uri]');if(b)parent.postMessage({__hk:'open',url:b.getAttribute('data-uri')},'*')});
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();var q=document.getElementById('q').value.trim();if(q)parent.postMessage({__hk:'go',q:q},'*')});<\/script>`;
   },
   openHome(){
     const html = this.homeLaunchpad();
     const existing = this.tabs.find(t => t.kind === 'home');
     if (existing) { existing.content = html; this.showTab(existing.id); return existing; }
-    return this.openTab({ uri: 'aegis://home', title: 'Browser', content: html, isUrl: false, trusted: true, kind: 'home' });
+    const id=this._mkTab({ uri: 'aegis://browser', title: 'Home', content: html, isUrl: false, trusted: true, kind: 'home' }, true);
+    return this.tabs.find(t=>t.id===id);
   },
   minimizeViewer(){
     const v=$('#viewer');if(!v.classList.contains('on'))return;
     const a=this.anim(v,[{transform:'none',opacity:1},{transform:'translateY(14%) scale(.96)',opacity:0}],{fast:true});
-    v._min=true;a.onfinish=()=>{if(v._min)v.classList.remove('on');a.cancel()};this.currentTab=null;this.renderTasks();
+    v._min=true;DK.surface.sync();a.onfinish=()=>{if(v._min)v.classList.remove('on');a.cancel();DK.surface.kick()};this.currentTab=null;this.renderTasks();
   },
-  destroyFrame(t){if(t.frame){try{t.frame.src='about:blank'}catch(_){}t.frame.remove();t.frame=null}},
+  destroyFrame(t){
+    if(t.native){DK.surface.drop(t.id);t.native=false;t.ph=null;t.loading=false;t.back=false;t.fwd=false}
+    if(t.frame){if(t.frame.tagName==='IFRAME'){try{t.frame.src='about:blank'}catch(_){}}t.frame.remove();t.frame=null}
+  },
   closeTab(id){
     const t=this.tabs.find(x=>x.id===id);if(!t)return;
     this.destroyFrame(t);this.tabs=this.tabs.filter(x=>x!==t);
     if(this.currentTab===id){const next=this.tabs.filter(x=>!x.bin).slice(-1)[0];if(next)this.showTab(next.id);else{this.currentTab=null;$('#viewer').classList.remove('on')}}
-    this.log('closed '+t.title,'sys');this.renderTasks();this.renderVault();this.tickWidgets();
+    this.saveBrowserTabs();
+    this.log('closed '+t.title,'sys');this.renderViewerTabs();this.renderTasks();this.renderVault();this.tickWidgets();
   },
   yieldTab(id){
     const t=this.tabs.find(x=>x.id===id);if(!t||t.bin)return;
@@ -1685,7 +2271,7 @@ if(m==='forgetest'){
     /* The browser is ONE app in the task strip; its tabs live in its own header strip.
        A chip per browser tab grew the strip without bound - the accumulation the Operator
        kept hitting. App tabs keep their own chip because each one is a separate window. */
-    const isBrowserTab=t=>t.kind==='home'||(t.isUrl&&!this.appAssetOf(t.uri));
+    const isBrowserTab=t=>t.kind==='home'||t.kind==='data'||t.kind==='doc'||(t.isUrl&&!this.appAssetOf(t.uri));
     const bt=this.tabs.filter(t=>!t.bin&&isBrowserTab(t));
     const live=this.tabs.filter(t=>!t.bin&&!isBrowserTab(t));
     if(live.length||bt.length)h+='<div class="task-sep"></div>';
@@ -1715,10 +2301,272 @@ if(m==='forgetest'){
 
   /* viewer actions */
   curTab(){return this.tabs.find(t=>t.id===this.currentTab)},
-  viewerReload(){const t=this.curTab();if(!t||!t.frame)return;if(t.isUrl)t.frame.src=t.content;else t.frame.srcdoc=t.content},
+  viewerReload(){
+    const t=this.curTab();if(!t||!t.frame)return;
+    if(t.kind==='data'||t.kind==='doc'){this.toggleDocView(t.docMode||'render');return}
+    if(t.native){DK.surface.call('webSurfaceNav',t.id,t.loading?'stop':'reload');return}
+    if(t.isUrl)t.frame.src=t.cur||t.content;else t.frame.srcdoc=t.content;
+  },
+  webNav(act){const t=this.curTab();if(t&&t.native)DK.surface.call('webSurfaceNav',t.id,act)},
   viewerExt(){
     const t=this.curTab();if(!t||!t.isUrl){UI.toast('Only for web tabs');return}
-    const r=bcall('openExternal',t.content);if(!r.ok)window.open(t.content,'_blank');
+    const u=t.cur||t.content;const r=bcall('openExternal',u);if(!r.ok)window.open(u,'_blank');
+  },
+  DEFAULT_BROWSER_CFG:{
+    floating:false,fx:12,fy:42,fw:366,fh:560,chromeMode:'compact',chromeMin:false,
+    textZoom:100,forceDark:false,desktopUa:false,jsEnabled:true,thirdPartyCookies:false,
+    blockPopups:true,safeBrowsing:true,mixedContent:'block',lanShield:true,dnt:true,
+    autoplay:false,zoomControls:true,swipeNav:true,restoreTabs:false,tabLimit:6,
+    searchEngine:'marginalia',customSearch:'',homepage:'aegis://browser',
+    permCamera:'ask',permMic:'ask',permGeo:'ask',permFiles:'ask',permDownloads:'ask',permNotif:'ask',permClipboard:'ask'
+  },
+  browserCfg:null,sitePerms:{},downloads:[],_pendingPerm:null,
+  saveBrowserCfg(){store.set('darkith_browser_cfg',this.browserCfg);this.applyBrowserCfg()},
+  applyBrowserCfg(){
+    const cfg=this.browserCfg||(this.browserCfg={...this.DEFAULT_BROWSER_CFG});
+    const v=$('#viewer');if(!v)return;
+    v.classList.toggle('floating',!!cfg.floating);
+    v.classList.toggle('chrome-min',!!cfg.chromeMin);
+    v.classList.toggle('chrome-bottom',cfg.chromeMode==='bottom');
+    v.classList.toggle('chrome-expanded',cfg.chromeMode==='expanded');
+    if(cfg.floating){
+      const dock=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ergo-dock'))||44;
+      const maxW=Math.max(260,innerWidth-8),maxH=Math.max(220,innerHeight-dock-12);
+      const w=clamp(Number(cfg.fw)||366,260,maxW),h=clamp(Number(cfg.fh)||560,220,maxH);
+      const x=clamp(Number(cfg.fx)||8,0,Math.max(0,innerWidth-w)),y=clamp(Number(cfg.fy)||32,0,Math.max(0,innerHeight-dock-h));
+      v.style.left=x+'px';v.style.top=y+'px';v.style.width=w+'px';v.style.height=h+'px';
+    }else{
+      v.style.left='';v.style.top='';v.style.width='';v.style.height='';
+    }
+    const fb=$('#viewer-float-btn');if(fb)fb.textContent=cfg.floating?'⤢':'⊞';
+    if(DK.surface.on()&&typeof window.darkith.webSurfaceConfig==='function'){
+      DK.surface.call('webSurfaceConfig',JSON.stringify(cfg));
+    }
+    DK.surface.kick();
+  },
+  setBrowserFloat(on){
+    if(!this.browserCfg)this.browserCfg={...this.DEFAULT_BROWSER_CFG};
+    this.browserCfg.floating=!!on;
+    this.saveBrowserCfg();
+  },
+  toggleBrowserChrome(){
+    if(!this.browserCfg)this.browserCfg={...this.DEFAULT_BROWSER_CFG};
+    this.browserCfg.chromeMin=!this.browserCfg.chromeMin;
+    this.saveBrowserCfg();
+  },
+  openViewerMenu(on){const m=$('#viewer-menu');if(!m)return;m.classList.toggle('on',on!==undefined?!!on:!m.classList.contains('on'));DK.surface.sync()},
+  openDownloads(on){const m=$('#viewer-downloads');if(!m)return;const show=on!==undefined?!!on:!m.classList.contains('on');m.classList.toggle('on',show);if(show)this.renderDownloads();DK.surface.sync()},
+  upsertDownload(d){
+    if(!d||!d.id)return;
+    const i=this.downloads.findIndex(x=>x.id===d.id);
+    if(i>=0)this.downloads[i]={...this.downloads[i],...d};else this.downloads.unshift({...d,ts:d.ts||Date.now()});
+    this.downloads=this.downloads.slice(0,50);
+    store.set('darkith_downloads',this.downloads);
+    if($('#viewer-downloads').classList.contains('on'))this.renderDownloads();
+    if(d.status==='done')UI.toast('Downloaded: '+(d.name||'file'));
+    else if(d.status==='error')UI.toast('Download failed: '+(d.error||d.name||'error'));
+  },
+  renderDownloads(){
+    const b=$('#viewer-dl-body');if(!b)return;
+    if(!this.downloads.length){b.innerHTML='<div style="color:var(--dim);padding:16px 2px">No downloads yet.</div>';return}
+    b.innerHTML=this.downloads.map(d=>`<div class="v-dl-item"><div class="v-dl-top"><span style="flex:1">${esc(d.name||'download')}</span><span class="badge">${esc(d.status||'queued')}</span></div><div class="v-dl-meta">${esc(d.url||d.path||'')}</div>${d.error?`<div style="color:var(--red,#f55);font-size:11px">${esc(d.error)}</div>`:''}</div>`).join('');
+  },
+  showPermPrompt(p){
+    this._pendingPerm=p;
+    const origin=String(p.origin||'this site'),types=Array.isArray(p.types)?p.types:[String(p.type||'permission')];
+    const saved=this.sitePerms[origin]||{};
+    if(types.every(k=>saved[k]==='allow')){if(DK.surface.on()&&typeof window.darkith.webSurfacePermReply==='function')DK.surface.call('webSurfacePermReply',String(p.reqId||''),true,true);return}
+    if(types.some(k=>saved[k]==='deny')){if(DK.surface.on()&&typeof window.darkith.webSurfacePermReply==='function')DK.surface.call('webSurfacePermReply',String(p.reqId||''),false,false);return}
+    $('#vperm-origin').textContent=origin;
+    $('#vperm-desc').textContent='This site is asking for access to: '+types.join(', ');
+    $('#viewer-perm').classList.add('on');
+    DK.surface.sync();
+  },
+  replyPermPrompt(choice){
+    const p=this._pendingPerm;this._pendingPerm=null;
+    $('#viewer-perm').classList.remove('on');
+    if(!p){DK.surface.sync();return}
+    const allow=choice==='once'||choice==='always';
+    const remember=choice==='always';
+    const origin=String(p.origin||'');
+    const types=Array.isArray(p.types)?p.types:[String(p.type||'permission')];
+    if(origin&&choice!=='once'){
+      this.sitePerms[origin]=this.sitePerms[origin]||{};
+      types.forEach(k=>this.sitePerms[origin][k]=allow?'allow':'deny');
+      store.set('darkith_site_perms',this.sitePerms);
+    }
+    if(DK.surface.on()&&typeof window.darkith.webSurfacePermReply==='function'){
+      DK.surface.call('webSurfacePermReply',String(p.reqId||''),allow,remember);
+    }
+    DK.surface.sync();
+  },
+  openFind(on){
+    const bar=$('#viewer-find');if(!bar)return;
+    const show=on!==undefined?!!on:!bar.classList.contains('on');
+    bar.classList.toggle('on',show);
+    if(show){const i=$('#viewer-find-inp');i.focus();i.select()}
+    else{const t=this.curTab();if(t&&t.native&&typeof window.darkith.webSurfaceFind==='function')DK.surface.call('webSurfaceFind',t.id,'',0)}
+    DK.surface.kick();
+  },
+  runFind(dir){
+    const q=($('#viewer-find-inp').value||'').trim();
+    const t=this.curTab();if(!t)return;
+    if(t.native&&typeof window.darkith.webSurfaceFind==='function'){
+      DK.surface.call('webSurfaceFind',t.id,q,dir||0);
+    }else if(q){
+      try{if(t.frame&&t.frame.contentWindow)t.frame.contentWindow.find(q,false,(dir||0)<0,true)}catch(_){}
+    }
+  },
+  toggleReaderMode(){
+    const t=this.curTab();if(!t)return;
+    t.reader=!t.reader;
+    if(t.native&&DK.surface.on()&&typeof window.darkith.webSurfaceConfig==='function'){
+      DK.surface.call('webSurfaceConfig',JSON.stringify({...this.browserCfg,reader:t.reader,readerTabId:t.id}));
+      UI.toast(t.reader?'Reader mode on':'Reader mode off');
+    }else{UI.toast('Reader mode toggled')}
+  },
+  exportBookmarks(){
+    try{
+      const blob=new Blob([JSON.stringify(this.bookmarks,null,2)],{type:'application/json'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='darkith-bookmarks.json';a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+      UI.toast('Bookmarks exported');
+    }catch(_){UI.toast('Export failed')}
+  },
+  openBrowserSettings(on){
+    const m=$('#viewer-settings');if(!m)return;
+    const show=on!==undefined?!!on:!m.classList.contains('on');
+    m.classList.toggle('on',show);
+    if(show)this.renderBrowserSettings('');
+    DK.surface.sync();
+  },
+  renderBrowserSettings(filter){
+    const body=$('#vset-body');if(!body)return;
+    const q=String(filter||'').toLowerCase().trim();
+    const cfg=this.browserCfg||(this.browserCfg={...this.DEFAULT_BROWSER_CFG});
+    const match=txt=>!q||txt.toLowerCase().includes(q);
+    const sel=(k,lbl,opts,sub)=>match(lbl+' '+sub)?`<div class="v-row"><label>${lbl}<small>${sub||''}</small></label><select data-vset="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}"${String(cfg[k])===String(v)?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`:'';
+    const chk=(k,lbl,sub)=>match(lbl+' '+sub)?`<div class="v-row"><label>${lbl}<small>${sub||''}</small></label><input type="checkbox" data-vset="${k}"${cfg[k]?' checked':''}></div>`:'';
+    const num=(k,lbl,mn,mx,st,sub)=>match(lbl+' '+sub)?`<div class="v-row"><label>${lbl}<small>${sub||''}</small></label><input type="number" data-vset="${k}" min="${mn}" max="${mx}" step="${st}" value="${esc(cfg[k])}"></div>`:'';
+    const sec=(t,rows)=>rows.trim()?`<div class="v-sec"><div class="v-sec-t">${t}</div>${rows}</div>`:'';
+    const permOpts=[['ask','Ask'],['allow','Allow'],['deny','Block']];
+    const origRows=Object.keys(this.sitePerms).map(o=>{
+      const v=Object.entries(this.sitePerms[o]).map(([k,st])=>k+':'+st).join(', ');
+      return match(o+' '+v)?`<div class="v-row"><label>${esc(o)}<small>${esc(v)}</small></label><button type="button" class="chip" data-act="vset-clear-origin" data-origin="${esc(o)}">Reset</button></div>`:'';
+    }).join('');
+    body.innerHTML=
+      sec('Display & Layout',
+        chk('floating','Floating window','Movable, resizable browser window')+
+        sel('chromeMode','Chrome layout',[['compact','Compact'],['autohide','Auto-hide'],['bottom','Bottom bar'],['expanded','Expanded']],'Zero-occlusion bar placement')+
+        num('textZoom','Text zoom (%)',75,200,5,'Applies to web tabs')+
+        chk('forceDark','Force dark mode','Invert bright pages (Android 10+)')+
+        chk('desktopUa','Desktop site','Request desktop User-Agent')
+      )+
+      sec('Privacy & Security',
+        chk('jsEnabled','JavaScript','Allow scripts on remote web pages')+
+        chk('thirdPartyCookies','3rd-party cookies','Off recommended')+
+        chk('blockPopups','Block pop-ups','Require user tap for new windows')+
+        chk('safeBrowsing','Safe Browsing','Warn on known dangerous sites')+
+        sel('mixedContent','Mixed content',[['block','Block (strict)'],['compat','Compat']],'HTTP inside HTTPS pages')+
+        chk('lanShield','Private / LAN shield','Block localhost & LAN addresses from web tabs')+
+        chk('dnt','Do Not Track','Send DNT: 1 header')+
+        (match('clear cookies cache history data')?`<div class="v-row" style="flex-wrap:wrap;gap:6px"><button type="button" class="chip" data-act="vset-clear" data-scope="cache">Clear cache</button><button type="button" class="chip" data-act="vset-clear" data-scope="cookies">Clear cookies</button><button type="button" class="chip" data-act="vset-clear" data-scope="history">Clear history</button><button type="button" class="chip" data-act="vset-clear" data-scope="all">Clear all</button></div>`:'')
+      )+
+      sec('Sensors & Site Permissions',
+        sel('permCamera','Camera',permOpts,'Default policy for camera access')+
+        sel('permMic','Microphone',permOpts,'Default policy for audio capture')+
+        sel('permGeo','Geolocation',permOpts,'Default policy for GPS/location')+
+        sel('permFiles','File uploads',permOpts,'Allow <input type="file"> pickers')+
+        sel('permDownloads','Downloads',permOpts,'Allow file downloads from sites')+
+        sel('permNotif','Notifications',permOpts,'Default web notification policy')+
+        sel('permClipboard','Clipboard',permOpts,'Default clipboard access')+
+        chk('autoplay','Autoplay media','Allow media without tap')+
+        origRows
+      )+
+      sec('Search & Navigation',
+        sel('searchEngine','Search engine',[['marginalia','Marginalia'],['ddg','DuckDuckGo'],['google','Google'],['brave','Brave'],['custom','Custom URL']],'')+
+        (match('custom search url')?`<div class="v-row"><label>Custom search<small>Use %s for query</small></label><input type="text" data-vset="customSearch" value="${esc(cfg.customSearch||'')}" placeholder="https://…?q=%s"></div>`:'')+
+        num('tabLimit','Live tab limit',2,6,1,'Cap for 4 GB RAM safety')+
+        chk('restoreTabs','Restore tabs','Reopen web tabs on startup')+
+        chk('swipeNav','Edge swipe nav','Swipe edges for back/forward')+
+        chk('zoomControls','Pinch zoom','Allow zooming web pages')
+      )+
+      sec('Tools & Data',
+        (match('open local html file data uri bookmarks export import reset')?`<div class="v-row" style="flex-wrap:wrap;gap:6px"><button type="button" class="chip" data-act="viewer-open-file">Open HTML / File</button><button type="button" class="chip" data-act="viewer-open-data">Open data: URI</button><button type="button" class="chip" data-act="vset-bm-export">Export bookmarks</button><button type="button" class="chip" data-act="vset-bm-import">Import bookmarks</button><button type="button" class="chip" data-act="vset-reset">Reset settings</button></div>`:'')
+      );
+    body.querySelectorAll('[data-vset]').forEach(el=>{
+      el.onchange=()=>{
+        const k=el.dataset.vset;
+        if(el.type==='checkbox')this.browserCfg[k]=el.checked;
+        else if(el.type==='number')this.browserCfg[k]=clamp(Number(el.value)||0,+el.min||0,+el.max||9999);
+        else this.browserCfg[k]=el.value;
+        this.saveBrowserCfg();
+      };
+    });
+  },
+  bindViewerChrome(){
+    const drag=$('#viewer-drag'),resize=$('#viewer-resize'),v=$('#viewer');
+    if(drag&&v){
+      let st=null;
+      drag.addEventListener('pointerdown',e=>{
+        if(e.target.closest('button')||!this.browserCfg||!this.browserCfg.floating)return;
+        e.preventDefault();try{drag.setPointerCapture(e.pointerId)}catch(_){}
+        const r=v.getBoundingClientRect();st={sx:e.clientX,sy:e.clientY,ox:r.left,oy:r.top};
+      });
+      drag.addEventListener('pointermove',e=>{
+        if(!st)return;
+        const dock=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ergo-dock'))||44;
+        const r=v.getBoundingClientRect();
+        this.browserCfg.fx=clamp(st.ox+(e.clientX-st.sx),0,Math.max(0,innerWidth-r.width));
+        this.browserCfg.fy=clamp(st.oy+(e.clientY-st.sy),0,Math.max(0,innerHeight-dock-r.height));
+        v.style.left=this.browserCfg.fx+'px';v.style.top=this.browserCfg.fy+'px';
+        DK.surface.sync();
+      });
+      const end=()=>{if(st){st=null;this.saveBrowserCfg()}};
+      drag.addEventListener('pointerup',end);drag.addEventListener('pointercancel',end);
+    }
+    if(resize&&v){
+      let st=null;
+      resize.addEventListener('pointerdown',e=>{
+        if(!this.browserCfg||!this.browserCfg.floating)return;
+        e.preventDefault();try{resize.setPointerCapture(e.pointerId)}catch(_){}
+        const r=v.getBoundingClientRect();st={sx:e.clientX,sy:e.clientY,ow:r.width,oh:r.height,ox:r.left,oy:r.top};
+      });
+      resize.addEventListener('pointermove',e=>{
+        if(!st)return;
+        const dock=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ergo-dock'))||44;
+        this.browserCfg.fw=clamp(st.ow+(e.clientX-st.sx),260,Math.max(260,innerWidth-st.ox));
+        this.browserCfg.fh=clamp(st.oh+(e.clientY-st.sy),220,Math.max(220,innerHeight-dock-st.oy));
+        v.style.width=this.browserCfg.fw+'px';v.style.height=this.browserCfg.fh+'px';
+        DK.surface.sync();
+      });
+      const end=()=>{if(st){st=null;this.saveBrowserCfg()}};
+      resize.addEventListener('pointerup',end);resize.addEventListener('pointercancel',end);
+    }
+    const lf=$('#viewer-local-file');
+    if(lf)lf.onchange=e=>{
+      const f=e.target.files&&e.target.files[0];if(!f)return;
+      if(f.type&&f.type.startsWith('image/')){
+        const rd=new FileReader();rd.onload=ev=>this.openDataTab(String(ev.target.result),f.name);rd.readAsDataURL(f);
+      }else{
+        const rd=new FileReader();rd.onload=ev=>this.openDocTab(f.name,String(ev.target.result||''),f.type||'');rd.readAsText(f);
+      }
+    };
+    const bi=$('#viewer-bm-import');
+    if(bi)bi.onchange=e=>{
+      const f=e.target.files&&e.target.files[0];if(!f)return;
+      const rd=new FileReader();rd.onload=ev=>{
+        try{
+          const arr=JSON.parse(String(ev.target.result||'[]'));
+          if(!Array.isArray(arr))throw new Error('not array');
+          let added=0;
+          arr.forEach(x=>{const u=typeof x==='string'?x:(x&&x.uri)||'';const k=canonUri(u);if(k&&!this.bookmarks.some(b=>canonUri(b)===k)){this.bookmarks.push(u);added++}});
+          this.save();this.renderBookmarks();this.paintStar();UI.toast('Imported '+added+' bookmarks');
+        }catch(_){UI.toast('Invalid bookmark JSON')}
+      };rd.readAsText(f);
+    };
+    const vs=$('#vset-search');if(vs)vs.addEventListener('input',()=>this.renderBrowserSettings(vs.value));
+    const fi=$('#viewer-find-inp');if(fi){fi.addEventListener('input',()=>this.runFind(0));fi.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();this.runFind(e.shiftKey?-1:1)}})}
   },
   async viewerMint(){
     const t=this.curTab();if(!t||t.isUrl)return;
@@ -1735,8 +2583,16 @@ if(m==='forgetest'){
   },
   viewerBookmark(){
     const t=this.curTab();if(!t||!t.isUrl)return;
-    if(this.bookmarks.includes(t.content)){UI.toast('Already bookmarked');return}
-    this.bookmarks.push(t.content);this.save();this.renderBookmarks();UI.toast('Bookmarked');
+    const u=t.cur||t.content,k=canonUri(u);
+    const i=this.bookmarks.findIndex(b=>canonUri(b)===k);
+    if(i>=0){this.bookmarks.splice(i,1);this.save();this.renderBookmarks();this.paintStar();UI.toast('Bookmark removed');return}
+    this.bookmarks.push(u);this.save();this.renderBookmarks();this.paintStar();UI.toast('Bookmarked');
+  },
+  /* The star is lit when the page in front is already in the one saved list (any spelling of its address). */
+  paintStar(){
+    const b=$('#viewer-bm');if(!b)return;const t=this.curTab();
+    const on=!!t&&t.isUrl&&this.bookmarks.some(x=>canonUri(x)===canonUri(t.cur||t.content));
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'Remove bookmark':'Bookmark');
   },
   renderBookmarks(){
     const b=$('#bm-body');if(!b)return;
@@ -2107,7 +2963,10 @@ if(m==='forgetest'){
 
   /* ------------------------------------------------------------ bindings */
   bindAll(){
-    this.bindSphere();this.bindSplitter();this.bindEdgeBack();this.bindAppNav();Press.bind();
+    this.bindSphere();this.bindSplitter();this.bindEdgeBack();this.bindAppNav();this.bindViewerChrome();Press.bind();
+    $('#viewer-addr-form').addEventListener('submit',e=>{e.preventDefault();const a=$('#viewer-addr');this.viewerGo(a.value);a.blur()});
+    /* a web URL that reached the page before it booted (native cold start) is opened now */
+    setTimeout(()=>{const u=window.__dkPendingWeb;if(u){window.__dkPendingWeb=null;DK.openWeb(u)}},0);
     document.addEventListener('click',e=>{
       const a=e.target.closest('[data-act]');if(!a)return;e.stopPropagation();this.act(a.dataset.act,a.dataset,a,e)});
     $('#omni').addEventListener('submit',e=>this.submitOmni(e));
@@ -2386,6 +3245,9 @@ if(m==='forgetest'){
         return id?this.showTab(id):this.openHome();
       }
       case'viewer-reload':return this.viewerReload();
+      case'web-back':return this.webNav('back');
+      case'web-fwd':return this.webNav('forward');
+      case'web-reload':return this.viewerReload();
       case'viewer-ext':return this.viewerExt();
       case'cb-new':return this.openUnifiedEditor(null);
       case'cb-import':return $('#cb-file').click();
@@ -2413,6 +3275,32 @@ if(m==='forgetest'){
       case'viewer-mint':return this.viewerMint();
       case'viewer-bm':return this.viewerBookmark();
       case'viewer-close':return this.currentTab&&this.closeTab(this.currentTab);
+      case'viewer-float':return this.setBrowserFloat(!(this.browserCfg&&this.browserCfg.floating));
+      case'viewer-float-max':return this.setBrowserFloat(false);
+      case'viewer-chrome-toggle':return this.toggleBrowserChrome();
+      case'viewer-menu':return this.openViewerMenu();
+      case'viewer-menu-close':return this.openViewerMenu(false);
+      case'viewer-settings':this.openViewerMenu(false);return this.openBrowserSettings(true);
+      case'viewer-settings-close':return this.openBrowserSettings(false);
+      case'viewer-downloads':this.openViewerMenu(false);return this.openDownloads(true);
+      case'viewer-dl-close':return this.openDownloads(false);
+      case'viewer-dl-clear':this.downloads=[];store.set('darkith_downloads',[]);return this.renderDownloads();
+      case'viewer-open-file':this.openViewerMenu(false);return this.openLocalFilePicker();
+      case'viewer-open-data':this.openViewerMenu(false);return this.promptDataUri();
+      case'viewer-reader':this.openViewerMenu(false);return this.toggleReaderMode();
+      case'doc-view':return this.toggleDocView(d.mode);
+      case'find-open':this.openViewerMenu(false);return this.openFind(true);
+      case'find-close':return this.openFind(false);
+      case'find-next':return this.runFind(1);
+      case'find-prev':return this.runFind(-1);
+      case'vperm-reply':return this.replyPermPrompt(d.choice);
+      case'vset-clear-origin':delete this.sitePerms[d.origin];store.set('darkith_site_perms',this.sitePerms);return this.renderBrowserSettings($('#vset-search').value);
+      case'vset-clear':if(d.scope==='history'||d.scope==='all'){this.history=[];this.save();store.set('darkith_browser_tabs',[])}if(d.scope==='all'){this.downloads=[];store.set('darkith_downloads',[])}if(DK.surface.on()&&typeof window.darkith.webSurfaceClearData==='function')DK.surface.call('webSurfaceClearData',d.scope||'cache');return UI.toast('Cleared '+d.scope);
+      case'vset-bm-export':return this.exportBookmarks();
+      case'vset-bm-import':{const bi=$('#viewer-bm-import');if(bi){bi.value='';bi.click()}return}
+      case'vset-reset':this.browserCfg={...this.DEFAULT_BROWSER_CFG};this.saveBrowserCfg();return this.renderBrowserSettings($('#vset-search').value);
+      case'browser-home':return this.openHome();
+      case'browser-show':{const id=this.tabs.some(t=>t.id===this.lastBrowserTab&&!t.bin)?this.lastBrowserTab:(this.tabs.find(t=>!t.bin&&(t.kind==='home'||t.kind==='data'||t.kind==='doc'||(t.isUrl&&!appAssetOf(t.uri))))||{}).id;return id?this.showTab(id):this.openHome()}
       case'forge-preview-unified':return this.forgePreviewUnified(d.id);
       case'forge-save-new':return this.forgeSaveNew();
       case'open-unified':return this.openUnifiedEditor(d.id||null);
@@ -2682,7 +3570,7 @@ if(m==='forgetest'){
     const B = this.winBounds(), n = L.length;
     const w0 = Math.min(B.W - 16, 420), h0 = Math.min(B.H - 70, 520);
     const w = { id: 'win_' + (++this.tabSeq), key: o.key || null, title: o.title || 'Window', uri: o.uri || '', kind: o.kind, content: o.content,
-      x: Math.max(4, Math.round((B.W - w0) / 2) + (n % 5) * 18), y: Math.max(4, 40 + (n % 5) * 22), w: w0, h: h0, min: false, max: false, prev: null, el: null, frame: null };
+      x: Math.max(4, Math.min(Math.round((B.W - w0) / 2) + (n % 5) * 18, B.W - w0 - 4)), y: Math.max(4, 40 + (n % 5) * 22), w: w0, h: h0, min: false, max: false, prev: null, el: null, frame: null };
     L.push(w); this.winMount(w); this.winShow(w.id); this.log('window open: ' + w.title, 'ok');
     if(this.syncEdgeLayer)this.syncEdgeLayer(); return w.id;
   },
@@ -2703,16 +3591,19 @@ if(m==='forgetest'){
       $('#wins').appendChild(el); w.el = el; this.winBindDrag(w);
     }
     w.el.classList.toggle('prerunner', !!w.prerunner);
-    w.el.querySelector('.win-title').textContent = w.title + ' · ' + w.uri;
-    var ub = w.el.querySelector('.win-urlbar'), note = w.el.querySelector('.win-note');
     var isUrl = w.kind === 'url';
-    ub.classList.toggle('on', isUrl);
-    var bmb = w.el.querySelector('[data-act=win-bm]'); if (bmb) bmb.style.display = isUrl ? 'flex' : 'none';
-    if (isUrl) {
+    /* an app window is not a web page: no address bar, no bookmark, no open-externally */
+    var isApp = isUrl && !!appAssetOf(w.uri), isWeb = isUrl && !isApp;
+    w.el.querySelector('.win-title').textContent = isApp ? w.title : w.title + ' · ' + w.uri;
+    var ub = w.el.querySelector('.win-urlbar'), note = w.el.querySelector('.win-note');
+    ub.classList.toggle('on', isWeb);
+    var bmb = w.el.querySelector('[data-act=win-bm]'); if (bmb) bmb.style.display = isWeb ? 'flex' : 'none';
+    var exb = w.el.querySelector('[data-act=win-ext]'); if (exb) exb.style.display = isApp ? 'none' : 'flex';
+    if (isWeb) {
       var ui = w.el.querySelector('.win-url'); if (document.activeElement !== ui) ui.value = w.uri || '';
       note.textContent = 'If this stays blank the site refuses to load inside a frame (frame-ancestors). Use ↗ to open it in a real browser.';
     }
-    note.style.display = isUrl ? 'block' : 'none';
+    note.style.display = isWeb ? 'block' : 'none';
     const body = w.el.querySelector('.win-body'); body.innerHTML = '';
     const f = DK.mountFrame(body, isUrl ? { src: w.content } : { srcdoc: w.content });
     w.frame = f; this.winLayout(w);
@@ -2783,7 +3674,7 @@ if(m==='forgetest'){
   },
   winReload(id) { const w = this.winGet(id); if (w) this.winMount(w, true); },
   winGo(id) {
-    const w = this.winGet(id); if (!w || w.kind !== 'url') return;
+    const w = this.winGet(id); if (!w || w.kind !== 'url' || appAssetOf(w.uri)) return;
     const inp = w.el.querySelector('.win-url'); if (!inp) return;
     const nav = this.normalizeUrl ? this.normalizeUrl(inp.value) : null;
     if (!nav) { UI.toast('Enter a web address'); return; }
@@ -2796,9 +3687,9 @@ if(m==='forgetest'){
   },
   winBookmark(id) {
     const w = this.winGet(id); if (!w || w.kind !== 'url') return UI.toast('Only for web windows');
-    const url = w.content;
-    if (this.bookmarks.includes(url)) { UI.toast('Already bookmarked'); return; }
-    this.bookmarks.push(url); this.save(); this.renderBookmarks(); UI.toast('Bookmarked');
+    const url = w.content, k = canonUri(url);
+    if (this.bookmarks.some(b => canonUri(b) === k)) { UI.toast('Already bookmarked'); return; }
+    this.bookmarks.push(url); this.save(); this.renderBookmarks(); this.paintStar(); UI.toast('Bookmarked');
   },
   winExt(id) {
     const w = this.winGet(id); if (!w) return;
@@ -4866,16 +5757,33 @@ const PermKit=(()=>{
     });
     /* OMEGA-HW:END */
     /* OMEGA-SELFBUILD:BEGIN */
-    def("selfbuild", "selfbuild [page.html] [--no-install] — rebuild THIS app with a new page, on-device, no compiler", function (a) {
-      var B = window.darkith, noInst = false, file = null;
-      a.forEach(function (x) { if (x === "--no-install") noInst = true; else file = x; });
-      if (!B || typeof B.selfRepack !== "function") return err("selfbuild: this APK has no selfRepack. Build the repo once with build_from_repo.sh; after that this command works without Termux.", 1);
-      var path = file ? (file.charAt(0) === "/" ? file : sh.fs.pathOf(sh.cwd).replace(/\/$/, "") + "/" + file) : "/sdcard/Download/homekeeper.html";
-      out("selfbuild: repacking " + path + " (the screen pauses a few seconds)");
-      var r; try { r = String(B.selfRepack(path)); } catch (e) { return err("selfbuild: " + (e && e.message || e), 1); }
-      if (r.indexOf("OK:") !== 0) return err("selfbuild: " + r.replace(/^ERROR:\s*/, ""), 1);
-      var apk = r.slice(3);
-      out("built    : " + apk + "  (page verified byte-identical inside)");
+    def("selfbuild", "selfbuild [page.html | --assets <folder>] [--no-install] — rebuild THIS app with a new page (or every page in a folder), on-device, no compiler", function (a) {
+      var B = window.darkith, noInst = false, file = null, dir = null;
+      for (var i = 0; i < a.length; i++) {
+        if (a[i] === "--no-install") noInst = true;
+        else if (a[i] === "--assets") { dir = a[++i] || ""; if (!dir) return err("usage: selfbuild --assets <folder>", 2); }
+        else file = a[i];
+      }
+      if (dir && file) return err("selfbuild: give either a page or --assets <folder>, not both", 2);
+      var abs = function (x) { return x.charAt(0) === "/" ? x : sh.fs.pathOf(sh.cwd).replace(/\/$/, "") + "/" + x; };
+      var r, apk, note = "";
+      if (dir) {
+        if (!B || typeof B.selfRepackAssets !== "function") return err("selfbuild: this APK has no selfRepackAssets. Install the build that carries it once (Termux or CI); after that this command works without Termux.", 1);
+        var dp = abs(dir);
+        out("selfbuild: repacking every file under " + dp + " into assets/ (the screen pauses a few seconds)");
+        try { r = String(B.selfRepackAssets(dp)); } catch (e) { return err("selfbuild: " + (e && e.message || e), 1); }
+        if (r.indexOf("OK:") !== 0) return err("selfbuild: " + r.replace(/^ERROR:\s*/, ""), 1);
+        var nl = r.indexOf("\n"); apk = nl < 0 ? r.slice(3) : r.slice(3, nl); note = nl < 0 ? "" : r.slice(nl + 1);
+        out("built    : " + apk + "  (every packed file verified byte-identical)"); if (note) out("entries  : " + note);
+      } else {
+        if (!B || typeof B.selfRepack !== "function") return err("selfbuild: this APK has no selfRepack. Build the repo once with build_from_repo.sh; after that this command works without Termux.", 1);
+        var path = file ? abs(file) : "/sdcard/Download/homekeeper.html";
+        out("selfbuild: repacking " + path + " (the screen pauses a few seconds)");
+        try { r = String(B.selfRepack(path)); } catch (e) { return err("selfbuild: " + (e && e.message || e), 1); }
+        if (r.indexOf("OK:") !== 0) return err("selfbuild: " + r.replace(/^ERROR:\s*/, ""), 1);
+        apk = r.slice(3);
+        out("built    : " + apk + "  (page verified byte-identical inside)");
+      }
       if (noInst || typeof B.installApkNative !== "function") { out("not installed; open the APK from your file manager to install."); return 0; }
       out("install  : " + String(B.installApkNative(apk)));
       out("If Android reports a package conflict, the installed app was signed with a different key: uninstall it once, then install " + apk);
@@ -9041,7 +9949,7 @@ function boot(){
   /* Every app / file / web open becomes a window. Native-browser opens keep their stock path. */
   App.openTab=function(o){
     if(!o)return origOpenTab(o);
-    if(o.isUrl&&App.hasNative&&App.hasNative('browserOpen'))return origOpenTab(o);   // stock: hands off to the native browser
+    if(o.isUrl||o.kind==='data'||o.kind==='doc')return origOpenTab(o);   // web & sandboxed docs -> the one browser tab; app pages -> their window (one key space). Never depends on the bridge.
     const key='open:'+(o.uri||o.title);
     const ex=App.winList().find(w=>w.key===key);
     if(ex){App.winShow(ex.id);return ex.id}                                            // already open: bring it forward, don't reload it
@@ -18198,17 +19106,14 @@ window.SAVF_STDATTRIB = (window.parent && window.parent !== window && window.par
   var _openTab=S.openTab;
   S.openTab=function(o){
     o=o||{};
-    /* Only internet pages go to the native browser. A suite app sent there loses
-       window.darkith (that WebView carries no javascript interface) and every
-       file call silently no-ops, which is why none of the apps ever ran. */
-    if(o.isUrl && /^https?:\/\//i.test(o.content||'') && typeof this.hasNative==='function' && this.hasNative('browserOpen')){
-      var nb=bcall('browserOpen',o.content);
-      if(nb && nb.ok){ this.log('browser \u2192 '+o.content,'sys'); if(this.minimizeViewer)this.minimizeViewer(); return null; }
-      this.log('native browser failed: '+(nb&&nb.err||'')+' \u00b7 using window','err');
-    }
+    /* A suite app page keeps its floating window. Everything else that is a web address is a TAB
+       in the one browser, through the one endpoint (dedupe on canonUri). No native hop, no second
+       window kind, no second dedupe key space. */
     if(o.isUrl){
-      return this.openWebWindow(o.content,o.title);
+      if(appAssetOf(o.uri||o.content||''))return this.openWebWindow(o.content,o.title);
+      return _openTab.call(this,o);
     }
+    if(o.kind==='data'||o.kind==='doc'||o.kind==='home')return _openTab.call(this,o);
     return this.winOpen({ key:'tab:'+(o.uri||o.title||('t'+Date.now())), title:o.title||'App',
                          uri:o.uri||'', kind:'html', content:o.content });
   };

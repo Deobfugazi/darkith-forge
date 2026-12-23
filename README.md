@@ -17,6 +17,17 @@ This README is the public bridge into the work—and must practice the ergonomic
 
 ---
 
+<!-- LIVE-STATE:BEGIN — update this block in every change that moves the state; the log wins on disagreement -->
+## Live state (2026-12-21)
+
+- **Browser:** one in-page browser. Every spelling of a URL, from every entry point, is one tab; Home is the launcher (webapps and de-duplicated bookmarks); private and hostile targets are refused. Evidence: SANDBOX_RAN (Chromium, fake bridge), `tools/test_browser_single.js` 31/31. Not DEVICE_RAN. Sites that refuse framing stay blank; use the open-externally button.
+- **Alpine guest:** proot loader ships as `libproot-loader.so` in the native library dir. `alpine status` says "alpine ready" only after a guest probe returns. Evidence: SOURCE and static ELF checks (`tools/alpine_loader_gate.py`). Not DEVICE_RAN.
+- **Compiled:** nothing in this block is COMPILED; Kotlin is verified by CI only.
+- **Open work, in order:** [docs/TRIAGE-QUEUE.md](docs/TRIAGE-QUEUE.md).
+<!-- LIVE-STATE:END -->
+
+---
+
 # 0. Start here
 
 ## 0.0 Darkith is the manufactory

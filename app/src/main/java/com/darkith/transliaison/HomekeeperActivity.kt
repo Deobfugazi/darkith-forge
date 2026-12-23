@@ -41,9 +41,13 @@ import java.net.URLDecoder
 class HomekeeperActivity : Activity() {
     lateinit var webView: WebView
     private lateinit var root: FrameLayout
+    /** One WebView per web tab; created on first use, drawn over the shell, owned by the page's tab strip. */
+    val surfaces: WebSurfaces by lazy { WebSurfaces(this, root) { js -> webView.evaluateJavascript(js, null) } }
     private var progressBar: ProgressBar? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val FILE_CHOOSER_RESULT_CODE = 1
+    private val WEB_PERM_REQ_CODE = 207
+    private var pendingWebPermCallback: ((Boolean) -> Unit)? = null
     private var alerts: AlertSurface? = null
 
     /** Set by DeviceBridge before a startActivityForResult call: (resultId, outputPath). */
@@ -112,6 +116,12 @@ class HomekeeperActivity : Activity() {
                     }
                     return super.shouldInterceptRequest(view, request)
                 }
+
+                // A URL that arrived before the page booted is replayed once it has loaded.
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    this@HomekeeperActivity.deliverPendingWeb()
+                }
             }
 
             webChromeClient = object : WebChromeClient() {
@@ -164,6 +174,38 @@ class HomekeeperActivity : Activity() {
                 100
             )
         }
+    }
+
+    /** Check and request Android runtime permissions on behalf of a user-approved WebView origin. */
+    fun ensureRuntimePermissions(perms: Array<String>, onDone: (Boolean) -> Unit) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            onDone(true)
+            return
+        }
+        val missing = perms.filter { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (missing.isEmpty()) {
+            onDone(true)
+            return
+        }
+        pendingWebPermCallback?.invoke(false)
+        pendingWebPermCallback = onDone
+        try {
+            requestPermissions(missing.toTypedArray(), WEB_PERM_REQ_CODE)
+        } catch (_: Throwable) {
+            pendingWebPermCallback = null
+            onDone(false)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (requestCode == WEB_PERM_REQ_CODE) {
+            val cb = pendingWebPermCallback
+            pendingWebPermCallback = null
+            val ok = grantResults.isNotEmpty() && grantResults.all { it == android.content.pm.PackageManager.PERMISSION_GRANTED }
+            cb?.invoke(ok)
+            return
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
     // ------------------------------------------------------------------ file chooser (the picker fix)
@@ -313,12 +355,13 @@ class HomekeeperActivity : Activity() {
         val u = pendingWebUrl ?: return
         val js = "(function(){try{var u=" + JSONObject.quote(u) + ";" +
                  "if(window.DK&&typeof DK.openWeb==='function'){var r=DK.openWeb(u);" +
-                 "if(r&&r.ok){window.__dkPendingWeb=null;return 'ok';}}" +
+                 "if(r&&r.ok){window.__dkPendingWeb=null;return 'ok';}" +
+                 "if(r&&r.err&&r.err!=='browser not ready'){window.__dkPendingWeb=null;return 'refused:'+r.err;}}" +
                  "window.__dkPendingWeb=u;return 'queued';}catch(e){return 'err:'+e}})()"
         runOnUiThread {
             try {
                 webView.evaluateJavascript(js) { res ->
-                    if (res != null && res.contains("ok")) pendingWebUrl = null
+                    if (res != null && (res.contains("\"ok\"") || res.contains("refused:"))) pendingWebUrl = null
                 }
             } catch (_: Exception) { /* the page will replay it on boot */ }
         }
@@ -334,6 +377,9 @@ class HomekeeperActivity : Activity() {
 
     // ------------------------------------------------------------------ lifecycle
     @Deprecated("legacy back handling")
+    override fun onPause() { super.onPause(); try { surfaces.pauseAll() } catch (_: Throwable) {} }
+    override fun onResume() { super.onResume(); try { surfaces.resumeAll() } catch (_: Throwable) {} }
+
     override fun onBackPressed() {
         webView.evaluateJavascript("(window.hkBack?window.hkBack():false)") { v ->
             if (v != "true") finish()
@@ -363,6 +409,7 @@ class HomekeeperActivity : Activity() {
     }
 
     override fun onDestroy() {
+        try { surfaces.closeAll() } catch (_: Throwable) {}
         alerts?.let { AlertBus.detach(it); it.detachAll() }
         alerts = null
         PendingPump.stop()

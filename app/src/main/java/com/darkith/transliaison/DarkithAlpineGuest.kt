@@ -169,10 +169,8 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
         pb.environment()["LD_LIBRARY_PATH"] = nd
         pb.environment()["PROOT_TMP_DIR"] = File(context.cacheDir, "proot-tmp").apply { mkdirs() }.absolutePath
         pb.environment()["PROOT_NO_SECCOMP"] = "1"
-        /* This proot build carries the PROOT_LOADER string and /proc/self/exe, so it uses
-           its own embedded loader and needs no proot-loader file. Point it at itself
-           anyway: an explicit self-reference is what the upstream code does when the
-           loader is embedded, and it removes the ambiguity without adding a dependency. */
+        /* The loader is the separate file shipped in jniLibs (see loaderFile above). libproot.so
+           does NOT embed one: its strings name /data/data/com.termux/.../libexec/proot/loader. */
         ensureLoader()
         pb.environment()["PROOT_LOADER"] = loaderFile.absolutePath
         return pb.redirectErrorStream(true)
