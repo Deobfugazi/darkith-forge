@@ -160,31 +160,45 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
   });
   ok(redirFile.kind === "doc" && !redirFile.anyDkFrame, "dk: legacy DiamondKeep ?file= redirects to Sovereign Browser doc", JSON.stringify(redirFile));
 
-  // 2. Task strip vs floating Ω orb clearance at 390x844
+  // 2. Task strip fills full width (no black corner notch) while keeping chips & spacer clear of #sphere-wrap
   await pg.evaluate(() => { App.openSuiteApp("files"); });
   await pg.waitForTimeout(500);
   const clearance64 = await pg.evaluate(() => {
-    const ts = document.getElementById("task-strip").getBoundingClientRect();
+    const tsEl = document.getElementById("task-strip");
+    const ts = tsEl.getBoundingClientRect();
     const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
+    const tabs = [...tsEl.querySelectorAll(".task-tab")];
+    const maxTabRight = tabs.reduce((m, el) => Math.max(m, el.getBoundingClientRect().right), 0);
+    const afterW = parseFloat(getComputedStyle(tsEl, "::after").width) || 0;
+    const sphereBg = getComputedStyle(document.getElementById("sphere-wrap")).backgroundColor;
     const bkEl = document.getElementById("ergo-back");
     const wasActive = bkEl.classList.contains("active");
     bkEl.classList.add("active");
     const bk = bkEl.getBoundingClientRect();
     if (!wasActive) bkEl.classList.remove("active");
-    return { tsRight: ts.right, spLeft: sp.left, spRight: sp.right, bkLeft: bk.left, tabCount: document.querySelectorAll("#task-strip .task-tab").length };
+    return { tsRight: ts.right, vw: window.innerWidth, maxTabRight, afterW, spLeft: sp.left, spRight: sp.right, bkLeft: bk.left, sphereBg, tabCount: tabs.length };
   });
-  ok(clearance64.tsRight <= clearance64.spLeft + 1, "ergo: task-strip clears #sphere-wrap at sphereSize=64", JSON.stringify(clearance64));
+  ok(clearance64.tsRight >= clearance64.vw - 1 && clearance64.sphereBg === "rgba(0, 0, 0, 0)",
+     "ergo: full-width glass dock eliminates bottom-right black notch", JSON.stringify(clearance64));
+  ok(clearance64.maxTabRight <= clearance64.spLeft + 1 && clearance64.afterW >= (clearance64.vw - clearance64.spLeft) + 4,
+     "ergo: task-strip chips & spacer clear #sphere-wrap at sphereSize=64", JSON.stringify(clearance64));
   ok(clearance64.spRight <= clearance64.bkLeft + 2, "ergo: #sphere-wrap clears #ergo-back at 390x844", JSON.stringify(clearance64));
 
   const clearance96 = await pg.evaluate(() => {
     App.set("sphereSize", 96);
-    const ts = document.getElementById("task-strip").getBoundingClientRect();
+    const tsEl = document.getElementById("task-strip");
+    tsEl.scrollLeft = tsEl.scrollWidth;
+    const ts = tsEl.getBoundingClientRect();
     const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
-    const out = { tsRight: ts.right, spLeft: sp.left };
+    const tabs = [...tsEl.querySelectorAll(".task-tab")];
+    const maxTabRight = tabs.reduce((m, el) => Math.max(m, el.getBoundingClientRect().right), 0);
+    const out = { tsRight: ts.right, vw: window.innerWidth, maxTabRight, spLeft: sp.left, scrollLeft: tsEl.scrollLeft };
     App.set("sphereSize", 64);
+    tsEl.scrollLeft = 0;
     return out;
   });
-  ok(clearance96.tsRight <= clearance96.spLeft + 1, "ergo: task-strip clears #sphere-wrap at sphereSize=96", JSON.stringify(clearance96));
+  ok(clearance96.maxTabRight <= clearance96.spLeft + 1,
+     "ergo: task-strip scrolled ::after spacer clears #sphere-wrap at sphereSize=96", JSON.stringify(clearance96));
 
   // Close windows & return to Home
   await pg.evaluate(() => {
@@ -322,11 +336,52 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
   await pg.evaluate(() => { App.closeDrawer(); App.openSuiteApp("files"); });
   await pg.waitForTimeout(400);
   const desktopClear = await pg.evaluate(() => {
-    const ts = document.getElementById("task-strip").getBoundingClientRect();
+    const tsEl = document.getElementById("task-strip");
+    const ts = tsEl.getBoundingClientRect();
     const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
-    return { tsRight: ts.right, spLeft: sp.left };
+    const maxTabRight = [...tsEl.querySelectorAll(".task-tab")].reduce((m, el) => Math.max(m, el.getBoundingClientRect().right), 0);
+    return { tsRight: ts.right, vw: window.innerWidth, maxTabRight, spLeft: sp.left };
   });
-  ok(desktopClear.tsRight <= desktopClear.spLeft + 1, "ergo: task-strip clears #sphere-wrap at 1280x800", JSON.stringify(desktopClear));
+  ok(desktopClear.tsRight >= desktopClear.vw - 1 && desktopClear.maxTabRight <= desktopClear.spLeft + 1,
+     "ergo: task-strip full-width & chips clear #sphere-wrap at 1280x800", JSON.stringify(desktopClear));
+
+  // 9. Sovereign Browser OAuth recovery bar & formulary functions
+  const browserUpgrade = await pg.evaluate(() => {
+    App.openHome();
+    const id = App.openTab({ uri: "https://accounts.google.com/o/oauth2/v2/auth?client_id=x", title: "Sign in", content: "https://accounts.google.com/o/oauth2/v2/auth?client_id=x", isUrl: true });
+    const t = App.tabs.find(x => x.id === id);
+    if (t) {
+      t.native = true;
+      App.surfaceEvent({ id, url: "https://accounts.google.com/v3/signin/rejected", title: "Couldn\u2019t sign you in", authHint: { provider: "google", url: "https://accounts.google.com/v3/signin/rejected", reason: "Google blocks sign-in in embedded WebViews." } });
+    }
+    const authOn = document.getElementById("viewer-auth-bar").classList.contains("on");
+    const cleaned = App.cleanUrl("https://example.com/a?utm_source=x&fbclid=1&gclid=2&si=3&keep=1");
+    App.cleanAndCopyUrl();
+    App.sendUrlToTermkit();
+    const termOpen = document.querySelectorAll("#viewer-frames iframe, #wins .win").length > 0;
+    App.closeTab(id);
+    const closedCount = App.closedTabs.length;
+    App.reopenClosedTab();
+    const reopened = App.tabs.some(x => /accounts\.google\.com/.test(x.uri || x.cur || ""));
+    App.toggleDesktopUa();
+    const desk = App.browserCfg.desktopUa;
+    App.toggleDesktopUa();
+    App.toggle3pCookies();
+    const c3 = App.browserCfg.thirdPartyCookies;
+    App.toggle3pCookies();
+    App.zoomBrowser(10);
+    const z110 = App.browserCfg.textZoom;
+    App.zoomBrowser(0);
+    App.togglePrivateMode();
+    const priv = App.browserCfg.privateMode;
+    App.togglePrivateMode();
+    App.openViewerMenu(true);
+    const tsShown = document.getElementById("viewer-tab-switcher").style.display === "block";
+    App.openViewerMenu(false);
+    return { authOn, cleaned, closedCount, reopened, desk, c3, z110, priv, tsShown, termOpen };
+  });
+  ok(browserUpgrade.authOn && browserUpgrade.cleaned === "https://example.com/a?keep=1" && browserUpgrade.closedCount >= 1 && browserUpgrade.reopened && browserUpgrade.desk && browserUpgrade.c3 && browserUpgrade.z110 === 110 && browserUpgrade.priv && browserUpgrade.tsShown,
+     "browser: OAuth recovery bar, cleanUrl, reopenClosed, desktopUa, 3P cookies, zoom, private mode, & tab switcher work", JSON.stringify(browserUpgrade));
 
   ok(errs.length === 0, "runtime: zero uncaught page errors", errs.join(" | "));
 
