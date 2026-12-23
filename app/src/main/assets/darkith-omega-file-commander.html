@@ -655,63 +655,68 @@ window.HKB = (function () {
       // Full Circuit Tree Virtual Filesystem (App Folders, Docs, Zips, Icons, Media, Code, Scripts, APKs)
       const TC_STORE_KEY = "dk_tc_state_v2";
       const SUITE_APPS = {
-        browser:  { name: "Sovereign Browser",     href: "darkith-omega-diamondkeep.html",   role: "Reader / Web Runner" },
-        code:     { name: "Forge Codebase",        href: "",         role: "Source Editor" },
-        termkit:  { name: "TermKit 2.0",           href: "darkith-omega-termkit.html",           role: "Shell Executor" },
-        media:    { name: "OCP-1 Media Engine",    href: "darkith-omega-omni-player.html",    role: "Media Player" },
-        icons:    { name: "Sign & Icon Forge",     href: "",       role: "Icon / Vector Editor" },
-        studio:   { name: "Darkith Studio (CAD)",  href: "",         role: "CAD / 3D Runner" },
-        terms:    { name: "Terminology Coupler",   href: "", role: "Doc / Atlas Reader" },
-        pulse:    { name: "Circadian Pulse",       href: "",   role: "Diagnostics Runner" },
-        clinic:   { name: "DarkDevOps Clinic",     href: "",   role: "Autophagy / Repair" },
-        perms:    { name: "Homekeeper Perms",      href: "", role: "APK / Policy Gate" },
-        home:     { name: "Homekeeper Launcher",   href: "homekeeper.html", role: "OS Host" }
+        browser:        { name: "Sovereign Browser",       href: "homekeeper.html",                role: "Render in Main Browser" },
+        "browser-src":  { name: "Browser (Source View)",   href: "homekeeper.html",                role: "Read-Only Source Tab" },
+        editor:         { name: "Built-in Edit Source",    href: "",                               role: "Edit & Save (Verified)" },
+        viewer:         { name: "Built-in F3 View",        href: "",                               role: "Quick Inspect / Text" },
+        system:         { name: "Android System App…",     href: "",                               role: "System Chooser" },
+        installer:      { name: "Install APK",             href: "",                               role: "Android Package Installer" },
+        termkit:        { name: "TermKit Shell",           href: "darkith-omega-termkit.html",     role: "Shell Executor" },
+        media:          { name: "OCP-1 Media Engine",      href: "darkith-omega-omni-player.html", role: "Audio / Video Player" },
+        files:          { name: "Files Commander",         href: "darkith-omega-file-commander.html", role: "Directory Nav" },
+        home:           { name: "Homekeeper Launcher",     href: "homekeeper.html",                role: "OS Host" }
       };
 
       const EXT_CIRCUIT_MAP = {
-        dir:  { primary: "files",   handlers: ["code", "termkit"], verb: "OPEN DIR", mime: "inode/directory" },
-        html: { primary: "browser", handlers: ["code", "home"],    verb: "RENDER",   mime: "text/html" },
-        htm:  { primary: "browser", handlers: ["code"],            verb: "RENDER",   mime: "text/html" },
-        svg:  { primary: "icons",   handlers: ["browser", "code"], verb: "TRACE",    mime: "image/svg+xml" },
-        png:  { primary: "icons",   handlers: ["browser", "media"],verb: "PREVIEW",  mime: "image/png" },
-        jpg:  { primary: "icons",   handlers: ["browser", "media"],verb: "PREVIEW",  mime: "image/jpeg" },
-        webp: { primary: "icons",   handlers: ["browser", "media"],verb: "PREVIEW",  mime: "image/webp" },
-        ico:  { primary: "icons",   handlers: ["code"],            verb: "INSPECT",  mime: "image/x-icon" },
-        sh:   { primary: "termkit", handlers: ["code", "clinic"],  verb: "EXEC SH",  mime: "application/x-sh" },
-        apk:  { primary: "perms",   handlers: ["termkit", "home"], verb: "INSTALL",  mime: "application/vnd.android.package-archive" },
-        kt:   { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/x-kotlin" },
-        java: { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/x-java" },
-        mjs:  { primary: "code",    handlers: ["termkit"],         verb: "EDIT/RUN", mime: "text/javascript" },
-        js:   { primary: "code",    handlers: ["termkit", "browser"], verb: "EDIT/RUN", mime: "text/javascript" },
-        ts:   { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/typescript" },
-        py:   { primary: "code",    handlers: ["termkit"],         verb: "EDIT/RUN", mime: "text/x-python" },
-        rs:   { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/rust" },
-        c:    { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/x-c" },
-        cpp:  { primary: "code",    handlers: ["termkit"],         verb: "EDIT SRC", mime: "text/x-c++" },
-        json: { primary: "code",    handlers: ["pulse", "browser"],verb: "INSPECT",  mime: "application/json" },
-        patch:{ primary: "code",    handlers: ["termkit"],         verb: "DIFF/APPLY",mime: "text/x-diff" },
-        diff: { primary: "code",    handlers: ["termkit"],         verb: "DIFF",     mime: "text/x-diff" },
-        md:   { primary: "terms",   handlers: ["code", "browser"], verb: "READ DOC", mime: "text/markdown" },
-        txt:  { primary: "terms",   handlers: ["code"],            verb: "READ TXT", mime: "text/plain" },
-        log:  { primary: "pulse",   handlers: ["code", "clinic"],  verb: "AUDIT",    mime: "text/plain" },
-        pdf:  { primary: "browser", handlers: ["terms"],           verb: "READ PDF", mime: "application/pdf" },
-        zip:  { primary: "termkit", handlers: ["code"],            verb: "UNPACK",   mime: "application/zip" },
-        gz:   { primary: "termkit", handlers: ["code"],            verb: "UNPACK",   mime: "application/gzip" },
-        tar:  { primary: "termkit", handlers: ["code"],            verb: "UNPACK",   mime: "application/x-tar" },
-        "7z": { primary: "termkit", handlers: ["code"],            verb: "UNPACK",   mime: "application/x-7z-compressed" },
-        mp4:  { primary: "media",   handlers: ["browser"],         verb: "PLAY",     mime: "video/mp4" },
-        mkv:  { primary: "media",   handlers: ["termkit"],         verb: "PLAY",     mime: "video/x-matroska" },
-        webm: { primary: "media",   handlers: ["browser"],         verb: "PLAY",     mime: "video/webm" },
-        mp3:  { primary: "media",   handlers: ["browser"],         verb: "PLAY",     mime: "audio/mpeg" },
-        wav:  { primary: "media",   handlers: ["media"],           verb: "PLAY",     mime: "audio/wav" },
-        flac: { primary: "media",   handlers: ["media"],           verb: "PLAY",     mime: "audio/flac" },
-        ocp1: { primary: "media",   handlers: ["code"],            verb: "OCP-1 PLAY",mime: "application/x-ocp1" },
-        cad:  { primary: "studio",  handlers: ["code"],            verb: "OPEN CAD", mime: "application/x-fluxel" },
-        flux: { primary: "studio",  handlers: ["code"],            verb: "OPEN CAD", mime: "application/x-fluxel" },
-        obj:  { primary: "studio",  handlers: ["code"],            verb: "VIEW 3D",  mime: "model/obj" },
-        stl:  { primary: "studio",  handlers: ["code"],            verb: "VIEW 3D",  mime: "model/stl" },
-        diag: { primary: "pulse",   handlers: ["clinic", "code"],  verb: "DIAGNOSE", mime: "application/x-diag" },
-        env:  { primary: "perms",   handlers: ["code", "termkit"], verb: "POLICY",   mime: "text/plain" }
+        dir:   { primary: "files",     handlers: ["termkit"],                         verb: "OPEN DIR",    mime: "inode/directory" },
+        html:  { primary: "browser",   handlers: ["editor", "browser-src", "system"], verb: "OPEN BROWSER",mime: "text/html" },
+        htm:   { primary: "browser",   handlers: ["editor", "browser-src", "system"], verb: "OPEN BROWSER",mime: "text/html" },
+        xhtml: { primary: "browser",   handlers: ["editor", "browser-src", "system"], verb: "OPEN BROWSER",mime: "application/xhtml+xml" },
+        svg:   { primary: "browser",   handlers: ["editor", "browser-src", "system"], verb: "RENDER SVG",  mime: "image/svg+xml" },
+        md:    { primary: "browser",   handlers: ["editor", "viewer", "system"],      verb: "READ DOC",    mime: "text/markdown" },
+        json:  { primary: "browser",   handlers: ["editor", "viewer", "system"],      verb: "INSPECT",     mime: "application/json" },
+        xml:   { primary: "browser",   handlers: ["editor", "viewer", "system"],      verb: "INSPECT",     mime: "text/xml" },
+        csv:   { primary: "browser",   handlers: ["editor", "viewer", "system"],      verb: "VIEW CSV",    mime: "text/csv" },
+        png:   { primary: "system",    handlers: ["media", "viewer"],                 verb: "OPEN IMAGE",  mime: "image/png" },
+        jpg:   { primary: "system",    handlers: ["media", "viewer"],                 verb: "OPEN IMAGE",  mime: "image/jpeg" },
+        jpeg:  { primary: "system",    handlers: ["media", "viewer"],                 verb: "OPEN IMAGE",  mime: "image/jpeg" },
+        webp:  { primary: "system",    handlers: ["media", "viewer"],                 verb: "OPEN IMAGE",  mime: "image/webp" },
+        gif:   { primary: "system",    handlers: ["media", "viewer"],                 verb: "OPEN IMAGE",  mime: "image/gif" },
+        bmp:   { primary: "system",    handlers: ["media", "viewer"],                 verb: "OPEN IMAGE",  mime: "image/bmp" },
+        ico:   { primary: "system",    handlers: ["viewer"],                          verb: "INSPECT",     mime: "image/x-icon" },
+        sh:    { primary: "termkit",   handlers: ["editor", "viewer", "system"],      verb: "EXEC SH",     mime: "application/x-sh" },
+        apk:   { primary: "installer", handlers: ["system", "termkit"],               verb: "INSTALL APK", mime: "application/vnd.android.package-archive" },
+        kt:    { primary: "editor",    handlers: ["browser-src", "termkit", "system"],verb: "EDIT SRC",    mime: "text/x-kotlin" },
+        java:  { primary: "editor",    handlers: ["browser-src", "termkit", "system"],verb: "EDIT SRC",    mime: "text/x-java" },
+        mjs:   { primary: "editor",    handlers: ["browser-src", "termkit", "system"],verb: "EDIT SRC",    mime: "text/javascript" },
+        js:    { primary: "editor",    handlers: ["browser-src", "termkit", "system"],verb: "EDIT SRC",    mime: "text/javascript" },
+        ts:    { primary: "editor",    handlers: ["browser-src", "termkit", "system"],verb: "EDIT SRC",    mime: "text/typescript" },
+        css:   { primary: "editor",    handlers: ["browser-src", "system"],           verb: "EDIT SRC",    mime: "text/css" },
+        py:    { primary: "editor",    handlers: ["browser-src", "termkit", "system"],verb: "EDIT SRC",    mime: "text/x-python" },
+        rs:    { primary: "editor",    handlers: ["browser-src", "termkit", "system"],verb: "EDIT SRC",    mime: "text/rust" },
+        c:     { primary: "editor",    handlers: ["browser-src", "termkit", "system"],verb: "EDIT SRC",    mime: "text/x-c" },
+        cpp:   { primary: "editor",    handlers: ["browser-src", "termkit", "system"],verb: "EDIT SRC",    mime: "text/x-c++" },
+        patch: { primary: "editor",    handlers: ["browser-src", "termkit", "system"],verb: "VIEW DIFF",   mime: "text/x-diff" },
+        diff:  { primary: "editor",    handlers: ["browser-src", "termkit", "system"],verb: "VIEW DIFF",   mime: "text/x-diff" },
+        txt:   { primary: "editor",    handlers: ["browser", "viewer", "system"],     verb: "EDIT TXT",    mime: "text/plain" },
+        log:   { primary: "viewer",    handlers: ["browser-src", "editor", "system"], verb: "VIEW LOG",    mime: "text/plain" },
+        env:   { primary: "editor",    handlers: ["viewer", "termkit"],               verb: "EDIT ENV",    mime: "text/plain" },
+        yml:   { primary: "editor",    handlers: ["browser-src", "viewer"],           verb: "EDIT YAML",   mime: "text/yaml" },
+        yaml:  { primary: "editor",    handlers: ["browser-src", "viewer"],           verb: "EDIT YAML",   mime: "text/yaml" },
+        toml:  { primary: "editor",    handlers: ["browser-src", "viewer"],           verb: "EDIT TOML",   mime: "text/plain" },
+        ini:   { primary: "editor",    handlers: ["browser-src", "viewer"],           verb: "EDIT INI",    mime: "text/plain" },
+        pdf:   { primary: "system",    handlers: ["viewer"],                          verb: "OPEN PDF",    mime: "application/pdf" },
+        zip:   { primary: "termkit",   handlers: ["system"],                          verb: "UNPACK",      mime: "application/zip" },
+        gz:    { primary: "termkit",   handlers: ["system"],                          verb: "UNPACK",      mime: "application/gzip" },
+        tar:   { primary: "termkit",   handlers: ["system"],                          verb: "UNPACK",      mime: "application/x-tar" },
+        "7z":  { primary: "termkit",   handlers: ["system"],                          verb: "UNPACK",      mime: "application/x-7z-compressed" },
+        mp4:   { primary: "media",     handlers: ["system"],                          verb: "PLAY",        mime: "video/mp4" },
+        mkv:   { primary: "media",     handlers: ["system"],                          verb: "PLAY",        mime: "video/x-matroska" },
+        webm:  { primary: "media",     handlers: ["system"],                          verb: "PLAY",        mime: "video/webm" },
+        mp3:   { primary: "media",     handlers: ["system"],                          verb: "PLAY",        mime: "audio/mpeg" },
+        wav:   { primary: "media",     handlers: ["system"],                          verb: "PLAY",        mime: "audio/wav" },
+        flac:  { primary: "media",     handlers: ["system"],                          verb: "PLAY",        mime: "audio/flac" },
+        ocp1:  { primary: "media",     handlers: ["viewer"],                          verb: "OCP-1 PLAY",  mime: "application/x-ocp1" }
       };
 
       const getExt = (item) => {
@@ -720,10 +725,12 @@ window.HKB = (function () {
         return parts.length > 1 ? parts.pop() : "txt";
       };
 
+      const isBrowserDocExt = (ext) => /^(html?|xhtml|svg|md|json|xml|csv)$/.test(String(ext || ""));
+
       const resolveCircuitRoute = (item) => {
         const ext = getExt(item);
-        const route = EXT_CIRCUIT_MAP[ext] || { primary: "code", handlers: ["browser", "termkit"], verb: "INSPECT", mime: "application/octet-stream" };
-        const primaryApp = SUITE_APPS[route.primary] || { name: "Files Commander", href: "darkith-omega-file-commander.html", role: "Directory Nav" };
+        const route = EXT_CIRCUIT_MAP[ext] || { primary: "viewer", handlers: ["editor", "system", "termkit"], verb: "INSPECT", mime: "application/octet-stream" };
+        const primaryApp = SUITE_APPS[route.primary] || SUITE_APPS.viewer;
         const secondaryApps = route.handlers.map((k) => ({ key: k, ...(SUITE_APPS[k] || {}) })).filter((a) => a.name);
         return { ext, ...route, primaryApp, secondaryApps };
       };
@@ -1163,13 +1170,17 @@ window.HKB = (function () {
          does not ship, so it opened a blank page. Route through HKNav instead,
          and show it disabled with the reason when the target is absent. */
       function setLaunchLink(key, label, query) {
+        if (!key) {
+          dlgLaunchLink.style.display = "none";
+          return;
+        }
         const missing = !!(HKNav.ABSENT && HKNav.ABSENT[key]);
-        dlgLaunchLink.textContent = missing ? `${HKNav.label(key)} · not installed` : `Open in ${label}`;
+        dlgLaunchLink.textContent = missing ? `${HKNav.label(key)} · not installed` : (label.startsWith("Open") || label.startsWith("Preview") ? label : `Open in ${label}`);
         dlgLaunchLink.style.display = "inline-flex";
         dlgLaunchLink.setAttribute("aria-disabled", missing ? "true" : "false");
         dlgLaunchLink.style.opacity = missing ? ".55" : "";
         dlgLaunchLink.style.pointerEvents = missing ? "none" : "";
-        if (missing) { dlgLaunchLink.removeAttribute("href"); dlgLaunchLink.removeAttribute("data-hk-nav"); }
+        if (missing) { dlgLaunchLink.removeAttribute("href"); dlgLaunchLink.removeAttribute("data-hk-nav"); dlgLaunchLink.removeAttribute("data-hk-query"); }
         else { dlgLaunchLink.removeAttribute("href"); dlgLaunchLink.setAttribute("data-hk-nav", key); dlgLaunchLink.setAttribute("data-hk-query", query || ""); }
       }
       const dlgInput = document.getElementById("dlg-input");
@@ -1242,22 +1253,124 @@ window.HKB = (function () {
         dlg.close();
       });
 
+      function openInMainBrowser(fullPath, item, mode) {
+        const route = resolveCircuitRoute(item);
+        const wantMode = mode === "source" ? "source" : "render";
+        const label = wantMode === "source" ? "Sovereign Browser (Source)" : "Sovereign Browser";
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({
+              __hk: "open-file",
+              path: fullPath,
+              mime: route.mime,
+              title: item.name,
+              mode: wantMode
+            }, "*");
+            logMsg(`OPEN BROWSER · ${item.name} → ${label}`, PASS);
+            resetDlgModes(); dlg.close();
+            return true;
+          } catch (_) {}
+        }
+        // Standalone fallback (not inside Homekeeper shell): open in built-in viewer/editor safely.
+        const r = HKB.call("fileRead", fullPath);
+        if (!r.ok) {
+          logMsg(`OPEN BROWSER · FAILED · ${item.name} · ${r.live ? r.err : "no bridge"}`, BLOCK);
+          return false;
+        }
+        if (wantMode === "source") {
+          openEditSource(state.panes[state.active], item, fullPath);
+          return true;
+        }
+        resetDlgModes();
+        dlgTitle.textContent = `Standalone Preview · ${item.name}`;
+        dlgBody.textContent = `Open File Commander inside Homekeeper to render live in the Sovereign Browser.\n\nPath: ${fullPath}\nMIME: ${route.mime}\n\n${r.out}`;
+        setLaunchLink("browser", "Open in Sovereign Browser", `?file=${encodeURIComponent(fullPath)}&mime=${encodeURIComponent(route.mime)}&mode=render`);
+        dlg.showModal();
+        logMsg(`OPEN BROWSER (standalone preview) · ${item.name}`, ACC);
+        return true;
+      }
+
+      function openViewDialog(srcPane, item, fullPath) {
+        resetDlgModes();
+        const route = resolveCircuitRoute(item);
+        const r = HKB.call("fileRead", fullPath);
+        dlgTitle.textContent = `F3 View · ${item.name}`;
+        dlgBody.textContent = `Path: ${fullPath}\nMIME: ${route.mime} · Default: ${route.primaryApp.name}\nModified: ${item.mtime} · Size: ${fmtSize(item.bytes, item.dir)}\nPerms: ${item.perm}\n\n` +
+          (r.ok ? r.out : `(not readable: ${r.live ? r.err : "no bridge"})`);
+        if (!item.dir && r.ok) {
+          setLaunchLink("browser", "Preview in Sovereign Browser", `?file=${encodeURIComponent(fullPath)}&mime=${encodeURIComponent(route.mime)}&mode=${isBrowserDocExt(route.ext) ? "render" : "source"}`);
+        } else {
+          setLaunchLink(null);
+        }
+        dlg.showModal();
+      }
+
+      function openEditSource(srcPane, item, fullPath) {
+        resetDlgModes();
+        const route = resolveCircuitRoute(item);
+        const r = HKB.call("fileRead", fullPath);
+        // Never open an empty editor for a file we could not read: saving it
+        // would overwrite real content with nothing.
+        if (!r.ok) {
+          logMsg(`EDIT_SRC · not opened · ${item.name} · ${r.live ? r.err : "no bridge"}`, BLOCK);
+          return false;
+        }
+        editingTarget = { pane: srcPane, item, path: fullPath };
+        dlgTitle.textContent = `Edit Source · ${item.name}`;
+        dlgBody.textContent = `Path: ${fullPath} · Hash: ${hashKey(item.name + r.out)}`;
+        dlgEditor.value = r.out;
+        dlgEditor.style.display = "block";
+        btnSaveSrc.style.display = "inline-flex";
+        setLaunchLink("browser", isBrowserDocExt(route.ext) ? "Open in Sovereign Browser" : "Open Source in Browser", `?file=${encodeURIComponent(fullPath)}&mime=${encodeURIComponent(route.mime)}&mode=${isBrowserDocExt(route.ext) ? "render" : "source"}`);
+        dlg.showModal();
+        return true;
+      }
+
       function launchAppRoute(appKey, appObj, fullPath, item, modeLabel) {
         const route = resolveCircuitRoute(item);
-        hkBridge("openWith", fullPath, route.mime, appKey);
-        const query = `?file=${encodeURIComponent(fullPath)}&mime=${encodeURIComponent(route.mime)}&mode=${encodeURIComponent(modeLabel)}`;
-        logMsg(`${modeLabel} · ${item.name} → ${appObj.name}`, "var(--status-pass)");
         if (appKey === "files" && item.dir) {
           enterDirectory(state.active, item.name);
           resetDlgModes();
           dlg.close();
           return;
         }
+        if (appKey === "browser") {
+          openInMainBrowser(fullPath, item, "render");
+          return;
+        }
+        if (appKey === "browser-src") {
+          openInMainBrowser(fullPath, item, "source");
+          return;
+        }
+        if (appKey === "editor") {
+          openEditSource(state.panes[state.active], item, fullPath);
+          return;
+        }
+        if (appKey === "viewer") {
+          openViewDialog(state.panes[state.active], item, fullPath);
+          return;
+        }
+        if (appKey === "installer") {
+          const r = HKB.call("installApkNative", fullPath);
+          resetDlgModes(); dlg.close();
+          logMsg(r.ok ? `INSTALL APK · ${r.out}` : `INSTALL APK · FAILED · ${r.err}`, r.ok ? PASS : BLOCK);
+          return;
+        }
+        if (appKey === "system") {
+          // Empty package string triggers Android's real ACTION_VIEW app chooser via HkFileProvider.
+          const r = hkBridge("openWith", fullPath, route.mime, "");
+          resetDlgModes(); dlg.close();
+          logMsg(r.ok ? `SYSTEM OPEN · ${item.name} (${route.mime})` : `SYSTEM OPEN · FAILED · ${r.err}`, r.ok ? PASS : BLOCK);
+          return;
+        }
+        const query = `?file=${encodeURIComponent(fullPath)}&mime=${encodeURIComponent(route.mime)}&mode=${encodeURIComponent(modeLabel)}`;
+        logMsg(`${modeLabel} · ${item.name} → ${appObj.name}`, PASS);
         var nav = HKNav.go(appKey, query);
         if (/^(not-installed|unknown|blocked)/.test(nav)) {
-          logMsg(`${modeLabel} · ${item.name} → ${HKNav.label(appKey)} is not installed in this build`, "var(--status-fail, #f66)");
+          logMsg(`${modeLabel} · ${item.name} → ${HKNav.label(appKey)} is not installed in this build`, BLOCK);
           resetDlgModes(); dlg.close(); return;
         }
+        resetDlgModes(); dlg.close();
       }
 
       function runOmniFixDedupe() {
@@ -1305,30 +1418,40 @@ window.HKB = (function () {
           const route = resolveCircuitRoute(first);
 
           if (cmd === "VIEW") {
-            resetDlgModes();
-            const r = HKB.call("fileRead", fullPath);
-            dlgTitle.textContent = `F3 View · ${first.name}`;
-            dlgBody.textContent = `Path: ${fullPath}\nMIME: ${route.mime} · Circuit: ${route.primaryApp.name}\nModified: ${first.mtime} · Size: ${fmtSize(first.bytes, first.dir)}\nPerms: ${first.perm}\n\n` +
-              (r.ok ? r.out : `(not readable: ${r.live ? r.err : "no bridge"})`);
-            setLaunchLink(route.primary, route.primaryApp.name, `?file=${encodeURIComponent(fullPath)}`);
-            dlg.showModal();
+            openViewDialog(srcPane, first, fullPath);
             return;
           }
 
           if (cmd === "OPEN_WITH") {
             resetDlgModes();
             dlgTitle.textContent = `Open With · ${first.name}`;
-            dlgBody.textContent = `Circuit Route: .${route.ext} (${route.mime})\nPrimary Handler: ${route.primaryApp.name} [${route.primaryApp.role}]`;
+            dlgBody.textContent = `File Type: .${route.ext} (${route.mime})\nDefault Action: ${route.primaryApp.name} — choose where to open:`;
             dlgHandlers.style.display = "flex";
-            const candidates = [{ key: route.primary, ...route.primaryApp, primary: true }, ...route.secondaryApps];
+            const seen = new Set();
+            const candidates = [];
+            const pushOpt = (key, primary) => {
+              if (seen.has(key) || !SUITE_APPS[key]) return;
+              if (first.dir && key !== "files" && key !== "termkit" && key !== "system") return;
+              seen.add(key);
+              candidates.push({ key, ...SUITE_APPS[key], primary: !!primary });
+            };
+            pushOpt(route.primary, true);
+            route.handlers.forEach((k) => pushOpt(k, false));
+            if (!first.dir) {
+              if (route.ext === "apk") pushOpt("installer", false);
+              pushOpt("browser", false);
+              pushOpt("browser-src", false);
+              pushOpt("editor", false);
+              pushOpt("viewer", false);
+              pushOpt("system", false);
+              pushOpt("termkit", false);
+            }
             candidates.forEach((app) => {
-              const missing = !!(HKNav.ABSENT && HKNav.ABSENT[app.key]);
               const b = document.createElement("button");
               b.type = "button";
-              b.disabled = missing;
               b.className = "tc-handler-btn dk-inset" + (app.primary ? " is-primary" : "");
-              b.innerHTML = `<span>${esc(app.name)}</span><span style="color:${missing ? "var(--text-muted)" : "var(--accent)"};">${esc(missing ? "NOT INSTALLED" : (app.primary ? "PRIMARY" : app.role))}</span>`;
-              if (!missing) b.addEventListener("click", () => launchAppRoute(app.key, app, fullPath, first, "OPEN WITH"));
+              b.innerHTML = `<span>${esc(app.name)}</span><span style="color:var(--accent);">${esc(app.primary ? "DEFAULT" : app.role)}</span>`;
+              b.addEventListener("click", () => launchAppRoute(app.key, app, fullPath, first, "OPEN WITH"));
               dlgHandlers.appendChild(b);
             });
             dlgLaunchLink.style.display = "none";
@@ -1339,7 +1462,7 @@ window.HKB = (function () {
           if (cmd === "SEND_TO") {
             resetDlgModes();
             dlgTitle.textContent = `Send To · ${selected.length} item(s)`;
-            dlgBody.textContent = `Source: ${srcPane.path}\nTargets: Opposite Pane (${dstPane.path}) or Suite Apps`;
+            dlgBody.textContent = `Source: ${srcPane.path}\nTargets: Opposite Pane (${dstPane.path}), Share Sheet, or Installed Apps`;
             dlgHandlers.style.display = "flex";
             const oppBtn = document.createElement("button");
             oppBtn.type = "button";
@@ -1365,22 +1488,29 @@ window.HKB = (function () {
             });
             dlgHandlers.appendChild(oppBtn);
 
-            Object.entries(SUITE_APPS).forEach(([k, app]) => {
-              const missing = !!(HKNav.ABSENT && HKNav.ABSENT[k]);
+            const shareBtn = document.createElement("button");
+            shareBtn.type = "button";
+            shareBtn.className = "tc-handler-btn dk-inset";
+            shareBtn.innerHTML = `<span>Android Share Sheet</span><span style="color:var(--text-muted);">Share</span>`;
+            shareBtn.addEventListener("click", () => {
+              const r = HKB.share(selected.map((it) => srcPane.path + it.name));
+              resetDlgModes(); dlg.close();
+              logMsg(r.ok ? `SHARE [PASS] · ${names}` : `SHARE · FAILED · ${r.err}`, r.ok ? PASS : BLOCK);
+            });
+            dlgHandlers.appendChild(shareBtn);
+
+            [
+              ["browser", "Sovereign Browser", "Render / Read Doc"],
+              ["termkit", "TermKit Shell", "Shell Executor"],
+              ["media", "OCP-1 Media Engine", "Media Player"]
+            ].forEach(([k, label, role]) => {
               const b = document.createElement("button");
               b.type = "button";
-              b.disabled = missing;
               b.className = "tc-handler-btn dk-inset";
-              b.innerHTML = `<span>${esc(app.name)}</span><span style="color:var(--text-muted);">${esc(missing ? "not installed" : app.role)}</span>`;
-              if (!missing) {
-                b.addEventListener("click", () => {
-                  const r = HKB.share(selected.map((it) => srcPane.path + it.name));
-                  logMsg(r.ok
-                    ? `SEND TO [PASS] · ${names} → ${app.name}`
-                    : `SEND TO · BLOCKED · ${r.err}`, r.ok ? PASS : BLOCK);
-                  launchAppRoute(k, app, fullPath, first, "SEND TO");
-                });
-              }
+              b.innerHTML = `<span>${esc(label)}</span><span style="color:var(--text-muted);">${esc(role)}</span>`;
+              b.addEventListener("click", () => {
+                launchAppRoute(k, SUITE_APPS[k], fullPath, first, "SEND TO");
+              });
               dlgHandlers.appendChild(b);
             });
             dlgLaunchLink.style.display = "none";
@@ -1389,22 +1519,7 @@ window.HKB = (function () {
           }
 
           if (cmd === "EDIT_SRC") {
-            resetDlgModes();
-            const r = HKB.call("fileRead", fullPath);
-            // Never open an empty editor for a file we could not read: saving it
-            // would overwrite real content with nothing.
-            if (!r.ok) {
-              logMsg(`EDIT_SRC · not opened · ${first.name} · ${r.live ? r.err : "no bridge"}`, BLOCK);
-              return;
-            }
-            editingTarget = { pane: srcPane, item: first, path: fullPath };
-            dlgTitle.textContent = `Edit Source · ${first.name}`;
-            dlgBody.textContent = `Path: ${fullPath} · Hash: ${hashKey(first.name + r.out)}`;
-            dlgEditor.value = r.out;
-            dlgEditor.style.display = "block";
-            btnSaveSrc.style.display = "inline-flex";
-            setLaunchLink("code", "Forge Codebase", `?file=${encodeURIComponent(fullPath)}&mode=edit`);
-            dlg.showModal();
+            openEditSource(srcPane, first, fullPath);
             return;
           }
 
@@ -1688,10 +1803,24 @@ window.HKB = (function () {
 
         if (targetItem) {
           const fullPath = pane.path + targetItem.name;
-          addItem(targetItem.dir ? "Open Folder" : "Open / Exec", "Enter", () => triggerCmd("EXEC"));
-          addItem("Open With...", "Circuit", () => triggerCmd("OPEN_WITH"));
-          addItem("Send To...", "Suite", () => triggerCmd("SEND_TO"));
+          const route = resolveCircuitRoute(targetItem);
+          const primaryLbl = targetItem.dir ? "Open Folder"
+            : route.primary === "browser" ? "Open in Browser"
+            : route.primary === "installer" ? "Install APK"
+            : route.primary === "termkit" && route.ext === "sh" ? "Run Shell (sh)"
+            : route.primary === "editor" ? "Open / Edit Source"
+            : route.primary === "system" ? "Open with System App"
+            : "Open / Exec";
+          addItem(primaryLbl, "Enter", () => triggerCmd("EXEC"));
+          if (!targetItem.dir && route.primary !== "browser") {
+            addItem("Open in Sovereign Browser", "HTML/Doc", () => openInMainBrowser(fullPath, targetItem, isBrowserDocExt(route.ext) ? "render" : "source"));
+          }
+          addItem("Open With...", "Menu", () => triggerCmd("OPEN_WITH"));
           if (!targetItem.dir) addItem("Edit Source", "F4", () => triggerCmd("EDIT_SRC"));
+          if (!targetItem.dir && route.primary !== "system") {
+            addItem("Android System App...", "OS", () => launchAppRoute("system", SUITE_APPS.system, fullPath, targetItem, "SYSTEM OPEN"));
+          }
+          addItem("Send To...", "Share", () => triggerCmd("SEND_TO"));
           addSep();
           addItem("View / Inspect", "F3", () => triggerCmd("VIEW"));
           addItem("Rename...", "F2", () => promptRename(paneKey, targetItem));

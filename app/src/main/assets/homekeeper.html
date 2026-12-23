@@ -1597,11 +1597,29 @@ const App={
         else if(act==='settings')this.openBrowserSettings(true);
         return;
       }
+      if(d.__hk==='open-file'){
+        const p=String(d.path||'').trim();
+        const mode=d.mode==='source'?'source':'render';
+        const mime=String(d.mime||'').trim();
+        const title=String(d.title||'').trim();
+        return this.openDeviceFileInBrowser(p,{mode,mime,title});
+      }
       if(d.__hk!=='nav')return;
       const key=String(d.key||'').toLowerCase();
       if(key==='home'){const top=this.winList().filter(w=>!w.min).pop();if(top)this.winClose(top.id);return}
-      if(!APP_ASSETS[key]){UI.toast('Not installed: '+(d.key||'?'));this.log('nav refused: '+d.key,'err');return}
       const q=d.query&&typeof d.query==='string'&&d.query[0]==='?'?d.query:'';
+      if(key==='browser'){
+        const sp=new URLSearchParams(q);
+        const f=sp.get('file')||'';
+        const u=sp.get('url')||'';
+        const mode=sp.get('mode')==='source'?'source':'render';
+        const mime=sp.get('mime')||'';
+        if(f){return this.openDeviceFileInBrowser(f,{mode,mime})}
+        if(u&&/^https?:\/\//i.test(u)){const r=DK.openWeb(u);this.log('browser → '+u+(r.ok?(r.focused?' (focused existing tab)':''):' ('+(r.err||'failed')+')'),r.ok?'sys':'err');return}
+        this.log('nav → browser (main)','sys');
+        return this.openHome();
+      }
+      if(!APP_ASSETS[key]){UI.toast('Not installed: '+(d.key||'?'));this.log('nav refused: '+d.key,'err');return}
       this.log('nav → '+key+q,'sys');
       this.resolve('aegis://asset/'+APP_ASSETS[key]+q);
     });
@@ -1931,10 +1949,27 @@ if(m==='forgetest'){
     }
     UI.toast('Unknown module: '+m);this.log('unknown module '+m,'err');
   },
+  openDeviceFileInBrowser(path,opts){
+    const p=String(path||'').trim();
+    if(!p.startsWith('/')){UI.toast('Invalid file path');this.log('open-file refused: '+p,'err');return false}
+    if(p.endsWith('/')){this.fm.L.path=p;this.fm.L.sel=this.fm.R.sel=null;this.fm.active='L';this.openSuiteApp('files');return true}
+    if(!bridge()){UI.toast('Bridge needed for local files');this.log('open-file blocked (no bridge): '+p,'err');return false}
+    const r=bcall('fileRead',p);
+    if(!r.ok||String(r.v).startsWith('ERROR:')){
+      const msg=String(r.err||r.v||'unreadable');
+      UI.toast('Cannot open in browser: '+msg.replace(/^ERROR:\s*/,''));
+      this.log('open-file failed '+p+' · '+msg,'err');
+      return false;
+    }
+    const o=opts||{};
+    const name=o.title||p.split('/').pop()||p;
+    this.openDocTab(name,String(r.v),o.mime||'',{mode:o.mode==='source'?'source':'render',filePath:p});
+    this.log('browser doc → '+p+(o.mode==='source'?' (source)':' (render)'),'sys');
+    return true;
+  },
   openFileContent(path,text){
     const name=path.split('/').pop()||path;
-    if(/\.(html?|svg)$/i.test(name))this.openTab({uri:'file://'+path,title:name,content:text,isUrl:false,trusted:true});
-    else this.openTab({uri:'file://'+path,title:name,content:'<meta charset=utf-8><body style="margin:0;background:#050505;color:#e8ecf1"><pre style="padding:16px;white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,monospace">'+esc(text)+'</pre>',isUrl:false,trusted:false});
+    return this.openDocTab(name,String(text||''),'',{filePath:path});
   },
 
   /* ------------------------------------------------------------ tabs / viewer / autophagy */
@@ -1992,13 +2027,19 @@ if(m==='forgetest'){
     const id=this._mkTab({uri:dataUri,title:title||('data: '+dec.mime),content:dataUri,isUrl:false,trusted:false,untrusted:true,kind:'data',mime:dec.mime,rawDoc:dec.text,docMode:'render'},true);
     return id;
   },
-  openDocTab(name,text,mime){
+  openDocTab(name,text,mime,opts){
+    const o=opts||{};
+    const wantMode=o.mode==='source'?'source':'render';
     mime=mime||(/\.(html?|xhtml)$/i.test(name)?'text/html':/\.svg$/i.test(name)?'image/svg+xml':/\.md$/i.test(name)?'text/markdown':/\.json$/i.test(name)?'application/json':'text/plain');
     const key='doc:'+name+':'+sha256(String(text||'')).slice(0,16);
     const dup=this.tabs.find(t=>!t.bin&&t.key===key);
-    if(dup){this.showTab(dup.id);return dup.id}
+    if(dup){
+      this.showTab(dup.id);
+      if(dup.docMode!==wantMode)this.toggleDocView(wantMode);
+      return dup.id;
+    }
     if(!this.tabs.some(t=>t.kind==='home'&&!t.bin))this._mkTab({uri:'aegis://browser',title:'Home',content:this.homeLaunchpad(),isUrl:false,trusted:true,kind:'home'},false);
-    return this._mkTab({uri:key,title:name||'Document',content:String(text||''),isUrl:false,trusted:false,untrusted:true,kind:'doc',mime,rawDoc:String(text||''),docMode:'render'},true);
+    return this._mkTab({uri:o.filePath?('file://'+o.filePath):key,key,title:name||'Document',content:String(text||''),isUrl:false,trusted:false,untrusted:true,kind:'doc',mime,rawDoc:String(text||''),docMode:wantMode},true);
   },
   buildDocHtml(t){
     const raw=t.rawDoc||t.content||'';
