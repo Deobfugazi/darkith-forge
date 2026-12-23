@@ -141,7 +141,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         return try {
             val c = (cmd ?: "").trim()
             if (c.isNotEmpty()) recordHist(c)
-            val out = startShell(c).inputStream.bufferedReader().readText()
+            val out = BoundedExec.run(startShell(c), 30)
             if (out.isEmpty()) "(no output)" else out
         } catch (e: Throwable) { err(e) }
     }

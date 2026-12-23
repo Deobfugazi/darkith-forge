@@ -455,7 +455,7 @@ class WebSurfaces(
     fun clearData(scope: String): String {
         when (scope) {
             "cache" -> surfaces.values.forEach { it.view.clearCache(true) }
-            "cookies" -> CookieManager.getInstance().removeAllCookies(null)
+            "cookies" -> CookieManager.getInstance().apply { removeAllCookies(null); flush() }
             "history" -> surfaces.values.forEach { it.view.clearHistory() }
             "all" -> {
                 surfaces.values.forEach {
@@ -463,7 +463,7 @@ class WebSurfaces(
                     it.view.clearHistory()
                     it.view.clearFormData()
                 }
-                CookieManager.getInstance().removeAllCookies(null)
+                CookieManager.getInstance().apply { removeAllCookies(null); flush() }
                 WebStorage.getInstance().deleteAllData()
                 prefs.edit().clear().apply()
             }
@@ -500,10 +500,33 @@ class WebSurfaces(
     private fun cleanUa(raw: String): String =
         raw.replace("; wv", "").replace(Regex("Version/\\d+\\.\\d+ "), "")
 
+    private fun isGoogleAuthUrl(url: String?): Boolean {
+        if (url.isNullOrBlank()) return false
+        return try {
+            val u = Uri.parse(url)
+            val h = (u.host ?: "").lowercase()
+            val p = (u.path ?: "").lowercase()
+            h == "accounts.google.com" || h.endsWith(".accounts.google.com") ||
+                h == "accounts.youtube.com" ||
+                (h.endsWith("google.com") && (p.contains("/o/oauth2") || p.contains("/signin/")))
+        } catch (_: Throwable) { false }
+    }
+
+    private fun emitAuthHint(s: Surface, url: String?, reason: String) {
+        if (s.isDataDoc || url.isNullOrBlank()) return
+        val ah = JSONObject()
+            .put("provider", "google")
+            .put("url", url)
+            .put("reason", reason)
+        push(JSONObject().put("id", s.id).put("authHint", ah))
+    }
+
     private fun applySettings(s: Surface) {
         val st = s.view.settings
         st.javaScriptEnabled = cfgJs
         st.domStorageEnabled = !s.isDataDoc
+        @Suppress("DEPRECATION")
+        try { st.databaseEnabled = !s.isDataDoc } catch (_: Throwable) {}
         st.allowFileAccess = false
         st.allowContentAccess = false
         st.allowFileAccessFromFileURLs = false
@@ -530,7 +553,10 @@ class WebSurfaces(
         st.userAgentString = if (cfgDesktopUa) {
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
         } else s.defaultUa
-        CookieManager.getInstance().setAcceptThirdPartyCookies(s.view, !s.isDataDoc && cfgThirdPartyCookies)
+        CookieManager.getInstance().apply {
+            setAcceptCookie(!s.isDataDoc)
+            setAcceptThirdPartyCookies(s.view, !s.isDataDoc && cfgThirdPartyCookies)
+        }
     }
 
     private fun push(o: JSONObject) {
@@ -649,13 +675,23 @@ class WebSurfaces(
             }
 
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
-                surface()?.let { s -> state(s) { it.put("loading", true) } }
+                surface()?.let { s ->
+                    state(s) { it.put("loading", true) }
+                    if (isGoogleAuthUrl(url)) {
+                        emitAuthHint(s, url, "Google blocks sign-in inside embedded WebViews")
+                    }
+                }
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
+                try { CookieManager.getInstance().flush() } catch (_: Throwable) {}
                 surface()?.let { s ->
                     if (s.readerOn) toggleReaderCss(s, true)
                     state(s) { it.put("loading", false); it.put("progress", 100) }
+                    val t = (view.title ?: "").lowercase()
+                    if (isGoogleAuthUrl(url) || t.contains("couldn't sign you in") || t.contains("couldn\u2019t sign you in")) {
+                        emitAuthHint(s, url, "Google blocks sign-in inside embedded WebViews")
+                    }
                 }
             }
 
@@ -685,7 +721,13 @@ class WebSurfaces(
             }
 
             override fun onReceivedTitle(view: WebView, title: String?) {
-                surface()?.let { s -> state(s) }
+                surface()?.let { s ->
+                    state(s)
+                    val tl = (title ?: "").lowercase()
+                    if (tl.contains("couldn't sign you in") || tl.contains("couldn\u2019t sign you in")) {
+                        emitAuthHint(s, view.url, "Google blocks sign-in inside embedded WebViews")
+                    }
+                }
             }
 
             override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {

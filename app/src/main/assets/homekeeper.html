@@ -403,6 +403,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
   background:linear-gradient(90deg,var(--accent-dim),transparent);opacity:0;transition:opacity .16s}
 #edge-hint.on{opacity:1}
 #viewer-note{font-size:11px;color:var(--dim);padding:4px 10px;background:var(--accent-dim);display:none}
+#viewer-auth-bar{display:none;align-items:center;gap:6px;padding:5px 8px;background:rgba(245,165,36,.12);border-bottom:1px solid rgba(245,165,36,.45);color:#ffd27d;font:11px var(--mono);flex:none;flex-wrap:wrap}
+#viewer-auth-bar.on{display:flex}
+#viewer-auth-bar .ab-msg{flex:1;min-width:160px;line-height:1.3}
+#viewer-auth-bar button{height:26px;padding:0 8px;border-radius:7px;border:1px solid rgba(245,165,36,.5);background:rgba(0,0,0,.35);color:#ffe4ad;font:11px var(--mono);cursor:pointer;white-space:nowrap}
+#viewer-auth-bar button.pri{background:var(--accent,#e8c268);color:#111;border-color:var(--accent,#e8c268);font-weight:700}
+#viewer-auth-bar button.x{width:26px;padding:0}
+.v-ts-list{display:flex;flex-direction:column;gap:5px}
+.v-ts-item{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border-radius:10px;border:1px solid var(--line-bright);background:var(--line);color:var(--ink);font:11.5px var(--mono);cursor:pointer;text-align:left}
+.v-ts-item.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.v-ts-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #viewer-docbar{display:none;align-items:center;gap:6px;padding:4px 8px;background:var(--panel-solid);border-bottom:1px solid var(--line);font:11px var(--mono);flex:none}
 #viewer-docbar .db-badge{color:var(--accent);font-weight:700;padding:2px 6px;border-radius:6px;background:var(--accent-dim);white-space:nowrap}
 #viewer-docbar .db-sp{flex:1}
@@ -559,7 +569,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 #tc-sheet .pk-go{width:100%;min-height:54px;font-weight:800;background:var(--accent,#5ac8fa)!important;color:#000!important;border-radius:100px!important}
 </style>
 <!-- OMEGA-ERGO: phone-size ergonomics (dock never covers content, badges off the dock, floating controls in the dock row, compact bars, editor strip) -->
-<style id="omega-ergo">:root{--ergo-dock:44px}#view-stack{bottom:var(--ergo-dock)!important;height:auto!important}#task-strip{right:calc(52px + var(--sphere-size) * .54)!important;height:var(--ergo-dock)!important;min-height:0!important;padding-top:2px!important;padding-bottom:2px!important;padding-right:8px!important}#task-strip button{min-height:34px!important;height:34px!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important}#omega-clock,#dku-watch{top:1px!important;bottom:auto!important;font-size:9px!important;padding:0 5px!important;opacity:.55!important;pointer-events:none!important;line-height:13px!important;height:13px!important}#ergo-back{width:36px!important;height:36px!important;right:4px!important;left:auto!important;top:auto!important;bottom:4px!important;opacity:.92!important}#sphere-wrap{transform:scale(.54)!important;transform-origin:100% 100%!important;right:44px!important;left:auto!important;top:auto!important;bottom:5px!important;opacity:.88!important}.view-header{padding-top:16px!important;padding-bottom:2px!important;min-height:0!important}.view-title{font-size:18px!important;line-height:24px!important;margin:0!important}.view-sub{display:none!important}.view-body{padding-top:2px!important}.fm-header{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}.fm-header button{padding:3px 10px!important;font-size:12px!important;min-height:26px!important;height:28px!important}.fm-actions{padding:3px 6px!important;gap:4px!important;min-height:0!important}.fm-actions button{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important}#tc-bar{padding:0!important}#tc-bar .tc-row{padding:2px 6px!important;gap:4px!important;min-height:0!important}#tc-bar .tc-b{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important}.cbhint,.cb-studio-note{display:none!important}#cb-studio-wrap{height:76vh!important;min-height:420px!important}#cb-chrome .chip,#cb-actions .chip,.cb-studio-bar .chip{min-height:28px!important;height:30px!important;padding:2px 10px!important;font-size:12px!important}#cb-actions{gap:6px!important;padding:2px 0!important}#cb-chrome .chips{gap:6px!important;margin:2px 0!important}</style><script id="omega-ergo-js">(function(){var C='#fabs{position:absolute!important;left:6px!important;right:6px!important;top:auto!important;bottom:68px!important;width:auto!important;height:52px!important;display:flex!important;flex-direction:row!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;background:rgba(14,15,18,.92)!important;padding:3px 4px!important;border-radius:10px!important;z-index:5!important;transform:none!important}#fabs>*{flex:0 0 auto!important;position:static!important;width:auto!important;min-width:50px!important;height:46px!important;margin:0!important;border-radius:10px!important;font-size:10px!important;line-height:1.1!important}#tip{display:none!important}';setInterval(function(){try{var f=document.getElementById('studio-frame'),d=f&&f.contentDocument;if(d&&d.head&&!d.getElementById('omega-ergo-in')){var s=d.createElement('style');s.id='omega-ergo-in';s.textContent=C;d.head.appendChild(s)}}catch(e){}},600)})();</script>
+<style id="omega-ergo">:root{--ergo-dock:44px}#view-stack{bottom:var(--ergo-dock)!important;height:auto!important}#task-strip{left:0!important;right:0!important;height:var(--ergo-dock)!important;min-height:0!important;padding-top:2px!important;padding-bottom:2px!important;padding-right:0!important;box-sizing:border-box!important}#task-strip::after{content:'';flex:0 0 calc(54px + var(--sphere-size) * .54);height:1px;pointer-events:none}#task-strip button{min-height:34px!important;height:34px!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important}#omega-clock,#dku-watch{top:1px!important;bottom:auto!important;font-size:9px!important;padding:0 5px!important;opacity:.55!important;pointer-events:none!important;line-height:13px!important;height:13px!important}#ergo-back{width:36px!important;height:36px!important;right:4px!important;left:auto!important;top:auto!important;bottom:4px!important;opacity:.92!important}#sphere-wrap{transform:scale(.54)!important;transform-origin:100% 100%!important;right:44px!important;left:auto!important;top:auto!important;bottom:5px!important;opacity:.88!important;background:transparent!important;border:0!important;box-shadow:none!important}.view-header{padding-top:16px!important;padding-bottom:2px!important;min-height:0!important}.view-title{font-size:18px!important;line-height:24px!important;margin:0!important}.view-sub{display:none!important}.view-body{padding-top:2px!important}.fm-header{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}.fm-header button{padding:3px 10px!important;font-size:12px!important;min-height:26px!important;height:28px!important}.fm-actions{padding:3px 6px!important;gap:4px!important;min-height:0!important}.fm-actions button{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important}#tc-bar{padding:0!important}#tc-bar .tc-row{padding:2px 6px!important;gap:4px!important;min-height:0!important}#tc-bar .tc-b{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important}.cbhint,.cb-studio-note{display:none!important}#cb-studio-wrap{height:76vh!important;min-height:420px!important}#cb-chrome .chip,#cb-actions .chip,.cb-studio-bar .chip{min-height:28px!important;height:30px!important;padding:2px 10px!important;font-size:12px!important}#cb-actions{gap:6px!important;padding:2px 0!important}#cb-chrome .chips{gap:6px!important;margin:2px 0!important}</style><script id="omega-ergo-js">(function(){var C='#fabs{position:absolute!important;left:6px!important;right:6px!important;top:auto!important;bottom:68px!important;width:auto!important;height:52px!important;display:flex!important;flex-direction:row!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;background:rgba(14,15,18,.92)!important;padding:3px 4px!important;border-radius:10px!important;z-index:5!important;transform:none!important}#fabs>*{flex:0 0 auto!important;position:static!important;width:auto!important;min-width:50px!important;height:46px!important;margin:0!important;border-radius:10px!important;font-size:10px!important;line-height:1.1!important}#tip{display:none!important}';setInterval(function(){try{var f=document.getElementById('studio-frame'),d=f&&f.contentDocument;if(d&&d.head&&!d.getElementById('omega-ergo-in')){var s=d.createElement('style');s.id='omega-ergo-in';s.textContent=C;d.head.appendChild(s)}}catch(e){}},600)})();</script>
 </head>
 <body class="nav-dock">
 <div id="wp-base"></div><div id="wp-anim-layer"></div>
@@ -713,6 +723,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
     </div>
   </div>
   <div id="viewer-prog"><i></i></div>
+  <div id="viewer-auth-bar" role="status" aria-live="polite">
+    <span class="ab-msg">Google blocks sign-in in embedded WebViews.</span>
+    <button type="button" class="pri" data-act="viewer-ext">↗ Open in Browser</button>
+    <button type="button" data-act="viewer-copy-url">Copy URL</button>
+    <button type="button" data-act="viewer-toggle-3p">3P Cookies</button>
+    <button type="button" class="x" data-act="viewer-auth-dismiss" aria-label="Dismiss">✕</button>
+  </div>
   <div id="viewer-note">Many sites refuse to load inside frames. If this stays blank, use ↗ to open it outside.</div>
   <button type="button" id="viewer-pill" data-act="viewer-chrome-toggle" aria-label="Show browser bar">
     <span class="p-host" id="viewer-pill-host">Browser</span>
@@ -732,8 +749,18 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
         <button type="button" class="v-act" data-act="viewer-float"><span>⊞</span>Float / Full</button>
         <button type="button" class="v-act" data-act="viewer-chrome-toggle"><span>▴</span>Hide / Show bar</button>
         <button type="button" class="v-act" data-act="viewer-min"><span>▁</span>Minimize</button>
+        <button type="button" class="v-act" id="vm-desktop" data-act="viewer-toggle-desktop"><span>🖥</span>Desktop / Mobile</button>
+        <button type="button" class="v-act" id="vm-3p" data-act="viewer-toggle-3p"><span>🍪</span>3P Cookies</button>
+        <button type="button" class="v-act" id="vm-private" data-act="viewer-toggle-private"><span>🕶</span>Private mode</button>
+        <button type="button" class="v-act" data-act="viewer-zoom-out"><span>A−</span>Zoom out</button>
+        <button type="button" class="v-act" id="vm-zoom" data-act="viewer-zoom-reset"><span>100%</span>Reset zoom</button>
+        <button type="button" class="v-act" data-act="viewer-zoom-in"><span>A+</span>Zoom in</button>
+        <button type="button" class="v-act" data-act="viewer-clean-url"><span>🧹</span>Clean URL</button>
+        <button type="button" class="v-act" id="vm-reopen" data-act="viewer-reopen-closed"><span>↺</span>Reopen closed</button>
+        <button type="button" class="v-act" data-act="viewer-send-termkit"><span>⌘</span>Send to TermKit</button>
         <button type="button" class="v-act" data-act="viewer-open-file"><span>📄</span>Open HTML / File</button>
-        <button type="button" class="v-act" data-act="viewer-open-data"><span>⌘</span>Open data: URI</button>
+        <button type="button" class="v-act" data-act="viewer-open-data"><span>⬡</span>Open data: URI</button>
+        <button type="button" class="v-act" id="vm-source" data-act="viewer-view-source"><span>&lt;/&gt;</span>View Source</button>
         <button type="button" class="v-act" data-act="find-open"><span>🔍</span>Find in page</button>
         <button type="button" class="v-act" data-act="viewer-downloads"><span>↓</span>Downloads</button>
         <button type="button" class="v-act" data-act="viewer-reader"><span>▤</span>Reader mode</button>
@@ -742,6 +769,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
         <button type="button" class="v-act" data-act="browser-home"><span>⌂</span>Home</button>
         <button type="button" class="v-act" data-act="viewer-close" style="color:var(--red)"><span>✕</span>Close tab</button>
       </div>
+      <div id="viewer-tab-switcher" class="v-sec" style="display:none"></div>
     </div>
   </div>
 </div>
@@ -1892,7 +1920,8 @@ const App={
   },
   submitOmni(e){
     e.preventDefault();const v=$('#omni-input').value.trim();if(!v)return;
-    this.history.push(v);this.save();this.toggleOmni(false);this.resolve(v,true);
+    if(!(this.browserCfg&&this.browserCfg.privateMode)){this.history.push(v);this.save()}
+    this.toggleOmni(false);this.resolve(v,true);
   },
 
   /* Is this URI one of the suite app assets? The browser owns web URLs; suite apps
@@ -2067,7 +2096,7 @@ if(m==='forgetest'){
     return t.id;
   },
   saveBrowserTabs(){
-    if(!this.browserCfg||!this.browserCfg.restoreTabs)return;
+    if(!this.browserCfg||!this.browserCfg.restoreTabs||this.browserCfg.privateMode)return;
     const urls=[];const seen=new Set();
     this.tabs.filter(t=>!t.bin&&t.isUrl&&!appAssetOf(t.uri)&&/^https?:\/\//i.test(t.cur||t.content||'')).forEach(t=>{const k=canonUri(t.cur||t.content);if(!seen.has(k)){seen.add(k);urls.push(k)}});
     store.set('darkith_browser_tabs',urls.slice(-(this.browserCfg.tabLimit||6)));
@@ -2231,10 +2260,19 @@ if(m==='forgetest'){
         this.showTab(other.id);
         return;
       }
+      if(t.cur&&canonUri(t.cur)!==rk){t.authHint=null;t.authDismissed=false}
       t.cur=o.url;t.key=rk;
+      if(this.isGoogleAuthUrl(o.url))t.authHint={provider:'google',url:o.url,reason:'Google blocks sign-in in embedded WebViews.'};
       this.saveBrowserTabs();
     }
-    if(typeof o.title==='string'&&o.title)t.title=o.title.slice(0,80);
+    if(typeof o.title==='string'&&o.title){
+      t.title=o.title.slice(0,80);
+      if(/couldn['\u2019]t sign you in/i.test(t.title))t.authHint={provider:'google',url:t.cur||t.uri,reason:'Google blocks sign-in in embedded WebViews.'};
+    }
+    if(o.authHint&&typeof o.authHint==='object'){
+      t.authHint={provider:String(o.authHint.provider||'google'),url:String(o.authHint.url||t.cur||t.uri),reason:String(o.authHint.reason||'Google blocks sign-in in embedded WebViews.')};
+      t.authDismissed=false;
+    }
     if('back' in o)t.back=!!o.back;
     if('forward' in o)t.fwd=!!o.forward;
     if('loading' in o)t.loading=!!o.loading;
@@ -2257,7 +2295,7 @@ if(m==='forgetest'){
     }
     if(o.error)UI.toast("Couldn't load this page: "+String(o.error).slice(0,80));
     this.renderViewerTabs();
-    if(t.id===this.currentTab){const ti=$('#viewer-title');if(ti)ti.textContent=t.title+' · '+(t.cur||t.uri);this.updateNav()}
+    if(t.id===this.currentTab){const ti=$('#viewer-title');if(ti)ti.textContent=t.title+' · '+(t.cur||t.uri);this.updateNav();this.updateAuthBar()}
   },
   /* The address bar. Navigates THIS tab in place, unless another tab already shows that page: then that tab is focused. */
   viewerGo(q){
@@ -2298,7 +2336,7 @@ if(m==='forgetest'){
     const v=$('#viewer'),was=v.classList.contains('on');v._min=false;v.classList.add('on');
     this.applyBrowserCfg();
     if(!was)this.anim(v,[{transform:'translateY(14%) scale(.96)',opacity:0},{transform:'none',opacity:1}]);
-    this.renderViewerTabs();this.updateNav();DK.surface.kick();this.toggleVault(false);this.renderTasks();this.tickWidgets();
+    this.renderViewerTabs();this.updateNav();this.updateAuthBar();DK.surface.kick();this.toggleVault(false);this.renderTasks();this.tickWidgets();
   },
   /* The browser's default tab. A tab is a launchpad: this one is the browser HOMEPAGE,
    * a drawer of the webapps already forged (APP_ASSETS), plus bookmarks and quick tools,
@@ -2348,10 +2386,17 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
   },
   closeTab(id){
     const t=this.tabs.find(x=>x.id===id);if(!t)return;
+    if(t.kind!=='home'&&!appAssetOf(t.uri)){
+      if(!Array.isArray(this.closedTabs))this.closedTabs=[];
+      const rec={uri:t.cur||t.uri,title:t.title||'Tab',content:t.content,isUrl:!!t.isUrl,kind:t.kind||'',mime:t.mime||'',rawDoc:t.rawDoc||'',docMode:t.docMode||'render',untrusted:!!t.untrusted};
+      this.closedTabs=this.closedTabs.filter(x=>x.uri!==rec.uri);
+      this.closedTabs.unshift(rec);
+      if(this.closedTabs.length>10)this.closedTabs.length=10;
+    }
     this.destroyFrame(t);this.tabs=this.tabs.filter(x=>x!==t);
     if(this.currentTab===id){const next=this.tabs.filter(x=>!x.bin).slice(-1)[0];if(next)this.showTab(next.id);else{this.currentTab=null;$('#viewer').classList.remove('on')}}
     this.saveBrowserTabs();
-    this.log('closed '+t.title,'sys');this.renderViewerTabs();this.renderTasks();this.renderVault();this.tickWidgets();
+    this.log('closed '+t.title,'sys');this.renderViewerTabs();this.updateAuthBar();this.renderTasks();this.renderVault();this.tickWidgets();
   },
   yieldTab(id){
     const t=this.tabs.find(x=>x.id===id);if(!t||t.bin)return;
@@ -2421,13 +2466,113 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
   },
   DEFAULT_BROWSER_CFG:{
     floating:false,fx:12,fy:42,fw:366,fh:560,chromeMode:'compact',chromeMin:false,
-    textZoom:100,forceDark:false,desktopUa:false,jsEnabled:true,thirdPartyCookies:false,
+    textZoom:100,forceDark:false,desktopUa:false,jsEnabled:true,thirdPartyCookies:false,privateMode:false,
     blockPopups:true,safeBrowsing:true,mixedContent:'block',lanShield:true,dnt:true,
     autoplay:false,zoomControls:true,swipeNav:true,restoreTabs:false,tabLimit:6,
     searchEngine:'marginalia',customSearch:'',homepage:'aegis://browser',
     permCamera:'ask',permMic:'ask',permGeo:'ask',permFiles:'ask',permDownloads:'ask',permNotif:'ask',permClipboard:'ask'
   },
-  browserCfg:null,sitePerms:{},downloads:[],_pendingPerm:null,
+  browserCfg:null,sitePerms:{},downloads:[],closedTabs:[],_pendingPerm:null,
+  isGoogleAuthUrl(u){
+    try{
+      const p=new URL(String(u||''));
+      const h=p.hostname.toLowerCase(),path=p.pathname.toLowerCase();
+      return h==='accounts.google.com'||h.endsWith('.accounts.google.com')||h==='accounts.youtube.com'||(h.endsWith('google.com')&&(path.includes('/o/oauth2')||path.includes('/signin/')));
+    }catch(_){return false}
+  },
+  cleanUrl(u){
+    try{
+      const p=new URL(String(u||''));
+      if(!/^https?:$/i.test(p.protocol))return String(u||'');
+      const drop=/^(utm_[a-z0-9_]+|fbclid|gclid|si|igshid|mc_cid|mc_eid|_hsenc|_hsmi|ref_src|yclid|msclkid|spm|vero_[a-z0-9_]+|mkt_tok)$/i;
+      [...p.searchParams.keys()].forEach(k=>{if(drop.test(k))p.searchParams.delete(k)});
+      return p.toString();
+    }catch(_){return String(u||'')}
+  },
+  updateAuthBar(){
+    const bar=$('#viewer-auth-bar');if(!bar)return;
+    const t=this.curTab();
+    const u=t?(t.cur||t.uri||''):'';
+    const hit=t&&t.isUrl&&!appAssetOf(t.uri)&&!t.authDismissed&&(!!t.authHint||this.isGoogleAuthUrl(u)||/couldn['\u2019]t sign you in/i.test(t.title||''));
+    bar.classList.toggle('on',!!hit);
+    if(hit){
+      const msg=bar.querySelector('.ab-msg');
+      if(msg)msg.textContent=(t.authHint&&t.authHint.reason)||'Google blocks sign-in in embedded WebViews.';
+    }
+    DK.surface.kick();
+  },
+  copyCurrentUrl(){
+    const t=this.curTab();const u=t?(t.cur||t.uri||''):'';
+    if(!u||t.kind==='home'){UI.toast('No URL to copy');return}
+    this.copyText(u);
+  },
+  cleanAndCopyUrl(){
+    const t=this.curTab();const u=t?(t.cur||t.uri||''):'';
+    if(!u||!/^https?:\/\//i.test(u)){UI.toast('Open a web page first');return}
+    const cu=this.cleanUrl(u);
+    this.copyText(cu);
+    if(cu!==u){UI.toast('Cleaned & copied tracking-free URL')}
+  },
+  reopenClosedTab(){
+    if(!Array.isArray(this.closedTabs)||!this.closedTabs.length){UI.toast('No recently closed tabs');return}
+    const rec=this.closedTabs.shift();
+    if(rec.kind==='data'||rec.kind==='doc'){
+      const id=this._mkTab(rec,true);
+      this.toggleDocView(rec.docMode||'render');
+      return id;
+    }
+    if(/^https?:\/\//i.test(rec.uri))return this.openWebUri(rec.uri,rec.title);
+    return this.openTab(rec);
+  },
+  toggleDesktopUa(){
+    if(!this.browserCfg)this.browserCfg={...this.DEFAULT_BROWSER_CFG};
+    this.browserCfg.desktopUa=!this.browserCfg.desktopUa;
+    this.saveBrowserCfg();
+    const t=this.curTab();if(t&&t.native)DK.surface.call('webSurfaceNav',t.id,'reload');
+    UI.toast(this.browserCfg.desktopUa?'Desktop site on':'Mobile site on');
+  },
+  toggle3pCookies(){
+    if(!this.browserCfg)this.browserCfg={...this.DEFAULT_BROWSER_CFG};
+    this.browserCfg.thirdPartyCookies=!this.browserCfg.thirdPartyCookies;
+    this.saveBrowserCfg();
+    const t=this.curTab();if(t&&t.native)DK.surface.call('webSurfaceNav',t.id,'reload');
+    UI.toast(this.browserCfg.thirdPartyCookies?'3P cookies enabled (SSO/ChatGPT/GitHub)':'3P cookies blocked');
+  },
+  zoomBrowser(delta){
+    if(!this.browserCfg)this.browserCfg={...this.DEFAULT_BROWSER_CFG};
+    const next=delta===0?100:clamp((Number(this.browserCfg.textZoom)||100)+delta,75,200);
+    this.browserCfg.textZoom=next;
+    this.saveBrowserCfg();
+    UI.toast('Text zoom '+next+'%');
+  },
+  togglePrivateMode(){
+    if(!this.browserCfg)this.browserCfg={...this.DEFAULT_BROWSER_CFG};
+    this.browserCfg.privateMode=!this.browserCfg.privateMode;
+    this.saveBrowserCfg();
+    UI.toast(this.browserCfg.privateMode?'Private mode on (history & tab restore paused)':'Private mode off');
+  },
+  viewTabSource(){
+    const t=this.curTab();if(!t){UI.toast('No active tab');return}
+    if(t.kind==='data'||t.kind==='doc'){
+      this.toggleDocView(t.docMode==='source'?'render':'source');
+      return;
+    }
+    const u=t.cur||t.uri||'';
+    if(/^https?:\/\//i.test(u)){
+      this.copyText('view-source:'+u);
+      UI.toast('Copied view-source: URL (open in Chrome or use Send to TermKit)');
+      return;
+    }
+    UI.toast('Source view works on HTML docs and web tabs');
+  },
+  sendUrlToTermkit(){
+    const t=this.curTab();const u=t?(t.cur||t.uri||''):'';
+    if(!u||!/^https?:\/\//i.test(u)){UI.toast('Open a web page first');return}
+    const cu=this.cleanUrl(u).replace(/'/g,"'\\''");
+    this.copyText("curl -sL '"+cu+"'");
+    if(typeof this.openSuiteApp==='function')this.openSuiteApp('termkit');
+    UI.toast('Copied curl command · opened TermKit');
+  },
   saveBrowserCfg(){store.set('darkith_browser_cfg',this.browserCfg);this.applyBrowserCfg()},
   applyBrowserCfg(){
     const cfg=this.browserCfg||(this.browserCfg={...this.DEFAULT_BROWSER_CFG});
@@ -2461,7 +2606,33 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     this.browserCfg.chromeMin=!this.browserCfg.chromeMin;
     this.saveBrowserCfg();
   },
-  openViewerMenu(on){const m=$('#viewer-menu');if(!m)return;m.classList.toggle('on',on!==undefined?!!on:!m.classList.contains('on'));DK.surface.sync()},
+  openViewerMenu(on){
+    const m=$('#viewer-menu');if(!m)return;
+    const show=on!==undefined?!!on:!m.classList.contains('on');
+    m.classList.toggle('on',show);
+    if(show){
+      const cfg=this.browserCfg||(this.browserCfg={...this.DEFAULT_BROWSER_CFG});
+      const dk=$('#vm-desktop'),c3=$('#vm-3p'),pr=$('#vm-private'),zm=$('#vm-zoom'),ro=$('#vm-reopen'),sr=$('#vm-source');
+      if(dk)dk.classList.toggle('on',!!cfg.desktopUa);
+      if(c3)c3.classList.toggle('on',!!cfg.thirdPartyCookies);
+      if(pr)pr.classList.toggle('on',!!cfg.privateMode);
+      if(zm){const sp=zm.querySelector('span');if(sp)sp.textContent=(cfg.textZoom||100)+'%'}
+      if(ro)ro.style.opacity=(Array.isArray(this.closedTabs)&&this.closedTabs.length)?'1':'.45';
+      const ct=this.curTab();
+      if(sr)sr.classList.toggle('on',!!(ct&&ct.docMode==='source'));
+      const ts=$('#viewer-tab-switcher');
+      if(ts){
+        const vis=this.tabs.filter(t=>!t.bin&&(t.kind==='home'||t.kind==='data'||t.kind==='doc'||(t.isUrl&&!appAssetOf(t.uri))));
+        if(vis.length>1){
+          ts.style.display='block';
+          ts.innerHTML='<div class="v-sec-t">Open tabs ('+vis.length+')</div><div class="v-ts-list">'+
+            vis.map(t=>`<button type="button" class="v-ts-item ${t.id===this.currentTab?'on':''}" data-act="viewer-switch-tab" data-id="${t.id}"><span>${t.kind==='home'?'⌂ Home':esc(t.title)}</span></button>`).join('')+
+            '</div>';
+        }else{ts.style.display='none';ts.innerHTML=''}
+      }
+    }
+    DK.surface.sync();
+  },
   openDownloads(on){const m=$('#viewer-downloads');if(!m)return;const show=on!==undefined?!!on:!m.classList.contains('on');m.classList.toggle('on',show);if(show)this.renderDownloads();DK.surface.sync()},
   upsertDownload(d){
     if(!d||!d.id)return;
@@ -2571,7 +2742,8 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       )+
       sec('Privacy & Security',
         chk('jsEnabled','JavaScript','Allow scripts on remote web pages')+
-        chk('thirdPartyCookies','3rd-party cookies','Off recommended')+
+        chk('thirdPartyCookies','3rd-party cookies','Off recommended; enable for SSO/GitHub')+
+        chk('privateMode','Private mode','Pause history and tab restore')+
         chk('blockPopups','Block pop-ups','Require user tap for new windows')+
         chk('safeBrowsing','Safe Browsing','Warn on known dangerous sites')+
         sel('mixedContent','Mixed content',[['block','Block (strict)'],['compat','Compat']],'HTTP inside HTTPS pages')+
@@ -3463,6 +3635,19 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       case'viewer-open-file':this.openViewerMenu(false);return this.openLocalFilePicker();
       case'viewer-open-data':this.openViewerMenu(false);return this.promptDataUri();
       case'viewer-reader':this.openViewerMenu(false);return this.toggleReaderMode();
+      case'viewer-copy-url':return this.copyCurrentUrl();
+      case'viewer-clean-url':this.openViewerMenu(false);return this.cleanAndCopyUrl();
+      case'viewer-reopen-closed':this.openViewerMenu(false);return this.reopenClosedTab();
+      case'viewer-toggle-desktop':this.openViewerMenu(false);return this.toggleDesktopUa();
+      case'viewer-toggle-3p':this.openViewerMenu(false);return this.toggle3pCookies();
+      case'viewer-toggle-private':this.togglePrivateMode();return this.openViewerMenu(true);
+      case'viewer-zoom-out':this.zoomBrowser(-10);return this.openViewerMenu(true);
+      case'viewer-zoom-in':this.zoomBrowser(10);return this.openViewerMenu(true);
+      case'viewer-zoom-reset':this.zoomBrowser(0);return this.openViewerMenu(true);
+      case'viewer-view-source':this.openViewerMenu(false);return this.viewTabSource();
+      case'viewer-send-termkit':this.openViewerMenu(false);return this.sendUrlToTermkit();
+      case'viewer-auth-dismiss':{const ct=this.curTab();if(ct)ct.authDismissed=true;return this.updateAuthBar()}
+      case'viewer-switch-tab':this.openViewerMenu(false);return this.showTab(d.id);
       case'doc-view':return this.toggleDocView(d.mode);
       case'find-open':this.openViewerMenu(false);return this.openFind(true);
       case'find-close':return this.openFind(false);

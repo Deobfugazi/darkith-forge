@@ -86,14 +86,36 @@ object ExecCore {
         val o = k.inputStream.readBytes().toString(Charsets.UTF_8); k.waitFor(2, TimeUnit.SECONDS); o
     } catch (_: Throwable) { "" }
 
-    /** Best effort: end the shell AND its direct children. The children are listed first and the shell is
-     *  ended before they are signalled, otherwise the shell would carry on to its next command the moment
-     *  its child died. Grandchildren are not reached. */
+    /** End the shell AND its entire descendant subtree (BFS via pgrep -P, bottom-up).
+     *  Collecting descendants first and ending the shell before signalling children prevents
+     *  the shell from spawning replacements as its children die. */
     fun killTree(p: Process, force: Boolean) {
-        val pid = pidOf(p)
-        val kids = if (pid > 0) cmdOut("pgrep", "-P", pid.toString()).lines().map { it.trim() }.filter { it.isNotEmpty() && it.all { c -> c.isDigit() } } else emptyList()
+        val rootPid = pidOf(p)
+        val all = ArrayList<Long>()
+        if (rootPid > 0) {
+            val seen = HashSet<Long>()
+            seen.add(rootPid)
+            val queue = ArrayDeque<Long>()
+            queue.add(rootPid)
+            while (queue.isNotEmpty() && all.size < 256) {
+                val cur = queue.removeFirst()
+                val kids = cmdOut("pgrep", "-P", cur.toString())
+                    .lines()
+                    .mapNotNull { it.trim().toLongOrNull() }
+                for (k in kids) {
+                    if (seen.add(k)) {
+                        all.add(k)
+                        queue.add(k)
+                    }
+                }
+            }
+        }
         if (force) p.destroyForcibly() else p.destroy()
-        if (kids.isNotEmpty()) cmdOut("kill", if (force) "-KILL" else "-TERM", *kids.toTypedArray())
+        if (all.isNotEmpty()) {
+            val sigFlag = if (force) "-KILL" else "-TERM"
+            val targets = all.reversed().map { it.toString() }.toTypedArray()
+            cmdOut("kill", sigFlag, *targets)
+        }
     }
 
     /** TERM/KILL always work (Process API). The others are delivered with `kill -s` when the pid is known;

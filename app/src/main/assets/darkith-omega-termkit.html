@@ -1708,7 +1708,7 @@
 
       const PRELUDE =
         'export TMPDIR="$HOME/.tmp"; mkdir -p "$TMPDIR" 2>/dev/null\n' +
-        'now() { s=$(date +%s); n=$(date +%N 2>/dev/null); case $n in [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) echo "$s${n%??????}";; *) echo "${s}000";; esac; }\n' +
+        'now() { case "$1" in -s) date +%s;; --iso) date -u +%Y-%m-%dT%H:%M:%S.000Z;; -us) s=$(date +%s); n=$(date +%N 2>/dev/null); case $n in [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) echo "$s${n%???}";; *) echo "${s}000000";; esac;; *) s=$(date +%s); n=$(date +%N 2>/dev/null); case $n in [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) echo "$s${n%??????}";; *) echo "${s}000";; esac;; esac; }\n' +
         'source() { . "$@"; }\n';
       const BUILTINS = ["help", "clear", "cls", "history", "alias", "unalias", "export", "unset", "fav", "session", "filter", "savelog", "tmo", "ansi", "guest", "caps", "services", "mem", "stat", "props", "evidence", "shot", "copy", "edit", "calc", "now", "alpine", "alp", "pkg", "curl", "wget", "git", "selfbuild", "sync", "ci-sync", "apk-sync"];
       function unq(v) { v = String(v).trim(); if (v.length >= 2 && ((v[0] === "'" && v[v.length - 1] === "'") || (v[0] === '"' && v[v.length - 1] === '"'))) return v.slice(1, -1); return v; }
@@ -2100,6 +2100,9 @@
           const w0 = cmd.split(/\s+/)[0];
           let eff = cmd;
           if (Object.prototype.hasOwnProperty.call(S.aliases, w0)) eff = S.aliases[w0] + cmd.slice(w0.length);
+          if (/(?:^|\s)(?:source|\.)\s+\S*adversarial/.test(eff)) {
+            appendLine("[note] TermKit runs Android /system/bin/sh (32-bit mksh): 2^31/2^40/2^52 tests overflow int32 here. Use `calc <expr>` for exact BigInt math, or run darkith_adversarial.sh in Homekeeper's built-in 64-bit shell.", MUTED);
+          }
           if (localCmd(eff)) return;
           shellRun(eff);
         });
