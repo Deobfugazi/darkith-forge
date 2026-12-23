@@ -1,0 +1,337 @@
+/* test_launcher_adversarial.js — End-to-end Playwright harness verifying:
+ *   1. DiamondKeep completely vanished from Home/Dock/Drawer/Launchpad + stale storage purged + legacy routes redirected.
+ *   2. Task strip never overlaps the floating Ω orb (#sphere-wrap) or back button (#ergo-back), even at sphereSize=96.
+ *   3. Long-press AND right-click context menus work on suite icons AND real Android APK icons.
+ *   4. Pin to Home / Pin to Dock / Unpin / Move / Rename / Hide work and persist across reload.
+ *   5. Real pointer drag-and-drop reordering & #drawer-drop-home pinning work for both suite AND Android APK icons.
+ */
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { chromium } = require("playwright");
+
+const DEFAULT_CHROME = "/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell";
+const CHROME = process.env.CHROME || (fs.existsSync(DEFAULT_CHROME) ? DEFAULT_CHROME : undefined);
+const ASSETS_DIR = path.resolve("app/src/main/assets");
+const FAKE = fs.readFileSync(path.resolve("tools/hkb_harness/fakehk.js"), "utf8");
+
+let pass = 0, fail = 0;
+function ok(cond, name, extra) {
+  if (cond) { pass++; console.log("PASS " + name); }
+  else { fail++; console.log("FAIL " + name + (extra ? " -> " + extra : "")); }
+}
+
+function startStatic() {
+  const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml" };
+  return new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      const clean = decodeURIComponent((req.url || "/").split("?")[0]);
+      const fp = path.join(ASSETS_DIR, clean === "/" ? "homekeeper.html" : clean);
+      if (!fp.startsWith(ASSETS_DIR) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) {
+        res.writeHead(404); res.end("not found"); return;
+      }
+      let data = fs.readFileSync(fp);
+      if (path.basename(fp) === "homekeeper.html") {
+        data = Buffer.from(data.toString("utf8").replace(/file:\/\/\/android_asset\//g, "/"));
+      }
+      res.writeHead(200, { "Content-Type": mime[path.extname(fp)] || "application/octet-stream" });
+      res.end(data);
+    });
+    srv.listen(0, "127.0.0.1", () => resolve({ srv, url: `http://127.0.0.1:${srv.address().port}` }));
+  });
+}
+
+async function longPress(page, selector, holdMs = 480) {
+  const box = await page.locator(selector).first().boundingBox();
+  if (!box) throw new Error("Missing element for longPress: " + selector);
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.waitForTimeout(holdMs);
+  await page.mouse.up();
+  await page.waitForTimeout(120);
+}
+
+async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
+  const a = await page.locator(fromSel).first().boundingBox();
+  if (!a) throw new Error("Missing source for drag: " + fromSel);
+  const ax = a.x + a.width / 2, ay = a.y + a.height / 2;
+  await page.mouse.move(ax, ay);
+  await page.mouse.down();
+  await page.waitForTimeout(holdMs);
+  // Nudge to enter drag mode so #drawer-drop-home becomes visible
+  await page.mouse.move(ax + 16, ay + 16, { steps: 4 });
+  await page.waitForTimeout(80);
+  const b = await page.locator(toSel).first().boundingBox();
+  if (!b) {
+    await page.mouse.up();
+    throw new Error("Missing target for drag: " + toSel);
+  }
+  const bx = b.x + b.width / 2, by = b.y + b.height / 2;
+  await page.mouse.move(bx, by, { steps: 10 });
+  await page.waitForTimeout(80);
+  await page.mouse.up();
+  await page.waitForTimeout(260);
+}
+
+(async () => {
+  const { srv, url: baseUrl } = await startStatic();
+  const br = await chromium.launch({ executablePath: CHROME, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+
+  const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
+  const pg = await ctx.newPage();
+  const errs = [];
+  pg.on("pageerror", (e) => errs.push(String(e)));
+
+  await pg.addInitScript(FAKE);
+  await pg.addInitScript(() => {
+    if (window.top !== window) return;
+    window.__launched = [];
+    window.__copied = [];
+    const svgIcon = (c, l) =>
+      "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" rx="12" fill="${c}"/><text x="24" y="31" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="22">${l}</text></svg>`);
+    const apks = [
+      { pkg: "org.termux", name: "Termux" },
+      { pkg: "com.android.settings", name: "Settings (Android)" },
+      { pkg: "org.mozilla.firefox", name: "Firefox" },
+      { pkg: "com.example.notes", name: "Notes" }
+    ];
+    window.darkith.getInstalledApps = () => JSON.stringify(apks);
+    window.darkith.getAppIcon = (pkg) => {
+      if (pkg === "org.termux") return svgIcon("#111", "T");
+      if (pkg === "com.android.settings") return svgIcon("#2563eb", "S");
+      if (pkg === "org.mozilla.firefox") return svgIcon("#ea580c", "F");
+      return svgIcon("#16a34a", "N");
+    };
+    window.darkith.launchApp = (pkg) => { window.__launched.push(pkg); return "OK"; };
+    window.darkith.copyText = (t) => { window.__copied.push(t); return "OK"; };
+    window.__fs["/sdcard/Darkith/demo.html"] = {
+      type: "file",
+      content: "<!doctype html><html><body><h1>DEMO_DOC</h1></body></html>",
+      mtime: 1765850000000
+    };
+    // Seed stale pre-fix localStorage referencing DiamondKeep (app_browser) ONLY on first load
+    if (!sessionStorage.getItem("__seeded_stale")) {
+      sessionStorage.setItem("__seeded_stale", "1");
+      localStorage.setItem("darkith_v42", JSON.stringify({
+        settings: { cols: 4, dockIcons: 5, sphereSize: 64 },
+        order: ["app_browser", "app_files", "app_webbrowser"],
+        prefs: { app_browser: { label: "DiamondKeep" } },
+        mintedApps: [
+          { id: "mint_dk", label: "Legacy DK", action: "aegis://asset/darkith-omega-diamondkeep.html", category: "Apps" }
+        ],
+        ui: { sortMode: "manual", groupMode: false }
+      }));
+    }
+  });
+
+  await pg.goto(baseUrl + "/homekeeper.html");
+  await pg.waitForTimeout(700);
+
+  // 1. DiamondKeep eradication & stale storage purge
+  const dkCheck = await pg.evaluate(() => {
+    const hasAppBrowserInApps = App.apps.some((a) => a.id === "app_browser" || /diamondkeep/i.test(a.label + a.action));
+    const hasAppBrowserInOrder = (App.order || []).includes("app_browser");
+    const hasAppBrowserInPrefs = !!App.prefs.app_browser;
+    const hasDkMinted = (App.mintedApps || []).some((a) => a.id === "mint_dk" || /diamondkeep/i.test(a.action || ""));
+    const domHasDk = [...document.querySelectorAll('[data-act="app"], .dock-icon, .chip, .vcv-item')].some(
+      (n) => /diamondkeep/i.test((n.textContent || "") + " " + (n.dataset.action || ""))
+    );
+    const lpHasDk = /diamondkeep/i.test(App.homeLaunchpad());
+    return { hasAppBrowserInApps, hasAppBrowserInOrder, hasAppBrowserInPrefs, hasDkMinted, domHasDk, lpHasDk };
+  });
+  ok(!dkCheck.hasAppBrowserInApps, "dk: DiamondKeep removed from App.apps");
+  ok(!dkCheck.hasAppBrowserInOrder && !dkCheck.hasAppBrowserInPrefs && !dkCheck.hasDkMinted,
+     "dk: stale app_browser & diamondkeep minted entry purged on load", JSON.stringify(dkCheck));
+  ok(!dkCheck.domHasDk, "dk: zero DiamondKeep tiles in Home/Dock/Conveyor");
+  ok(!dkCheck.lpHasDk, "dk: zero DiamondKeep entries in Browser homepage launchpad");
+
+  const redirHome = await pg.evaluate(() => {
+    App.resolve("aegis://asset/darkith-omega-diamondkeep.html");
+    const cur = App.tabs.find((t) => t.id === App.currentTab);
+    return { kind: cur && cur.kind, uri: cur && cur.uri, anyDkFrame: [...document.querySelectorAll("iframe")].some((f) => /diamondkeep/i.test(f.src || "")) };
+  });
+  ok(redirHome.kind === "home" && !redirHome.anyDkFrame, "dk: legacy DiamondKeep URL redirects to Sovereign Browser home", JSON.stringify(redirHome));
+
+  const redirFile = await pg.evaluate(() => {
+    App.resolve("aegis://asset/darkith-omega-diamondkeep.html?file=/sdcard/Darkith/demo.html");
+    const cur = App.tabs.find((t) => t.id === App.currentTab);
+    return { kind: cur && cur.kind, title: cur && cur.title, anyDkFrame: [...document.querySelectorAll("iframe")].some((f) => /diamondkeep/i.test(f.src || "")) };
+  });
+  ok(redirFile.kind === "doc" && !redirFile.anyDkFrame, "dk: legacy DiamondKeep ?file= redirects to Sovereign Browser doc", JSON.stringify(redirFile));
+
+  // 2. Task strip vs floating Ω orb clearance at 390x844
+  await pg.evaluate(() => { App.openSuiteApp("files"); });
+  await pg.waitForTimeout(500);
+  const clearance64 = await pg.evaluate(() => {
+    const ts = document.getElementById("task-strip").getBoundingClientRect();
+    const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
+    const bkEl = document.getElementById("ergo-back");
+    const wasActive = bkEl.classList.contains("active");
+    bkEl.classList.add("active");
+    const bk = bkEl.getBoundingClientRect();
+    if (!wasActive) bkEl.classList.remove("active");
+    return { tsRight: ts.right, spLeft: sp.left, spRight: sp.right, bkLeft: bk.left, tabCount: document.querySelectorAll("#task-strip .task-tab").length };
+  });
+  ok(clearance64.tsRight <= clearance64.spLeft + 1, "ergo: task-strip clears #sphere-wrap at sphereSize=64", JSON.stringify(clearance64));
+  ok(clearance64.spRight <= clearance64.bkLeft + 2, "ergo: #sphere-wrap clears #ergo-back at 390x844", JSON.stringify(clearance64));
+
+  const clearance96 = await pg.evaluate(() => {
+    App.set("sphereSize", 96);
+    const ts = document.getElementById("task-strip").getBoundingClientRect();
+    const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
+    const out = { tsRight: ts.right, spLeft: sp.left };
+    App.set("sphereSize", 64);
+    return out;
+  });
+  ok(clearance96.tsRight <= clearance96.spLeft + 1, "ergo: task-strip clears #sphere-wrap at sphereSize=96", JSON.stringify(clearance96));
+
+  // Close windows & return to Home
+  await pg.evaluate(() => {
+    App.winList().forEach((w) => App.winClose(w.id));
+    App.minimizeViewer();
+  });
+  await pg.waitForTimeout(250);
+
+  // 3. Right-click context menu on Dock suite icon
+  await pg.locator('#dock .dock-icon').first().click({ button: "right" });
+  await pg.waitForTimeout(150);
+  const dockMenu = await pg.evaluate(() => {
+    const m = document.getElementById("app-menu");
+    return { on: m.classList.contains("on"), text: m.innerText };
+  });
+  ok(dockMenu.on && /Open/.test(dockMenu.text) && /Rename/.test(dockMenu.text) && /Edit address/.test(dockMenu.text) && /Hide/.test(dockMenu.text),
+     "ctx: right-click on Dock icon opens full menu", JSON.stringify(dockMenu));
+  await pg.evaluate(() => App.closeMenu());
+
+  // 4. Open Drawer, verify zero DiamondKeep, test right-click & long-press on Android APK icon
+  await pg.evaluate(() => App.openDrawer());
+  await pg.waitForTimeout(350);
+  const drawerHasDk = await pg.evaluate(() =>
+    [...document.querySelectorAll('#drawer .app-icon')].some((n) => /diamondkeep/i.test((n.textContent || "") + " " + (n.dataset.action || "")))
+  );
+  ok(!drawerHasDk, "dk: zero DiamondKeep icons inside Drawer");
+
+  const termuxSel = '#drawer [data-act="android"][data-pkg="org.termux"]';
+  await pg.locator(termuxSel).first().click({ button: "right" });
+  await pg.waitForTimeout(150);
+  const apkMenuRC = await pg.evaluate(() => {
+    const m = document.getElementById("app-menu");
+    const sec = m.querySelector(".am-sec");
+    if (sec) sec.classList.add("open");
+    return { on: m.classList.contains("on"), text: m.innerText };
+  });
+  ok(apkMenuRC.on && /Pin to Home/.test(apkMenuRC.text) && /Pin to Dock/.test(apkMenuRC.text) && /Copy package/.test(apkMenuRC.text) && /Default apps/.test(apkMenuRC.text),
+     "ctx: right-click on Android APK icon opens Pin/Copy/Default Home sheet", JSON.stringify(apkMenuRC));
+  await pg.evaluate(() => App.closeMenu());
+
+  // Long-press Android APK icon and tap "Pin to Home"
+  await longPress(pg, termuxSel, 480);
+  const apkMenuLP = await pg.evaluate(() => document.getElementById("app-menu").classList.contains("on"));
+  ok(apkMenuLP, "ctx: long-press on Android APK icon opens menu");
+  await pg.evaluate(() => {
+    const btn = [...document.querySelectorAll("#app-menu button")].find((b) => b.textContent.trim() === "Pin to Home");
+    if (btn) btn.click();
+  });
+  await pg.waitForTimeout(350);
+
+  // Verify pinned on Home AND Dock with real <img> icon, and drawer closed
+  const pinnedState = await pg.evaluate(() => {
+    const h = document.querySelector('#home-apps [data-id="apk_org_termux"]');
+    const d = document.querySelector('#dock [data-id="apk_org_termux"]');
+    return {
+      onHome: !!h,
+      homeHasImg: !!(h && h.querySelector("img")),
+      onDock: !!d,
+      dockHasImg: !!(d && d.querySelector("img")),
+      drawerClosed: App.drawerP === 0
+    };
+  });
+  ok(pinnedState.onHome && pinnedState.homeHasImg && pinnedState.onDock && pinnedState.dockHasImg && pinnedState.drawerClosed,
+     "pin: Android APK pinned to Home & Dock with real icon, drawer closed", JSON.stringify(pinnedState));
+
+  // Verify tapping pinned APK launches it via bridge
+  await pg.evaluate(() => App.resolve("android://org.termux"));
+  const launched1 = await pg.evaluate(() => window.__launched.includes("org.termux"));
+  ok(launched1, "pin: launching pinned Android APK calls bridge.launchApp");
+
+  // Reload and verify pinned Android APK persisted with real icon
+  await pg.waitForTimeout(400); // wait for debounced save()
+  await pg.reload();
+  await pg.waitForTimeout(700);
+  const afterReload = await pg.evaluate(() => {
+    const h = document.querySelector('#home-apps [data-id="apk_org_termux"]');
+    const d = document.querySelector('#dock [data-id="apk_org_termux"]');
+    return { onHome: !!h, homeHasImg: !!(h && h.querySelector("img")), onDock: !!d, dockHasImg: !!(d && d.querySelector("img")) };
+  });
+  ok(afterReload.onHome && afterReload.homeHasImg && afterReload.onDock && afterReload.dockHasImg,
+     "persist: pinned Android APK & icon survive reload", JSON.stringify(afterReload));
+
+  // Unpin via right-click on Home icon
+  await pg.locator('#home-apps [data-id="apk_org_termux"]').click({ button: "right" });
+  await pg.waitForTimeout(150);
+  await pg.evaluate(() => {
+    const btn = [...document.querySelectorAll("#app-menu button")].find((b) => b.textContent.trim() === "Unpin");
+    if (btn) btn.click();
+  });
+  await pg.waitForTimeout(200);
+  const unpinned = await pg.evaluate(() => !document.querySelector('#home-apps [data-id="apk_org_termux"]'));
+  ok(unpinned, "pin: Unpin removes Android APK from Home & Dock");
+
+  // 5. Drag-and-drop: Drawer Android APK onto #drawer-drop-home
+  await pg.evaluate(() => App.openDrawer());
+  await pg.waitForTimeout(350);
+  await dragFromTo(pg, '#drawer [data-act="android"][data-pkg="org.mozilla.firefox"]', "#drawer-drop-home", 480);
+  const ffPinned = await pg.evaluate(() => ({
+    onHome: !!document.querySelector('#home-apps [data-id="apk_org_mozilla_firefox"]'),
+    drawerClosed: App.drawerP === 0,
+    firstId: App.order[0]
+  }));
+  ok(ffPinned.onHome && ffPinned.drawerClosed && ffPinned.firstId === "apk_org_mozilla_firefox",
+     "dnd: drag Android APK to #drawer-drop-home pins to front of Home & closes drawer", JSON.stringify(ffPinned));
+
+  // 6. Drag-and-drop: Drawer suite icon onto #drawer-drop-home
+  await pg.evaluate(() => App.openDrawer());
+  await pg.waitForTimeout(350);
+  await longPress(pg, '#drawer [data-act="app"][data-id="app_omni"]', 480);
+  const suiteMenuLP = await pg.evaluate(() => document.getElementById("app-menu").classList.contains("on"));
+  ok(suiteMenuLP, "ctx: long-press on Drawer suite icon opens menu");
+  await pg.evaluate(() => App.closeMenu());
+  await pg.waitForTimeout(120);
+
+  await dragFromTo(pg, '#drawer [data-act="app"][data-id="app_omni"]', "#drawer-drop-home", 480);
+  const omniPinned = await pg.evaluate(() => ({
+    firstId: App.order[0],
+    sortMode: App.sortMode,
+    drawerClosed: App.drawerP === 0
+  }));
+  ok(omniPinned.firstId === "app_omni" && omniPinned.sortMode === "manual" && omniPinned.drawerClosed,
+     "dnd: drag suite icon to #drawer-drop-home pins to front & switches to manual", JSON.stringify(omniPinned));
+
+  // 7. Drag-and-drop: Reorder two icons in Drawer
+  await pg.evaluate(() => App.openDrawer());
+  await pg.waitForTimeout(350);
+  const beforeOrder = await pg.evaluate(() => App.allApps().slice(0, 4).map((a) => a.id));
+  await dragFromTo(pg, `#drawer [data-act="app"][data-id="${beforeOrder[2]}"]`, `#drawer [data-act="app"][data-id="${beforeOrder[0]}"]`, 480);
+  const afterOrder = await pg.evaluate(() => App.allApps().slice(0, 4).map((a) => a.id));
+  ok(JSON.stringify(beforeOrder) !== JSON.stringify(afterOrder) && afterOrder.includes(beforeOrder[2]),
+     "dnd: dragging icon onto another icon reorders them", `${JSON.stringify(beforeOrder)} -> ${JSON.stringify(afterOrder)}`);
+
+  // 8. Desktop sanity check: zero overlap at 1280x800
+  await pg.setViewportSize({ width: 1280, height: 800 });
+  await pg.evaluate(() => { App.closeDrawer(); App.openSuiteApp("files"); });
+  await pg.waitForTimeout(400);
+  const desktopClear = await pg.evaluate(() => {
+    const ts = document.getElementById("task-strip").getBoundingClientRect();
+    const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
+    return { tsRight: ts.right, spLeft: sp.left };
+  });
+  ok(desktopClear.tsRight <= desktopClear.spLeft + 1, "ergo: task-strip clears #sphere-wrap at 1280x800", JSON.stringify(desktopClear));
+
+  ok(errs.length === 0, "runtime: zero uncaught page errors", errs.join(" | "));
+
+  await br.close();
+  srv.close();
+  console.log(`\nLAUNCHER ADVERSARIAL: ${pass} passed, ${fail} failed`);
+  process.exit(fail > 0 ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -5,7 +5,7 @@
     "DK-OMEGA-ENDPOINT-FINAL"
   ],
   "timestamp": {
-    "iso_utc": "2026-12-23T19:08:41Z",
+    "iso_utc": "2026-12-23T19:44:27Z",
     "trust_state": "LOCAL_CLOCK_UNVERIFIED"
   },
   "environment": {
@@ -19,15 +19,15 @@
     "physical_device_tecno_km4k": false
   },
   "source_digests": {
-    "app/src/main/assets/homekeeper.html": "e9a8aab9f601231c63a914962a4c457ab7239edf4bb5c51a8d0ab2300b967b54",
+    "app/src/main/assets/homekeeper.html": "1508b8c06de9becea4c4a1db394677ed8f8333d5c2a38dcdcbcc6bebe9548908",
     "app/src/main/java/com/darkith/transliaison/WebSurfaces.kt": "e26ababc272cc0d3814213ee1a0ecc7ddcae0b389e9de5157457dfb5523ce8bd",
     "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt": "f7700137c5d7101485c60733dccbeaf08e5329f3e735a93911b6d3ad582ef04b",
     "app/src/main/java/com/darkith/transliaison/HomekeeperActivity.kt": "b1bfc78e7dfc03a3dc4167c89c4119e80ce3c5c3c025e49ba2be2a238431fa8f",
     "tools/web_surface_gate.py": "1a8eb7be71a21f366b28bbe0a21af96d6e2877270ebc1439074db823c203ae27",
     "tools/browser_singularity_gate.py": "a3264740024c007b9e221b3e9662ad8b76e0e9fd1270d06298d707edccac5a93",
     "tools/private_addr_gate.py": "690c5e9c515ec011a78eb59724ab4c55769ea95539affe0d1481d02eb0764252",
-    "tools/test_browser_single.js": "f852a1120183f1725e8d59c5d399854d1a1a3849c88c5e813509fbfadb4cee17",
-    "tools/test_app_windows.js": "21a49f427871c484b5cc1888258591637170c56c5cbbd081a83452b95fbdec75",
+    "tools/test_browser_single.js": "bb4775935cbd883e70151586418c1fdd2a5bdd65770f333c21e52161956114b9",
+    "tools/test_app_windows.js": "56a82af73ee360d5dcb7796ed484b30d79884b94cadec757e92f9499098aaf72",
     "tools/test_browser_gate.js": "5cd4ea595b50e7530b07c1d5d131ceb864b6768bfe0bd37cc6add88d15db65eb",
     "tools/test_web_surfaces.js": "94c54a9da07c1000d27cca884c002729ae8dc22f23571e1622de236be9624705",
     "tools/lib/fakebridge.js": "75b290766d5f652dccce5f3f35f2c962d3f158dae2a027c376cffd834f6369cc",
@@ -41,7 +41,7 @@
       "kind": "MUTANT_CONTROL",
       "exit_code": 0,
       "verdict": "PASS",
-      "duration_ms": 42,
+      "duration_ms": 43,
       "counts": null,
       "raw_stdout": {
         "path": "proof/receipts/omega-browser-logs/BSG-MUT.stdout.log",
@@ -60,7 +60,7 @@
       "kind": "STATIC_GATE",
       "exit_code": 0,
       "verdict": "PASS",
-      "duration_ms": 113,
+      "duration_ms": 119,
       "counts": null,
       "raw_stdout": {
         "path": "proof/receipts/omega-browser-logs/BSG-LIVE.stdout.log",
@@ -79,7 +79,7 @@
       "kind": "MUTANT_CONTROL",
       "exit_code": 0,
       "verdict": "PASS",
-      "duration_ms": 86,
+      "duration_ms": 94,
       "counts": null,
       "raw_stdout": {
         "path": "proof/receipts/omega-browser-logs/WSG-MUT.stdout.log",
@@ -98,7 +98,7 @@
       "kind": "STATIC_GATE",
       "exit_code": 0,
       "verdict": "PASS",
-      "duration_ms": 80,
+      "duration_ms": 82,
       "counts": null,
       "raw_stdout": {
         "path": "proof/receipts/omega-browser-logs/WSG-LIVE.stdout.log",
@@ -117,7 +117,7 @@
       "kind": "SECURITY_GATE",
       "exit_code": 0,
       "verdict": "PASS",
-      "duration_ms": 121,
+      "duration_ms": 112,
       "counts": null,
       "raw_stdout": {
         "path": "proof/receipts/omega-browser-logs/LAN-SHIELD.stdout.log",
@@ -136,15 +136,15 @@
       "kind": "SANDBOX_RAN",
       "exit_code": 0,
       "verdict": "PASS",
-      "duration_ms": 10657,
+      "duration_ms": 10529,
       "counts": {
         "passed": 31,
         "failed": 0
       },
       "raw_stdout": {
         "path": "proof/receipts/omega-browser-logs/PW-SINGLE.stdout.log",
-        "bytes": 2036,
-        "sha256": "0472e327b03749cd586f46ba7ba6f6d5f934bd71475efb2af9b254d378ce2ce8"
+        "bytes": 2056,
+        "sha256": "76020cf57257bb08dadc76b93b045adc8c3e8f8e3338211ae5ef576371b03ef3"
       },
       "raw_stderr": {
         "path": "proof/receipts/omega-browser-logs/PW-SINGLE.stderr.log",
@@ -158,15 +158,15 @@
       "kind": "SANDBOX_RAN",
       "exit_code": 0,
       "verdict": "PASS",
-      "duration_ms": 3032,
+      "duration_ms": 2859,
       "counts": {
-        "passed": 23,
+        "passed": 24,
         "failed": 0
       },
       "raw_stdout": {
         "path": "proof/receipts/omega-browser-logs/PW-WINDOWS.stdout.log",
-        "bytes": 1614,
-        "sha256": "a1ee4c9d29f74c6a2cd04d0e08a61663100ead934428ba01d0cef8cfa63d0761"
+        "bytes": 1706,
+        "sha256": "e234dd41bafd0ad76d6bb25f0a0f20188e3b4e22dc6101c172bdd2777b20c9cc"
       },
       "raw_stderr": {
         "path": "proof/receipts/omega-browser-logs/PW-WINDOWS.stderr.log",
@@ -180,7 +180,7 @@
       "kind": "SANDBOX_RAN",
       "exit_code": 0,
       "verdict": "PASS",
-      "duration_ms": 1839,
+      "duration_ms": 1828,
       "counts": {
         "passed": 38,
         "failed": 0
@@ -202,7 +202,7 @@
       "kind": "SANDBOX_RAN",
       "exit_code": 0,
       "verdict": "PASS",
-      "duration_ms": 27473,
+      "duration_ms": 27525,
       "counts": {
         "passed": 59,
         "failed": 0

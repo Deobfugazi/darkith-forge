@@ -250,6 +250,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .drop-after{box-shadow:inset -4px 0 0 var(--accent)!important}
 .vcv-item.drop-before{box-shadow:inset 0 4px 0 var(--accent)!important}
 .vcv-item.drop-after{box-shadow:inset 0 -4px 0 var(--accent)!important}
+.drop-zone-on{outline:2px dashed var(--accent)!important;outline-offset:-3px;background:rgba(232,194,104,.12)!important}
+#drawer-drop-home{display:none;margin:0 0 8px;padding:10px 14px;border-radius:14px;border:1.5px dashed var(--accent);background:rgba(232,194,104,.14);color:var(--accent);font-weight:700;font-size:13px;text-align:center;letter-spacing:.02em;transition:transform .16s ease,background .16s ease}
+#drawer-drop-home.on{display:block}
+#drawer-drop-home.hot{background:var(--accent);color:#000;transform:scale(1.02)}
 #app-menu{position:fixed;inset:0;z-index:92;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
 #app-menu.on{display:flex}
 .am{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:28px 28px 0 0;padding:18px 18px calc(var(--sab) + 22px);border-bottom:none;animation:amUp .32s var(--ease);touch-action:pan-y}
@@ -555,7 +559,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 #tc-sheet .pk-go{width:100%;min-height:54px;font-weight:800;background:var(--accent,#5ac8fa)!important;color:#000!important;border-radius:100px!important}
 </style>
 <!-- OMEGA-ERGO: phone-size ergonomics (dock never covers content, badges off the dock, floating controls in the dock row, compact bars, editor strip) -->
-<style id="omega-ergo">:root{--ergo-dock:44px}#view-stack{bottom:var(--ergo-dock)!important;height:auto!important}#task-strip{height:var(--ergo-dock)!important;min-height:0!important;padding-top:2px!important;padding-bottom:2px!important;padding-right:92px!important}#task-strip button{min-height:34px!important;height:34px!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important}#omega-clock,#dku-watch{top:1px!important;bottom:auto!important;font-size:9px!important;padding:0 5px!important;opacity:.55!important;pointer-events:none!important;line-height:13px!important;height:13px!important}#ergo-back{width:36px!important;height:36px!important;right:4px!important;left:auto!important;top:auto!important;bottom:4px!important;opacity:.92!important}#sphere-wrap{transform:scale(.54)!important;transform-origin:100% 100%!important;right:44px!important;left:auto!important;top:auto!important;bottom:5px!important;opacity:.88!important}.view-header{padding-top:16px!important;padding-bottom:2px!important;min-height:0!important}.view-title{font-size:18px!important;line-height:24px!important;margin:0!important}.view-sub{display:none!important}.view-body{padding-top:2px!important}.fm-header{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}.fm-header button{padding:3px 10px!important;font-size:12px!important;min-height:26px!important;height:28px!important}.fm-actions{padding:3px 6px!important;gap:4px!important;min-height:0!important}.fm-actions button{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important}#tc-bar{padding:0!important}#tc-bar .tc-row{padding:2px 6px!important;gap:4px!important;min-height:0!important}#tc-bar .tc-b{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important}.cbhint,.cb-studio-note{display:none!important}#cb-studio-wrap{height:76vh!important;min-height:420px!important}#cb-chrome .chip,#cb-actions .chip,.cb-studio-bar .chip{min-height:28px!important;height:30px!important;padding:2px 10px!important;font-size:12px!important}#cb-actions{gap:6px!important;padding:2px 0!important}#cb-chrome .chips{gap:6px!important;margin:2px 0!important}</style><script id="omega-ergo-js">(function(){var C='#fabs{position:absolute!important;left:6px!important;right:6px!important;top:auto!important;bottom:68px!important;width:auto!important;height:52px!important;display:flex!important;flex-direction:row!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;background:rgba(14,15,18,.92)!important;padding:3px 4px!important;border-radius:10px!important;z-index:5!important;transform:none!important}#fabs>*{flex:0 0 auto!important;position:static!important;width:auto!important;min-width:50px!important;height:46px!important;margin:0!important;border-radius:10px!important;font-size:10px!important;line-height:1.1!important}#tip{display:none!important}';setInterval(function(){try{var f=document.getElementById('studio-frame'),d=f&&f.contentDocument;if(d&&d.head&&!d.getElementById('omega-ergo-in')){var s=d.createElement('style');s.id='omega-ergo-in';s.textContent=C;d.head.appendChild(s)}}catch(e){}},600)})();</script>
+<style id="omega-ergo">:root{--ergo-dock:44px}#view-stack{bottom:var(--ergo-dock)!important;height:auto!important}#task-strip{right:calc(52px + var(--sphere-size) * .54)!important;height:var(--ergo-dock)!important;min-height:0!important;padding-top:2px!important;padding-bottom:2px!important;padding-right:8px!important}#task-strip button{min-height:34px!important;height:34px!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important}#omega-clock,#dku-watch{top:1px!important;bottom:auto!important;font-size:9px!important;padding:0 5px!important;opacity:.55!important;pointer-events:none!important;line-height:13px!important;height:13px!important}#ergo-back{width:36px!important;height:36px!important;right:4px!important;left:auto!important;top:auto!important;bottom:4px!important;opacity:.92!important}#sphere-wrap{transform:scale(.54)!important;transform-origin:100% 100%!important;right:44px!important;left:auto!important;top:auto!important;bottom:5px!important;opacity:.88!important}.view-header{padding-top:16px!important;padding-bottom:2px!important;min-height:0!important}.view-title{font-size:18px!important;line-height:24px!important;margin:0!important}.view-sub{display:none!important}.view-body{padding-top:2px!important}.fm-header{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}.fm-header button{padding:3px 10px!important;font-size:12px!important;min-height:26px!important;height:28px!important}.fm-actions{padding:3px 6px!important;gap:4px!important;min-height:0!important}.fm-actions button{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important}#tc-bar{padding:0!important}#tc-bar .tc-row{padding:2px 6px!important;gap:4px!important;min-height:0!important}#tc-bar .tc-b{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important}.cbhint,.cb-studio-note{display:none!important}#cb-studio-wrap{height:76vh!important;min-height:420px!important}#cb-chrome .chip,#cb-actions .chip,.cb-studio-bar .chip{min-height:28px!important;height:30px!important;padding:2px 10px!important;font-size:12px!important}#cb-actions{gap:6px!important;padding:2px 0!important}#cb-chrome .chips{gap:6px!important;margin:2px 0!important}</style><script id="omega-ergo-js">(function(){var C='#fabs{position:absolute!important;left:6px!important;right:6px!important;top:auto!important;bottom:68px!important;width:auto!important;height:52px!important;display:flex!important;flex-direction:row!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;background:rgba(14,15,18,.92)!important;padding:3px 4px!important;border-radius:10px!important;z-index:5!important;transform:none!important}#fabs>*{flex:0 0 auto!important;position:static!important;width:auto!important;min-width:50px!important;height:46px!important;margin:0!important;border-radius:10px!important;font-size:10px!important;line-height:1.1!important}#tip{display:none!important}';setInterval(function(){try{var f=document.getElementById('studio-frame'),d=f&&f.contentDocument;if(d&&d.head&&!d.getElementById('omega-ergo-in')){var s=d.createElement('style');s.id='omega-ergo-in';s.textContent=C;d.head.appendChild(s)}}catch(e){}},600)})();</script>
 </head>
 <body class="nav-dock">
 <div id="wp-base"></div><div id="wp-anim-layer"></div>
@@ -646,6 +650,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 <div id="drawer">
   <div id="drawer-top">
     <div id="drawer-handle"></div>
+    <div id="drawer-drop-home" role="status" aria-live="polite">Drop here to Pin to Home</div>
     <input class="search" id="search" placeholder="Search apps, aegis://, /sdcard/, https://…" autocomplete="off">
     <div class="toolbar" id="drawer-tools">
       <span class="chip on" data-act="sort" data-mode="title">Title</span>
@@ -1142,7 +1147,7 @@ function classify(s){
   if(isSafeDataUri(s))return'U';
   if(/^(javascript|vbscript|data|market):/i.test(s))return'X';
   if(s[0]===':'||s[0]==='>')return'D';
-  if(/^aegis:\/\//i.test(s))return'B';
+  if(/^aegis:\/\//i.test(s)||/^android:\/\//i.test(s))return'B';
   if(/^file:/i.test(s))return appAssetOf(s)?'B':'X';
   if(/^https?:\/\//i.test(s))return'C';
   if(/^(mailto|tel|sms):/i.test(s))return'I';
@@ -1280,9 +1285,16 @@ const OM=(()=>{
    App icon: release in place -> properties sheet; keep moving -> drag to reorder.
    File row: release in place -> file menu. Scroll is never hijacked before the hold completes. */
 const Press={
-  LONG:430, SLOP:9, active:false, bound:false, st:null, ghost:null, tgt:null, raf:0, eatClick:0, px:0, py:0,
-  SEL:'[data-act="app"][data-id],[data-act="fm-item"]',
+  LONG:420, SLOP:9, active:false, bound:false, st:null, ghost:null, tgt:null, zone:null, raf:0, eatClick:0, px:0, py:0,
+  SEL:'[data-act="app"][data-id],[data-act="android"][data-pkg],[data-act="fm-item"]',
   find(e){const t=e.target;return t&&t.closest?t.closest(this.SEL):null},
+  openFor(n){
+    if(!n)return;
+    const act=n.dataset.act;
+    if(act==='app')App.openAppMenu(n.dataset.id);
+    else if(act==='android')App.openApkMenu(n.dataset.pkg,n.dataset.label||n.dataset.pkg);
+    else if(act==='fm-item')App.openFmMenu(n.dataset.pane,+n.dataset.i);
+  },
   bind(){
     if(this.bound)return;this.bound=true;
     document.addEventListener('pointerdown',e=>this.down(e),true);
@@ -1290,8 +1302,14 @@ const Press={
     document.addEventListener('pointerup',e=>this.up(e),true);
     document.addEventListener('pointercancel',e=>this.abort(e),true);
     document.addEventListener('touchmove',e=>{if(this.active&&e.cancelable)e.preventDefault()},{passive:false,capture:true});
-    document.addEventListener('contextmenu',e=>{if(this.find(e))e.preventDefault()},true);
+    document.addEventListener('contextmenu',e=>{
+      const n=this.find(e);if(!n)return;
+      e.preventDefault();e.stopPropagation();
+      this.cleanup();this.eatClick=performance.now();
+      this.openFor(n);
+    },true);
     document.addEventListener('click',e=>{
+      if(e.target&&e.target.closest&&e.target.closest('#app-menu'))return;
       if(this.eatClick&&performance.now()-this.eatClick<800){e.stopPropagation();e.preventDefault();this.eatClick=0}
     },true);
   },
@@ -1300,7 +1318,8 @@ const Press={
     if(App.menuOpen||UI._res)return;
     const n=this.find(e);if(!n)return;
     this.cleanup();
-    const s={n,x:e.clientX,y:e.clientY,id:e.pointerId,lifted:false,moved:false,kind:n.dataset.act==='app'?'app':'fm',dx:0,dy:0};
+    const a=n.dataset.act;
+    const s={n,x:e.clientX,y:e.clientY,id:e.pointerId,lifted:false,moved:false,kind:a==='app'?'app':(a==='android'?'apk':'fm'),dx:0,dy:0};
     s.t=setTimeout(()=>this.lift(),this.LONG);this.st=s;
   },
   lift(){
@@ -1313,8 +1332,8 @@ const Press={
     const s=this.st;if(!s||e.pointerId!==s.id)return;
     const d=Math.hypot(e.clientX-s.x,e.clientY-s.y);
     if(!s.lifted){if(d>this.SLOP)this.cleanup();return}
-    if(!s.moved&&d>this.SLOP+3){s.moved=true;if(s.kind==='app')this.startDrag(e)}
-    if(s.moved&&s.kind==='app'){this.px=e.clientX;this.py=e.clientY;this.place();this.hit()}
+    if(!s.moved&&d>this.SLOP+3){s.moved=true;if(s.kind==='app'||s.kind==='apk')this.startDrag(e)}
+    if(s.moved&&(s.kind==='app'||s.kind==='apk')){this.px=e.clientX;this.py=e.clientY;this.place();this.hit()}
   },
   startDrag(e){
     const s=this.st,n=s.n,r=n.getBoundingClientRect(),g=n.cloneNode(true);
@@ -1322,6 +1341,7 @@ const Press={
     g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';
     s.dx=e.clientX-r.left;s.dy=e.clientY-r.top;
     document.body.appendChild(g);this.ghost=g;n.classList.add('dragging');
+    const dz=$('#drawer-drop-home');if(dz&&n.closest('#drawer'))dz.classList.add('on');
     this.px=e.clientX;this.py=e.clientY;
     const step=()=>{
       if(!this.ghost)return;
@@ -1339,23 +1359,40 @@ const Press={
   },
   hit(){
     const s=this.st;if(!s)return;
-    const el=document.elementFromPoint(this.px,this.py),t=el&&el.closest?el.closest('[data-act="app"][data-id]'):null;
-    this.clearMark();this.tgt=null;
-    if(!t||t===s.n||t.classList.contains('drag-ghost'))return;
-    const r=t.getBoundingClientRect(),vert=t.classList.contains('vcv-item');
-    const after=vert?this.py>r.top+r.height/2:this.px>r.left+r.width/2;
-    t.classList.add(after?'drop-after':'drop-before');this.tgt={id:t.dataset.id,after};
+    const el=document.elementFromPoint(this.px,this.py);
+    this.clearMark();this.tgt=null;this.zone=null;
+    const dz=el&&el.closest?el.closest('#drawer-drop-home'):null;
+    if(dz){dz.classList.add('hot');this.zone='pin-home';return}
+    const t=el&&el.closest?el.closest('[data-act="app"][data-id]'):null;
+    if(t&&t!==s.n&&!t.classList.contains('drag-ghost')){
+      const r=t.getBoundingClientRect(),vert=t.classList.contains('vcv-item');
+      const after=vert?this.py>r.top+r.height/2:this.px>r.left+r.width/2;
+      t.classList.add(after?'drop-after':'drop-before');
+      this.tgt={id:t.dataset.id,after};
+      return;
+    }
+    const dk=el&&el.closest?el.closest('#dock'):null;
+    if(dk){dk.classList.add('drop-zone-on');this.zone='dock';return}
+    const hg=el&&el.closest?el.closest('#home-apps'):null;
+    if(hg){hg.classList.add('drop-zone-on');this.zone='home';return}
   },
   up(e){
     const s=this.st;if(!s||e.pointerId!==s.id)return;
     clearTimeout(s.t);
-    const was=s,tgt=this.tgt,fromDrawer=!!s.n.closest('#drawer-body');
+    const was=s,tgt=this.tgt,zone=this.zone,fromDrawer=!!s.n.closest('#drawer-body');
     if(s.lifted){
       this.eatClick=performance.now();
       this.cleanup();
       if(was.kind==='app'){
-        if(was.moved){if(tgt)App.moveApp(was.n.dataset.id,tgt.id,tgt.after,fromDrawer)}
-        else App.openAppMenu(was.n.dataset.id);
+        if(was.moved){
+          if(tgt)App.moveApp(was.n.dataset.id,tgt.id,tgt.after,fromDrawer);
+          else if(zone==='pin-home'||zone==='home'||zone==='dock')App.pinAppToHome(was.n.dataset.id,zone==='dock',zone==='pin-home');
+        }else App.openAppMenu(was.n.dataset.id);
+      }else if(was.kind==='apk'){
+        if(was.moved){
+          if(tgt)App.pinAndroidApp(was.n.dataset.pkg,was.n.dataset.label||was.n.dataset.pkg,tgt.id,tgt.after,false,fromDrawer);
+          else if(zone==='pin-home'||zone==='home'||zone==='dock')App.pinAndroidApp(was.n.dataset.pkg,was.n.dataset.label||was.n.dataset.pkg,null,false,zone==='dock',fromDrawer);
+        }else App.openApkMenu(was.n.dataset.pkg,was.n.dataset.label||was.n.dataset.pkg);
       }else if(!was.moved)App.openFmMenu(was.n.dataset.pane,+was.n.dataset.i);
       return;
     }
@@ -1363,19 +1400,21 @@ const Press={
   },
   abort(e){
     const s=this.st;if(!s||(e&&e.pointerId!==s.id))return;
-    // a cancel after the hold but before any movement still counts as a press (some WebViews cancel on long-press)
     if(s.lifted&&!s.moved&&e&&e.type==='pointercancel'){
-      clearTimeout(s.t);const n=s.n,kind=s.kind;this.eatClick=performance.now();this.cleanup();
-      if(kind==='app')App.openAppMenu(n.dataset.id);else App.openFmMenu(n.dataset.pane,+n.dataset.i);
+      clearTimeout(s.t);const n=s.n;this.eatClick=performance.now();this.cleanup();
+      this.openFor(n);
       return;
     }
     this.cleanup();
   },
-  clearMark(){document.querySelectorAll('.drop-before,.drop-after').forEach(n=>n.classList.remove('drop-before','drop-after'))},
+  clearMark(){
+    document.querySelectorAll('.drop-before,.drop-after,.drop-zone-on,.hot').forEach(n=>n.classList.remove('drop-before','drop-after','drop-zone-on','hot'));
+  },
   cleanup(){
     const s=this.st;if(s){clearTimeout(s.t);s.n.classList.remove('lifted','dragging')}
+    const dz=$('#drawer-drop-home');if(dz)dz.classList.remove('on','hot');
     this.clearMark();if(this.ghost){this.ghost.remove();this.ghost=null}
-    cancelAnimationFrame(this.raf);this.st=null;this.active=false;this.tgt=null;
+    cancelAnimationFrame(this.raf);this.st=null;this.active=false;this.tgt=null;this.zone=null;
   }
 };
 const App={
@@ -1394,7 +1433,6 @@ const App={
     {id:'sys12',label:'Assistant',glyph:SVG.cpu,action:'aegis://ai',category:'System',count:0},
     {id:'app_termkit',label:'Omega TermKit',glyph:SVG.code,action:'aegis://asset/darkith-omega-termkit.html',category:'Apps',count:0},
     {id:'app_webbrowser',label:'Browser',glyph:SVG.web,action:'aegis://browser',category:'Apps',count:0},
-    {id:'app_browser',label:'DiamondKeep',glyph:SVG.cpu,action:'aegis://asset/darkith-omega-diamondkeep.html',category:'Apps',count:0},
     {id:'app_omni',label:'Omni Player',glyph:SVG.file,action:'aegis://asset/darkith-omega-omni-player.html',category:'Apps',count:0},
     {id:'app_files',label:'File Commander',glyph:SVG.files,action:'aegis://asset/darkith-omega-file-commander.html',category:'Apps',count:0}
   ],
@@ -1453,10 +1491,11 @@ const App={
       if(Array.isArray(d.bookmarks)){const seenBm=new Set();this.bookmarks=d.bookmarks.filter(b=>{const u=typeof b==='string'?b:(b&&b.uri)||'';const k=canonUri(u);if(!k||seenBm.has(k))return false;seenBm.add(k);return true})}
       if(Array.isArray(d.history))this.history=d.history;
       if(d.sphere)this.sphere=d.sphere;
-      if(d.prefs&&typeof d.prefs==='object')this.prefs=d.prefs;
-      if(Array.isArray(d.order))this.order=d.order;
+      if(d.prefs&&typeof d.prefs==='object'){this.prefs=d.prefs;delete this.prefs.app_browser}
+      if(Array.isArray(d.order))this.order=d.order.filter(id=>id!=='app_browser');
       if(d.ui){if(d.ui.sortMode)this.sortMode=d.ui.sortMode;this.groupMode=!!d.ui.groupMode}
     }
+    this.mintedApps=(this.mintedApps||[]).filter(a=>a&&a.id!=='app_browser'&&!String(a.action||'').includes('diamondkeep'));
     this.browserCfg={...this.DEFAULT_BROWSER_CFG,...(store.get('darkith_browser_cfg',null)||{})};
     this.sitePerms=store.get('darkith_site_perms',{})||{};
     this.downloads=store.get('darkith_downloads',[])||[];
@@ -1729,15 +1768,26 @@ const App={
     apps.forEach(a=>g.appendChild(this.appTile(a)));
     this.drawHeat();this.tickWidgets();
   },
+  appGlyphHtml(a){
+    const isApk=String(a&&a.action||'').startsWith('android://');
+    if(isApk){
+      const pkg=String(a.action).slice(10).split(/[/?#]/)[0];
+      let ic=pkg&&this._apkIcons&&this._apkIcons[pkg];
+      if(!ic&&pkg&&this.hasNative('getAppIcon')){const r=bcall('getAppIcon',pkg);if(r.ok&&String(r.v).startsWith('data:'))ic=this._apkIcons[pkg]=r.v}
+      if(ic)return `<img src="${esc(ic)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;border-radius:10px">`;
+    }
+    return a.glyph;
+  },
   appTile(a){
     const d=el('div','app-icon');d.dataset.act='app';d.dataset.action=a.action;d.dataset.id=a.id;
-    d.innerHTML=`<div class="glyph glass">${a.glyph}</div><div class="label">${esc(a.label)}</div>`;return d;
+    d.innerHTML=`<div class="glyph glass">${this.appGlyphHtml(a)}</div><div class="label">${esc(a.label)}</div>`;
+    return d;
   },
   renderDock(){
     const all=this.allApps().slice(0,this.settings.dockIcons);
-    $('#dock').innerHTML=all.map(a=>`<div class="dock-icon" data-act="app" data-id="${esc(a.id)}" data-action="${esc(a.action)}" aria-label="${esc(a.label)}">${a.glyph}</div>`).join('');
+    $('#dock').innerHTML=all.map(a=>`<div class="dock-icon" data-act="app" data-id="${esc(a.id)}" data-action="${esc(a.action)}" aria-label="${esc(a.label)}">${this.appGlyphHtml(a)}</div>`).join('');
     $('#conveyor-nav').innerHTML=this.allApps().map(a=>`<div class="chip glass" data-act="app" data-id="${esc(a.id)}" data-action="${esc(a.action)}"><span class="dotx ok"></span>${esc(a.label)}</div>`).join('');
-    $('#v-conveyor-nav').innerHTML=this.allApps().map(a=>`<div class="vcv-item glass" data-act="app" data-id="${esc(a.id)}" data-action="${esc(a.action)}" aria-label="${esc(a.label)}">${a.glyph}</div>`).join('');
+    $('#v-conveyor-nav').innerHTML=this.allApps().map(a=>`<div class="vcv-item glass" data-act="app" data-id="${esc(a.id)}" data-action="${esc(a.action)}" aria-label="${esc(a.label)}">${this.appGlyphHtml(a)}</div>`).join('');
   },
   onPager(){
     const p=$('#pager'),w=p.clientWidth||1,x=p.scrollLeft/w;
@@ -1911,10 +1961,26 @@ const App={
        route is why the drawer's Browser tile used to open nothing: the tile was added
        but the route was never handled, so resolve() fell through to "not installed". */
     if(m==='browser'||m==='web')return this.openHome();
+    if(/^android:\/\//i.test(input)){
+      const pkg=input.slice('android://'.length).split(/[/?#]/)[0].trim();
+      if(pkg)return this.launchAndroid(pkg,pkg);
+      return;
+    }
     if(m.startsWith('asset/')){
       const rest=m.slice(6).replace(/^\/+/,'');
       const file=rest.split(/[?#]/)[0];
       const query=rest.slice(file.length);   // keep ?file=… / ?url=… handoff
+      if(file==='darkith-omega-diamondkeep.html'){
+        const sp=new URLSearchParams(query);
+        const f=sp.get('file')||'';
+        const u=sp.get('url')||'';
+        const mode=sp.get('mode')==='source'?'source':'render';
+        const mime=sp.get('mime')||'';
+        if(f)return this.openDeviceFileInBrowser(f,{mode,mime});
+        if(u&&/^https?:\/\//i.test(u)){DK.openWeb(u);return}
+        this.log('retired DiamondKeep → Sovereign Browser','sys');
+        return this.openHome();
+      }
       if(APP_ASSET_LIST.indexOf(file)<0){UI.toast('Not installed: '+file);this.log('asset refused: '+file,'err');return}
       // Match on the file, not on `input`: input still carries ?file=… / ?url=…, so
       // comparing the whole uri never matches and the tab fell back to a raw filename.
@@ -2241,7 +2307,7 @@ if(m==='forgetest'){
     const rows=[],seen=Object.create(null);
     const add=(name,uri,kind)=>{const u=String(uri||'').trim();const k=canonUri(u);if(!u||seen[k])return;seen[k]=1;rows.push({name:String(name||u),uri:u,kind})};
     const label={};(this.apps||[]).forEach(a=>{label[a.action]=a.label});
-    try{Object.keys(APP_ASSETS).forEach(k=>{const u='aegis://asset/'+APP_ASSETS[k];add(label[u]||k,u,'webapp')})}catch(_){}
+    try{Object.keys(APP_ASSETS).forEach(k=>{if(k==='browser')return;const u='aegis://asset/'+APP_ASSETS[k];add(label[u]||k,u,'webapp')})}catch(_){}
     try{(this.bookmarks||[]).forEach(b=>{const u=typeof b==='string'?b:(b&&b.uri)||'';let h=u;try{h=new URL(u).hostname||u}catch(_){}add((b&&b.title)||h,u,'bookmark')})}catch(_){}
     const cs=getComputedStyle(document.documentElement);
     const v=(n,d)=>(cs.getPropertyValue(n)||'').trim()||d;
@@ -3146,32 +3212,100 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     m.onclick=e=>{if(e.target===m)this.closeMenu()};
     return{box,sec,props:pr,open:()=>sec.classList.add('open')};
   },
+  stepApp(id,delta){
+    const ids=this.allApps({all:true}).map(a=>a.id);
+    const i=ids.indexOf(id);if(i<0)return;
+    const j=clamp(i+delta,0,ids.length-1);if(i===j)return;
+    ids.splice(i,1);ids.splice(j,0,id);
+    this.order=ids;
+    if(this.sortMode!=='manual'){this.sortMode='manual';$$('#drawer-tools [data-act=sort]').forEach(c=>c.classList.toggle('on',c.dataset.mode==='manual'))}
+    this.save();this.renderDock();this.renderHome();this.renderDrawer($('#search').value);
+    UI.toast('Moved #'+(j+1));
+  },
+  pinAppToHome(id,toDock,closeDrawer){
+    const list=this.allApps({all:true});
+    if(!list.some(x=>x.id===id))return;
+    const rest=list.map(x=>x.id).filter(x=>x!==id);
+    this.order=[id,...rest];
+    if(this.prefs[id]&&this.prefs[id].hidden)delete this.prefs[id].hidden;
+    if(this.sortMode!=='manual'){this.sortMode='manual';$$('#drawer-tools [data-act=sort]').forEach(c=>c.classList.toggle('on',c.dataset.mode==='manual'))}
+    this.save();this.renderDock();this.renderHome();this.renderDrawer($('#search').value);
+    if(closeDrawer)this.closeDrawer();
+    const p=$('#pager');if(p&&!toDock)p.scrollTo({left:p.clientWidth||0,behavior:'smooth'});
+    this.buzz(14);UI.toast(toDock?'Pinned to Dock':'Pinned to Home');
+  },
+  pinAndroidApp(pkg,label,tgtId,after,toDock,fromDrawer){
+    if(!pkg)return;
+    const id='apk_'+pkg.replace(/[^a-zA-Z0-9_]/g,'_');
+    let existing=this.mintedApps.find(x=>x.id===id);
+    if(!existing){
+      existing={id,label:label||pkg,glyph:SVG.cpu,action:'android://'+pkg,category:'Android',count:0,t:Date.now(),pinnedApk:pkg};
+      this.mintedApps.push(existing);
+    }
+    if(tgtId&&tgtId!==id){
+      this.moveApp(id,tgtId,after,fromDrawer);
+    }else{
+      this.pinAppToHome(id,toDock,fromDrawer);
+    }
+    this.log('pinned Android app → '+pkg,'ok');
+  },
+  unpinAndroidApp(id){
+    const a=this.mintedApps.find(x=>x.id===id&&x.pinnedApk);if(!a)return;
+    this.mintedApps=this.mintedApps.filter(x=>x.id!==id);
+    delete this.prefs[id];this.order=this.order.filter(x=>x!==id);
+    this.save();this.renderDock();this.renderHome();this.renderDrawer($('#search').value);
+    UI.toast('Unpinned '+a.label);
+  },
+  openApkMenu(pkg,label){
+    const id='apk_'+String(pkg||'').replace(/[^a-zA-Z0-9_]/g,'_');
+    const pinned=this.mintedApps.some(x=>x.id===id);
+    const ic=this._apkIcons&&this._apkIcons[pkg];
+    const glyph=ic?`<img src="${esc(ic)}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:10px">`:SVG.cpu;
+    this.openSheet({glyph,title:label||pkg,sub:pkg,propsTitle:'App info',
+      actions:[
+        {l:'Open',fn:()=>this.launchAndroid(pkg,label)},
+        pinned?{l:'Unpin from Home',cls:'btn-danger',fn:()=>this.unpinAndroidApp(id)}:{l:'Pin to Home',fn:()=>this.pinAndroidApp(pkg,label,null,false,false,true)},
+        {l:'Pin to Dock',fn:()=>this.pinAndroidApp(pkg,label,null,false,true,true)},
+        {l:'Copy package',fn:()=>this.copyText(pkg)}
+      ],
+      props:[
+        {k:'Package',v:pkg},
+        {k:'Source',v:'Installed Android app'},
+        {k:'Pinned',v:pinned?'Yes (on Home / Dock)':'No — drag or tap Pin to Home'},
+        {k:'Default Home',v:'Settings → Apps → Default apps → Home app → Darkith'}
+      ]});
+  },
   openAppMenu(id){
     const list=this.allApps({all:true}),a=list.find(x=>x.id===id);if(!a)return;
     const minted=this.mintedApps.find(x=>x.id===id),pos=list.findIndex(x=>x.id===id)+1;
+    const isPinnedApk=!!(minted&&minted.pinnedApk);
     const base=[...this.apps,...this.mintedApps].find(x=>x.id===id)||a;
     const lab=el('input','am-input'),cat=el('input','am-input'),act=el('input','am-input');
     lab.value=a.label;lab.placeholder=base.label;cat.value=a.category||'';cat.placeholder=base.category||'Other';
-    act.value=a.action;act.placeholder='aegis://app/<id>  ·  https://…  ·  /sdcard/…';
+    act.value=a.action;act.placeholder='aegis://app/<id>  ·  android://<pkg>  ·  https://…  ·  /sdcard/…';
     act.spellcheck=false;act.autocapitalize='off';act.autocomplete='off';act.inputMode='url';
     let sheet=null;
-    sheet=this.openSheet({glyph:a.glyph,title:a.label,sub:a.action,propsTitle:'Properties',
+    const onHome=pos<=this.settings.cols*2;
+    sheet=this.openSheet({glyph:this.appGlyphHtml(a),title:a.label,sub:a.action,propsTitle:'Properties',
       actions:[
         {l:'Open',fn:()=>this.resolve(a.action)},
+        onHome?{l:'To front',off:pos===1,fn:()=>this.pinAppToHome(id,false,false)}:{l:'Pin to Home',fn:()=>this.pinAppToHome(id,false,true)},
+        {l:'Move ←',off:pos===1,fn:()=>this.stepApp(id,-1)},
+        {l:'Move →',off:pos===list.length,fn:()=>this.stepApp(id,1)},
         {l:'Rename',keep:true,fn:()=>{sheet.open();lab.focus();lab.select()}},
         {l:'Edit address',keep:true,fn:()=>{sheet.open();act.focus();act.select()}},
-        {l:'To front',off:pos===1,fn:()=>{const f=list[0];if(f)this.moveApp(id,f.id,false,false)}},
         a.hidden?{l:'Unhide',fn:()=>this.setPref(id,{hidden:false})}:{l:'Hide',fn:()=>this.setPref(id,{hidden:true})},
-        ...(minted?[{l:'Edit codebase',fn:()=>this.openUnifiedEditor(id)},{l:'Versions',fn:()=>this.openVman(id)},{l:'Delete',cls:'btn-danger',fn:()=>this.deleteMinted(id)}]:[])
+        ...(isPinnedApk?[{l:'Unpin',cls:'btn-danger',fn:()=>this.unpinAndroidApp(id)}]:[]),
+        ...(minted&&!isPinnedApk?[{l:'Edit codebase',fn:()=>this.openUnifiedEditor(id)},{l:'Versions',fn:()=>this.openVman(id)},{l:'Delete',cls:'btn-danger',fn:()=>this.deleteMinted(id)}]:[])
       ],
       props:[
         {k:'Label',node:lab},{k:'Category',node:cat},
         {k:'Address',node:act},
-        {k:'Kind',v:minted?(a.category||'Minted'):'System'},
+        {k:'Kind',v:isPinnedApk?'Pinned Android app':minted?(a.category||'Minted'):'System'},
         {k:'Launches',v:String(a.count||0)},
         {k:'Added',v:a.t?new Date(a.t).toLocaleString():'built-in'},
-        {k:'Position',v:'#'+pos+' of '+list.length+(pos<=this.settings.dockIcons?' · dock':'')+(pos<=this.settings.cols*2?' · home':'')},
-        ...(minted?[{k:'Source',v:((minted.size||(minted.content||'').length)/1024).toFixed(1)+' KB · v'+(minted.ver||1)},{k:'SHA-256 (live)',v:minted.head||id},{k:'App id',v:id}]:[])
+        {k:'Position',v:'#'+pos+' of '+list.length+(pos<=this.settings.dockIcons?' · dock':'')+(onHome?' · home':'')},
+        ...(minted&&!isPinnedApk?[{k:'Source',v:((minted.size||(minted.content||'').length)/1024).toFixed(1)+' KB · v'+(minted.ver||1)},{k:'SHA-256 (live)',v:minted.head||id},{k:'App id',v:id}]:[])
       ]});
     const ap=el('button','btn-primary btn-sm'),cp=el('button','btn-secondary btn-sm'),row=el('div','am-btnrow');
     ap.textContent='Save';cp.textContent='Copy action';
