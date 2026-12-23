@@ -1,5 +1,15 @@
 {
+  "name": "darkith-forge",
+  "version": "2.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js"
+  },
   "dependencies": {
+    "express": "^5.3.0",
     "jsdom": "^31.3.0",
     "playwright": "^1.66.0"
   }
