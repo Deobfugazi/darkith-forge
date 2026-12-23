@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html lang="en" data-theme="dark"><head>
+<!DOCTYPE html><html lang="en" data-theme="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>TermKit 3.1 — Omega Shell &amp; Task Manager</title>
@@ -748,6 +748,7 @@
         <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
           <button id="btn-font-dec" type="button" title="Zoom out font (Ctrl -)" class="tk-dedupe-pill dk-card" style="padding:6px 8px;">A−</button>
           <button id="btn-font-inc" type="button" title="Zoom in font (Ctrl +)" class="tk-dedupe-pill dk-card" style="padding:6px 8px;">A+</button>
+          <button id="btn-ci-sync" type="button" title="One-tap GitHub CI/CD APK Sync (download, verify SHA-256, open installer)" class="tk-dedupe-pill dk-card" style="padding:6px 8px; border-color:var(--status-pass); color:var(--status-pass); font-weight:700;">Sync APK</button>
           <button id="btn-shot" type="button" title="Capture TermKit screenshot" class="tk-dedupe-pill dk-card" style="padding:6px 8px; color:var(--accent);">Shot</button>
           <span id="tk-dedupe-pill" class="tk-dedupe-pill dk-card tabular selectable">DEDUPE: 0</span>
         </div>
@@ -920,6 +921,8 @@
           <span>Services &amp; Properties</span><span>▾</span>
         </button>
         <div class="ctx-group-body">
+          <button type="button" class="ctx-item" data-ctx="ci-sync"><span style="color:var(--status-pass);">Sync Latest APK (CI/CD)</span><span class="mono" style="color:var(--status-pass);">sync</span></button>
+          <button type="button" class="ctx-item" data-ctx="ci-check"><span>Check Repo &amp; Build Status</span><span class="mono" style="color:var(--text-muted);">CI</span></button>
           <button type="button" class="ctx-item" data-ctx="open-services"><span>Open Task Manager</span></button>
           <button type="button" class="ctx-item" data-ctx="open-props"><span>Memory &amp; File Props</span></button>
           <button type="button" class="ctx-item" data-ctx="route-files"><span>Open in FilesCommander</span></button>
@@ -1707,7 +1710,7 @@
         'export TMPDIR="$HOME/.tmp"; mkdir -p "$TMPDIR" 2>/dev/null\n' +
         'now() { s=$(date +%s); n=$(date +%N 2>/dev/null); case $n in [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) echo "$s${n%??????}";; *) echo "${s}000";; esac; }\n' +
         'source() { . "$@"; }\n';
-      const BUILTINS = ["help", "clear", "cls", "history", "alias", "unalias", "export", "unset", "fav", "session", "filter", "savelog", "tmo", "ansi", "guest", "caps", "services", "mem", "stat", "props", "evidence", "shot", "copy", "edit", "calc", "now", "alpine", "alp", "pkg", "curl", "wget", "git", "selfbuild"];
+      const BUILTINS = ["help", "clear", "cls", "history", "alias", "unalias", "export", "unset", "fav", "session", "filter", "savelog", "tmo", "ansi", "guest", "caps", "services", "mem", "stat", "props", "evidence", "shot", "copy", "edit", "calc", "now", "alpine", "alp", "pkg", "curl", "wget", "git", "selfbuild", "sync", "ci-sync", "apk-sync"];
       function unq(v) { v = String(v).trim(); if (v.length >= 2 && ((v[0] === "'" && v[v.length - 1] === "'") || (v[0] === '"' && v[v.length - 1] === '"'))) return v.slice(1, -1); return v; }
       function histPush(raw) {
         if (/^\s/.test(raw) || SECRET_RE.test(raw)) return;
@@ -1732,7 +1735,7 @@
           case "clear": case "cls": s.el.replaceChildren(); applyFind(); return true;
           case "help":
             [["Local  : help clear history alias unalias export unset fav session filter savelog tmo ansi guest caps edit calc now services mem stat props evidence shot copy", PRIM],
-             ["Online : curl wget git (GitHub REST sync, https only) · selfbuild  — these use the Homekeeper bridge, so open TermKit from the Homekeeper tile. git token set <PAT> is never echoed or stored in history.", MUTED],
+             ["Online : curl wget git (GitHub REST sync, https only) · sync [--check|--repo|--no-install] · selfbuild  — these use the Homekeeper bridge, so open TermKit from the Homekeeper tile. git token set <PAT> is never echoed or stored in history.", MUTED],
              ["Guest  : alpine <cmd> | alpine add <pkg> | alpine status run in the Alpine Linux guest (real busybox, apk, python3, git). pkg install <name> = alpine add. A command Android does not know is retried there when it is one simple command.", MUTED],
              ["Shell  : everything else runs in the Android shell (mksh) through window.darkith.shellExecT: pipes, redirects, globs, quoting. cd and exports are kept. TMPDIR is set, source and now exist. Android's mksh is 32-bit and has no bash-only options (use calc for exact integers; use the guest for bash).", MUTED],
              ["Keys   : Tab completes · ↑/↓ history · ^R search · ^C clears the line · ^L clear · !! !N !prefix · edit <file> opens a full-screen editor (Ctrl+S saves)", MUTED],
@@ -1977,6 +1980,102 @@
             appendLine("If Android reports a package conflict, the installed app was signed with a different key: uninstall it once (export your data first), then install " + apk, MUTED);
             return true;
           }
+          case "sync": case "ci-sync": case "apk-sync": {
+            const flags = new Set(args.split(/\s+/).filter(Boolean));
+            const REPO = "Deobfugazi/darkith-forge";
+            const APK_URL = "https://github.com/" + REPO + "/releases/download/apk-latest/Homekeeper_OMEGA.apk";
+            const SHA_URL = APK_URL + ".sha256";
+            const DST = "/sdcard/Download/Homekeeper_OMEGA.apk";
+            const REPO_DIR = "/sdcard/Darkith/repos/darkith-forge";
+            if (!bridgeHas("netRun")) {
+              appendLine("[BLOCKED] sync: needs the Homekeeper bridge (netRun). Open TermKit from the Homekeeper tile.", BLK);
+              return true;
+            }
+            if (flags.has("--check")) {
+              appendLine("sync: checking live " + REPO + " (main / build-apk / apk-latest)…", MUTED);
+              const rc = netCall({ op: "curl", method: "GET", headers: { Accept: "application/vnd.github+json" }, url: "https://api.github.com/repos/" + REPO + "/commits/main" });
+              if (!rc.ok) appendLine("[BLOCKED] commit check: " + rc.err, BLK);
+              else {
+                try {
+                  const j = JSON.parse(rc.text);
+                  appendLine("main     : " + String(j.sha || "").slice(0, 7) + " · " + String((j.commit && j.commit.committer && j.commit.committer.date) || "") + " · " + String((j.commit && j.commit.message) || "").split("\n")[0], PASSC);
+                } catch { appendLine("main     : HTTP " + rc.status + " (non-JSON)", BLK); }
+              }
+              const rr = netCall({ op: "curl", method: "GET", headers: { Accept: "application/vnd.github+json" }, url: "https://api.github.com/repos/" + REPO + "/releases/tags/apk-latest" });
+              if (!rr.ok) appendLine("[BLOCKED] release check: " + rr.err, BLK);
+              else {
+                try {
+                  const j = JSON.parse(rr.text);
+                  const asset = (j.assets || []).find((a) => a.name === "Homekeeper_OMEGA.apk");
+                  appendLine("apk      : " + (asset ? (asset.size + " B · " + asset.updated_at) : "missing"), asset ? PASSC : BLK);
+                } catch { appendLine("apk      : HTTP " + rr.status + " (non-JSON)", BLK); }
+              }
+              const rw = netCall({ op: "curl", method: "GET", headers: { Accept: "application/vnd.github+json" }, url: "https://api.github.com/repos/" + REPO + "/actions/runs?per_page=5" });
+              if (!rw.ok) appendLine("[BLOCKED] workflow check: " + rw.err, BLK);
+              else {
+                try {
+                  const runs = JSON.parse(rw.text).workflow_runs || [];
+                  const apkRun = runs.find((x) => x.name === "build-apk") || runs[0];
+                  if (apkRun) appendLine("ci       : " + apkRun.name + " · " + String(apkRun.head_sha || "").slice(0, 7) + " · " + apkRun.status + "/" + (apkRun.conclusion || "running") + " · " + apkRun.updated_at, apkRun.conclusion === "success" ? PASSC : MUTED);
+                } catch { appendLine("ci       : HTTP " + rw.status + " (non-JSON)", BLK); }
+              }
+              return true;
+            }
+            if (flags.has("--repo")) {
+              const ex = HKB.sh("[ -f " + HKB.shq(REPO_DIR + "/.darkith-git.json") + " ]", 6);
+              const sub = (ex.ok && ex.code === 0) ? "pull" : "clone";
+              appendLine("sync --repo: git " + sub + " " + REPO + " -> " + REPO_DIR, MUTED);
+              const rg = netCall(sub === "pull" ? { op: "git", sub: "pull", dir: REPO_DIR } : { op: "git", sub: "clone", repo: REPO, dir: REPO_DIR });
+              if (!rg.ok) { appendLine("[BLOCKED] sync --repo: " + rg.err, BLK); return true; }
+              emitBody(s, rg.out);
+              appendLine("next     : selfbuild " + REPO_DIR + "/app/src/main/assets/homekeeper.html (page-only) or run  sync  for full APK", MUTED);
+              return true;
+            }
+            appendLine("sync: downloading latest Homekeeper_OMEGA.apk -> " + DST, MUTED);
+            const dl = netCall({ op: "curl", method: "GET", headers: {}, url: APK_URL, saveTo: DST });
+            if (!dl.ok) { appendLine("[BLOCKED] sync download: " + dl.err, BLK); return true; }
+            if (dl.status >= 400) { appendLine("[BLOCKED] sync download: HTTP " + dl.status, BLK); return true; }
+            appendLine("saved    : " + dl.bytes + " B -> " + (dl.saved || DST), PASSC);
+            let hashOk = null;
+            const rs = netCall({ op: "curl", method: "GET", headers: {}, url: SHA_URL });
+            const expectedSha = (rs.ok && rs.status < 400) ? ((rs.text || "").trim().split(/\s+/)[0] || "") : "";
+            if (/^[0-9a-f]{64}$/i.test(expectedSha)) {
+              const hs = HKB.sh("sha256sum " + HKB.shq(DST) + " 2>/dev/null", 30);
+              const actualSha = (hs.ok && hs.out) ? (hs.out.trim().split(/\s+/)[0] || "") : "";
+              if (/^[0-9a-f]{64}$/i.test(actualSha)) {
+                if (actualSha.toLowerCase() === expectedSha.toLowerCase()) {
+                  hashOk = true;
+                  appendLine("sha256   : PASS " + actualSha.slice(0, 16) + "…", PASSC);
+                } else {
+                  hashOk = false;
+                  appendLine("[BLOCKED] sha256 MISMATCH — expected " + expectedSha.slice(0, 16) + "…, got " + actualSha.slice(0, 16) + "…. Installer NOT opened.", BLK);
+                  return true;
+                }
+              } else {
+                appendLine("sha256   : SKIP (sha256sum unavailable on device shell; expected " + expectedSha.slice(0, 16) + "…)", MUTED);
+              }
+            } else {
+              appendLine("sha256   : SKIP (checksum sidecar unavailable)", MUTED);
+            }
+            if (flags.has("--no-install")) {
+              appendLine("ready    : open " + DST + " from File Commander to install (--no-install)", MUTED);
+              return true;
+            }
+            const ib = bridgeObj("installApkNative");
+            if (!ib) {
+              appendLine("install  : no installApkNative on this build — open " + DST + " from File Commander", MUTED);
+              return true;
+            }
+            let ir;
+            try { ir = String(ib.installApkNative(DST)); } catch (e) { ir = "ERROR: " + ((e && e.message) || e); }
+            if (/^ERROR/i.test(ir)) {
+              appendLine("[BLOCKED] install: " + ir.replace(/^ERROR:\s*/i, ""), BLK);
+              appendLine("fallback : open " + DST + " from File Commander. On signature conflict, export data & uninstall once.", MUTED);
+            } else {
+              appendLine("install  : " + ir + (hashOk === true ? " (SHA-256 verified)" : " (hash check skipped)"), PASSC);
+            }
+            return true;
+          }
           case "shot": captureScreenshot(); return true;
           case "copy": copyText([...s.el.children].map((l) => l.textContent).join("\n"), "Copied terminal output"); return true;
         }
@@ -2071,6 +2170,18 @@
         else if (e.key === "Escape") { input.value = ""; }
         else if (e.ctrlKey && !e.altKey && !e.metaKey && "lukwaer".indexOf(e.key.toLowerCase()) >= 0 && e.key.length === 1) { e.preventDefault(); e.stopPropagation(); ctrlKey(e.key.toLowerCase()); }
         else if (e.ctrlKey && e.key.toLowerCase() === "c" && input.selectionStart === input.selectionEnd) { e.preventDefault(); ctrlKey("c"); }
+      });
+      input.addEventListener("paste", (e) => {
+        const clip = e.clipboardData || W.clipboardData;
+        if (!clip) return;
+        const txt = String(clip.getData("text/plain") || "");
+        if (!/[\r\n]/.test(txt)) return;
+        const lines = txt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+        if (lines.length <= 1) return;
+        e.preventDefault();
+        input.value = ""; rs.q = null;
+        appendLine("[paste " + lines.length + " lines — running sequentially]", MUTED);
+        lines.forEach((ln) => runCmd(ln));
       });
       $id("term-form").addEventListener("submit", (e) => { e.preventDefault(); const v = input.value; input.value = ""; rs.q = null; runCmd(v); });
 
@@ -2245,14 +2356,25 @@
         } else if (act === "close-sess") { closeSession(cur);
         } else if (act === "find") { switchView("shell"); openFind();
         } else if (act === "save-log") { switchView("shell"); saveLog();
+        } else if (act === "ci-sync") { switchView("shell"); runCmd("sync");
+        } else if (act === "ci-check") { switchView("shell"); runCmd("sync --check");
         } else if (act === "open-services") { switchView("services");
         } else if (act === "open-props") { switchView("props");
-        } else if (act === "route-files") { W.location.href = `files.html?path=${encodeURIComponent($id("props-path-in").value.trim() || "/sdcard/Darkith/")}`;
+        } else if (act === "route-files") {
+          const p = $id("props-path-in").value.trim() || "/sdcard/Darkith/";
+          const st = W.HKNav ? W.HKNav.go("files", `?path=${encodeURIComponent(p)}`) : "blocked";
+          if (/^(not-installed|unknown|blocked)/.test(st)) toast("FilesCommander unavailable: " + st);
         } else if (act === "route-code") { toast("Forge Codebase is not in this build");
         } else if (act === "clear-term") { out.replaceChildren(); applyFind(); toast("Terminal cleared");
         }
         if (!act.startsWith("toggle-")) closeCtxMenu();
       });
+      if ($id("btn-ci-sync")) {
+        $id("btn-ci-sync").addEventListener("click", () => {
+          switchView("shell");
+          runCmd("sync");
+        });
+      }
 
       /* ------------------------------------------------------------- Boot */
       if (HKB.live()) {

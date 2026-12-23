@@ -1,334 +1,20 @@
-﻿<!DOCTYPE html><html lang="en" data-theme="dark"><head>
+<!DOCTYPE html><html lang="en" data-theme="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Files — Total Exec Commander</title>
-  <style data-stitch-css-vh="d870ed684adb86dc===
-    :root, [data-theme=&#34;dark&#34;] {
-      color-scheme: dark;
-      --bg-base: #050508;
-      --surface-card: #11141B;
-      --surface-inset: #0B0D12;
-      --glass-bg: rgba(18, 20, 26, 0.78);
-      --border-subtle: rgba(255, 255, 255, 0.12);
-      --text-primary: #E8ECF1;
-      --text-muted: #8B93A1;
-      --accent: #E8C268;
-      --accent-on: #251A00;
-      --accent-soft: rgba(232, 194, 104, 0.14);
-      --status-pass: #7EE787;
-      --status-warn: #FFB454;
-      --status-block: #FF4757;
-      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --font-sans: &#34;Geist&#34;, &#34;Inter&#34;, system-ui, -apple-system, sans-serif;
-      --font-head: &#34;Space Grotesk&#34;, &#34;Geist&#34;, system-ui, sans-serif;
-      --font-mono: &#34;Geist Mono&#34;, ui-monospace, SFMono-Regular, Menlo, monospace;
-      --touch-min: 40px;
-    }
-    [data-theme=&#34;light&#34;] {
-      color-scheme: light;
-      --bg-base: #EEF2F8;
-      --surface-card: #FFFFFF;
-      --surface-inset: #F1F5F9;
-      --glass-bg: rgba(255, 255, 255, 0.88);
-      --border-subtle: rgba(15, 23, 42, 0.14);
-      --text-primary: #0F172A;
-      --text-muted: #475569;
-      --accent: #B47D12;
-      --accent-on: #FFFFFF;
-      --accent-soft: rgba(180, 125, 18, 0.12);
-      --status-pass: #15803D;
-      --status-warn: #B45309;
-      --status-block: #B91C1C;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; height: 100%; }
-    body {
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      transition: background-color 240ms var(--spring), color 240ms var(--spring);
-    }
-    button, input, select, a { font: inherit; color: inherit; }
-    button { cursor: pointer; background: none; border: 0; padding: 0; }
-    a { text-decoration: none; }
-
-    .dk-shell {
-      min-height: 100dvh; height: var(--app-h, 100dvh); width: 100%; max-width: 100vw;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
-    }
-    .dk-card { background-color: var(--surface-card); border: 1px solid var(--border-subtle); }
-    .dk-inset { background-color: var(--surface-inset); border: 1px solid var(--border-subtle); }
-    .glass-hud {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)), var(--glass-bg);
-      backdrop-filter: blur(28px) saturate(170%);
-      -webkit-backdrop-filter: blur(28px) saturate(170%);
-      border: 1px solid var(--border-subtle);
-    }
-    .tabular { font-variant-numeric: tabular-nums; }
-    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    /* Header */
-    .tc-header { position: sticky; top: 0; z-index: 20; padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 6px; flex: none; }
-    .tc-bar { border-radius: 14px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .tc-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .tc-badge { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-color: var(--accent); color: var(--accent); }
-    .tc-title { margin: 0; font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--text-primary); }
-    .tc-sub { margin: 1px 0 0; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
-    .tc-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .tc-pill { padding: 6px 9px; border-radius: 999px; font-family: var(--font-mono); font-size: 10.5px; border-color: var(--accent); color: var(--accent); white-space: nowrap; }
-    .tc-icon-btn { width: 38px; height: 38px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-
-    /* Total Commander Utility Ribbon (Sort, Filter, Swap, Sync, Select-All) */
-    .tc-util-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-    .tc-util-row::-webkit-scrollbar { display: none; }
-    .tc-filter {
-      flex: 1 1 110px;
-      min-width: 90px;
-      height: 36px;
-      border-radius: 9px;
-      padding: 0 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      outline: none;
-      color: var(--text-primary);
-    }
-    .tc-filter::placeholder { color: var(--text-muted); }
-    .tc-sort-sel {
-      height: 36px;
-      border-radius: 9px;
-      padding: 0 8px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--accent);
-      border-color: var(--accent);
-      outline: none;
-      flex-shrink: 0;
-    }
-    .tc-mini-btn {
-      height: 36px;
-      padding: 0 9px;
-      border-radius: 9px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    /* Dual-Pane Workspace */
-    .tc-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 8px; }
-    .tc-pane { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; transition: border-color 180ms ease; }
-    .tc-pane.is-active-pane { border-color: var(--accent); }
-    .tc-pane-head {
-      padding: 6px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      border-top: 0;
-      border-left: 0;
-      border-right: 0;
-    }
-    .tc-pane-path { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .tc-up-btn {
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--accent);
-      border: 1px solid var(--border-subtle);
-      flex-shrink: 0;
-    }
-    .tc-pane-stats { font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
-    .tc-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-
-    .tc-row {
-      width: 100%;
-      padding: 7px 10px;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: left;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .tc-row:last-child { border-bottom: 0; }
-    .tc-row.is-selected { background-color: var(--accent-soft); }
-    .tc-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-    .tc-row-info { min-width: 0; flex: 1; }
-    .tc-row-name { display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--text-primary); }
-    .tc-row-meta { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 1px; }
-    .tc-row-right { text-align: right; flex-shrink: 0; font-family: var(--font-mono); }
-    .tc-row-size { display: block; font-size: 11px; color: var(--text-primary); }
-    .tc-row-perm { display: block; font-size: 9.5px; color: var(--text-muted); }
-
-    .dk-collapsible { overflow: hidden; max-height: 360px; opacity: 1; transition: max-height 320ms var(--spring), opacity 220ms ease; }
-    .dk-collapsible.dk-collapsed { max-height: 0 !important; opacity: 0 !important; flex: 0 0 0 !important; pointer-events: none; }
-    #btn-collapse-r svg { transition: transform 280ms var(--spring); }
-    #btn-collapse-r[aria-expanded=&#34;false&#34;] svg { transform: rotate(180deg); }
-
-    .tc-log { border-radius: 9px; padding: 6px 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); flex: none; }
-
-    /* Total Commander F-Key Strip */
-    .tc-fbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; }
-    .tc-fbtn {
-      min-height: 36px;
-      padding: 0 6px;
-      border-radius: 8px;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      min-width: 0;
-    }
-    .tc-fbtn.primary { background: var(--accent); color: var(--accent-on); border: 0; }
-    .tc-fbtn.danger { border-color: var(--status-block); color: var(--status-block); }
-
-    /* Unified 5-Tab Bottom Task Strip */
-    .tc-footer { position: sticky; bottom: 0; z-index: 20; flex: none; border-left: 0; border-right: 0; border-bottom: 0; }
-    .tc-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px 10px; }
-    .tc-nav-item { min-height: 42px; padding: 0 6px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; font-size: 11px; font-weight: 600; color: var(--text-muted); }
-    .tc-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
-
-    /* Native Modal */
-    dialog.tc-dialog {
-      width: calc(100% - 28px);
-      max-width: 390px;
-      border-radius: 16px;
-      padding: 18px;
-      border: 1px solid var(--accent);
-      background: var(--surface-card);
-      color: var(--text-primary);
-    }
-    dialog.tc-dialog::backdrop { background: rgba(0, 0, 0, 0.68); backdrop-filter: blur(6px); }
-    .tc-dlg-pre {
-      margin: 10px 0 14px;
-      padding: 10px;
-      border-radius: 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      line-height: 1.45;
-      max-height: 200px;
-      overflow: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .tc-fbar-omni { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; margin-top: 5px; }
-    .tc-ext-pill {
-      display: inline-block;
-      padding: 1px 5px;
-      border-radius: 5px;
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      margin-left: 5px;
-      vertical-align: middle;
-    }
-    .tc-handler-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 12px; max-height: 220px; overflow-y: auto; }
-    .tc-handler-btn {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: left;
-      font-family: var(--font-mono);
-      font-size: 11px;
-    }
-    .tc-handler-btn.is-primary { border-color: var(--accent); }
-    .tc-src-edit {
-      width: 100%;
-      min-height: 150px;
-      border-radius: 10px;
-      padding: 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      line-height: 1.45;
-      margin: 8px 0 12px;
-      resize: vertical;
-      outline: none;
-    }
-    .tc-src-edit:focus { border-color: var(--accent); }
-
-    /* Windows Right-Click / Tap-and-Hold Context Menu */
-    .tc-ctx-menu {
-      position: fixed;
-      z-index: 9999;
-      min-width: 214px;
-      max-width: min(260px, calc(100vw - 16px));
-      border-radius: 12px;
-      padding: 6px;
-      border: 1px solid var(--accent);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      transform-origin: top left;
-      animation: tcCtxPop 150ms var(--spring);
-    }
-    .tc-ctx-menu.hidden { display: none !important; }
-    @keyframes tcCtxPop {
-      from { opacity: 0; transform: scale(0.92); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .tc-ctx-head {
-      padding: 5px 8px 6px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--accent);
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 2px;
-    }
-    .tc-ctx-item {
-      width: 100%;
-      min-height: 34px;
-      padding: 6px 9px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      text-align: left;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-primary);
-      transition: background-color 120ms ease, color 120ms ease;
-    }
-    .tc-ctx-item:hover, .tc-ctx-item:active { background: var(--accent-soft); color: var(--accent); }
-    .tc-ctx-item.danger { color: var(--status-block); }
-    .tc-ctx-item.danger:hover { background: rgba(255, 71, 87, 0.14); color: var(--status-block); }
-    .tc-ctx-kbd { font-size: 9.5px; color: var(--text-muted); flex-shrink: 0; }
-    .tc-ctx-sep { height: 1px; background: var(--border-subtle); margin: 3px 4px; }
-  ">
+  <style>
     :root, [data-theme="dark"] {
       color-scheme: dark;
       --bg-base: #050508;
       --surface-card: #11141B;
       --surface-inset: #0B0D12;
-      --glass-bg: rgba(18, 20, 26, 0.78);
+      --glass-bg: rgba(18, 20, 26, 0.90);
       --border-subtle: rgba(255, 255, 255, 0.12);
       --text-primary: #E8ECF1;
       --text-muted: #8B93A1;
       --accent: #E8C268;
       --accent-on: #251A00;
-      --accent-soft: rgba(232, 194, 104, 0.14);
+      --accent-soft: rgba(232, 194, 104, 0.16);
       --status-pass: #7EE787;
       --status-warn: #FFB454;
       --status-block: #FF4757;
@@ -343,13 +29,13 @@
       --bg-base: #EEF2F8;
       --surface-card: #FFFFFF;
       --surface-inset: #F1F5F9;
-      --glass-bg: rgba(255, 255, 255, 0.88);
+      --glass-bg: rgba(255, 255, 255, 0.94);
       --border-subtle: rgba(15, 23, 42, 0.14);
       --text-primary: #0F172A;
       --text-muted: #475569;
       --accent: #B47D12;
       --accent-on: #FFFFFF;
-      --accent-soft: rgba(180, 125, 18, 0.12);
+      --accent-soft: rgba(180, 125, 18, 0.14);
       --status-pass: #15803D;
       --status-warn: #B45309;
       --status-block: #B91C1C;
@@ -363,273 +49,224 @@
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      transition: background-color 240ms var(--spring), color 240ms var(--spring);
+      transition: background-color 220ms ease, color 220ms ease;
     }
-    button, input, select, a { font: inherit; color: inherit; }
+    button, input, select, textarea, a { font: inherit; color: inherit; }
     button { cursor: pointer; background: none; border: 0; padding: 0; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
     a { text-decoration: none; }
 
     .dk-shell {
-      min-height: 884px; height: var(--app-h, 884px); width: 100%; max-width: 100vw;
+      min-height: 100dvh; height: var(--app-h, 100dvh); width: 100%; max-width: 100vw;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+      display: flex; flex-direction: column; overflow: hidden;
     }
     .dk-card { background-color: var(--surface-card); border: 1px solid var(--border-subtle); }
     .dk-inset { background-color: var(--surface-inset); border: 1px solid var(--border-subtle); }
     .glass-hud {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)), var(--glass-bg);
-      backdrop-filter: blur(28px) saturate(170%);
-      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
       border: 1px solid var(--border-subtle);
     }
     .tabular { font-variant-numeric: tabular-nums; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* Header */
-    .tc-header { position: sticky; top: 0; z-index: 20; padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 6px; flex: none; }
-    .tc-bar { border-radius: 14px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tc-header { position: sticky; top: 0; z-index: 20; padding: 8px 10px 6px; display: flex; flex-direction: column; gap: 6px; flex: none; }
+    .tc-bar { border-radius: 14px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .tc-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .tc-badge { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-color: var(--accent); color: var(--accent); }
-    .tc-title { margin: 0; font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--text-primary); }
-    .tc-sub { margin: 1px 0 0; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
-    .tc-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .tc-pill { padding: 6px 9px; border-radius: 999px; font-family: var(--font-mono); font-size: 10.5px; border-color: var(--accent); color: var(--accent); white-space: nowrap; }
-    .tc-icon-btn { width: 38px; height: 38px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .tc-badge { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-color: var(--accent); color: var(--accent); }
+    .tc-title { margin: 0; font-family: var(--font-head); font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+    .tc-sub { margin: 1px 0 0; font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); }
+    .tc-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .tc-pill { padding: 5px 8px; border-radius: 999px; font-family: var(--font-mono); font-size: 10px; border-color: var(--accent); color: var(--accent); white-space: nowrap; }
+    .tc-icon-btn { width: 36px; height: 36px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-    /* Total Commander Utility Ribbon (Sort, Filter, Swap, Sync, Select-All) */
-    .tc-util-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    /* Utility Ribbon */
+    .tc-util-row { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; }
     .tc-util-row::-webkit-scrollbar { display: none; }
     .tc-filter {
-      flex: 1 1 110px;
-      min-width: 90px;
-      height: 36px;
-      border-radius: 9px;
-      padding: 0 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      outline: none;
-      color: var(--text-primary);
+      flex: 1 1 110px; min-width: 84px; height: 36px; border-radius: 9px; padding: 0 10px;
+      font-family: var(--font-mono); font-size: 11px; outline: none; color: var(--text-primary);
     }
     .tc-filter::placeholder { color: var(--text-muted); }
     .tc-sort-sel {
-      height: 36px;
-      border-radius: 9px;
-      padding: 0 8px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--accent);
-      border-color: var(--accent);
-      outline: none;
-      flex-shrink: 0;
+      height: 36px; border-radius: 9px; padding: 0 7px; font-family: var(--font-mono); font-size: 11px;
+      color: var(--accent); border-color: var(--accent); background: var(--surface-card); outline: none; flex-shrink: 0;
     }
     .tc-mini-btn {
-      height: 36px;
-      padding: 0 9px;
-      border-radius: 9px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      height: 36px; padding: 0 9px; border-radius: 9px; font-family: var(--font-mono); font-size: 11px;
+      font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
+    .tc-mini-btn:active, .tc-fbtn:active, .tc-nav-mini:active { transform: scale(0.96); }
 
     /* Dual-Pane Workspace */
-    .tc-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 8px; }
-    .tc-pane { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; transition: border-color 180ms ease; }
-    .tc-pane.is-active-pane { border-color: var(--accent); }
+    .tc-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 0 10px 6px; }
+    .tc-panes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+    @media (min-width: 860px) {
+      .tc-panes { flex-direction: row; }
+    }
+    .tc-pane {
+      flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column;
+      border-radius: 14px; overflow: hidden; transition: border-color 160ms ease;
+    }
+    .tc-pane.is-active-pane { border-color: var(--accent); box-shadow: inset 0 0 0 1px rgba(232,194,104,0.22); }
     .tc-pane-head {
-      padding: 6px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      border-top: 0;
-      border-left: 0;
-      border-right: 0;
+      padding: 4px 6px; display: flex; align-items: center; gap: 4px;
+      font-family: var(--font-mono); font-size: 11px;
+      border-top: 0; border-left: 0; border-right: 0; flex: none;
     }
-    .tc-pane-path { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .tc-up-btn {
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--accent);
-      border: 1px solid var(--border-subtle);
-      flex-shrink: 0;
+    .tc-pane-path { display: flex; align-items: center; gap: 3px; min-width: 0; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; }
+    .tc-pane-path::-webkit-scrollbar { display: none; }
+    .tc-nav-mini, .tc-up-btn {
+      min-width: 26px; height: 28px; padding: 0 6px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; color: var(--accent);
+      border: 1px solid var(--border-subtle); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .tc-pane-stats { font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
-    .tc-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .tc-nav-mini:disabled { opacity: 0.35; cursor: not-allowed; }
+    .tc-crumbs { display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; flex: 1 1 auto; min-width: 0; }
+    .tc-crumb {
+      padding: 3px 4px; border-radius: 5px; font-size: 10.5px; color: var(--accent);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .tc-crumb:hover { background: var(--accent-soft); }
+    .tc-crumb-sep { color: var(--text-muted); font-size: 10px; user-select: none; }
+    .tc-pane-stats { font-size: 9.5px; color: var(--text-muted); flex-shrink: 0; max-width: 110px; }
+    .tc-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .tc-empty {
+      padding: 18px 12px; text-align: center; font-family: var(--font-mono); font-size: 11px;
+      color: var(--text-muted); user-select: none;
+    }
 
+    /* Rows: cursor focus vs multi-selection + 1-tap menu button */
     .tc-row {
-      width: 100%;
-      padding: 7px 10px;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: left;
-      border-bottom: 1px solid var(--border-subtle);
+      width: 100%; padding: 6px 6px 6px 8px; min-height: 46px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      text-align: left; border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer; position: relative;
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     }
     .tc-row:last-child { border-bottom: 0; }
+    .tc-row:hover { background-color: rgba(255, 255, 255, 0.03); }
+    [data-theme="light"] .tc-row:hover { background-color: rgba(15, 23, 42, 0.04); }
     .tc-row.is-selected { background-color: var(--accent-soft); }
-    .tc-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .tc-row.is-cursor { box-shadow: inset 3px 0 0 var(--accent); }
+    .tc-row-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .tc-chk {
+      width: 24px; height: 28px; border-radius: 6px; border: 1px solid var(--border-subtle);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      font-family: var(--font-mono); font-size: 11px; color: transparent;
+    }
+    .tc-row.is-selected .tc-chk { background: var(--accent); border-color: var(--accent); color: var(--accent-on); font-weight: 800; }
     .tc-row-info { min-width: 0; flex: 1; }
-    .tc-row-name { display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--text-primary); }
-    .tc-row-meta { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+    .tc-row-name { display: block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; color: var(--text-primary); }
+    .tc-row-meta { display: block; font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); margin-top: 1px; }
     .tc-row-right { text-align: right; flex-shrink: 0; font-family: var(--font-mono); }
-    .tc-row-size { display: block; font-size: 11px; color: var(--text-primary); }
-    .tc-row-perm { display: block; font-size: 9.5px; color: var(--text-muted); }
+    .tc-row-size { display: block; font-size: 10.5px; color: var(--text-primary); }
+    .tc-row-perm { display: block; font-size: 9px; color: var(--text-muted); }
+    .tc-row-menu {
+      width: 32px; height: 34px; border-radius: 8px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 16px; line-height: 1; color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+    .tc-row-menu:hover, .tc-row-menu:active { color: var(--accent); border-color: var(--border-subtle); background: var(--accent-soft); }
 
-    .dk-collapsible { overflow: hidden; max-height: 360px; opacity: 1; transition: max-height 320ms var(--spring), opacity 220ms ease; }
-    .dk-collapsible.dk-collapsed { max-height: 0 !important; opacity: 0 !important; flex: 0 0 0 !important; pointer-events: none; }
-    #btn-collapse-r svg { transition: transform 280ms var(--spring); }
+    .dk-collapsible { overflow: hidden; max-height: 800px; opacity: 1; transition: max-height 260ms ease, opacity 180ms ease; }
+    .dk-collapsible.dk-collapsed { max-height: 0 !important; max-width: 0 !important; opacity: 0 !important; flex: 0 0 0 !important; pointer-events: none; border-width: 0 !important; }
+    #btn-collapse-r svg { transition: transform 240ms ease; }
     #btn-collapse-r[aria-expanded="false"] svg { transform: rotate(180deg); }
 
-    .tc-log { border-radius: 9px; padding: 6px 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); flex: none; }
+    .tc-log { border-radius: 9px; padding: 5px 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); flex: none; }
 
     /* Total Commander F-Key Strip */
     .tc-fbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; }
     .tc-fbtn {
-      min-height: 36px;
-      padding: 0 6px;
-      border-radius: 8px;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      min-width: 0;
+      min-height: 36px; padding: 0 5px; border-radius: 8px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .tc-fbtn.primary { background: var(--accent); color: var(--accent-on); border: 0; }
     .tc-fbtn.danger { border-color: var(--status-block); color: var(--status-block); }
+    .tc-fbar-omni { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; }
 
     /* Unified 5-Tab Bottom Task Strip */
     .tc-footer { position: sticky; bottom: 0; z-index: 20; flex: none; border-left: 0; border-right: 0; border-bottom: 0; }
-    .tc-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px 10px; }
-    .tc-nav-item { min-height: 42px; padding: 0 6px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .tc-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px 8px; }
+    .tc-nav-item { min-height: 40px; padding: 0 5px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; font-size: 11px; font-weight: 600; color: var(--text-muted); }
     .tc-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
 
     /* Native Modal */
     dialog.tc-dialog {
-      width: calc(100% - 28px);
-      max-width: 390px;
-      border-radius: 16px;
-      padding: 18px;
-      border: 1px solid var(--accent);
-      background: var(--surface-card);
-      color: var(--text-primary);
+      width: calc(100% - 24px); max-width: 420px; max-height: calc(100dvh - 28px); overflow-y: auto;
+      border-radius: 16px; padding: 16px; border: 1px solid var(--accent);
+      background: var(--surface-card); color: var(--text-primary);
     }
-    dialog.tc-dialog::backdrop { background: rgba(0, 0, 0, 0.68); backdrop-filter: blur(6px); }
+    dialog.tc-dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px); }
     .tc-dlg-pre {
-      margin: 10px 0 14px;
-      padding: 10px;
-      border-radius: 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      line-height: 1.45;
-      max-height: 200px;
-      overflow: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
+      margin: 10px 0 12px; padding: 10px; border-radius: 10px;
+      font-family: var(--font-mono); font-size: 11px; line-height: 1.45;
+      max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word;
     }
-    .tc-fbar-omni { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; margin-top: 5px; }
     .tc-ext-pill {
-      display: inline-block;
-      padding: 1px 5px;
-      border-radius: 5px;
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      margin-left: 5px;
-      vertical-align: middle;
+      display: inline-block; padding: 1px 4px; border-radius: 5px;
+      font-family: var(--font-mono); font-size: 8.5px; font-weight: 700;
+      color: var(--accent); background: var(--accent-soft); margin-left: 5px; vertical-align: middle;
     }
-    .tc-handler-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 12px; max-height: 220px; overflow-y: auto; }
+    .tc-handler-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 12px; max-height: 240px; overflow-y: auto; }
     .tc-handler-btn {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: left;
-      font-family: var(--font-mono);
-      font-size: 11px;
+      width: 100%; padding: 9px 10px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      text-align: left; font-family: var(--font-mono); font-size: 11px;
     }
     .tc-handler-btn.is-primary { border-color: var(--accent); }
+    .tc-handler-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .tc-src-edit {
-      width: 100%;
-      min-height: 150px;
-      border-radius: 10px;
-      padding: 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      line-height: 1.45;
-      margin: 8px 0 12px;
-      resize: vertical;
-      outline: none;
+      width: 100%; min-height: 160px; border-radius: 10px; padding: 10px;
+      font-family: var(--font-mono); font-size: 11px; line-height: 1.45;
+      margin: 8px 0 12px; resize: vertical; outline: none;
     }
-    .tc-src-edit:focus { border-color: var(--accent); }
+    .tc-input-field {
+      width: 100%; height: 40px; border-radius: 10px; padding: 0 12px;
+      font-family: var(--font-mono); font-size: 12px; margin: 4px 0 12px; outline: none;
+    }
+    .tc-src-edit:focus, .tc-input-field:focus { border-color: var(--accent); }
 
-    /* Windows Right-Click / Tap-and-Hold Context Menu */
+    /* Windows Right-Click / Tap-and-Hold / ⋮ Context Menu */
     .tc-ctx-menu {
-      position: fixed;
-      z-index: 9999;
-      min-width: 214px;
-      max-width: min(260px, calc(100vw - 16px));
-      border-radius: 12px;
-      padding: 6px;
-      border: 1px solid var(--accent);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      transform-origin: top left;
-      animation: tcCtxPop 150ms var(--spring);
+      position: fixed; z-index: 9999;
+      min-width: 224px; max-width: min(272px, calc(100vw - 16px));
+      max-height: calc(var(--app-h, 100dvh) - 16px); overflow-y: auto; overscroll-behavior: contain;
+      border-radius: 12px; padding: 6px; border: 1px solid var(--accent);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78);
+      display: flex; flex-direction: column; gap: 2px;
+      transform-origin: top left; animation: tcCtxPop 130ms ease-out;
+      -webkit-user-select: none; user-select: none;
     }
     .tc-ctx-menu.hidden { display: none !important; }
-    @keyframes tcCtxPop {
-      from { opacity: 0; transform: scale(0.92); }
-      to { opacity: 1; transform: scale(1); }
-    }
+    @keyframes tcCtxPop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
     .tc-ctx-head {
-      padding: 5px 8px 6px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--accent);
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 2px;
+      padding: 6px 8px 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      color: var(--accent); border-bottom: 1px solid var(--border-subtle); margin-bottom: 2px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
     .tc-ctx-item {
-      width: 100%;
-      min-height: 34px;
-      padding: 6px 9px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      text-align: left;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-primary);
-      transition: background-color 120ms ease, color 120ms ease;
+      width: 100%; min-height: 36px; padding: 6px 9px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-align: left; font-family: var(--font-mono); font-size: 11px; color: var(--text-primary);
+      transition: background-color 110ms ease, color 110ms ease;
     }
-    .tc-ctx-item:hover, .tc-ctx-item:active { background: var(--accent-soft); color: var(--accent); }
+    .tc-ctx-item:hover, .tc-ctx-item:focus-visible, .tc-ctx-item:active { background: var(--accent-soft); color: var(--accent); outline: none; }
     .tc-ctx-item.danger { color: var(--status-block); }
-    .tc-ctx-item.danger:hover { background: rgba(255, 71, 87, 0.14); color: var(--status-block); }
+    .tc-ctx-item.danger:hover, .tc-ctx-item.danger:focus-visible { background: rgba(255, 71, 87, 0.14); color: var(--status-block); }
     .tc-ctx-kbd { font-size: 9.5px; color: var(--text-muted); flex-shrink: 0; }
-    .tc-ctx-sep { height: 1px; background: var(--border-subtle); margin: 3px 4px; }
+    .tc-ctx-sep { height: 1px; background: var(--border-subtle); margin: 3px 4px; flex: none; }
   </style>
 <script>
 /* HKNav:START — in-app navigation for the four suite apps.
@@ -846,34 +483,45 @@ window.HKB = (function () {
         <button id="btn-swap" type="button" title="Swap Panes" class="tc-mini-btn dk-card" style="color: var(--accent);">L⇄R</button>
         <button id="btn-cmp" type="button" title="Compare Panes (Diff)" class="tc-mini-btn dk-card" style="color: var(--text-primary);">Cmp</button>
         <button id="btn-sync" type="button" title="Sync Opposite Pane Path" class="tc-mini-btn dk-card" style="color: var(--text-primary);">=</button>
-        <button id="btn-sel-all" type="button" title="Select All / Invert" class="tc-mini-btn dk-card" style="color: var(--text-primary);">*</button>
+        <button id="btn-sel-all" type="button" title="Select All / Invert (Ctrl+A)" class="tc-mini-btn dk-card" style="color: var(--text-primary);">*</button>
+        <button id="btn-menu-active" type="button" title="Context menu for active pane (Shift+F10)" aria-label="Open context menu" class="tc-mini-btn dk-card" style="color: var(--accent);">⋮</button>
       </div>
     </header>
 
     <main class="tc-main">
-      <!-- Left / Top Pane -->
-      <section id="pane-l" data-pane="L" aria-label="Left pane" class="tc-pane dk-card is-active-pane">
-        <header class="tc-pane-head dk-inset">
-          <div class="tc-pane-path">
-            <button type="button" data-up="L" class="tc-up-btn">..</button>
-            <span id="path-l" class="truncate" style="color: var(--accent);">/sdcard/Darkith/</span>
-          </div>
-          <span id="stats-l" class="tc-pane-stats tabular">L · 4 items</span>
-        </header>
-        <div id="list-l" class="tc-list"></div>
-      </section>
+      <div class="tc-panes">
+        <!-- Left / Top Pane -->
+        <section id="pane-l" data-pane="L" aria-label="Left pane" class="tc-pane dk-card is-active-pane">
+          <header class="tc-pane-head dk-inset">
+            <button type="button" data-back="L" class="tc-nav-mini" title="Back (Alt+Left)" aria-label="Left pane back" disabled>‹</button>
+            <button type="button" data-fwd="L" class="tc-nav-mini" title="Forward (Alt+Right)" aria-label="Left pane forward" disabled>›</button>
+            <button type="button" data-up="L" class="tc-up-btn" title="Parent folder (Backspace)" aria-label="Left pane parent">..</button>
+            <div class="tc-pane-path">
+              <span id="path-l" class="tc-crumbs" style="color: var(--accent);">/sdcard/Darkith/</span>
+            </div>
+            <span id="stats-l" class="tc-pane-stats tabular truncate">L · 0 items</span>
+            <button type="button" data-refresh="L" class="tc-nav-mini" title="Refresh (Ctrl+R)" aria-label="Refresh left pane">↻</button>
+            <button type="button" data-pane-menu="L" class="tc-nav-mini" title="Pane context menu" aria-label="Left pane menu">⋮</button>
+          </header>
+          <div id="list-l" class="tc-list" role="listbox" aria-multiselectable="true"></div>
+        </section>
 
-      <!-- Right / Bottom Pane -->
-      <section id="pane-r" data-pane="R" aria-label="Right pane" class="dk-collapsible tc-pane dk-card">
-        <header class="tc-pane-head dk-inset">
-          <div class="tc-pane-path">
-            <button type="button" data-up="R" class="tc-up-btn">..</button>
-            <span id="path-r" class="truncate" style="color: var(--accent);">/sdcard/Download/</span>
-          </div>
-          <span id="stats-r" class="tc-pane-stats tabular">R · 4 items</span>
-        </header>
-        <div id="list-r" class="tc-list"></div>
-      </section>
+        <!-- Right / Bottom Pane -->
+        <section id="pane-r" data-pane="R" aria-label="Right pane" class="dk-collapsible tc-pane dk-card">
+          <header class="tc-pane-head dk-inset">
+            <button type="button" data-back="R" class="tc-nav-mini" title="Back (Alt+Left)" aria-label="Right pane back" disabled>‹</button>
+            <button type="button" data-fwd="R" class="tc-nav-mini" title="Forward (Alt+Right)" aria-label="Right pane forward" disabled>›</button>
+            <button type="button" data-up="R" class="tc-up-btn" title="Parent folder (Backspace)" aria-label="Right pane parent">..</button>
+            <div class="tc-pane-path">
+              <span id="path-r" class="tc-crumbs" style="color: var(--accent);">/sdcard/Download/</span>
+            </div>
+            <span id="stats-r" class="tc-pane-stats tabular truncate">R · 0 items</span>
+            <button type="button" data-refresh="R" class="tc-nav-mini" title="Refresh (Ctrl+R)" aria-label="Refresh right pane">↻</button>
+            <button type="button" data-pane-menu="R" class="tc-nav-mini" title="Pane context menu" aria-label="Right pane menu">⋮</button>
+          </header>
+          <div id="list-r" class="tc-list" role="listbox" aria-multiselectable="true"></div>
+        </section>
+      </div>
 
       <!-- Live Exec / Operation Log -->
       <div id="exec-log" class="tc-log dk-inset truncate">SORTED BY TIMESTAMP (YYYY-MM-DD HH:MM ↓) · Tap pane to focus</div>
@@ -933,9 +581,11 @@ window.HKB = (function () {
       </button>
     </header>
     <pre id="dlg-body" class="tc-dlg-pre dk-inset"></pre>
+    <input id="dlg-input" type="text" class="tc-input-field dk-inset" style="display:none;" autocomplete="off" spellcheck="false" aria-label="Name input">
     <div id="dlg-handlers" class="tc-handler-list" style="display:none;"></div>
     <textarea id="dlg-editor" class="tc-src-edit dk-inset" style="display:none;"></textarea>
     <footer style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+      <button id="btn-input-ok" type="button" class="tc-mini-btn" style="display:none; background: var(--accent); color: var(--accent-on);">Confirm</button>
       <button id="btn-save-src" type="button" class="tc-mini-btn dk-card" style="display:none; color: var(--status-pass); border-color: var(--status-pass);">Save Source</button>
       <a id="dlg-launch-link" data-hk-nav="code" class="tc-mini-btn dk-card" style="color: var(--accent);">Open in Codebase</a>
       <button id="btn-ok-dlg" type="button" class="tc-mini-btn" style="background: var(--accent); color: var(--accent-on);">Close</button>
@@ -967,6 +617,7 @@ window.HKB = (function () {
         const next = collapseBtn.getAttribute("aria-expanded") === "false";
         collapseBtn.setAttribute("aria-expanded", String(next));
         document.getElementById("pane-r").classList.toggle("dk-collapsed", !next);
+        if (!next && state && state.active === "R") { state.active = "L"; renderAll(); }
       });
 
       const seenKeys = new Map();
@@ -1079,15 +730,59 @@ window.HKB = (function () {
 
       // No demo tree: the panes hold only what the device listed.
 
-      let savedPanes = null;
-      try { savedPanes = JSON.parse(localStorage.getItem(TC_STORE_KEY) || "null"); } catch (_) {}
+      function normalizeDir(p) {
+        let s = String(p || "/sdcard/").replace(/\\/g, "/");
+        if (!s.startsWith("/")) s = "/" + s;
+        const out = [];
+        s.split("/").forEach((seg) => {
+          if (!seg || seg === ".") return;
+          if (seg === "..") { if (out.length) out.pop(); return; }
+          out.push(seg);
+        });
+        return "/" + (out.length ? out.join("/") + "/" : "");
+      }
+      function safeFileName(raw) {
+        const name = String(raw || "").trim();
+        if (!name || name === "." || name === "..") return "";
+        if (/[\/\\\u0000]/.test(name)) return "";
+        return name;
+      }
+
+      let savedPaths = null;
+      try {
+        const raw = JSON.parse(localStorage.getItem(TC_STORE_KEY) || "null");
+        if (raw && raw.L && raw.R) {
+          const lp = typeof raw.L === "string" ? raw.L : raw.L.path;
+          const rp = typeof raw.R === "string" ? raw.R : raw.R.path;
+          if (typeof lp === "string" && lp.startsWith("/") && typeof rp === "string" && rp.startsWith("/")) {
+            savedPaths = { L: normalizeDir(lp), R: normalizeDir(rp) };
+          }
+        }
+      } catch (_) {}
+      const initQueryPath = (() => {
+        try {
+          const sp = new URLSearchParams(location.search);
+          const qp = sp.get("path") || "";
+          if (qp.startsWith("/")) return normalizeDir(qp);
+          const qf = sp.get("file") || "";
+          if (qf.startsWith("/")) return normalizeDir(qf.endsWith("/") ? qf : qf.replace(/[^\/]+$/, ""));
+          return "";
+        } catch (_) { return ""; }
+      })();
       const state = {
         active: "L",
         sort: "date_desc",
         filter: "",
-        panes: { L: { path: "/sdcard/Darkith/", items: [] }, R: { path: "/sdcard/Download/", items: [] } }
+        delArm: null,
+        delTimer: null,
+        panes: {
+          L: { path: initQueryPath || (savedPaths && savedPaths.L) || "/sdcard/Darkith/", items: [], err: "", cursor: 0, hist: [], fwd: [] },
+          R: { path: (savedPaths && savedPaths.R) || "/sdcard/Download/", items: [], err: "", cursor: 0, hist: [], fwd: [] }
+        }
       };
-      const persistTc = () => { try { localStorage.setItem(TC_STORE_KEY, JSON.stringify(state.panes)); } catch (_) {} };
+      const persistTc = () => {
+        try { localStorage.setItem(TC_STORE_KEY, JSON.stringify({ L: state.panes.L.path, R: state.panes.R.path })); } catch (_) {}
+      };
       // Every call goes through HKB, which talks to window.darkith and reports
       // whether the device actually did it.
       const hkBridge = (method, ...args) => HKB.call(method, ...args);
@@ -1151,18 +846,83 @@ window.HKB = (function () {
       }
       function reloadBoth() { loadPane("L"); loadPane("R"); renderAll(); }
 
-      function enterDirectory(key, dirName) {
-        const clean = dirName.endsWith("/") ? dirName : dirName + "/";
-        const nextPath = (state.panes[key].path + clean).replace(/\/+/g, "/");
-        state.panes[key].path = nextPath;
-        state.active = key;
+      function getVisibleItems(key) {
+        const pane = state.panes[key];
+        const q = state.filter.trim().toLowerCase();
+        return sortItems(pane.items).filter((it) => !q || it.name.toLowerCase().includes(q));
+      }
+      function disarmDelete() {
+        if (state.delTimer) { clearTimeout(state.delTimer); state.delTimer = null; }
+        state.delArm = null;
+      }
+      function navigateTo(key, nextPath, opts) {
+        const o = opts || {};
+        const pane = state.panes[key];
+        const clean = normalizeDir(nextPath);
+        if (!o.skipHistory && pane.path !== clean) {
+          pane.hist.push(pane.path);
+          if (pane.hist.length > 40) pane.hist.shift();
+          pane.fwd = [];
+        }
+        pane.path = clean;
+        pane.cursor = 0;
+        if (!o.keepActive) state.active = key;
+        disarmDelete();
+        persistTc();
         const r = loadPane(key);
         renderAll();
+        return r;
+      }
+      function enterDirectory(key, dirName) {
+        const r = navigateTo(key, state.panes[key].path + dirName + "/");
         if (!r.ok) {
-          logMsg(`DIR · BLOCKED · ${nextPath} · ${r.live ? r.err : "no bridge"}`, BLOCK);
-          return;
+          logMsg(`DIR · BLOCKED · ${state.panes[key].path} · ${r.live ? r.err : "no bridge"}`, BLOCK);
+          return r;
         }
-        logMsg(`CIRCUIT DIR · ${nextPath} (${state.panes[key].items.length} items)`, ACC);
+        logMsg(`CIRCUIT DIR · ${state.panes[key].path} (${state.panes[key].items.length} items)`, ACC);
+        return r;
+      }
+      function goUp(key) {
+        const p = state.panes[key].path;
+        const parts = p.split("/").filter(Boolean);
+        if (parts.length > 1) parts.pop();
+        const next = "/" + (parts.length ? parts.join("/") + "/" : "");
+        const r = navigateTo(key, next);
+        logMsg(r.ok
+          ? `UP (${key}) · ${state.panes[key].path}`
+          : `UP (${key}) · BLOCKED · ${state.panes[key].path} · ${r.live ? r.err : "no bridge"}`,
+          r.ok ? ACC : BLOCK);
+      }
+
+      function renderBreadcrumbs(pathEl, key, fullPath) {
+        pathEl.replaceChildren();
+        const parts = fullPath.split("/").filter(Boolean);
+        const addCrumb = (label, target) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "tc-crumb";
+          b.textContent = label;
+          b.title = target;
+          b.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const r = navigateTo(key, target);
+            logMsg(r.ok ? `PATH · ${target}` : `PATH · BLOCKED · ${target} · ${r.err}`, r.ok ? ACC : BLOCK);
+          });
+          pathEl.appendChild(b);
+        };
+        const addSep = () => {
+          const s = document.createElement("span");
+          s.className = "tc-crumb-sep";
+          s.textContent = "/";
+          pathEl.appendChild(s);
+        };
+        addCrumb("/", "/");
+        let acc = "/";
+        parts.forEach((seg, idx) => {
+          if (idx > 0) addSep();
+          acc += seg + "/";
+          addCrumb(seg, acc);
+        });
       }
 
       function renderPane(key) {
@@ -1172,44 +932,94 @@ window.HKB = (function () {
         const statsEl = document.getElementById(key === "L" ? "stats-l" : "stats-r");
         const paneSection = document.getElementById(key === "L" ? "pane-l" : "pane-r");
         paneSection.classList.toggle("is-active-pane", state.active === key);
-        pathEl.textContent = pane.path;
+        renderBreadcrumbs(pathEl, key, pane.path);
 
-        const q = state.filter.trim().toLowerCase();
-        const visible = sortItems(pane.items).filter((it) => !q || it.name.toLowerCase().includes(q));
+        const backBtn = paneSection.querySelector(`[data-back="${key}"]`);
+        const fwdBtn = paneSection.querySelector(`[data-fwd="${key}"]`);
+        if (backBtn) backBtn.disabled = pane.hist.length === 0;
+        if (fwdBtn) fwdBtn.disabled = pane.fwd.length === 0;
+
+        const visible = getVisibleItems(key);
+        if (pane.cursor >= visible.length) pane.cursor = Math.max(0, visible.length - 1);
         statsEl.textContent = pane.err
           ? `${key} · BLOCKED · ${pane.err}`
           : `${key} · ${visible.length} items`;
 
         listEl.replaceChildren();
-        visible.forEach((item) => {
+        if (!visible.length) {
+          const empty = document.createElement("div");
+          empty.className = "tc-empty";
+          empty.textContent = pane.err
+            ? `BLOCKED · ${pane.err}`
+            : (state.filter.trim() ? `No items match "${state.filter.trim()}"` : "Empty folder · use ⋮ or F7 to create");
+          listEl.appendChild(empty);
+          return;
+        }
+        visible.forEach((item, idx) => {
           const route = resolveCircuitRoute(item);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "tc-row" + (item.sel ? " is-selected" : "");
-          btn.dataset.file = item.name;
-          btn.dataset.mtime = item.mtime;
-          btn.innerHTML = `
+          const isCur = state.active === key && idx === pane.cursor;
+          const row = document.createElement("div");
+          row.role = "option";
+          row.tabIndex = -1;
+          row.setAttribute("aria-selected", String(!!item.sel));
+          row.className = "tc-row" + (item.sel ? " is-selected" : "") + (isCur ? " is-cursor" : "");
+          row.dataset.file = item.name;
+          row.dataset.mtime = item.mtime;
+          row.dataset.idx = String(idx);
+          row.innerHTML = `
             <div class="tc-row-left">
+              <button type="button" class="tc-chk" aria-label="Toggle select ${esc(item.name)}" tabindex="-1">${item.sel ? "✓" : ""}</button>
               ${iconSvg(item)}
               <div class="tc-row-info">
                 <span class="tc-row-name truncate">${esc(item.name)}<span class="tc-ext-pill">${esc(route.verb)}</span></span>
-                <span class="tc-row-meta tabular">${esc(item.mtime)} · → ${esc(route.primaryApp.name)}</span>
+                <span class="tc-row-meta tabular truncate">${esc(item.mtime)} · → ${esc(route.primaryApp.name)}</span>
               </div>
             </div>
             <div class="tc-row-right tabular">
               <span class="tc-row-size">${esc(fmtSize(item.bytes, item.dir))}</span>
               <span class="tc-row-perm">${esc(item.perm)}</span>
-            </div>`;
-          btn.addEventListener("click", () => {
-            if (item.dir && item.sel && state.active === key) {
+            </div>
+            <button type="button" class="tc-row-menu" aria-label="More actions for ${esc(item.name)}" title="Context menu (Right-click)">⋮</button>`;
+
+          row.querySelector(".tc-chk").addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            state.active = key;
+            pane.cursor = idx;
+            item.sel = !item.sel;
+            disarmDelete();
+            renderAll();
+          });
+
+          row.querySelector(".tc-row-menu").addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const r = ev.currentTarget.getBoundingClientRect();
+            pane.cursor = idx;
+            openTcContextMenu(r.right, r.bottom + 4, key, item.name);
+          });
+
+          row.addEventListener("click", () => {
+            if (item.dir && item.sel && state.active === key && pane.cursor === idx) {
               enterDirectory(key, item.name);
               return;
             }
             state.active = key;
+            pane.cursor = idx;
             item.sel = !item.sel;
+            disarmDelete();
             renderAll();
           });
-          listEl.appendChild(btn);
+
+          row.addEventListener("dblclick", (ev) => {
+            if (ev.target.closest(".tc-chk, .tc-row-menu")) return;
+            ev.preventDefault();
+            state.active = key;
+            pane.cursor = idx;
+            pane.items.forEach((x) => { x.sel = (x === item); });
+            renderAll();
+            triggerCmd("EXEC");
+          });
+
+          listEl.appendChild(row);
         });
       }
 
@@ -1221,16 +1031,20 @@ window.HKB = (function () {
         document.getElementById("sel-count").textContent = `${selCount} SEL (${state.active})`;
       }
 
-      document.getElementById("pane-l").addEventListener("click", (e) => { if (!e.target.closest(".tc-row")) { state.active = "L"; renderAll(); } });
-      document.getElementById("pane-r").addEventListener("click", (e) => { if (!e.target.closest(".tc-row")) { state.active = "R"; renderAll(); } });
+      document.getElementById("pane-l").addEventListener("click", (e) => { if (!e.target.closest(".tc-row, button")) { state.active = "L"; renderAll(); } });
+      document.getElementById("pane-r").addEventListener("click", (e) => { if (!e.target.closest(".tc-row, button")) { state.active = "R"; renderAll(); } });
 
       document.getElementById("tc-sort").addEventListener("change", (e) => {
         state.sort = e.target.value;
+        state.panes.L.cursor = 0;
+        state.panes.R.cursor = 0;
         renderAll();
         logMsg(`AUTO-SORT · ${e.target.options[e.target.selectedIndex].text}`, "var(--accent)");
       });
       document.getElementById("tc-filter").addEventListener("input", (e) => {
         state.filter = e.target.value;
+        state.panes.L.cursor = 0;
+        state.panes.R.cursor = 0;
         renderAll();
       });
 
@@ -1239,6 +1053,8 @@ window.HKB = (function () {
           const tmp = state.panes.L;
           state.panes.L = state.panes.R;
           state.panes.R = tmp;
+          disarmDelete();
+          persistTc();
           renderAll();
           logMsg("SWAPPED L ⇄ R PANES", "var(--accent)");
         });
@@ -1258,6 +1074,7 @@ window.HKB = (function () {
           it.sel = !match || match.bytes !== it.bytes || match.mtime !== it.mtime;
           if (it.sel) diffCount++;
         });
+        disarmDelete();
         renderAll();
         logMsg(diffCount ? `CMP · ${diffCount} DIFF/UNIQUE ITEMS MARKED` : "CMP [PASS] · PANES IDENTICAL", diffCount ? "var(--status-warn)" : "var(--status-pass)");
       });
@@ -1265,34 +1082,73 @@ window.HKB = (function () {
       document.getElementById("btn-sync").addEventListener("click", () => {
         const src = state.active;
         const dst = src === "L" ? "R" : "L";
-        state.panes[dst].path = state.panes[src].path;
-        state.panes[dst].items = state.panes[src].items.map((i) => ({ ...i, sel: false }));
-        renderAll();
-        logMsg(`SYNCED ${dst} = ${state.panes[src].path}`, "var(--status-pass)");
+        const r = navigateTo(dst, state.panes[src].path, { keepActive: true });
+        logMsg(r.ok
+          ? `SYNCED ${dst} = ${state.panes[src].path}`
+          : `SYNC ${dst} · BLOCKED · ${r.err}`, r.ok ? PASS : BLOCK);
       });
 
       document.getElementById("btn-sel-all").addEventListener("click", () => {
-        const items = state.panes[state.active].items;
-        const allSel = items.every((i) => i.sel);
-        items.forEach((i) => { i.sel = !allSel; });
+        const vis = getVisibleItems(state.active);
+        const allSel = vis.length > 0 && vis.every((i) => i.sel);
+        vis.forEach((i) => { i.sel = !allSel; });
+        disarmDelete();
         renderAll();
+        logMsg(allSel ? `DESELECTED ${vis.length} visible in ${state.active}` : `SELECTED ${vis.length} visible in ${state.active}`, ACC);
+      });
+
+      document.getElementById("btn-menu-active").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const r = e.currentTarget.getBoundingClientRect();
+        const pane = state.panes[state.active];
+        const vis = getVisibleItems(state.active);
+        const selected = pane.items.filter((i) => i.sel);
+        const item = selected.length === 1 ? selected[0] : (vis[pane.cursor] || null);
+        openTcContextMenu(r.right, r.bottom + 4, state.active, item ? item.name : null);
       });
 
       document.querySelectorAll("[data-up]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
-          const key = btn.dataset.up;
-          const p = state.panes[key].path;
-          const parts = p.split("/").filter(Boolean);
-          if (parts.length > 1) parts.pop();
-          state.panes[key].path = "/" + parts.join("/") + "/";
-          state.active = key;
+          goUp(btn.dataset.up);
+        });
+      });
+      document.querySelectorAll("[data-back]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const key = btn.dataset.back, pane = state.panes[key];
+          if (!pane.hist.length) return;
+          const prev = pane.hist.pop();
+          pane.fwd.push(pane.path);
+          navigateTo(key, prev, { skipHistory: true });
+          logMsg(`BACK (${key}) · ${pane.path}`, ACC);
+        });
+      });
+      document.querySelectorAll("[data-fwd]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const key = btn.dataset.fwd, pane = state.panes[key];
+          if (!pane.fwd.length) return;
+          const next = pane.fwd.pop();
+          pane.hist.push(pane.path);
+          navigateTo(key, next, { skipHistory: true });
+          logMsg(`FORWARD (${key}) · ${pane.path}`, ACC);
+        });
+      });
+      document.querySelectorAll("[data-refresh]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const key = btn.dataset.refresh;
           const r = loadPane(key);
           renderAll();
-          logMsg(r.ok
-            ? `UP (${key}) · ${state.panes[key].path}`
-            : `UP (${key}) · BLOCKED · ${state.panes[key].path} · ${r.live ? r.err : "no bridge"}`,
-            r.ok ? ACC : BLOCK);
+          logMsg(r.ok ? `REFRESH (${key}) · ${state.panes[key].items.length} items` : `REFRESH (${key}) · BLOCKED · ${r.err}`, r.ok ? PASS : BLOCK);
+        });
+      });
+      document.querySelectorAll("[data-pane-menu]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const r = e.currentTarget.getBoundingClientRect();
+          openTcContextMenu(r.right, r.bottom + 4, btn.dataset.paneMenu, null);
         });
       });
 
@@ -1316,16 +1172,49 @@ window.HKB = (function () {
         if (missing) { dlgLaunchLink.removeAttribute("href"); dlgLaunchLink.removeAttribute("data-hk-nav"); }
         else { dlgLaunchLink.removeAttribute("href"); dlgLaunchLink.setAttribute("data-hk-nav", key); dlgLaunchLink.setAttribute("data-hk-query", query || ""); }
       }
+      const dlgInput = document.getElementById("dlg-input");
+      const btnInputOk = document.getElementById("btn-input-ok");
       let editingTarget = null;
+      let inputConfirmFn = null;
 
       function resetDlgModes() {
         dlgHandlers.style.display = "none";
         dlgHandlers.replaceChildren();
         dlgEditor.style.display = "none";
+        dlgInput.style.display = "none";
+        dlgInput.value = "";
+        btnInputOk.style.display = "none";
         btnSaveSrc.style.display = "none";
         dlgLaunchLink.style.display = "inline-flex";
         editingTarget = null;
+        inputConfirmFn = null;
       }
+
+      function openNameDialog(title, desc, initial, onSubmit) {
+        resetDlgModes();
+        dlgTitle.textContent = title;
+        dlgBody.textContent = desc;
+        dlgInput.value = initial || "";
+        dlgInput.style.display = "block";
+        btnInputOk.style.display = "inline-flex";
+        dlgLaunchLink.style.display = "none";
+        inputConfirmFn = onSubmit;
+        dlg.showModal();
+        setTimeout(() => { dlgInput.focus(); dlgInput.select(); }, 30);
+      }
+
+      btnInputOk.addEventListener("click", () => {
+        if (!inputConfirmFn) return;
+        const fn = inputConfirmFn, val = dlgInput.value;
+        if (fn(val) !== false) { resetDlgModes(); dlg.close(); }
+      });
+      dlgInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); btnInputOk.click(); }
+      });
+      dlg.addEventListener("cancel", () => { resetDlgModes(); });
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) { resetDlgModes(); dlg.close(); }
+      });
 
       document.getElementById("btn-close-dlg").addEventListener("click", () => { resetDlgModes(); dlg.close(); });
       document.getElementById("btn-ok-dlg").addEventListener("click", () => { resetDlgModes(); dlg.close(); });
@@ -1433,11 +1322,13 @@ window.HKB = (function () {
             dlgHandlers.style.display = "flex";
             const candidates = [{ key: route.primary, ...route.primaryApp, primary: true }, ...route.secondaryApps];
             candidates.forEach((app) => {
+              const missing = !!(HKNav.ABSENT && HKNav.ABSENT[app.key]);
               const b = document.createElement("button");
               b.type = "button";
+              b.disabled = missing;
               b.className = "tc-handler-btn dk-inset" + (app.primary ? " is-primary" : "");
-              b.innerHTML = `<span>${app.name}</span><span style="color:var(--accent);">${app.primary ? "PRIMARY" : app.role}</span>`;
-              b.addEventListener("click", () => launchAppRoute(app.key, app, fullPath, first, "OPEN WITH"));
+              b.innerHTML = `<span>${esc(app.name)}</span><span style="color:${missing ? "var(--text-muted)" : "var(--accent)"};">${esc(missing ? "NOT INSTALLED" : (app.primary ? "PRIMARY" : app.role))}</span>`;
+              if (!missing) b.addEventListener("click", () => launchAppRoute(app.key, app, fullPath, first, "OPEN WITH"));
               dlgHandlers.appendChild(b);
             });
             dlgLaunchLink.style.display = "none";
@@ -1453,11 +1344,17 @@ window.HKB = (function () {
             const oppBtn = document.createElement("button");
             oppBtn.type = "button";
             oppBtn.className = "tc-handler-btn dk-inset is-primary";
-            oppBtn.innerHTML = `<span>Opposite Pane (${dstKey}: ${dstPane.path})</span><span style="color:var(--accent);">COPY</span>`;
+            oppBtn.innerHTML = `<span>Opposite Pane (${esc(dstKey)}: ${esc(dstPane.path)})</span><span style="color:var(--accent);">COPY</span>`;
             oppBtn.addEventListener("click", () => {
+              if (srcPane.path === dstPane.path) {
+                resetDlgModes(); dlg.close();
+                logMsg("SEND TO · REFUSED · source and destination are the same folder", "var(--status-warn)");
+                return;
+              }
               let done = 0, firstErr = "";
               selected.forEach((it) => {
                 const dst = dstPane.path + it.name;
+                if (HKB.exists(dst)) { firstErr = firstErr || `already exists: ${dst}`; return; }
                 const r = HKB.mutate("copy", () => copyEntry(srcPane.path + it.name, dst), () => HKB.exists(dst));
                 if (r.ok) done++; else if (!firstErr) firstErr = r.err;
               });
@@ -1469,17 +1366,21 @@ window.HKB = (function () {
             dlgHandlers.appendChild(oppBtn);
 
             Object.entries(SUITE_APPS).forEach(([k, app]) => {
+              const missing = !!(HKNav.ABSENT && HKNav.ABSENT[k]);
               const b = document.createElement("button");
               b.type = "button";
+              b.disabled = missing;
               b.className = "tc-handler-btn dk-inset";
-              b.innerHTML = `<span>${app.name}</span><span style="color:var(--text-muted);">${app.role}</span>`;
-              b.addEventListener("click", () => {
-                const r = HKB.share(selected.map((it) => srcPane.path + it.name));
-                logMsg(r.ok
-                  ? `SEND TO [PASS] · ${names} → ${app.name}`
-                  : `SEND TO · BLOCKED · ${r.err}`, r.ok ? PASS : BLOCK);
-                launchAppRoute(k, app, fullPath, first, "SEND TO");
-              });
+              b.innerHTML = `<span>${esc(app.name)}</span><span style="color:var(--text-muted);">${esc(missing ? "not installed" : app.role)}</span>`;
+              if (!missing) {
+                b.addEventListener("click", () => {
+                  const r = HKB.share(selected.map((it) => srcPane.path + it.name));
+                  logMsg(r.ok
+                    ? `SEND TO [PASS] · ${names} → ${app.name}`
+                    : `SEND TO · BLOCKED · ${r.err}`, r.ok ? PASS : BLOCK);
+                  launchAppRoute(k, app, fullPath, first, "SEND TO");
+                });
+              }
               dlgHandlers.appendChild(b);
             });
             dlgLaunchLink.style.display = "none";
@@ -1526,6 +1427,7 @@ window.HKB = (function () {
           (( ) => {
             const ts = nowMinute();
             if (cmd === "COPY") {
+              if (srcPane.path === dstPane.path) { logMsg("F5 COPY · REFUSED · source and destination are the same folder", "var(--status-warn)"); return; }
               let done = 0, firstErr = "";
               selected.forEach((it) => {
                 const dst = dstPane.path + it.name;
@@ -1538,6 +1440,7 @@ window.HKB = (function () {
                 ? `F5 COPY [PASS ${done}/${selected.length}] · ${names} → ${dstPane.path} · verified`
                 : `F5 COPY · FAILED ${done}/${selected.length} · ${firstErr}`, done === selected.length ? PASS : BLOCK);
             } else if (cmd === "MOVE") {
+              if (srcPane.path === dstPane.path) { logMsg("F6 MOVE · REFUSED · source and destination are the same folder", "var(--status-warn)"); return; }
               let done = 0, firstErr = "";
               selected.forEach((it) => {
                 const src = srcPane.path + it.name;
@@ -1561,14 +1464,16 @@ window.HKB = (function () {
                 ? `PACKED [PASS] · ${arcName} (${fmtSize(st.item.bytes, false)}, verified on disk)`
                 : `ZIP · FAILED · ${r.err || "the archive was not created"}`, r.ok && st.ok ? PASS : BLOCK);
             } else if (cmd === "DELETE") {
-              // Destructive: the first press only arms, so a stray click cannot wipe a file.
-              if (state.delArm !== names) {
-                state.delArm = names;
+              // Destructive: the first press only arms for this exact pane, path & selection.
+              const armKey = `${srcKey}:${srcPane.path}:${names}`;
+              if (state.delArm !== armKey) {
+                disarmDelete();
+                state.delArm = armKey;
                 logMsg(`F8 DEL · armed for ${names} · press DELETE again within 3s to remove`, "var(--status-warn)");
-                setTimeout(() => { if (state.delArm === names) state.delArm = null; }, 3000);
+                state.delTimer = setTimeout(() => { if (state.delArm === armKey) state.delArm = null; }, 3000);
                 return;
               }
-              state.delArm = null;
+              disarmDelete();
               let done = 0, firstErr = "";
               selected.forEach((it) => {
                 const p = srcPane.path + it.name;
@@ -1578,7 +1483,7 @@ window.HKB = (function () {
               loadPane(srcKey); renderAll();
               logMsg(done === selected.length
                 ? `F8 DEL [PASS ${done}/${selected.length}] · removed ${names} · verified gone`
-                : `F8 DEL · FAILED ${done}/${selected.length} · ${firstErr}`, done === selected.length ? BLOCK : BLOCK);
+                : `F8 DEL · FAILED ${done}/${selected.length} · ${firstErr}`, done === selected.length ? PASS : BLOCK);
             } else if (cmd === "EXEC") {
               if (first.dir) {
                 enterDirectory(srcKey, first.name);
@@ -1636,12 +1541,18 @@ window.HKB = (function () {
         window.visualViewport.addEventListener("scroll", coupleViewport, { passive: true });
       }
 
-      // Windows-Style Right-Click & Tap-and-Hold Context Menu Dropdown
+      // Windows-Style Right-Click, Long-Press & ⋮ Context Menu Dropdown
       const ctxMenu = document.getElementById("tc-ctx-menu");
       let lpTimer = null;
       let lpStartX = 0;
       let lpStartY = 0;
       let suppressNextClick = false;
+      let suppressClearTimer = null;
+
+      function clearSuppress() {
+        if (suppressClearTimer) { clearTimeout(suppressClearTimer); suppressClearTimer = null; }
+        suppressNextClick = false;
+      }
 
       function closeCtxMenu() {
         ctxMenu.classList.add("hidden");
@@ -1656,18 +1567,65 @@ window.HKB = (function () {
       function copyTextSafe(text) {
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            ta.remove();
+            navigator.clipboard.writeText(text).catch(() => {});
+            return;
           }
         } catch (_) {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        } catch (_) {}
+      }
+
+      function promptRename(paneKey, item) {
+        if (!HKB.live()) { logMsg("RENAME · BLOCKED · no bridge", BLOCK); return; }
+        const pane = state.panes[paneKey];
+        const src = pane.path + item.name;
+        openNameDialog(`Rename · ${item.name}`, `Enter new name in ${pane.path}`, item.name, (val) => {
+          const next = safeFileName(val);
+          if (!next) { dlgBody.textContent = "Invalid name — must be non-empty without / or \\."; return false; }
+          if (next === item.name) return true;
+          const dst = pane.path + next;
+          if (HKB.exists(dst)) { dlgBody.textContent = `Already exists: ${next}`; return false; }
+          const r = HKB.mutate("rename", () => moveEntry(src, dst), () => !HKB.exists(src) && HKB.exists(dst));
+          loadPane(paneKey); renderAll();
+          logMsg(r.ok ? `RENAME [PASS] · ${item.name} → ${next}` : `RENAME · FAILED · ${r.err}`, r.ok ? PASS : BLOCK);
+          return true;
+        });
+      }
+      function promptNewFolder(paneKey) {
+        if (!HKB.live()) { logMsg("MKDIR · BLOCKED · no bridge", BLOCK); return; }
+        const pane = state.panes[paneKey];
+        openNameDialog("New Folder", `Create folder inside ${pane.path}`, "", (val) => {
+          const next = safeFileName(val);
+          if (!next) { dlgBody.textContent = "Invalid folder name — must be non-empty without / or \\."; return false; }
+          const dst = pane.path + next + "/";
+          if (HKB.exists(dst)) { dlgBody.textContent = `Already exists: ${next}`; return false; }
+          const r = HKB.mutate("mkdir", () => HKB.call("fileDirs", dst), () => HKB.exists(dst));
+          loadPane(paneKey); renderAll();
+          logMsg(r.ok ? `MKDIR [PASS] · ${dst}` : `MKDIR · FAILED · ${r.err}`, r.ok ? PASS : BLOCK);
+          return true;
+        });
+      }
+      function promptNewFile(paneKey) {
+        if (!HKB.live()) { logMsg("NEW FILE · BLOCKED · no bridge", BLOCK); return; }
+        const pane = state.panes[paneKey];
+        openNameDialog("New File", `Create empty file inside ${pane.path}`, "note.txt", (val) => {
+          const next = safeFileName(val);
+          if (!next) { dlgBody.textContent = "Invalid file name — must be non-empty without / or \\."; return false; }
+          const dst = pane.path + next;
+          if (HKB.exists(dst)) { dlgBody.textContent = `Already exists: ${next}`; return false; }
+          const r = HKB.mutate("touch", () => HKB.call("fileWrite", dst, ""), () => HKB.exists(dst));
+          loadPane(paneKey); renderAll();
+          logMsg(r.ok ? `NEW FILE [PASS] · ${dst}` : `NEW FILE · FAILED · ${r.err}`, r.ok ? PASS : BLOCK);
+          return true;
+        });
       }
 
       function openTcContextMenu(clientX, clientY, paneKey, itemName) {
@@ -1676,21 +1634,37 @@ window.HKB = (function () {
         let targetItem = null;
         if (itemName) {
           targetItem = pane.items.find((i) => i.name === itemName) || null;
-          if (targetItem && !targetItem.sel) {
-            pane.items.forEach((i) => { i.sel = (i.name === itemName); });
+          if (targetItem) {
+            const vis = getVisibleItems(paneKey);
+            const idx = vis.indexOf(targetItem);
+            if (idx >= 0) pane.cursor = idx;
+            if (!targetItem.sel) pane.items.forEach((i) => { i.sel = (i.name === itemName); });
             renderAll();
           }
+        } else {
+          renderAll();
         }
 
         ctxMenu.replaceChildren();
         const head = document.createElement("div");
-        head.className = "tc-ctx-head truncate";
+        head.className = "tc-ctx-head";
+        const headLbl = document.createElement("span");
+        headLbl.className = "truncate";
         if (targetItem) {
           const route = resolveCircuitRoute(targetItem);
-          head.textContent = `${targetItem.name} · ${route.verb}`;
+          const selN = pane.items.filter((i) => i.sel).length;
+          headLbl.textContent = selN > 1 ? `${selN} items selected (${paneKey})` : `${targetItem.name} · ${route.verb}`;
         } else {
-          head.textContent = `${paneKey}: ${pane.path}`;
+          headLbl.textContent = `${paneKey}: ${pane.path}`;
         }
+        const closeX = document.createElement("button");
+        closeX.type = "button";
+        closeX.textContent = "×";
+        closeX.setAttribute("aria-label", "Close context menu");
+        closeX.style.cssText = "color:var(--text-muted);font-size:15px;padding:0 4px;flex-shrink:0;";
+        closeX.addEventListener("click", (ev) => { ev.stopPropagation(); closeCtxMenu(); });
+        head.appendChild(headLbl);
+        head.appendChild(closeX);
         ctxMenu.appendChild(head);
 
         const addItem = (label, kbd, onClick, isDanger = false) => {
@@ -1698,7 +1672,7 @@ window.HKB = (function () {
           b.type = "button";
           b.role = "menuitem";
           b.className = "tc-ctx-item" + (isDanger ? " danger" : "");
-          b.innerHTML = `<span>${label}</span><span class="tc-ctx-kbd">${kbd}</span>`;
+          b.innerHTML = `<span>${esc(label)}</span><span class="tc-ctx-kbd">${esc(kbd)}</span>`;
           b.addEventListener("click", (ev) => {
             ev.stopPropagation();
             closeCtxMenu();
@@ -1717,42 +1691,52 @@ window.HKB = (function () {
           addItem(targetItem.dir ? "Open Folder" : "Open / Exec", "Enter", () => triggerCmd("EXEC"));
           addItem("Open With...", "Circuit", () => triggerCmd("OPEN_WITH"));
           addItem("Send To...", "Suite", () => triggerCmd("SEND_TO"));
-          addItem("Edit Source", "AST", () => triggerCmd("EDIT_SRC"));
+          if (!targetItem.dir) addItem("Edit Source", "F4", () => triggerCmd("EDIT_SRC"));
           addSep();
           addItem("View / Inspect", "F3", () => triggerCmd("VIEW"));
+          addItem("Rename...", "F2", () => promptRename(paneKey, targetItem));
           addItem("Copy Full Path", "Clip", () => {
             copyTextSafe(fullPath);
-            logMsg(`CLIPBOARD · Copied ${fullPath}`, "var(--status-pass)");
+            logMsg(`CLIPBOARD · Copied ${fullPath}`, PASS);
           });
           addItem("Copy to Opposite", "F5", () => triggerCmd("COPY"));
           addItem("Move to Opposite", "F6", () => triggerCmd("MOVE"));
           addItem("Pack Archive", "Zip", () => triggerCmd("ZIP"));
-          addItem("Properties / Chmod", "Alt+Enter", () => triggerCmd("CHMOD"));
+          addItem("Toggle Exec / Chmod", "Props", () => triggerCmd("CHMOD"));
           addSep();
           addItem("Delete", "F8", () => triggerCmd("DELETE"), true);
         } else {
-          addItem("New Folder", "F7", () => triggerCmd("MKDIR"));
-          addItem("Auto-Sort Date ↓ (min)", "Sort", () => {
+          addItem("New Folder...", "F7", () => promptNewFolder(paneKey));
+          addItem("New File...", "Touch", () => promptNewFile(paneKey));
+          addItem("Refresh Pane", "Ctrl+R", () => { const r = loadPane(paneKey); renderAll(); logMsg(r.ok ? `REFRESH (${paneKey})` : `REFRESH · BLOCKED · ${r.err}`, r.ok ? PASS : BLOCK); });
+          addSep();
+          addItem("Go Up (..)", "Bksp", () => goUp(paneKey));
+          addItem("Sync Opposite Pane", "=", () => document.getElementById("btn-sync").click());
+          addItem("Auto-Sort Date ↓", "Sort", () => {
             state.sort = "date_desc";
             document.getElementById("tc-sort").value = "date_desc";
             renderAll();
-            logMsg("AUTO-SORT · Date ↓ (min)", "var(--accent)");
+            logMsg("AUTO-SORT · Date ↓ (min)", ACC);
           });
           addItem("Compare Panes", "Diff", () => document.getElementById("btn-cmp").click());
-          addItem("Select All / Invert", "*", () => document.getElementById("btn-sel-all").click());
+          addItem("Select All / Invert", "Ctrl+A", () => document.getElementById("btn-sel-all").click());
           addSep();
           addItem("Omni-Fix Dedupe", "f(f(x))", () => triggerCmd("OMNI_DEDUPE"));
         }
 
+        ctxMenu._openedAt = performance.now();
         ctxMenu.classList.remove("hidden");
-        const mw = ctxMenu.offsetWidth || 220;
-        const mh = ctxMenu.offsetHeight || 260;
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
+        const vv = window.visualViewport;
+        const vw = vv ? vv.width : window.innerWidth;
+        const vh = vv ? vv.height : window.innerHeight;
+        const mw = Math.min(ctxMenu.offsetWidth || 230, vw - 16);
+        const mh = Math.min(ctxMenu.offsetHeight || 280, vh - 16);
         const left = Math.max(8, Math.min(clientX, vw - mw - 8));
         const top = Math.max(8, Math.min(clientY, vh - mh - 8));
-        ctxMenu.style.left = left + "px";
-        ctxMenu.style.top = top + "px";
+        ctxMenu.style.left = Math.round(left) + "px";
+        ctxMenu.style.top = Math.round(top) + "px";
+        const firstItem = ctxMenu.querySelector(".tc-ctx-item");
+        if (firstItem) firstItem.focus({ preventScroll: true });
       }
 
       ["pane-l", "pane-r"].forEach((pid) => {
@@ -1761,19 +1745,24 @@ window.HKB = (function () {
 
         paneEl.addEventListener("contextmenu", (e) => {
           e.preventDefault();
+          e.stopPropagation();
+          clearTimeout(lpTimer); lpTimer = null;
           const row = e.target.closest(".tc-row");
           openTcContextMenu(e.clientX, e.clientY, paneKey, row ? row.dataset.file : null);
         });
 
         paneEl.addEventListener("pointerdown", (e) => {
-          if (e.button === 2) return;
+          if (e.button === 2 || e.target.closest(".tc-row-menu, .tc-chk, .tc-crumb, button[data-up], button[data-back], button[data-fwd], button[data-refresh], button[data-pane-menu]")) return;
           clearTimeout(lpTimer);
           lpStartX = e.clientX;
           lpStartY = e.clientY;
           const row = e.target.closest(".tc-row");
           const fileName = row ? row.dataset.file : null;
           lpTimer = setTimeout(() => {
+            lpTimer = null;
+            clearSuppress();
             suppressNextClick = true;
+            suppressClearTimer = setTimeout(clearSuppress, 450);
             openTcContextMenu(lpStartX, lpStartY, paneKey, fileName);
           }, 420);
         });
@@ -1786,7 +1775,7 @@ window.HKB = (function () {
           }
         });
 
-        ["pointerup", "pointercancel"].forEach((ev) => {
+        ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => {
           paneEl.addEventListener(ev, () => {
             clearTimeout(lpTimer);
             lpTimer = null;
@@ -1796,17 +1785,96 @@ window.HKB = (function () {
 
       document.addEventListener("click", (e) => {
         if (suppressNextClick) {
-          suppressNextClick = false;
+          clearSuppress();
           e.preventDefault();
           e.stopPropagation();
           return;
         }
-        if (!ctxMenu.classList.contains("hidden") && !e.target.closest("#tc-ctx-menu")) {
+        if (!ctxMenu.classList.contains("hidden") && !e.target.closest("#tc-ctx-menu, .tc-row-menu, #btn-menu-active, [data-pane-menu]")) {
           closeCtxMenu();
         }
       }, true);
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCtxMenu(); });
-      window.addEventListener("scroll", closeCtxMenu, { passive: true });
+
+      // Capture-phase scroll closes stranded context menu when scrolling file lists.
+      document.addEventListener("scroll", (e) => {
+        if (ctxMenu.classList.contains("hidden")) return;
+        const t = e.target;
+        if (t && t.closest && t.closest("#tc-ctx-menu, .tc-util-row")) return;
+        if (performance.now() - (ctxMenu._openedAt || 0) < 120) return;
+        closeCtxMenu();
+      }, { passive: true, capture: true });
+
+      // Full Windows / Total Commander keyboard navigation.
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (!ctxMenu.classList.contains("hidden")) { e.preventDefault(); closeCtxMenu(); }
+          return;
+        }
+        if (!ctxMenu.classList.contains("hidden")) {
+          const items = [...ctxMenu.querySelectorAll(".tc-ctx-item")];
+          const idx = items.indexOf(document.activeElement);
+          if (e.key === "ArrowDown") { e.preventDefault(); items[(idx + 1) % items.length]?.focus(); return; }
+          if (e.key === "ArrowUp") { e.preventDefault(); items[(idx - 1 + items.length) % items.length]?.focus(); return; }
+        }
+        if (dlg.open || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
+
+        const key = state.active;
+        const pane = state.panes[key];
+        const vis = getVisibleItems(key);
+        const curItem = vis[pane.cursor] || null;
+
+        if (e.key === "Tab") {
+          e.preventDefault();
+          state.active = key === "L" ? "R" : "L";
+          renderAll();
+        } else if (e.key === "ArrowDown") {
+          if (!vis.length) return;
+          e.preventDefault();
+          pane.cursor = Math.min(vis.length - 1, pane.cursor + 1);
+          renderAll();
+          document.querySelector(`#list-${key.toLowerCase()} .tc-row.is-cursor`)?.scrollIntoView({ block: "nearest" });
+        } else if (e.key === "ArrowUp") {
+          if (!vis.length) return;
+          e.preventDefault();
+          pane.cursor = Math.max(0, pane.cursor - 1);
+          renderAll();
+          document.querySelector(`#list-${key.toLowerCase()} .tc-row.is-cursor`)?.scrollIntoView({ block: "nearest" });
+        } else if (e.key === " ") {
+          if (!curItem) return;
+          e.preventDefault();
+          curItem.sel = !curItem.sel;
+          disarmDelete();
+          renderAll();
+        } else if (e.key === "Enter") {
+          if (!curItem) return;
+          e.preventDefault();
+          if (!pane.items.some((i) => i.sel)) curItem.sel = true;
+          renderAll();
+          triggerCmd("EXEC");
+        } else if (e.key === "Backspace" || (e.altKey && e.key === "ArrowUp")) {
+          e.preventDefault(); goUp(key);
+        } else if (e.altKey && e.key === "ArrowLeft") {
+          e.preventDefault(); document.querySelector(`[data-back="${key}"]`)?.click();
+        } else if (e.altKey && e.key === "ArrowRight") {
+          e.preventDefault(); document.querySelector(`[data-fwd="${key}"]`)?.click();
+        } else if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+          e.preventDefault();
+          const row = document.querySelector(`#list-${key.toLowerCase()} .tc-row.is-cursor`);
+          const r = row ? row.getBoundingClientRect() : document.getElementById(key === "L" ? "pane-l" : "pane-r").getBoundingClientRect();
+          openTcContextMenu(r.left + 32, r.top + 24, key, curItem ? curItem.name : null);
+        } else if (e.key === "F2" && curItem) { e.preventDefault(); promptRename(key, curItem);
+        } else if (e.key === "F3") { e.preventDefault(); triggerCmd("VIEW");
+        } else if (e.key === "F4") { e.preventDefault(); triggerCmd("EDIT_SRC");
+        } else if (e.key === "F5") { e.preventDefault(); triggerCmd("COPY");
+        } else if (e.key === "F6") { e.preventDefault(); triggerCmd("MOVE");
+        } else if (e.key === "F7") { e.preventDefault(); promptNewFolder(key);
+        } else if (e.key === "F8" || e.key === "Delete") { e.preventDefault(); triggerCmd("DELETE");
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") {
+          e.preventDefault(); document.getElementById("btn-sel-all").click();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r") {
+          e.preventDefault(); document.querySelector(`[data-refresh="${key}"]`)?.click();
+        }
+      });
 
       (function boot() {
         if (!HKB.live()) {
