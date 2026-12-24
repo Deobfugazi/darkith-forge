@@ -1113,7 +1113,8 @@ const APP_ASSETS=Object.assign(Object.create(null),{
   termkit:'darkith-omega-termkit.html',
   browser:'darkith-omega-diamondkeep.html',
   media:'darkith-omega-omni-player.html',
-  files:'darkith-omega-file-commander.html'
+  files:'darkith-omega-file-commander.html',
+  clinic:'darkith-omega-clinic.html'
 });
 const APP_ASSET_LIST=Object.keys(APP_ASSETS).map(k=>APP_ASSETS[k]);
 /* A page this APK ships (file:///android_asset/<app>.html, optional ?query) is an APP, not a
@@ -1462,7 +1463,8 @@ const App={
     {id:'app_termkit',label:'Omega TermKit',glyph:SVG.code,action:'aegis://asset/darkith-omega-termkit.html',category:'Apps',count:0},
     {id:'app_webbrowser',label:'Browser',glyph:SVG.web,action:'aegis://browser',category:'Apps',count:0},
     {id:'app_omni',label:'Omni Player',glyph:SVG.file,action:'aegis://asset/darkith-omega-omni-player.html',category:'Apps',count:0},
-    {id:'app_files',label:'File Commander',glyph:SVG.files,action:'aegis://asset/darkith-omega-file-commander.html',category:'Apps',count:0}
+    {id:'app_files',label:'File Commander',glyph:SVG.files,action:'aegis://asset/darkith-omega-file-commander.html',category:'Apps',count:0},
+    {id:'app_clinic',label:'Phone Clinic',glyph:SVG.cpu,action:'aegis://asset/darkith-omega-clinic.html',category:'Apps',count:0}
   ],
   mintedApps:[], bookmarks:[], history:[], prefs:{}, order:[],
   DEF:{accent:'#e8c268',font:'system-ui',size:15,gyro:false,cols:4,dockIcons:5,trans:'spring',navStyle:'nav-dock',theme:'dark',

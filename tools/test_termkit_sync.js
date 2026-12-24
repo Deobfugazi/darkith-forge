@@ -29,11 +29,23 @@ function makeBridgeScript(opts = {}) {
     window.__net = [];
     window.__sh = [];
     window.__installed = [];
+    window.__written = {};
     window.__repoExists = ${Boolean(opts.repoExists)};
     window.__shaOnDisk = ${JSON.stringify(opts.shaOnDisk || GOOD_SHA)};
     window.__shaSidecar = ${JSON.stringify(opts.shaSidecar !== undefined ? opts.shaSidecar : GOOD_SHA)};
     window.__hasNetRun = ${opts.hasNetRun !== false};
     const B = {
+      fileRead: function (p) {
+        if (Object.prototype.hasOwnProperty.call(window.__written, p)) return window.__written[p];
+        return "ERROR: missing " + p;
+      },
+      fileWrite: function (p, content) {
+        window.__written[p] = String(content);
+        return "OK";
+      },
+      fileList: function (p) {
+        return JSON.stringify(Object.keys(window.__written).filter((k) => k.startsWith(p)).map((k) => ({ name: k.split("/").pop(), type: "file", bytes: window.__written[k].length })));
+      },
       shellExecT: function (c) {
         window.__sh.push(c);
         if (c.indexOf("printf") >= 0 && c.indexOf("$HOME") >= 0) return "exit=0\\n/sdcard/Darkith\\n";
@@ -169,15 +181,30 @@ function makeBridgeScript(opts = {}) {
     ok(/paste 2 lines/.test(outPaste) && !shLog.some((c) => c.includes("cd /sdcard/Download echo hello_paste")),
       "paste: splits multi-line paste sequentially and skips comments", outPaste.slice(-300));
 
-    /* 7. route-files context menu uses HKNav.go instead of location.href */
+    /* 7. route-files + route-clinic context menu uses HKNav.go */
     const navRes = await pg.evaluate(() => {
       const captured = [];
       window.HKNav = { go: (k, q) => { captured.push({ k, q }); return "ok"; } };
       document.querySelector('[data-ctx="route-files"]').click();
+      document.querySelector('[data-ctx="route-clinic"]').click();
       return captured;
     });
-    ok(navRes.length === 1 && navRes[0].k === "files" && /path=/.test(navRes[0].q),
-      "route-files: delegates to HKNav.go('files', '?path=...')", JSON.stringify(navRes));
+    ok(navRes.length === 2 && navRes[0].k === "files" && /path=/.test(navRes[0].q) && navRes[1].k === "clinic",
+      "route-files & route-clinic: delegate cleanly to HKNav.go", JSON.stringify(navRes));
+
+    /* 7b. bench install + bench run writes exact darkith_adversarial_omega.sh to Download */
+    await pg.evaluate(() => { window.__sh.length = 0; });
+    await run(pg, "bench run");
+    const expectedBench = fs.readFileSync(path.resolve("tools/bench/darkith_adversarial_omega.sh"), "utf8");
+    const benchState = await pg.evaluate(() => ({ written: window.__written, sh: window.__sh.slice() }));
+    const wOmega = benchState.written["/sdcard/Download/darkith_adversarial_omega.sh"];
+    const wAlias = benchState.written["/sdcard/Download/darkith_adversarial.sh"];
+    ok(wOmega === expectedBench && wAlias === expectedBench,
+      "bench run: writes byte-identical darkith_adversarial_omega.sh to both Download targets",
+      "omega=" + (wOmega ? wOmega.length : 0) + " alias=" + (wAlias ? wAlias.length : 0) + " expect=" + expectedBench.length);
+    ok(benchState.sh.some((c) => c.indexOf("sh /sdcard/Download/darkith_adversarial_omega.sh") >= 0),
+      "bench run: executes /sdcard/Download/darkith_adversarial_omega.sh via /system/bin/sh",
+      JSON.stringify(benchState.sh));
 
     ok(errs.length === 0, "termkit live: zero page errors", JSON.stringify(errs));
     await ctx.close();

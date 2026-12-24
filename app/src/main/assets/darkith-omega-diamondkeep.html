@@ -610,7 +610,8 @@ window.HKNav = (function () {
     files:   "files",
     browser: "browser",
     termkit: "termkit",
-    media:   "media"
+    media:   "media",
+    clinic:  "clinic"
   };
   /* Suite apps that the shell does not ship. Named so the UI can say so. */
   var ABSENT = {
@@ -619,7 +620,6 @@ window.HKNav = (function () {
     studio: "Darkith Studio",
     terms:  "Terminology Coupler",
     pulse:  "Circadian Pulse",
-    clinic: "DarkDevOps Clinic",
     perms:  "Homekeeper Perms"
   };
   function label(k) { return ABSENT[k] || k; }
@@ -1516,7 +1516,7 @@ window.HKB = (function () {
       studio:  { name: "Darkith Studio",      href: "",       role: "CAD / 3D" },
       terms:   { name: "Terminology Coupler", href: "", role: "Doc / Atlas" },
       pulse:   { name: "Circadian Pulse",     href: "", role: "Diagnostics" },
-      clinic:  { name: "DarkDevOps Clinic",   href: "", role: "Autophagy" },
+      clinic:  { name: "ArchDev Phone Clinic", href: "darkith-omega-clinic.html", role: "Telemetry & Vault" },
       perms:   { name: "Homekeeper Perms",    href: "", role: "Policy Gate" },
       home:    { name: "Homekeeper Launcher", href: "homekeeper.html", role: "OS Host" }
     };

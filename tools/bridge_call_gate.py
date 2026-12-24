@@ -32,6 +32,7 @@ PAGES = [
     "app/src/main/assets/darkith-omega-diamondkeep.html",
     "app/src/main/assets/darkith-omega-file-commander.html",
     "app/src/main/assets/darkith-omega-omni-player.html",
+    "app/src/main/assets/darkith-omega-clinic.html",
 ]
 
 # Names a page legitimately probes that are NOT bridge methods: shell builtins it

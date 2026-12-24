@@ -77,7 +77,7 @@ const PAGE = process.argv[2] || path.join(__dirname, "..", "app", "src", "main",
     return { tiles, hasStyle: !!d.querySelector("style"), bg: getComputedStyle(d.body).backgroundColor, hasForm: !!d.getElementById("f"), strip: document.querySelectorAll("#viewer-tabs .vtab.on").length };
   });
   const apps = home.tiles.filter(t => t.k === "webapp").map(t => t.u), bms = home.tiles.filter(t => t.k === "bookmark").map(t => t.u);
-  ck("Home lists every active forged webapp (retired DiamondKeep excluded)", apps.length === 3 && apps.every(u => /^aegis:\/\/asset\/darkith-omega-/.test(u) && !/diamondkeep/.test(u)), JSON.stringify(apps));
+  ck("Home lists every active forged webapp (retired DiamondKeep excluded)", apps.length === 4 && apps.every(u => /^aegis:\/\/asset\/darkith-omega-/.test(u) && !/diamondkeep/.test(u)), JSON.stringify(apps));
   ck("Home lists string bookmarks, with spelling variants collapsed", bms.length === 2, JSON.stringify(bms));
   ck("Home is styled (own CSS, themed background) and has an address form", home.hasStyle && home.bg !== "rgba(0, 0, 0, 0)" && home.hasForm, JSON.stringify(home));
   const before = (await st()).web.length;

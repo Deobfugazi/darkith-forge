@@ -52,6 +52,7 @@ SURFACES = {
     "darkith-omega-diamondkeep.html": ["HKNav", "HKB", "gateUrl"],
     "darkith-omega-file-commander.html": ["HKNav", "HKB"],
     "darkith-omega-omni-player.html": ["HKNav", "HKB", "DarkithMedia"],
+    "darkith-omega-clinic.html": ["HKNav", "HKB", "ArchDevClinic", "ClinicCore"],
 }
 
 HARNESS = r"""

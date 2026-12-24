@@ -5,7 +5,7 @@
 const { chromium } = require("playwright"); const fs = require("fs"), path = require("path");
 const FAKE = fs.readFileSync(path.join(__dirname, "lib", "fakebridge.js"), "utf8");
 const PAGE = process.argv[2] || path.join(__dirname, "..", "app", "src", "main", "assets", "homekeeper.html");
-const APPS = ["darkith-omega-termkit.html", "darkith-omega-diamondkeep.html", "darkith-omega-file-commander.html", "darkith-omega-omni-player.html"];
+const APPS = ["darkith-omega-termkit.html", "darkith-omega-diamondkeep.html", "darkith-omega-file-commander.html", "darkith-omega-omni-player.html", "darkith-omega-clinic.html"];
 (async () => {
   const b = await chromium.launch(); let pass = 0, fail = 0;
   const ck = (n, o, d) => { o ? pass++ : fail++; console.log((o ? "PASS " : "FAIL ") + n + (o ? "" : " :: " + d)); };

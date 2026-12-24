@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ArchDev Phone Clinic — Hardware Telemetry, Sanitizer &amp; Omega Vault (DK-SG-4.41)</title>
+  <style>
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-base: #07090F;
+      --surface-card: #11151F;
+      --surface-inset: #0C0F17;
+      --glass-bg: rgba(17, 21, 31, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-primary: #EEF2F7;
+      --text-muted: #93A0B4;
+      --accent: #E8C268;
+      --accent-on: #1C1400;
+      --status-pass: #3DD68C;
+      --status-warn: #F59E0B;
+      --status-block: #F87171;
+      --status-info: #60A5FA;
+      --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-base: #F3F6FB;
+      --surface-card: #FFFFFF;
+      --surface-inset: #EBF0F7;
+      --glass-bg: rgba(255, 255, 255, 0.92);
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text-primary: #0F172A;
+      --text-muted: #475569;
+      --accent: #B47D12;
+      --accent-on: #FFFFFF;
+      --status-pass: #15803D;
+      --status-warn: #B45309;
+      --status-block: #B91C1C;
+      --status-info: #1D4ED8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .selectable, .selectable * { user-select: text; -webkit-user-select: text; }
+
+    /* Shell Architecture */
+    .clinic-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    /* Top Bar */
+    .clinic-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface-card);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-text { min-width: 0; }
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-meta {
+      margin: 2px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      color: var(--text-primary);
+      transition: transform 140ms var(--spring), border-color 140ms ease, background-color 140ms ease;
+    }
+    .btn:hover { border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-on);
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--status-block);
+    }
+    .btn-sm {
+      min-height: 38px;
+      padding: 0 11px;
+      font-size: 12px;
+    }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Segmented Tabs */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      min-height: 40px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .tab-btn.is-active {
+      background: var(--accent);
+      color: var(--accent-on);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    /* Main Workspace */
+    .clinic-main {
+      flex: 1 1 auto;
+      padding: 14px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.is-active { display: flex; }
+
+    /* Non-Scalar Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 760px) {
+      .clinic-main { padding: 18px 20px 24px; }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    /* Cards (Single-Elevation) */
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .card-subtitle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Status Text (Zero Pill Clutter) */
+    .st-pass { color: var(--status-pass); font-weight: 700; }
+    .st-warn { color: var(--status-warn); font-weight: 700; }
+    .st-block { color: var(--status-block); font-weight: 700; }
+    .st-info { color: var(--status-info); font-weight: 700; }
+    .st-muted { color: var(--text-muted); }
+
+    /* Telemetry Gauges & Canvas */
+    .ring-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .ring-svg {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      transform: rotate(-90deg);
+    }
+    .ring-track {
+      fill: none;
+      stroke: var(--border-subtle);
+      stroke-width: 7;
+    }
+    .ring-fill {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 280ms var(--spring);
+    }
+    .metric-big {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      font-size: 12.5px;
+    }
+    .kv-k {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .kv-v {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .spark-wrap {
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    #cpu-chart {
+      display: block;
+      width: 100%;
+      height: 92px;
+    }
+
+    /* Tables / Lists */
+    .list-box {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: var(--surface-inset);
+      overflow: hidden;
+    }
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      min-height: 48px;
+    }
+    .list-row:last-child { border-bottom: 0; }
+    .list-main { min-width: 0; flex: 1 1 auto; }
+    .list-title { font-size: 13px; font-weight: 600; word-break: break-word; }
+    .list-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 2px; word-break: break-all; }
+
+    /* Forms & Inputs */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-inset);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+    .textarea { min-height: 90px; resize: vertical; font-family: var(--font-mono); font-size: 12px; }
+
+    .callout {
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .callout-danger {
+      border-color: rgba(248, 113, 113, 0.55);
+      background: rgba(248, 113, 113, 0.08);
+    }
+    .callout-warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.07);
+    }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .pre-log {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      max-height: 280px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .app-icon-img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      object-fit: cover;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    /* Emergency L4 Paper Card */
+    .paper-card {
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface-inset);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* Bottom Suite Nav */
+    .suite-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 25;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .nav-tile {
+      min-height: 44px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+    .nav-tile.is-current {
+      color: var(--accent);
+      border-color: var(--border-subtle);
+      background: var(--surface-card);
+    }
+    .toast-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 68px;
+      transform: translateX(-50%) translateY(14px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--surface-card);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      z-index: 60;
+      transition: opacity 180ms ease, transform 180ms ease;
+      max-width: 92vw;
+    }
+    .toast-bar.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media print {
+      .clinic-header, .suite-nav, .tab-bar, .btn { display: none !important; }
+      body { background: #fff; color: #000; }
+      .paper-card { border: 2px solid #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="clinic-shell">
+    <header class="clinic-header">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"/>
+              <rect x="9" y="9" width="6" height="6"/>
+              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">ArchDev Phone Clinic</h1>
+            <p id="hdr-meta" class="brand-meta truncate">DK-SG-4.41 · Probing environment…</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-scan-all" type="button" class="btn btn-primary btn-sm">Scan All</button>
+          <button id="btn-theme" type="button" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">◐</button>
+        </div>
+      </div>
+
+      <nav class="tab-bar" role="tablist" aria-label="Clinic Sections">
+        <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="dashboard">Dashboard</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="sanitizer">Sanitizer</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="hardware">Apps &amp; HW</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="bench">Bench</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="vault">Vault</button>
+      </nav>
+    </header>
+
+    <main class="clinic-main">
+      <!-- PANEL 1: DASHBOARD (6 Disjoint Buckets — CR-04 Non-Scalar) -->
+      <section id="panel-dashboard" class="panel is-active" aria-label="Device Dashboard">
+        <div class="callout">
+          <strong>Disjoint Telemetry Model (CR-04):</strong> CPU, RAM, Storage, Battery/Thermal, Security (M01), and Clinical Ledger metrics are measured in separate buckets—never combined into a fabricated single-score percentage.
+        </div>
+
+        <div class="grid-2">
+          <!-- Bucket 1: CPU & Governor -->
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">CPU &amp; Core Telemetry</h2>
+              <span id="cpu-status" class="card-subtitle">PROBED</span>
+            </div>
+            <div class="spark-wrap">
+              <canvas id="cpu-chart" width="420" height="92" aria-label="CPU utilization sparkline"></canvas>
+            </div>
+            <div class="kv-list">
+              <span class="kv-k">Load (delta)</span><span id="cpu-pct" class="kv-v mono">—</span>
+              <span class="kv-k">Cores / ABI</span><span id="cpu-cores" class="kv-v mono">—</span>
+              <span class="kv-k">Frequencies</span><span id="cpu-freqs" class="kv-v mono">—</span>
+            </div>
+          </article>
+
+          <!-- Bucket 2: RAM & WebView Heap -->
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Memory &amp; WebView PSS</h2>
+              <span id="ram-status" class="card-subtitle">PROBED</span>
+            </div>
+            <div class="ring-row">
+              <svg class="ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+                <circle class="ring-track" cx="40" cy="40" r="32"/>
+                <circle id="ram-ring" class="ring-fill" cx="40" cy="40" r="32" stroke-dasharray="201.06" stroke-dashoffset="201.06"/>
+              </svg>
+              <div>
+                <div id="ram-headline" class="metric-big">—</div>
+                <div id="ram-sub" class="metric-sub">Available / Total RAM</div>
+              </div>
+            </div>
+            <div class="kv-list">
+              <span class="kv-k">WebView PSS</span><span id="ram-pss" class="kv-v mono">—</span>
+              <span class="kv-k">Low-Mem Flag</span><span id="ram-low" class="kv-v mono">—</span>
+              <span class="kv-k">Kernel Cached</span><span id="ram-cached" class="kv-v mono">—</span>
+            </div>
+          </article>
+
+          <!-- Bucket 3: Internal Storage & APK Footprint -->
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Storage &amp; APK Footprint</h2>
+              <span id="stor-status" class="card-subtitle">PROBED</span>
+            </div>
+            <div class="ring-row">
+              <svg class="ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+                <circle class="ring-track" cx="40" cy="40" r="32"/>
+                <circle id="stor-ring" class="ring-fill" cx="40" cy="40" r="32" stroke-dasharray="201.06" stroke-dashoffset="201.06"/>
+              </svg>
+              <div>
+                <div id="stor-headline" class="metric-big">—</div>
+                <div id="stor-sub" class="metric-sub">/sdcard Free / Total</div>
+              </div>
+            </div>
+            <div class="kv-list">
+              <span class="kv-k">Mount</span><span id="stor-mount" class="kv-v mono">—</span>
+              <span class="kv-k">Darkith Junk</span><span id="stor-junk" class="kv-v mono">—</span>
+              <span class="kv-k">Latest APKs Kept</span><span id="stor-kept" class="kv-v mono">—</span>
+            </div>
+          </article>
+
+          <!-- Bucket 4: Battery & Thermal -->
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Battery &amp; Thermal State</h2>
+              <span id="bat-status" class="card-subtitle">PROBED</span>
+            </div>
+            <div class="kv-list">
+              <span class="kv-k">Charge Level</span><span id="bat-level" class="kv-v mono">—</span>
+              <span class="kv-k">Power Source</span><span id="bat-plug" class="kv-v mono">—</span>
+              <span class="kv-k">Temperature</span><span id="bat-temp" class="kv-v mono">—</span>
+              <span class="kv-k">Voltage</span><span id="bat-volt" class="kv-v mono">—</span>
+              <span class="kv-k">Android 15 Doze</span><span id="bat-doze" class="kv-v mono">No background daemon · Foreground only</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Bucket 5 & 6 Quick Controls + Signer Status -->
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">APK Signer &amp; Integrity Check (M01)</h2>
+              <span id="sig-status" class="card-subtitle">UNPROBED</span>
+            </div>
+            <div class="kv-list">
+              <span class="kv-k">APK SHA-256</span><span id="sig-digest" class="kv-v mono selectable">—</span>
+              <span class="kv-k">Device Binding</span><span id="sig-dev" class="kv-v mono">—</span>
+              <span class="kv-k">Shared Key Risks</span><span id="sig-m01" class="kv-v mono">—</span>
+            </div>
+            <div class="actions-row">
+              <button id="btn-check-signer" type="button" class="btn btn-sm">Verify Signer</button>
+              <button id="btn-clear-wv-cache" type="button" class="btn btn-sm">Clear WebView Cache</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">System Identity &amp; Permissions</h2>
+              <span id="sys-status" class="card-subtitle">UNPROBED</span>
+            </div>
+            <div class="kv-list">
+              <span class="kv-k">Device / Model</span><span id="sys-model" class="kv-v mono">—</span>
+              <span class="kv-k">Android SDK</span><span id="sys-sdk" class="kv-v mono">—</span>
+              <span class="kv-k">Package</span><span id="sys-pkg" class="kv-v mono">—</span>
+              <span class="kv-k">Dangerous Grants</span><span id="sys-perms" class="kv-v mono">—</span>
+            </div>
+            <div class="actions-row">
+              <button id="btn-open-allfiles" type="button" class="btn btn-sm">All-Files Access</button>
+              <button id="btn-open-battery" type="button" class="btn btn-sm">Battery Whitelist</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- PANEL 2: SCOPED SANITIZER & M01 -->
+      <section id="panel-sanitizer" class="panel" aria-label="Sanitizer and M01 Security">
+        <div id="m01-banner" class="callout callout-danger" style="display:none">
+          <strong>CRITICAL_RISK (M01):</strong> <span id="m01-msg"></span> Never auto-deleted—move keystore material out of shared storage into offline owner custody.
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Scoped Disposable Audit (/sdcard/Darkith &amp; Download)</h2>
+            <span id="san-summary" class="card-subtitle">Not scanned yet</span>
+          </div>
+          <p class="card-subtitle" style="margin:0">
+            Protects the newest 2 APK builds and newest 5 log files. Only deletes verified temporary/unsigned clutter in owned Darkith paths.
+          </p>
+          <div class="actions-row">
+            <button id="btn-scan-junk" type="button" class="btn btn-primary btn-sm">Scan Owned Paths</button>
+            <button id="btn-clean-selected" type="button" class="btn btn-danger btn-sm">Clean Selected Disposable</button>
+            <button id="btn-trim-webview" type="button" class="btn btn-sm">Trim WebView Cache</button>
+          </div>
+          <div id="junk-list" class="list-box">
+            <div class="list-row"><div class="list-main st-muted">Tap "Scan Owned Paths" to audit files.</div></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Privilege Boundary · Cross-App &amp; System Scope</h2>
+            <span class="st-warn mono" style="font-size:11px">REQUIRES_SHIZUKU</span>
+          </div>
+          <p class="card-subtitle" style="margin:0">
+            Android 15 sandboxes prevent unprivileged apps from wiping other apps' private caches or force-stopping background packages. Copy the honest ADB/Shizuku command below instead of relying on fake boosts:
+          </p>
+          <pre id="shizuku-cmd" class="pre-log selectable">adb shell pm trim-caches 4G &amp;&amp; adb shell am kill-all</pre>
+          <div class="actions-row">
+            <button id="btn-copy-shizuku" type="button" class="btn btn-sm">Copy ADB / Shizuku Command</button>
+            <button id="btn-grant-danger" type="button" class="btn btn-sm">Request Missing Runtime Perms</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Sanitizer Execution Receipt</h2>
+            <span class="card-subtitle">Verified deletes only</span>
+          </div>
+          <pre id="san-receipt" class="pre-log selectable">No cleanup executed yet.</pre>
+        </article>
+      </section>
+
+      <!-- PANEL 3: INSTALLED APPS & HARDWARE SENSORS -->
+      <section id="panel-hardware" class="panel" aria-label="Apps and Hardware">
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Hardware Radios &amp; Capabilities</h2>
+              <button id="btn-hw-probe" type="button" class="btn btn-sm">Probe HW</button>
+            </div>
+            <div id="hw-caps-kv" class="kv-list">
+              <span class="kv-k">Bridge</span><span class="kv-v mono st-muted">Tap Probe HW</span>
+            </div>
+            <div class="actions-row">
+              <button id="btn-hw-usb" type="button" class="btn btn-sm">USB Devices</button>
+              <button id="btn-hw-nfc" type="button" class="btn btn-sm">NFC State</button>
+              <button id="btn-hw-bt" type="button" class="btn btn-sm">BT Bonded</button>
+              <button id="btn-hw-lan" type="button" class="btn btn-sm">LAN mDNS</button>
+            </div>
+            <pre id="hw-probe-out" class="pre-log selectable">No radio probe run yet.</pre>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Device Sensors (Android SensorManager)</h2>
+              <button id="btn-load-sensors" type="button" class="btn btn-sm">List Sensors</button>
+            </div>
+            <div class="actions-row">
+              <select id="sensor-select" class="select" style="flex:1 1 180px">
+                <option value="accel">Accelerometer (accel)</option>
+                <option value="gyro">Gyroscope (gyro)</option>
+                <option value="mag">Magnetometer (mag)</option>
+                <option value="light">Ambient Light (light)</option>
+                <option value="prox">Proximity (prox)</option>
+                <option value="pressure">Barometer (pressure)</option>
+              </select>
+              <button id="btn-read-sensor" type="button" class="btn btn-primary btn-sm">Read Live Sample</button>
+            </div>
+            <div id="sensors-list" class="list-box" style="max-height:220px;overflow:auto">
+              <div class="list-row"><div class="list-main st-muted">Tap "List Sensors" to inspect hardware sensors.</div></div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Installed Launcher Apps</h2>
+            <div class="actions-row">
+              <input id="app-filter" class="input" type="search" placeholder="Filter package or label…" style="width:200px;min-height:38px">
+              <button id="btn-load-apps" type="button" class="btn btn-sm">Load Packages</button>
+            </div>
+          </div>
+          <div id="apps-list" class="list-box" style="max-height:340px;overflow:auto">
+            <div class="list-row"><div class="list-main st-muted">Tap "Load Packages" to query PackageManager.</div></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- PANEL 4: LOGCAT & ADVERSARIAL BENCHMARK -->
+      <section id="panel-bench" class="panel" aria-label="Logcat and Adversarial Benchmark">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Omega Adversarial Benchmark Receipt</h2>
+            <button id="btn-load-adv" type="button" class="btn btn-primary btn-sm">Load Device Receipt</button>
+          </div>
+          <p class="card-subtitle" style="margin:0">
+            Reads <code>/sdcard/Darkith/results/darkith_adversarial_omega.json</code> written by TermKit <code>bench run</code>.
+          </p>
+          <div id="adv-summary" class="kv-list">
+            <span class="kv-k">Status</span><span class="kv-v mono st-muted">Not loaded</span>
+          </div>
+          <div class="actions-row">
+            <button id="btn-go-termkit-bench" type="button" class="btn btn-sm">Run in TermKit</button>
+            <button id="btn-load-logcat" type="button" class="btn btn-sm">Sample App Logcat (80 lines)</button>
+          </div>
+          <pre id="bench-logcat-out" class="pre-log selectable">Waiting for receipt or logcat read.</pre>
+        </article>
+      </section>
+
+      <!-- PANEL 5: DK-SG-4.41 L0-L4 OMEGA VAULT -->
+      <section id="panel-vault" class="panel" aria-label="Omega Vault DK-SG-4.41">
+        <div class="grid-2">
+          <!-- L0 Clinical Snapshot -->
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">L0 · Clinical Snapshot &amp; Provenance</h2>
+              <span class="st-info mono" style="font-size:11px">Anthropometric index only · NOT diagnosis</span>
+            </div>
+            <div class="field-grid">
+              <label class="field">
+                <span class="field-label">Blood Type (ABO/Rh)</span>
+                <input id="cl-blood" class="input" type="text" value="O+" placeholder="e.g. O+">
+              </label>
+              <label class="field">
+                <span class="field-label">Provenance</span>
+                <select id="cl-prov" class="select">
+                  <option value="SELF_MEASURED">SELF_MEASURED</option>
+                  <option value="CLINIC_DOCUMENTED">CLINIC_DOCUMENTED</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Height (cm)</span>
+                <input id="cl-height" class="input mono" type="number" step="0.1" value="170">
+              </label>
+              <label class="field">
+                <span class="field-label">Weight (kg)</span>
+                <input id="cl-weight" class="input mono" type="number" step="0.1" value="68">
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label">Allergies / Emergency Notes</span>
+              <input id="cl-allergies" class="input" type="text" value="None reported" placeholder="Allergies or medications">
+            </label>
+            <div class="callout">
+              <span id="cl-bmi-out" class="mono">BMI: 23.5 · Anthropometric index only · NOT medical diagnosis</span>
+            </div>
+            <button id="btn-append-clinical" type="button" class="btn btn-primary btn-sm">Append Clinical Snapshot to L1 Ledger</button>
+          </article>
+
+          <!-- L0 Truthful Smith 4-Field Entry -->
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">L0 · Truthful Smith 4-Field Entry (F-01)</h2>
+              <span class="card-subtitle">All 4 required for CLEARED</span>
+            </div>
+            <div class="field-grid">
+              <label class="field">
+                <span class="field-label">Bearer</span>
+                <input id="sm-bearer" class="input" type="text" value="worker_01" placeholder="Who gave seconds">
+              </label>
+              <label class="field">
+                <span class="field-label">Requirement</span>
+                <input id="sm-req" class="input" type="text" value="Diagnostic verification" placeholder="What was required">
+              </label>
+              <label class="field">
+                <span class="field-label">Imposer</span>
+                <input id="sm-imp" class="input" type="text" value="owner_ops" placeholder="Who imposed">
+              </label>
+              <label class="field">
+                <span class="field-label">Duration (seconds)</span>
+                <input id="sm-sec" class="input mono" type="number" min="0" value="300">
+              </label>
+              <label class="field">
+                <span class="field-label">Disposition</span>
+                <select id="sm-disp" class="select">
+                  <option value="OUTSTANDING">OUTSTANDING</option>
+                  <option value="VERIFIED_WORK">VERIFIED_WORK</option>
+                  <option value="UNCOMPENSATED">UNCOMPENSATED</option>
+                  <option value="CLEARED">CLEARED (strict F-01 check)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Std(T) Peak Anchor</span>
+                <input id="sm-std" class="input" type="text" value="STD-PEAK-ARCHDEV-1" placeholder="Named Std(T)">
+              </label>
+            </div>
+            <button id="btn-append-smith" type="button" class="btn btn-sm">Append Time Entry to L1 Ledger</button>
+          </article>
+        </div>
+
+        <!-- L1 Hash-Chained JSONL Ledger -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">L1 · Deterministic SHA-256 Hash-Chained JSONL Ledger</h2>
+            <span id="ledger-status" class="card-subtitle">0 entries</span>
+          </div>
+          <div class="actions-row">
+            <button id="btn-verify-chain" type="button" class="btn btn-sm">Verify Chain Integrity</button>
+            <button id="btn-test-tamper" type="button" class="btn btn-sm">Test Tamper Detection</button>
+            <button id="btn-sync-ledger" type="button" class="btn btn-sm">Write /sdcard/Darkith/clinic_ledger.jsonl</button>
+          </div>
+          <pre id="ledger-out" class="pre-log selectable">Ledger is empty. Append a clinical snapshot or Smith entry above.</pre>
+        </article>
+
+        <!-- L2-L4 Pre-Egress AES-256-GCM Capsule + Disaster Recovery -->
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">L2 · Pre-Egress PBKDF2 + AES-256-GCM Capsule</h2>
+              <span class="card-subtitle">Format: DKC1 · Owner passphrase only</span>
+            </div>
+            <label class="field">
+              <span class="field-label">Owner Recovery Passphrase (never stored)</span>
+              <input id="cap-pass" class="input" type="password" placeholder="Enter passphrase to seal or unlock">
+            </label>
+            <div class="actions-row">
+              <button id="btn-seal-capsule" type="button" class="btn btn-primary btn-sm">Seal Capsule (.enc + .sha256)</button>
+              <button id="btn-audit-capsule" type="button" class="btn btn-sm">Run POC-03 / POC-04 / POC-05</button>
+              <button id="btn-unlock-capsule" type="button" class="btn btn-sm">Unlock Last Capsule</button>
+            </div>
+            <pre id="cap-out" class="pre-log selectable">No capsule sealed yet.</pre>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">L3 / L4 · Multi-Vendor Scatter &amp; Paper Card</h2>
+              <button id="btn-print-card" type="button" class="btn btn-sm">Print Card</button>
+            </div>
+            <div id="paper-card" class="paper-card selectable">
+              L4 ANALOG ROOT CARD · NOT SEALED YET
+            </div>
+            <div class="actions-row">
+              <button id="btn-copy-scatter" type="button" class="btn btn-sm">Copy Termux rclone scatter_poc Command</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="suite-nav" aria-label="Darkith Suite Navigation">
+      <button type="button" class="nav-tile" data-hk-nav="home">Home</button>
+      <button type="button" class="nav-tile" data-hk-nav="browser">Browser</button>
+      <button type="button" class="nav-tile" data-hk-nav="files">Files</button>
+      <button type="button" class="nav-tile" data-hk-nav="termkit">TermKit</button>
+      <button type="button" class="nav-tile is-current" data-hk-nav="clinic">Clinic</button>
+    </footer>
+  </div>
+
+  <div id="clinic-toast" class="toast-bar" role="status" aria-live="polite"></div>
+
+  <script>
+  /* ------------------------------------------------------------------ HKNav */
+  window.HKNav = (function () {
+    var KEY = {
+      home:    null,
+      files:   "files",
+      browser: "browser",
+      termkit: "termkit",
+      media:   "media",
+      clinic:  "clinic"
+    };
+    var ABSENT = {
+      code:   "Forge Codebase",
+      icons:  "Sign & Icon Forge",
+      studio: "Darkith Studio",
+      terms:  "Terminology Coupler",
+      pulse:  "Circadian Pulse",
+      perms:  "Homekeeper Perms"
+    };
+    function send(key, query) {
+      var msg = { __hk: "nav", key: key, query: query || "" };
+      try { parent.postMessage(msg, "*"); return true; } catch (e) { return false; }
+    }
+    function go(key, query) {
+      key = String(key || "").toLowerCase();
+      if (ABSENT[key]) return "not-installed: " + ABSENT[key];
+      if (key === "home") { send("home"); return "shell"; }
+      if (!KEY[key]) return "unknown: " + key;
+      return send(key, query) ? "opened: " + key : "blocked";
+    }
+    function bind(root) {
+      (root || document).querySelectorAll("[data-hk-nav]").forEach(function (el) {
+        if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+        el.addEventListener("click", function () {
+          go(el.getAttribute("data-hk-nav"), el.getAttribute("data-hk-query") || "");
+        });
+      });
+    }
+    return { KEY: KEY, ABSENT: ABSENT, go: go, bind: bind };
+  })();
+
+  /* ------------------------------------------------------------------ HKB */
+  window.HKB = (function () {
+    function bridge() {
+      return (window.darkith && typeof window.darkith === "object") ? window.darkith : null;
+    }
+    function has(method) {
+      var b = bridge();
+      return !!(b && typeof b[method] === "function");
+    }
+    function call(method) {
+      var b = bridge();
+      if (!b || typeof b[method] !== "function") {
+        return { ok: false, err: "ERROR: bridge method unavailable: " + method, v: "" };
+      }
+      var args = Array.prototype.slice.call(arguments, 1);
+      try {
+        var v = b[method].apply(b, args);
+        if (typeof v === "string" && v.indexOf("ERROR:") === 0) {
+          return { ok: false, err: v, v: v };
+        }
+        return { ok: true, err: "", v: v };
+      } catch (e) {
+        return { ok: false, err: "ERROR: " + String((e && e.message) || e), v: "" };
+      }
+    }
+    function sh(cmd, timeoutSec) {
+      var r = call("shellExecT", cmd, timeoutSec || 15);
+      if (!r.ok && has("shellExec")) r = call("shellExec", cmd);
+      return r;
+    }
+    return { bridge: bridge, has: has, call: call, sh: sh };
+  })();
+
+  /* ------------------------------------------------------------------ PURE CORE */
+  /* CLINIC_CORE:BEGIN */
+  (function (root) {
+    "use strict";
+    var CLINIC_TEXT_ENCODER = typeof TextEncoder !== "undefined" ? new TextEncoder() : null;
+    var CLINIC_TEXT_DECODER = typeof TextDecoder !== "undefined" ? new TextDecoder() : null;
+
+    function encodeUtf8(str) {
+      return CLINIC_TEXT_ENCODER.encode(String(str == null ? "" : str));
+    }
+    function decodeUtf8(bytes) {
+      return CLINIC_TEXT_DECODER.decode(bytes);
+    }
+
+    function getSubtle() {
+      var c = (typeof globalThis !== "undefined" && globalThis.crypto) || (typeof crypto !== "undefined" && crypto) || null;
+      return c && c.subtle ? { crypto: c, subtle: c.subtle } : null;
+    }
+
+    function bytesToHex(u8) {
+      var out = "";
+      for (var i = 0; i < u8.length; i++) {
+        var h = u8[i].toString(16);
+        out += h.length === 1 ? "0" + h : h;
+      }
+      return out;
+    }
+
+    function bytesToB64(u8) {
+      var bin = "";
+      for (var i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+      return btoa(bin);
+    }
+
+    function b64ToBytes(b64) {
+      var bin = atob(String(b64 || "").trim());
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function formatBytes(n) {
+      var v = Number(n);
+      if (!isFinite(v) || v < 0) return "—";
+      if (v < 1024) return Math.round(v) + " B";
+      if (v < 1024 * 1024) return (v / 1024).toFixed(1) + " KB";
+      if (v < 1024 * 1024 * 1024) return (v / (1024 * 1024)).toFixed(1) + " MB";
+      return (v / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+    }
+
+    function parseMemInfo(bridgeJson, procText) {
+      var res = { total: 0, avail: 0, cached: 0, pssKb: 0, low: false, source: "ABSENT" };
+      if (bridgeJson && typeof bridgeJson === "string" && bridgeJson.trim().startsWith("{")) {
+        try {
+          var j = JSON.parse(bridgeJson);
+          res.total = Number(j.total) || 0;
+          res.avail = Number(j.avail) || 0;
+          res.pssKb = Number(j.pssKb) || 0;
+          res.low = !!j.low;
+          res.source = "BRIDGE";
+        } catch (e) {}
+      }
+      if (procText && typeof procText === "string") {
+        var map = {};
+        procText.split(/\r?\n/).forEach(function (line) {
+          var m = /^([A-Za-z0-9_()]+):\s+(\d+)\s*kB/i.exec(line.trim());
+          if (m) map[m[1]] = Number(m[2]) * 1024;
+        });
+        if (!res.total && map.MemTotal) res.total = map.MemTotal;
+        if (!res.avail && (map.MemAvailable || map.MemFree)) res.avail = map.MemAvailable || map.MemFree;
+        if (map.Cached) res.cached = map.Cached;
+        if (res.source === "ABSENT" && res.total > 0) res.source = "PROC_MEMINFO";
+      }
+      return res;
+    }
+
+    function parseCpuLine(statText) {
+      if (!statText || typeof statText !== "string") return null;
+      var line = statText.split(/\r?\n/).find(function (l) { return /^cpu\s+/.test(l); });
+      if (!line) return null;
+      var nums = line.trim().split(/\s+/).slice(1).map(function (x) { return Number(x) || 0; });
+      if (nums.length < 4) return null;
+      var idle = (nums[3] || 0) + (nums[4] || 0);
+      var total = nums.reduce(function (a, b) { return a + b; }, 0);
+      return { total: total, idle: idle };
+    }
+
+    function computeCpuDelta(prev, curr) {
+      if (!prev || !curr) return null;
+      var dt = curr.total - prev.total;
+      var di = curr.idle - prev.idle;
+      if (dt <= 0) return null;
+      var pct = ((dt - Math.max(0, di)) / dt) * 100;
+      return Math.max(0, Math.min(100, Math.round(pct * 10) / 10));
+    }
+
+    function parseStorageDf(dfText) {
+      if (!dfText || typeof dfText !== "string") return null;
+      var lines = dfText.trim().split(/\r?\n/).filter(function (l) { return l.trim() && !/^Filesystem/i.test(l); });
+      if (!lines.length) return null;
+      var row = lines[lines.length - 1].trim().split(/\s+/);
+      if (row.length < 6) return null;
+      var totalKb = Number(row[1]) || 0;
+      var usedKb = Number(row[2]) || 0;
+      var availKb = Number(row[3]) || 0;
+      var mount = row[row.length - 1] || "/sdcard";
+      return {
+        totalBytes: totalKb * 1024,
+        usedBytes: usedKb * 1024,
+        availBytes: availKb * 1024,
+        mount: mount
+      };
+    }
+
+    function parseBatteryDump(text) {
+      var out = { level: null, tempC: null, voltageMv: null, status: "UNKNOWN" };
+      if (!text || typeof text !== "string") return out;
+      var lv = /level:\s*(\d+)/i.exec(text);
+      var tp = /temperature:\s*(-?\d+)/i.exec(text);
+      var vt = /voltage:\s*(\d+)/i.exec(text);
+      var st = /status:\s*(\d+)/i.exec(text);
+      if (lv) out.level = Number(lv[1]);
+      if (tp) out.tempC = Math.round((Number(tp[1]) / 10) * 10) / 10;
+      if (vt) out.voltageMv = Number(vt[1]);
+      if (st) {
+        var map = { "2": "Charging", "3": "Discharging", "4": "Not Charging", "5": "Full" };
+        out.status = map[st[1]] || ("Code " + st[1]);
+      }
+      return out;
+    }
+
+    /* M01 + Scoped Junk Classifier: keeps latest 2 APKs & newest 5 logs, flags shared keys */
+    function classifySanitizeCandidates(files) {
+      var list = Array.isArray(files) ? files.slice() : [];
+      var disposable = [];
+      var protectedFiles = [];
+      var criticalM01 = [];
+
+      var apks = [];
+      var logs = [];
+      var rest = [];
+
+      list.forEach(function (f) {
+        if (!f || !f.path || f.type === "dir") return;
+        var p = String(f.path);
+        var name = p.slice(p.lastIndexOf("/") + 1);
+        var lower = name.toLowerCase();
+        var bytes = Number(f.bytes) || 0;
+        var mtime = Number(f.mtime) || 0;
+        var item = { path: p, name: name, bytes: bytes, mtime: mtime };
+
+        if (/\.(jks|keystore|pk8|pem|p12)$/i.test(lower) || /keystore/i.test(lower)) {
+          item.rule = "M01_EXPOSED_KEY";
+          item.reason = "Signing material in shared storage — move offline manually";
+          criticalM01.push(item);
+          return;
+        }
+        if (/^(darkith-vault|clinic_ledger|clinic_capsule_|recovery_receipt)/i.test(lower) || /\.(enc|jsonl|sha256|sh|md|txt)$/i.test(lower) && !/(\.adv|_tmp|\.bak|\.log)$/i.test(lower)) {
+          item.rule = "PROTECTED_RECORD";
+          item.reason = "User/vault record";
+          protectedFiles.push(item);
+          return;
+        }
+        if (/\.apk$/i.test(lower)) {
+          apks.push(item);
+          return;
+        }
+        if (/\.log$/i.test(lower)) {
+          logs.push(item);
+          return;
+        }
+        rest.push(item);
+      });
+
+      /* Unsigned APKs are disposable; signed APKs keep newest 2 */
+      var signedApks = apks.filter(function (a) {
+        if (/unsigned/i.test(a.name)) {
+          a.rule = "UNSIGNED_APK";
+          a.reason = "Disposable unsigned build";
+          disposable.push(a);
+          return false;
+        }
+        return true;
+      }).sort(function (a, b) { return (b.mtime - a.mtime) || (a.name < b.name ? 1 : -1); });
+
+      signedApks.forEach(function (a, idx) {
+        if (idx < 2) {
+          a.rule = "KEPT_RECENT_APK";
+          a.reason = "Latest APK retention (keep 2)";
+          protectedFiles.push(a);
+        } else {
+          a.rule = "STALE_APK";
+          a.reason = "Superseded APK beyond retention (keep 2)";
+          disposable.push(a);
+        }
+      });
+
+      /* Logs keep newest 5 */
+      logs.sort(function (a, b) { return (b.mtime - a.mtime) || (a.name < b.name ? 1 : -1); });
+      logs.forEach(function (l, idx) {
+        if (idx < 5) {
+          l.rule = "KEPT_RECENT_LOG";
+          l.reason = "Recent log retention (keep 5)";
+          protectedFiles.push(l);
+        } else {
+          l.rule = "STALE_LOG";
+          l.reason = "Old log beyond retention (keep 5)";
+          disposable.push(l);
+        }
+      });
+
+      /* Temp/part/trash/adv scratch files */
+      rest.forEach(function (r) {
+        var inOwned = /^\/sdcard\/(Darkith|Download)\//.test(r.path);
+        var isTmp = /(\.tmp|\.part|\.bak|\.trash)$/i.test(r.name) || /(^|\/)\.adv/.test(r.path);
+        if (inOwned && isTmp) {
+          r.rule = "OWNED_TEMP";
+          r.reason = "Scoped temporary/scratch artifact";
+          disposable.push(r);
+        } else {
+          r.rule = "OUT_OF_SCOPE_PROTECTED";
+          r.reason = "Protected user file";
+          protectedFiles.push(r);
+        }
+      });
+
+      var totalReclaimableBytes = disposable.reduce(function (sum, x) { return sum + (x.bytes || 0); }, 0);
+      return {
+        disposable: disposable,
+        protectedFiles: protectedFiles,
+        criticalM01: criticalM01,
+        totalReclaimableBytes: totalReclaimableBytes
+      };
+    }
+
+    function computeBmi(heightCm, weightKg) {
+      var h = Number(heightCm);
+      var w = Number(weightKg);
+      if (!isFinite(h) || h < 30 || h > 260) {
+        return { ok: false, bmi: null, reason: "Height must be between 30 and 260 cm", disclaimer: "Anthropometric index only · NOT medical diagnosis" };
+      }
+      if (!isFinite(w) || w < 2 || w > 350) {
+        return { ok: false, bmi: null, reason: "Weight must be between 2 and 350 kg", disclaimer: "Anthropometric index only · NOT medical diagnosis" };
+      }
+      var hm = h / 100;
+      var bmi = Math.round((w / (hm * hm)) * 10) / 10;
+      return { ok: true, bmi: bmi, reason: "", disclaimer: "Anthropometric index only · NOT medical diagnosis" };
+    }
+
+    /* DK-SG-4.41 + F-01 Attribution Validator */
+    function validateSmithEntry(entry) {
+      var e = entry || {};
+      var bearer = String(e.bearer || "").trim();
+      var req = String(e.requirement || "").trim();
+      var imposer = String(e.imposer || "").trim();
+      var sec = Number(e.duration_seconds);
+      var disp = String(e.disposition || "OUTSTANDING").trim();
+
+      var missing = [];
+      if (!bearer) missing.push("bearer");
+      if (!req) missing.push("requirement");
+      if (!imposer) missing.push("imposer");
+      if (!isFinite(sec) || sec <= 0) missing.push("duration_seconds");
+
+      if (disp === "CLEARED" && missing.length > 0) {
+        return {
+          ok: false,
+          falsifier: "F-01",
+          reason: "F-01 violation: CLEARED blocked while missing " + missing.join(", ")
+        };
+      }
+      return {
+        ok: true,
+        falsifier: null,
+        missing: missing,
+        normalized: {
+          bearer: bearer,
+          requirement: req,
+          imposer: imposer,
+          duration_seconds: isFinite(sec) && sec > 0 ? sec : 0,
+          disposition: disp,
+          std_id: String(e.std_id || "").trim()
+        }
+      };
+    }
+
+    function canonicalJson(val) {
+      if (val === null || typeof val !== "object") return JSON.stringify(val);
+      if (Array.isArray(val)) return "[" + val.map(canonicalJson).join(",") + "]";
+      var keys = Object.keys(val).sort();
+      return "{" + keys.map(function (k) { return JSON.stringify(k) + ":" + canonicalJson(val[k]); }).join(",") + "}";
+    }
+
+    function isBytes(x) {
+      return !!(x && (ArrayBuffer.isView(x) || x instanceof ArrayBuffer));
+    }
+
+    function toUint8(x) {
+      if (ArrayBuffer.isView(x)) return new Uint8Array(x.buffer, x.byteOffset, x.byteLength);
+      if (x instanceof ArrayBuffer) return new Uint8Array(x);
+      return encodeUtf8(String(x == null ? "" : x));
+    }
+
+    async function sha256Hex(data) {
+      var env = getSubtle();
+      if (!env) throw new Error("WebCrypto subtle unavailable");
+      var u8 = isBytes(data) ? toUint8(data) : encodeUtf8(String(data));
+      var buf = await env.subtle.digest("SHA-256", u8);
+      return bytesToHex(new Uint8Array(buf));
+    }
+
+    async function appendLedgerEntry(chain, domain, payload, clockTrust) {
+      var arr = Array.isArray(chain) ? chain.slice() : [];
+      var seq = arr.length ? (Number(arr[arr.length - 1].seq) + 1) : 1;
+      var prev_hash = arr.length ? arr[arr.length - 1].entry_hash : "GENESIS_OMEGA_V441";
+      var body = {
+        seq: seq,
+        prev_hash: prev_hash,
+        timestamp_utc: new Date().toISOString(),
+        clock_trust: clockTrust || "LOCAL_CLOCK_UNVERIFIED",
+        domain: String(domain || "TIME_LABOR"),
+        payload: payload || {}
+      };
+      var entry_hash = await sha256Hex(canonicalJson(body));
+      body.entry_hash = entry_hash;
+      arr.push(body);
+      return arr;
+    }
+
+    async function verifyLedgerChain(chain) {
+      var arr = Array.isArray(chain) ? chain : [];
+      var expectedPrev = "GENESIS_OMEGA_V441";
+      for (var i = 0; i < arr.length; i++) {
+        var rec = arr[i];
+        var expectedSeq = i + 1;
+        if (!rec || Number(rec.seq) !== expectedSeq) {
+          return { ok: false, brokenSeq: (rec && rec.seq) || expectedSeq, reason: "Sequence mismatch at index " + i };
+        }
+        if (rec.prev_hash !== expectedPrev) {
+          return { ok: false, brokenSeq: rec.seq, reason: "prev_hash link broken at seq " + rec.seq };
+        }
+        var body = {
+          seq: rec.seq,
+          prev_hash: rec.prev_hash,
+          timestamp_utc: rec.timestamp_utc,
+          clock_trust: rec.clock_trust,
+          domain: rec.domain,
+          payload: rec.payload
+        };
+        var computed = await sha256Hex(canonicalJson(body));
+        if (computed !== rec.entry_hash) {
+          return { ok: false, brokenSeq: rec.seq, reason: "SHA-256 digest mismatch at seq " + rec.seq };
+        }
+        expectedPrev = rec.entry_hash;
+      }
+      return { ok: true, count: arr.length, headHash: expectedPrev };
+    }
+
+    async function deriveAesKey(passphrase, salt, usages) {
+      var env = getSubtle();
+      if (!env) throw new Error("WebCrypto subtle unavailable");
+      var pass = String(passphrase || "");
+      if (pass.length < 4) throw new Error("Passphrase must be at least 4 characters");
+      var km = await env.subtle.importKey("raw", encodeUtf8(pass), "PBKDF2", false, ["deriveKey"]);
+      return await env.subtle.deriveKey(
+        { name: "PBKDF2", salt: salt, iterations: 120000, hash: "SHA-256" },
+        km,
+        { name: "AES-GCM", length: 256 },
+        false,
+        usages
+      );
+    }
+
+    /* Binary DKC1 capsule: [4B "DKC1"][16B salt][12B iv][AES-GCM ciphertext+tag] */
+    async function encryptCapsule(plaintext, passphrase) {
+      var env = getSubtle();
+      var salt = new Uint8Array(16);
+      var iv = new Uint8Array(12);
+      env.crypto.getRandomValues(salt);
+      env.crypto.getRandomValues(iv);
+      var key = await deriveAesKey(passphrase, salt, ["encrypt"]);
+      var ptBytes = isBytes(plaintext) ? toUint8(plaintext) : encodeUtf8(String(plaintext));
+      var ptHash = await sha256Hex(ptBytes);
+      var ctBuf = await env.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, ptBytes);
+      var ct = new Uint8Array(ctBuf);
+      var out = new Uint8Array(4 + 16 + 12 + ct.length);
+      out.set([0x44, 0x4b, 0x43, 0x31], 0); // "DKC1"
+      out.set(salt, 4);
+      out.set(iv, 20);
+      out.set(ct, 32);
+      var capsuleSha = await sha256Hex(out);
+      return { capsuleBytes: out, capsuleSha256: capsuleSha, plaintextSha256: ptHash };
+    }
+
+    async function decryptCapsule(capsuleBytes, passphrase) {
+      var u8 = isBytes(capsuleBytes) ? toUint8(capsuleBytes) : b64ToBytes(capsuleBytes);
+      if (u8.length < 48 || u8[0] !== 0x44 || u8[1] !== 0x4b || u8[2] !== 0x43 || u8[3] !== 0x31) {
+        throw new Error("INVALID_CAPSULE_HEADER");
+      }
+      var salt = u8.slice(4, 20);
+      var iv = u8.slice(20, 32);
+      var ct = u8.slice(32);
+      var key = await deriveAesKey(passphrase, salt, ["decrypt"]);
+      var env = getSubtle();
+      try {
+        var ptBuf = await env.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ct);
+        var ptBytes = new Uint8Array(ptBuf);
+        var ptHash = await sha256Hex(ptBytes);
+        return { plaintextBytes: ptBytes, plaintextText: decodeUtf8(ptBytes), plaintextSha256: ptHash };
+      } catch (e) {
+        throw new Error("MAC_VERIFICATION_FAILED");
+      }
+    }
+
+    function inspectCapsuleNoLeak(capsuleBytes, forbiddenTokens) {
+      var u8 = isBytes(capsuleBytes) ? toUint8(capsuleBytes) : b64ToBytes(capsuleBytes);
+      var headerOk = u8.length > 32 && u8[0] === 0x44 && u8[1] === 0x4b && u8[2] === 0x43 && u8[3] === 0x31;
+      var body = "";
+      for (var i = 32; i < u8.length; i++) body += String.fromCharCode(u8[i]);
+      var leaked = (forbiddenTokens || []).filter(function (tok) {
+        return tok && body.indexOf(String(tok)) !== -1;
+      });
+      return { ok: headerOk && leaked.length === 0, headerOk: headerOk, leakedTokens: leaked };
+    }
+
+    root.ClinicCore = {
+      bytesToHex: bytesToHex,
+      bytesToB64: bytesToB64,
+      b64ToBytes: b64ToBytes,
+      formatBytes: formatBytes,
+      parseMemInfo: parseMemInfo,
+      parseCpuLine: parseCpuLine,
+      computeCpuDelta: computeCpuDelta,
+      parseStorageDf: parseStorageDf,
+      parseBatteryDump: parseBatteryDump,
+      classifySanitizeCandidates: classifySanitizeCandidates,
+      computeBmi: computeBmi,
+      validateSmithEntry: validateSmithEntry,
+      canonicalJson: canonicalJson,
+      sha256Hex: sha256Hex,
+      appendLedgerEntry: appendLedgerEntry,
+      verifyLedgerChain: verifyLedgerChain,
+      encryptCapsule: encryptCapsule,
+      decryptCapsule: decryptCapsule,
+      inspectCapsuleNoLeak: inspectCapsuleNoLeak
+    };
+  })(typeof globalThis !== "undefined" ? globalThis : window);
+  /* CLINIC_CORE:END */
+
+  /* ------------------------------------------------------------------ RUNTIME UI */
+  (function () {
+    "use strict";
+    var C = window.ClinicCore;
+    var STORAGE_LEDGER = "dk_clinic_ledger_v1";
+    var STORAGE_CAPSULE = "dk_clinic_last_capsule_v1";
+    var STORAGE_THEME = "darkith_theme";
+
+    var state = {
+      prevCpu: null,
+      cpuHistory: [],
+      scanItems: null,
+      apps: [],
+      ledger: [],
+      lastCapsule: null
+    };
+
+    function $(id) { return document.getElementById(id); }
+
+    function toast(msg) {
+      var t = $("clinic-toast");
+      if (!t) return;
+      t.textContent = String(msg || "");
+      t.classList.add("on");
+      clearTimeout(toast._tid);
+      toast._tid = setTimeout(function () { t.classList.remove("on"); }, 2600);
+    }
+
+    function applyTheme(t) {
+      var next = t === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(STORAGE_THEME, next); } catch (e) {}
+    }
+
+    function setRing(elId, pct) {
+      var el = $(elId);
+      if (!el) return;
+      var circ = 201.06;
+      var clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      el.style.strokeDashoffset = String(circ * (1 - clamped / 100));
+    }
+
+    function drawCpuSparkline() {
+      var canvas = $("cpu-chart");
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext("2d");
+      if (!ctx || typeof ctx.clearRect !== "function") return;
+      var w = canvas.width || 420, h = canvas.height || 92;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(147, 160, 180, 0.16)";
+      ctx.lineWidth = 1;
+      for (var y = 22; y < h; y += 22) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      if (!state.cpuHistory.length) {
+        ctx.fillStyle = "rgba(147, 160, 180, 0.72)";
+        ctx.font = "11px ui-monospace, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("Tap Scan All twice on APK to plot /proc/stat delta", w / 2, h / 2 + 4);
+        return;
+      }
+      var pts = state.cpuHistory;
+      var step = pts.length > 1 ? w / (pts.length - 1) : w;
+      ctx.strokeStyle = "#E8C268";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      pts.forEach(function (v, idx) {
+        var x = idx * step;
+        var py = h - 8 - ((Math.max(0, Math.min(100, v)) / 100) * (h - 16));
+        if (idx === 0) ctx.moveTo(x, py);
+        else ctx.lineTo(x, py);
+      });
+      ctx.stroke();
+    }
+
+    async function refreshDashboard() {
+      var sysRes = HKB.call("sysInfo");
+      var memRes = HKB.call("memInfo");
+      var hasBridge = !!HKB.bridge();
+
+      if (sysRes.ok) {
+        try {
+          var s = JSON.parse(sysRes.v);
+          $("hdr-meta").textContent = "DK-SG-4.41 · " + (s.manufacturer || "") + " " + (s.model || s.device || "Android") + " · SDK " + s.sdk + " · " + (s.abi || "");
+          $("sys-model").textContent = (s.manufacturer || "") + " " + (s.model || "—");
+          $("sys-sdk").textContent = "Android " + (s.release || "?") + " (SDK " + (s.sdk || "?") + ")";
+          $("sys-pkg").textContent = s.package || "—";
+          $("sys-status").textContent = "VERIFIED";
+          $("sys-status").className = "card-subtitle st-pass";
+        } catch (e) {}
+      } else {
+        $("hdr-meta").textContent = hasBridge ? "DK-SG-4.41 · Bridge connected (sysInfo limited)" : "DK-SG-4.41 · BRIDGE_ABSENT (browser sandbox)";
+        $("sys-model").textContent = navigator.platform || "Browser Sandbox";
+        $("sys-sdk").textContent = "UNAVAILABLE (no APK bridge)";
+        $("sys-pkg").textContent = "—";
+        $("sys-status").textContent = "BRIDGE_ABSENT";
+        $("sys-status").className = "card-subtitle st-warn";
+      }
+
+      /* Shell telemetry probes if available */
+      var procMem = HKB.sh("cat /proc/meminfo 2>/dev/null | head -n 12", 5);
+      var mem = C.parseMemInfo(memRes.ok ? memRes.v : "", procMem.ok ? procMem.v : "");
+      if (mem.total > 0) {
+        var used = Math.max(0, mem.total - mem.avail);
+        var pct = Math.round((used / mem.total) * 100);
+        setRing("ram-ring", pct);
+        $("ram-headline").textContent = C.formatBytes(used) + " / " + C.formatBytes(mem.total);
+        $("ram-sub").textContent = "Available: " + C.formatBytes(mem.avail) + " (" + pct + "% used)";
+        $("ram-pss").textContent = mem.pssKb ? (Math.round(mem.pssKb / 1024) + " MB") : "—";
+        $("ram-low").textContent = mem.low ? "LOW_MEMORY" : "NOMINAL";
+        $("ram-cached").textContent = mem.cached ? C.formatBytes(mem.cached) : "—";
+        $("ram-status").textContent = mem.source;
+        $("ram-status").className = "card-subtitle st-pass";
+      } else {
+        setRing("ram-ring", 0);
+        $("ram-headline").textContent = navigator.deviceMemory ? (navigator.deviceMemory + " GB (hint)") : "UNAVAILABLE";
+        $("ram-sub").textContent = "Requires APK bridge memInfo()";
+        $("ram-status").textContent = "BRIDGE_ABSENT";
+        $("ram-status").className = "card-subtitle st-warn";
+      }
+
+      var procStat = HKB.sh("head -n 1 /proc/stat 2>/dev/null", 4);
+      var cpuFreqs = HKB.sh("cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq 2>/dev/null | head -n 8", 4);
+      var currCpu = procStat.ok ? C.parseCpuLine(procStat.v) : null;
+      var load = C.computeCpuDelta(state.prevCpu, currCpu);
+      if (currCpu) state.prevCpu = currCpu;
+      if (load !== null) {
+        state.cpuHistory.push(load);
+        if (state.cpuHistory.length > 24) state.cpuHistory.shift();
+        $("cpu-pct").textContent = load.toFixed(1) + "%";
+        $("cpu-status").textContent = "LIVE_PROC_STAT";
+        $("cpu-status").className = "card-subtitle st-pass";
+      } else {
+        $("cpu-pct").textContent = currCpu ? "Baseline captured (tap Scan again)" : "BRIDGE_ABSENT";
+        $("cpu-status").textContent = currCpu ? "PRIMING" : "BRIDGE_ABSENT";
+        $("cpu-status").className = "card-subtitle st-warn";
+      }
+      $("cpu-cores").textContent = (navigator.hardwareConcurrency || "?") + " logical";
+      if (cpuFreqs.ok && cpuFreqs.v.trim()) {
+        var mhz = cpuFreqs.v.trim().split(/\s+/).filter(Boolean).map(function (x) { return Math.round(Number(x) / 1000) + "M"; });
+        $("cpu-freqs").textContent = mhz.slice(0, 4).join(" · ") + (mhz.length > 4 ? " …" : "");
+      } else {
+        $("cpu-freqs").textContent = "UNAVAILABLE";
+      }
+      drawCpuSparkline();
+
+      var dfRes = HKB.sh("df -k /sdcard 2>/dev/null", 4);
+      var df = dfRes.ok ? C.parseStorageDf(dfRes.v) : null;
+      if (df && df.totalBytes > 0) {
+        var spct = Math.round((df.usedBytes / df.totalBytes) * 100);
+        setRing("stor-ring", spct);
+        $("stor-headline").textContent = C.formatBytes(df.availBytes) + " free";
+        $("stor-sub").textContent = C.formatBytes(df.usedBytes) + " used of " + C.formatBytes(df.totalBytes);
+        $("stor-mount").textContent = df.mount;
+        $("stor-status").textContent = "VERIFIED_DF";
+        $("stor-status").className = "card-subtitle st-pass";
+      } else {
+        setRing("stor-ring", 0);
+        $("stor-headline").textContent = "UNAVAILABLE";
+        $("stor-sub").textContent = "Requires shell df /sdcard";
+        $("stor-mount").textContent = "/sdcard";
+        $("stor-status").textContent = "BRIDGE_ABSENT";
+        $("stor-status").className = "card-subtitle st-warn";
+      }
+
+      /* Battery via dumpsys or navigator.getBattery fallback */
+      var batRes = HKB.sh("dumpsys battery 2>/dev/null", 5);
+      var bat = batRes.ok ? C.parseBatteryDump(batRes.v) : null;
+      if (bat && bat.level !== null) {
+        $("bat-level").textContent = bat.level + "%";
+        $("bat-plug").textContent = bat.status;
+        $("bat-temp").textContent = bat.tempC !== null ? (bat.tempC + " °C") : "—";
+        $("bat-volt").textContent = bat.voltageMv ? (bat.voltageMv + " mV") : "—";
+        $("bat-status").textContent = "DUMPSYS";
+        $("bat-status").className = "card-subtitle st-pass";
+      } else if (navigator.getBattery) {
+        try {
+          var nb = await navigator.getBattery();
+          $("bat-level").textContent = Math.round(nb.level * 100) + "%";
+          $("bat-plug").textContent = nb.charging ? "Charging (Web API)" : "Discharging (Web API)";
+          $("bat-temp").textContent = "UNAVAILABLE (thermal needs APK shell)";
+          $("bat-volt").textContent = "—";
+          $("bat-status").textContent = "WEB_BATTERY";
+          $("bat-status").className = "card-subtitle st-info";
+        } catch (e) {
+          $("bat-level").textContent = "UNAVAILABLE";
+          $("bat-status").textContent = "BRIDGE_ABSENT";
+        }
+      } else {
+        $("bat-level").textContent = "UNAVAILABLE";
+        $("bat-status").textContent = "BRIDGE_ABSENT";
+      }
+
+      /* Permission Census */
+      var pRes = HKB.call("hwPermCensus");
+      if (pRes.ok) {
+        try {
+          var pj = JSON.parse(pRes.v);
+          $("sys-perms").textContent = pj.dangerousGranted + " / " + pj.dangerousTotal + " granted";
+        } catch (e) {}
+      } else {
+        $("sys-perms").textContent = "BRIDGE_ABSENT";
+      }
+
+      await checkSigner();
+    }
+
+    async function checkSigner() {
+      var sig = HKB.call("signerSignature");
+      if (sig.ok) {
+        try {
+          var j = JSON.parse(sig.v);
+          $("sig-digest").textContent = j.signer ? (j.signer.slice(0, 16) + "…") : "unsigned";
+          $("sig-dev").textContent = j.device ? (j.device.slice(0, 12) + "…") : "unknown";
+          $("sig-status").textContent = j.signer === "unsigned" ? "UNSIGNED" : "HMAC_BOUND";
+          $("sig-status").className = "card-subtitle " + (j.signer === "unsigned" ? "st-warn" : "st-pass");
+        } catch (e) {}
+      } else {
+        $("sig-digest").textContent = "UNAVAILABLE";
+        $("sig-dev").textContent = "—";
+        $("sig-status").textContent = "BRIDGE_ABSENT";
+      }
+    }
+
+    /* Sanitizer & M01 Audit */
+    function listDirFiles(dir) {
+      var r = HKB.call("fileList", dir);
+      if (!r.ok) return [];
+      try {
+        var arr = JSON.parse(r.v);
+        if (!Array.isArray(arr)) return [];
+        return arr.map(function (it) {
+          var base = dir.endsWith("/") ? dir : dir + "/";
+          return {
+            path: base + it.name,
+            name: it.name,
+            type: it.type,
+            bytes: Number(it.bytes) || 0,
+            mtime: Number(it.mtime) || 0
+          };
+        });
+      } catch (e) { return []; }
+    }
+
+    function runSanitizeScan() {
+      if (!HKB.bridge()) {
+        $("san-summary").textContent = "BRIDGE_ABSENT";
+        $("junk-list").innerHTML = '<div class="list-row"><div class="list-main st-warn">Cannot list /sdcard/Darkith/ or /sdcard/Download/ without Homekeeper bridge.</div></div>';
+        return;
+      }
+      var files = []
+        .concat(listDirFiles("/sdcard/Darkith/"))
+        .concat(listDirFiles("/sdcard/Darkith/results/"))
+        .concat(listDirFiles("/sdcard/Download/"))
+        .concat(listDirFiles("/sdcard/"));
+      var plan = C.classifySanitizeCandidates(files);
+      state.scanItems = plan;
+
+      $("stor-junk").textContent = plan.disposable.length + " items (" + C.formatBytes(plan.totalReclaimableBytes) + ")";
+      var keptApks = plan.protectedFiles.filter(function (f) { return f.rule === "KEPT_RECENT_APK"; }).length;
+      $("stor-kept").textContent = keptApks + " recent APK(s)";
+      $("sig-m01").textContent = plan.criticalM01.length ? (plan.criticalM01.length + " EXPOSED KEY(S)") : "0 exposed in shared root";
+      $("sig-m01").className = "kv-v mono " + (plan.criticalM01.length ? "st-block" : "st-pass");
+
+      if (plan.criticalM01.length) {
+        $("m01-banner").style.display = "block";
+        $("m01-msg").textContent = plan.criticalM01.map(function (k) { return k.path; }).join(", ");
+      } else {
+        $("m01-banner").style.display = "none";
+      }
+
+      $("san-summary").textContent = plan.disposable.length + " disposable · " + plan.protectedFiles.length + " protected · " + plan.criticalM01.length + " M01 critical";
+
+      var box = $("junk-list");
+      box.replaceChildren();
+      if (!plan.disposable.length && !plan.criticalM01.length) {
+        var emptyRow = document.createElement("div");
+        emptyRow.className = "list-row";
+        emptyRow.textContent = "Owned Darkith directories are clean (0 disposable clutter). Protected latest builds untouched.";
+        box.appendChild(emptyRow);
+        return;
+      }
+      plan.criticalM01.forEach(function (k) {
+        var row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = '<div class="list-main"><div class="list-title st-block">CRITICAL_RISK (M01): ' + escapeHtml(k.name) + '</div><div class="list-meta">' + escapeHtml(k.path) + ' · ' + escapeHtml(k.reason) + '</div></div><span class="st-block mono" style="font-size:11px">MANUAL_ONLY</span>';
+        box.appendChild(row);
+      });
+      plan.disposable.forEach(function (d, i) {
+        var row = document.createElement("div");
+        row.className = "list-row";
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = true;
+        cb.dataset.idx = String(i);
+        cb.style.width = "20px";
+        cb.style.height = "20px";
+        var main = document.createElement("div");
+        main.className = "list-main";
+        main.innerHTML = '<div class="list-title">' + escapeHtml(d.name) + '</div><div class="list-meta">' + escapeHtml(d.path) + ' · ' + C.formatBytes(d.bytes) + ' · ' + escapeHtml(d.reason) + '</div>';
+        row.appendChild(cb);
+        row.appendChild(main);
+        box.appendChild(row);
+      });
+    }
+
+    function executeCleanSelected() {
+      if (!state.scanItems || !state.scanItems.disposable.length) {
+        toast("Scan owned paths first.");
+        return;
+      }
+      var cbs = $("junk-list").querySelectorAll('input[type="checkbox"]');
+      var deleted = [], failed = [], freed = 0;
+      cbs.forEach(function (cb) {
+        if (!cb.checked) return;
+        var item = state.scanItems.disposable[Number(cb.dataset.idx)];
+        if (!item) return;
+        var r = HKB.call("fileDelete", item.path);
+        if (r.ok) {
+          deleted.push(item.path);
+          freed += item.bytes || 0;
+        } else {
+          failed.push(item.path + " -> " + r.err);
+        }
+      });
+      $("san-receipt").textContent = JSON.stringify({
+        timestamp_utc: new Date().toISOString(),
+        deleted_count: deleted.length,
+        reclaimed_bytes: freed,
+        deleted_paths: deleted,
+        failed: failed
+      }, null, 2);
+      toast("Cleaned " + deleted.length + " file(s) (" + C.formatBytes(freed) + ")");
+      runSanitizeScan();
+    }
+
+    /* Hardware & Apps */
+    function loadHardwareCaps() {
+      var r = HKB.call("hwCaps");
+      var kv = $("hw-caps-kv");
+      kv.replaceChildren();
+      if (!r.ok) {
+        kv.innerHTML = '<span class="kv-k">Bridge</span><span class="kv-v mono st-warn">' + escapeHtml(r.err) + '</span>';
+        return;
+      }
+      try {
+        var j = JSON.parse(r.v);
+        var pairs = [
+          ["SDK", String(j.sdk)],
+          ["Sensors", String(j.sensorCount)],
+          ["Bluetooth", j.bluetoothEnabled ? "ON" : "OFF"],
+          ["Wi-Fi", j.wifiEnabled ? "ON" : "OFF"],
+          ["NFC", j.nfcPresent ? (j.nfcEnabled ? "ON" : "OFF") : "ABSENT"],
+          ["BT Scan Perm", j.btScanGranted ? "GRANTED" : "NOT_GRANTED"]
+        ];
+        pairs.forEach(function (p) {
+          var k = document.createElement("span"); k.className = "kv-k"; k.textContent = p[0];
+          var v = document.createElement("span"); v.className = "kv-v mono"; v.textContent = p[1];
+          kv.appendChild(k); kv.appendChild(v);
+        });
+      } catch (e) {}
+    }
+
+    function loadSensors() {
+      var r = HKB.call("hwSensors");
+      var box = $("sensors-list");
+      box.replaceChildren();
+      if (!r.ok) {
+        box.innerHTML = '<div class="list-row"><div class="list-main st-warn">' + escapeHtml(r.err) + '</div></div>';
+        return;
+      }
+      try {
+        var j = JSON.parse(r.v);
+        (j.sensors || []).forEach(function (s) {
+          var row = document.createElement("div");
+          row.className = "list-row";
+          row.innerHTML = '<div class="list-main"><div class="list-title">' + escapeHtml(s.name) + '</div><div class="list-meta">' + escapeHtml(s.vendor) + ' · Type ' + s.type + ' · ' + s.powerMa + ' mA</div></div>';
+          box.appendChild(row);
+        });
+      } catch (e) {}
+    }
+
+    function loadInstalledApps() {
+      var r = HKB.call("getInstalledApps");
+      var box = $("apps-list");
+      if (!r.ok) {
+        box.innerHTML = '<div class="list-row"><div class="list-main st-warn">' + escapeHtml(r.err) + '</div></div>';
+        return;
+      }
+      try {
+        state.apps = JSON.parse(r.v) || [];
+        renderApps();
+      } catch (e) {}
+    }
+
+    function renderApps() {
+      var q = ($("app-filter").value || "").trim().toLowerCase();
+      var box = $("apps-list");
+      box.replaceChildren();
+      var list = state.apps.filter(function (a) {
+        return !q || String(a.name || "").toLowerCase().includes(q) || String(a.pkg || "").toLowerCase().includes(q);
+      });
+      if (!list.length) {
+        box.innerHTML = '<div class="list-row"><div class="list-main st-muted">No matching packages.</div></div>';
+        return;
+      }
+      list.slice(0, 60).forEach(function (a) {
+        var row = document.createElement("div");
+        row.className = "list-row";
+        var iconEl = document.createElement("div");
+        iconEl.className = "app-icon-img";
+        iconEl.textContent = (a.name || "?").slice(0, 2).toUpperCase();
+        var iconRes = HKB.call("getAppIcon", a.pkg);
+        if (iconRes.ok && String(iconRes.v).startsWith("data:image/")) {
+          var img = document.createElement("img");
+          img.className = "app-icon-img";
+          img.src = iconRes.v;
+          img.alt = "";
+          iconEl = img;
+        }
+        var main = document.createElement("div");
+        main.className = "list-main";
+        main.innerHTML = '<div class="list-title truncate">' + escapeHtml(a.name) + '</div><div class="list-meta truncate">' + escapeHtml(a.pkg) + '</div>';
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm";
+        btn.textContent = "Launch";
+        btn.addEventListener("click", function () {
+          var lr = HKB.call("launchApp", a.pkg);
+          toast(lr.ok ? ("Launched " + a.name) : lr.err);
+        });
+        row.appendChild(iconEl);
+        row.appendChild(main);
+        row.appendChild(btn);
+        box.appendChild(row);
+      });
+    }
+
+    /* Bench Receipt & Logcat */
+    function loadAdvReceipt() {
+      var r = HKB.call("fileRead", "/sdcard/Darkith/results/darkith_adversarial_omega.json");
+      var kv = $("adv-summary");
+      kv.replaceChildren();
+      if (!r.ok) {
+        kv.innerHTML = '<span class="kv-k">Receipt</span><span class="kv-v mono st-warn">' + escapeHtml(r.err) + '</span>';
+        $("bench-logcat-out").textContent = "Run `bench run` inside Omega TermKit to generate /sdcard/Darkith/results/darkith_adversarial_omega.json.";
+        return;
+      }
+      try {
+        var j = JSON.parse(r.v);
+        var items = [
+          ["Verdict", j.verdict + " (" + j.passed + " pass, " + j.failed + " fail, " + j.skipped + " skip)"],
+          ["Trust Token", j.trust_token || "—"],
+          ["Runtime", j.runtime || "—"],
+          ["Device", j.device || "—"],
+          ["Script SHA-256", (j.script_sha256 || "").slice(0, 20) + "…"]
+        ];
+        items.forEach(function (it) {
+          var k = document.createElement("span"); k.className = "kv-k"; k.textContent = it[0];
+          var v = document.createElement("span"); v.className = "kv-v mono"; v.textContent = it[1];
+          kv.appendChild(k); kv.appendChild(v);
+        });
+        $("bench-logcat-out").textContent = JSON.stringify(j, null, 2);
+      } catch (e) {
+        $("bench-logcat-out").textContent = r.v;
+      }
+    }
+
+    /* L0-L4 Vault Handlers */
+    function loadVaultState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_LEDGER);
+        if (raw) state.ledger = JSON.parse(raw) || [];
+      } catch (e) { state.ledger = []; }
+      try {
+        var cap = localStorage.getItem(STORAGE_CAPSULE);
+        if (cap) state.lastCapsule = JSON.parse(cap);
+      } catch (e) {}
+      renderLedger();
+      renderPaperCard();
+    }
+
+    function saveLedgerState() {
+      try { localStorage.setItem(STORAGE_LEDGER, JSON.stringify(state.ledger)); } catch (e) {}
+      renderLedger();
+      renderPaperCard();
+    }
+
+    function renderLedger() {
+      $("ledger-status").textContent = state.ledger.length + " entry(ies) · LOCAL_CLOCK_UNVERIFIED";
+      if (!state.ledger.length) {
+        $("ledger-out").textContent = "Ledger is empty. Append a clinical snapshot or Smith entry above.";
+        return;
+      }
+      $("ledger-out").textContent = state.ledger.map(function (r) { return JSON.stringify(r); }).join("\n");
+    }
+
+    function renderPaperCard() {
+      var headSeq = state.ledger.length ? state.ledger[state.ledger.length - 1].seq : 0;
+      var headSha = state.ledger.length ? state.ledger[state.ledger.length - 1].entry_hash.slice(0, 16) + "…" : "NONE";
+      var capSha = (state.lastCapsule && state.lastCapsule.sha256) ? (state.lastCapsule.sha256.slice(0, 20) + "…") : "UNSEALED";
+      $("paper-card").textContent = [
+        "DARKITH OMEGA L4 EMERGENCY & RECOVERY CARD (DK-SG-4.41)",
+        "--------------------------------------------------------",
+        "Blood Type : " + ($("cl-blood").value || "—") + "  [" + $("cl-prov").value + "]",
+        "Allergies  : " + ($("cl-allergies").value || "None reported"),
+        "BMI Index  : " + ($("cl-bmi-out").textContent || "—"),
+        "Ledger Seq : #" + headSeq + " (head " + headSha + ")",
+        "Capsule    : " + capSha,
+        "Recovery   : Passphrase-derived PBKDF2-SHA256 + AES-256-GCM (DKC1)",
+        "Notice     : LOCAL_CLOCK_UNVERIFIED unless synced with NTP/external proof."
+      ].join("\n");
+    }
+
+    function updateLiveBmi() {
+      var res = C.computeBmi($("cl-height").value, $("cl-weight").value);
+      $("cl-bmi-out").textContent = res.ok
+        ? ("BMI: " + res.bmi + " · " + res.disclaimer)
+        : (res.reason + " · " + res.disclaimer);
+      renderPaperCard();
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function bindEvents() {
+      HKNav.bind(document);
+
+      try { applyTheme(localStorage.getItem(STORAGE_THEME) || "dark"); } catch (e) {}
+      $("btn-theme").addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          document.querySelectorAll(".panel").forEach(function (p) {
+            p.classList.toggle("is-active", p.id === "panel-" + target);
+          });
+        });
+      });
+
+      $("btn-scan-all").addEventListener("click", function () {
+        refreshDashboard();
+        runSanitizeScan();
+      });
+      $("btn-check-signer").addEventListener("click", checkSigner);
+      $("btn-clear-wv-cache").addEventListener("click", function () {
+        var r = HKB.call("webSurfaceClearData", "cache");
+        toast(r.ok ? "WebView cache cleared" : r.err);
+      });
+      $("btn-open-allfiles").addEventListener("click", function () {
+        var r = HKB.call("hwOpen", "allfiles");
+        if (!r.ok) toast(r.err);
+      });
+      $("btn-open-battery").addEventListener("click", function () {
+        var r = HKB.call("hwOpen", "battery");
+        if (!r.ok) toast(r.err);
+      });
+
+      $("btn-scan-junk").addEventListener("click", runSanitizeScan);
+      $("btn-clean-selected").addEventListener("click", executeCleanSelected);
+      $("btn-trim-webview").addEventListener("click", function () {
+        var r = HKB.call("webSurfaceClearData", "cache");
+        toast(r.ok ? "WebView cache trimmed" : r.err);
+      });
+      $("btn-copy-shizuku").addEventListener("click", function () {
+        var txt = $("shizuku-cmd").textContent;
+        var r = HKB.call("copyText", txt);
+        if (!r.ok && navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
+        toast("Copied Shizuku/ADB command");
+      });
+      $("btn-grant-danger").addEventListener("click", function () {
+        var r = HKB.call("hwPermRequest", "all");
+        toast(r.ok ? "Permission request opened" : r.err);
+      });
+
+      $("btn-hw-probe").addEventListener("click", loadHardwareCaps);
+      $("btn-load-sensors").addEventListener("click", loadSensors);
+      $("btn-read-sensor").addEventListener("click", function () {
+        var which = $("sensor-select").value;
+        var r = HKB.call("hwSensorRead", which, 1500);
+        $("hw-probe-out").textContent = r.ok ? r.v : r.err;
+      });
+      $("btn-hw-usb").addEventListener("click", function () {
+        var r = HKB.call("hwUsb");
+        $("hw-probe-out").textContent = r.ok ? r.v : r.err;
+      });
+      $("btn-hw-nfc").addEventListener("click", function () {
+        var r = HKB.call("hwNfc");
+        $("hw-probe-out").textContent = r.ok ? r.v : r.err;
+      });
+      $("btn-hw-bt").addEventListener("click", function () {
+        var r = HKB.call("hwBtBonded");
+        $("hw-probe-out").textContent = r.ok ? r.v : r.err;
+      });
+      $("btn-hw-lan").addEventListener("click", function () {
+        var r = HKB.call("hwLanDiscover", "_http._tcp.", 3);
+        $("hw-probe-out").textContent = r.ok ? r.v : r.err;
+      });
+
+      $("btn-load-apps").addEventListener("click", loadInstalledApps);
+      $("app-filter").addEventListener("input", renderApps);
+
+      $("btn-load-adv").addEventListener("click", loadAdvReceipt);
+      $("btn-go-termkit-bench").addEventListener("click", function () {
+        HKNav.go("termkit");
+      });
+      $("btn-load-logcat").addEventListener("click", function () {
+        var r = HKB.sh("logcat -d -t 80 2>&1 || true", 8);
+        $("bench-logcat-out").textContent = r.ok ? (r.v || "(empty logcat)") : r.err;
+      });
+
+      ["cl-height", "cl-weight", "cl-blood", "cl-prov", "cl-allergies"].forEach(function (id) {
+        $(id).addEventListener("input", updateLiveBmi);
+      });
+
+      $("btn-append-clinical").addEventListener("click", async function () {
+        var bmi = C.computeBmi($("cl-height").value, $("cl-weight").value);
+        if (!bmi.ok) { toast(bmi.reason); return; }
+        state.ledger = await C.appendLedgerEntry(state.ledger, "HEALTH_SNAPSHOT", {
+          blood_type: $("cl-blood").value.trim(),
+          provenance: $("cl-prov").value,
+          allergies: $("cl-allergies").value.trim(),
+          height_cm: Number($("cl-height").value),
+          weight_kg: Number($("cl-weight").value),
+          bmi: bmi.bmi,
+          disclaimer: bmi.disclaimer
+        }, "LOCAL_CLOCK_UNVERIFIED");
+        saveLedgerState();
+        toast("Appended clinical snapshot seq #" + state.ledger.length);
+      });
+
+      $("btn-append-smith").addEventListener("click", async function () {
+        var v = C.validateSmithEntry({
+          bearer: $("sm-bearer").value,
+          requirement: $("sm-req").value,
+          imposer: $("sm-imp").value,
+          duration_seconds: $("sm-sec").value,
+          disposition: $("sm-disp").value,
+          std_id: $("sm-std").value
+        });
+        if (!v.ok) {
+          toast(v.reason);
+          return;
+        }
+        state.ledger = await C.appendLedgerEntry(state.ledger, "TIME_LABOR", v.normalized, "LOCAL_CLOCK_UNVERIFIED");
+        saveLedgerState();
+        toast("Appended Smith entry seq #" + state.ledger.length);
+      });
+
+      $("btn-verify-chain").addEventListener("click", async function () {
+        var res = await C.verifyLedgerChain(state.ledger);
+        $("ledger-status").textContent = res.ok
+          ? ("CHAIN_OK (" + res.count + " entries)")
+          : ("TAMPER_DETECTED @ seq " + res.brokenSeq);
+        toast(res.ok ? ("Verified " + res.count + " hash-chained entries") : res.reason);
+      });
+
+      $("btn-test-tamper").addEventListener("click", async function () {
+        var working = state.ledger.length ? state.ledger : await C.appendLedgerEntry([], "TIME_LABOR", {
+          bearer: "probe", requirement: "tamper_test", imposer: "self", duration_seconds: 60, disposition: "OUTSTANDING"
+        });
+        var clone = JSON.parse(JSON.stringify(working));
+        clone[0].payload.tamper_probe = "1_BYTE_FLIPPED";
+        var res = await C.verifyLedgerChain(clone);
+        toast(res.ok ? "UNEXPECTED PASS" : ("TAMPER_CAUGHT @ seq " + res.brokenSeq + ": " + res.reason));
+      });
+
+      $("btn-sync-ledger").addEventListener("click", function () {
+        var jsonl = state.ledger.map(function (r) { return JSON.stringify(r); }).join("\n") + "\n";
+        var r = HKB.call("fileWrite", "/sdcard/Darkith/clinic_ledger.jsonl", jsonl);
+        toast(r.ok ? "Saved /sdcard/Darkith/clinic_ledger.jsonl" : r.err);
+      });
+
+      $("btn-seal-capsule").addEventListener("click", async function () {
+        var pass = $("cap-pass").value;
+        try {
+          var payload = JSON.stringify({
+            schema: "darkith.clinic.capsule/v4.41",
+            clinical: {
+              blood_type: $("cl-blood").value.trim(),
+              provenance: $("cl-prov").value,
+              allergies: $("cl-allergies").value.trim(),
+              height_cm: Number($("cl-height").value),
+              weight_kg: Number($("cl-weight").value)
+            },
+            ledger: state.ledger
+          });
+          var enc = await C.encryptCapsule(payload, pass);
+          var seq = String(state.ledger.length || 1).padStart(6, "0");
+          var shortSha = enc.capsuleSha256.slice(0, 12);
+          var fname = "clinic_capsule_" + seq + "_" + shortSha + ".enc";
+          var b64 = C.bytesToB64(enc.capsuleBytes);
+          state.lastCapsule = { filename: fname, seq: seq, sha256: enc.capsuleSha256, plaintextSha256: enc.plaintextSha256, b64: b64 };
+          try { localStorage.setItem(STORAGE_CAPSULE, JSON.stringify(state.lastCapsule)); } catch (e) {}
+          var wrote = HKB.bridge()
+            ? HKB.call("fileWrite", "/sdcard/Darkith/" + fname, b64)
+            : { ok: false, err: "saved in browser storage only (no APK bridge)" };
+          $("cap-out").textContent = JSON.stringify({
+            status: "SEALED_DKC1",
+            filename: fname,
+            bytes: enc.capsuleBytes.length,
+            capsule_sha256: enc.capsuleSha256,
+            plaintext_sha256: enc.plaintextSha256,
+            disk_write: wrote.ok ? ("/sdcard/Darkith/" + fname) : wrote.err
+          }, null, 2);
+          renderPaperCard();
+          toast("Sealed DKC1 capsule (" + shortSha + ")");
+        } catch (e) {
+          toast(String(e.message || e));
+        }
+      });
+
+      $("btn-audit-capsule").addEventListener("click", async function () {
+        var pass = $("cap-pass").value || "omega-audit-passphrase";
+        var sample = JSON.stringify({ marker: "SECRET_ALLERGY_PENICILLIN", bmi: 23.5 });
+        var enc = await C.encryptCapsule(sample, pass);
+        var leak = C.inspectCapsuleNoLeak(enc.capsuleBytes, ["SECRET_ALLERGY_PENICILLIN", "bmi"]);
+        var dec = await C.decryptCapsule(enc.capsuleBytes, pass);
+        var tam = new Uint8Array(enc.capsuleBytes);
+        tam[tam.length - 5] ^= 0xff;
+        var tamperRejected = false;
+        try { await C.decryptCapsule(tam, pass); } catch (e) { tamperRejected = String(e.message).includes("MAC_VERIFICATION_FAILED"); }
+        $("cap-out").textContent = JSON.stringify({
+          poc03_zero_plaintext_leak: leak.ok,
+          poc04_roundtrip_sha_match: dec.plaintextSha256 === enc.plaintextSha256,
+          poc05_1byte_tamper_rejected: tamperRejected
+        }, null, 2);
+        toast((leak.ok && tamperRejected) ? "POC-03 / POC-04 / POC-05 PASS" : "AUDIT FAILED");
+      });
+
+      $("btn-unlock-capsule").addEventListener("click", async function () {
+        if (!state.lastCapsule) { toast("Seal a capsule first."); return; }
+        try {
+          var dec = await C.decryptCapsule(state.lastCapsule.b64, $("cap-pass").value);
+          $("cap-out").textContent = "UNLOCKED OK (sha256=" + dec.plaintextSha256 + ")\n" + dec.plaintextText;
+          toast("Capsule unlocked");
+        } catch (e) {
+          $("cap-out").textContent = "UNLOCK FAILED: " + String(e.message || e);
+          toast("Unlock failed: wrong passphrase or tampered capsule");
+        }
+      });
+
+      $("btn-copy-scatter").addEventListener("click", function () {
+        var seq = (state.lastCapsule && state.lastCapsule.seq) || "000001";
+        var fn = (state.lastCapsule && state.lastCapsule.filename) || "clinic_capsule_000001.enc";
+        var cmd = "sh tools/scatter_poc.sh " + seq + " /sdcard/Darkith/" + fn;
+        HKB.call("copyText", cmd);
+        if (navigator.clipboard) navigator.clipboard.writeText(cmd).catch(function () {});
+        toast("Copied: " + cmd);
+      });
+
+      $("btn-print-card").addEventListener("click", function () {
+        if (typeof window.print === "function") window.print();
+      });
+    }
+
+    window.ArchDevClinic = {
+      refreshDashboard: refreshDashboard,
+      runSanitizeScan: runSanitizeScan,
+      loadInstalledApps: loadInstalledApps,
+      loadSensors: loadSensors,
+      core: C
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        bindEvents();
+        loadVaultState();
+        updateLiveBmi();
+        refreshDashboard();
+      });
+    } else {
+      bindEvents();
+      loadVaultState();
+      updateLiveBmi();
+      refreshDashboard();
+    }
+  })();
+  </script>
+</body>
+</html>
