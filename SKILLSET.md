@@ -66,6 +66,29 @@ Hardware, memory, and storage metrics must **never** be compressed into a single
 - **L2:** Pre-egress AES-256-GCM encryption (`DKC1` capsule format) using PBKDF2 (100,000 iterations) with owner-controlled passphrase. Zero plaintext leakage.
 - **L4:** Paper card analog root recovery formatting for offline physical custody.
 
+### H. SAVF-1 Core Invariant & Total Verdict Law
+- **Total Function over 3^11 States:** `savf.py` and `savf.html` evaluate gates `phi0..phi10` over exactly `3^11 = 177,147` possible states with **exactly 1 `PASS`**, `2,047 REVIEW`, `166,779 LIED`, and `8,320 BLOCKED`. Empty or incomplete input MUST NEVER return `PASS`.
+- **Exact Byte-Parity & Zero Drift:** `savf.py`, `savf.html`, `darkith-inscriber.html` (and its asset mirror `app/src/main/assets/darkith_ui.html`), `qa_savf_independent.py`, and `qa_savf_contrast.py` are integrity-pinned twins.
+- **Financial & Epistemic Separation:** `MONEY ≠ PROOF`, `MINT_ELIGIBLE ≠ MINTED ≠ SETTLED`, `10M ◈` hard cap, honest deficit disclosure (`omega_deficit.py`).
+
+### I. Zero-Residual (`ZD`/`ZS`/`ZR`) & 5-Tuple Autophagy Completeness
+- Every defect class registered in `tools/autophagy.py` requires deterministic `(detect, repair, prevent)` closure.
+- A generated surface is fixed only in its generator; manual edits to generated mirrors are temporary illusions.
+
+### J. Hardware Viewport Auto-Coupling & Zero-Occlusion Immersive Mode (NEVER #37 / MUST #56)
+- Browser and runtime shells MUST couple live CSS metrics (`--vp-w`, `--vp-h`, `--vv-w`, `--vv-h`, `--chrome-h`, `--dock-h`, `--usable-h`, `data-vp-orient`) to real device hardware (`window.innerWidth`/`innerHeight`, `visualViewport`, `orientationchange`, `fullscreenchange`).
+- Zero stacked chrome occlusion for 4D World, Arena, CAD, and 2D Studio runtimes: `chromeMode` genuinely implements `compact`, `autohide`, `immersive`, `bottom`, and `expanded` (with optional `immersiveAuto` & `hideDockInImmersive`).
+- `#viewer-docbar` controls (`Render`, `Source`, `Open`) MUST NEVER clip off-screen at 360px or 390px viewports.
+
+### K. Unmistakable Selection UX & Single-Pane Mobile Ergonomics (NEVER #38 / MUST #57)
+- On narrow mobile viewports (`<= 640px`), File Commander provides a crisp single-pane switcher (`L` | `R` | `Split`) so directory listings are never crushed into cramped slits.
+- Multi-select state (`.is-selected`: filled checkbox + bold accent label + solid left bar) MUST remain visually distinct from keyboard/pointer focus (`.is-cursor`: dashed focus ring).
+- Codebase Manager splits `Editor` and `Apps (N)` cleanly with single-row scrollable actions and two-tier minted app cards so titles never collapse.
+
+### L. Honest Sandbox vs. Physical Device Evidence Boundary (NEVER #39 / MUST #58)
+- `SANDBOX_RAN` (Linux/Chromium/POSIX host) MUST NEVER masquerade as `DEVICE_RAN` (TECNO KM4k/KM4 Android 15).
+- `tools/bench/darkith_adversarial.sh` carries the full **156/156** Android TermKit suite (device receipt: `proof/receipts/adversarial-2026-12-06T035414Z.json`). `tools/bench/darkith_adversarial_omega.sh` runs the dual-mode POSIX-safe subset (**71 checks**) with explicit `SKIP` markers where `/sdcard/Darkith` is absent. A `SKIP` is never a `PASS`.
+
 ---
 
 ## 3. THE PAIRING TABLE (NEVERS & MUSTS)
@@ -87,6 +110,9 @@ Every NEVER is paired with its coupled MUST and its live enforcing gate:
 | **#34** | No outsourced external root/daemon dependencies | **MUST #53** | Sovereign Sandbox law: zero Shizuku, zero Magisk, pure Android | `tools/test_clinic_e2e.js` |
 | **#35** | No fake single-score scalar telemetry | **MUST #54** | Disjoint Telemetry law: CR-04 independent physical buckets | `tools/test_clinic_logic.js` |
 | **#36** | No task tab bleeding behind launcher controls | **MUST #55** | Dock Containment law: `#task-scroll` + `.task-spacer` clearance | `tools/test_launcher_adversarial.js` |
+| **#37** | No stacked chrome occlusion or faked viewport/settings | **MUST #56** | Zero-Occlusion Viewport law: real `visualViewport` coupling & immersive mode | `tools/test_unified_e2e.js` |
+| **#38** | No cramped mobile dual-panes or ambiguous select-vs-focus | **MUST #57** | Mobile Ergonomics law: single/split switcher & distinct selection UX | `tools/test_file_commander_adversarial.js` |
+| **#39** | No sandbox run misrepresented as device verification | **MUST #58** | Honest Evidence Boundary: separate `SANDBOX_RAN` vs `DEVICE_RAN` | `tools/evidence_word.py` |
 
 ---
 

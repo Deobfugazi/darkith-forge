@@ -18,6 +18,8 @@ This file is a router. Every law lives in exactly one file; read that file, do n
 | Launchpad site | `README.md` (canonical) | `tools/build_launchpad.py` | enforced in `.github/workflows/pages.yml` |
 | Device results | `/sdcard/Darkith/results/adversarial-<time>.json` (committed copies in `proof/receipts/`) | `tools/omega_converge.py` trusts only clean arm64 results | receipt records `mem` and `uid` from the next device run |
 | Diamond Arkith Homekeeper Formulary | `SKILLSET.md`, `DARKITH.md` | `tools/omega_browser_harness.py`, `tools/delivery_law_gate.py` | enforced in CI and adversarial harness |
+| SAVF-1 Universal Audit Engine | `savf.py`, `savf.html`, `app/src/main/assets/savf_core.html` | `python3 savf.py selftest`, `tools/nt_gate.py`, `tools/test_savf_qa.js` | enforced (1/177,147 PASS total verdict parity) |
+| Full Adversarial Suite (156/156 phone receipt) | `tools/bench/darkith_adversarial.sh`, `tools/bench/darkith_adversarial_omega.sh` | `proof/receipts/adversarial-2026-12-06T035414Z.json` | 156/156 DEVICE_RECORDED; 70 pass / 1 skip on POSIX host |
 
 ## Rules for an agent
 
