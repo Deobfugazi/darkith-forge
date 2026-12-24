@@ -115,6 +115,7 @@ const ENRICHED_BRIDGE = FAKE + `
   B.webSurfaceDownload = () => "OK";
   B.webSurfaceFind = () => "OK";
   B.webSurfaceClearData = () => "OK";
+  B.webSurfaceImmersive = () => "OK";
   B.browserOpen = () => "OK";
   B.browserClose = () => "OK";
   B.graftAlpineAdd = () => "OK";
@@ -154,7 +155,7 @@ function ok(cond, msg, detail) {
       const el = document.getElementById("bridge-rows");
       return { text: el ? el.textContent : "", hasSummary: !!(el && el.querySelector(".bw-summary")), oldDots: document.querySelectorAll("#bridge-rows .brow").length };
     });
-    ok(bw.hasSummary && bw.oldDots === 0 && /106/.test(bw.text), "home Bridge widget is compact summary (no dot overflow)", JSON.stringify(bw));
+    ok(bw.hasSummary && bw.oldDots === 0 && /107/.test(bw.text), "home Bridge widget is compact summary (no dot overflow)", JSON.stringify(bw));
     await pg.screenshot({ path: path.join(SHOT_DIR, "01_home.png") });
 
     // Bridge Map (aegis://bridge)
@@ -166,7 +167,7 @@ function ok(cond, msg, detail) {
       const liveCount = document.querySelectorAll("#br-list .br-state.ok").length;
       return { total: rows.length, pills: pills.length, liveCount };
     });
-    ok(brInfo.total === 106 && brInfo.pills >= 9, "Bridge Map lists all 106 methods across routers", JSON.stringify(brInfo));
+    ok(brInfo.total === 107 && brInfo.pills >= 9, "Bridge Map lists all 107 methods across routers", JSON.stringify(brInfo));
 
     // Probe a safe method
     await pg.click('.br-probe[data-m="version"]');

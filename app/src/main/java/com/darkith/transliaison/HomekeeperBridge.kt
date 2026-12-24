@@ -970,6 +970,15 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         if (sc != "cache" && sc != "cookies" && sc != "history" && sc != "all") "ERROR: unknown scope"
         else { host.runOnUiThread { try { host.surfaces.clearData(sc) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun webSurfaceImmersive(on: Boolean): String = try {
+        host.runOnUiThread {
+            try {
+                host.setSystemBars(!on)
+                host.surfaces.setImmersivePill(on)
+            } catch (_: Throwable) {}
+        }
+        "OK"
+    } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun browserClose(): String = try { host.runOnUiThread { host.hideBrowser() }; "OK" } catch (e: Throwable) { err(e) }
 
     // ---- signer identity ----

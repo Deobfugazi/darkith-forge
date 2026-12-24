@@ -49,9 +49,63 @@ class HomekeeperActivity : Activity() {
     private val WEB_PERM_REQ_CODE = 207
     private var pendingWebPermCallback: ((Boolean) -> Unit)? = null
     private var alerts: AlertSurface? = null
+    private var customView: View? = null
+    private var customViewCb: WebChromeClient.CustomViewCallback? = null
+    private var systemBarsVisible: Boolean = true
 
     /** Set by DeviceBridge before a startActivityForResult call: (resultId, outputPath). */
     var pendingDeviceIntent: Pair<String, String>? = null
+
+    fun setSystemBars(visible: Boolean) {
+        systemBarsVisible = visible
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val c = window.insetsController
+                if (c != null) {
+                    if (visible) {
+                        c.show(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+                    } else {
+                        c.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        c.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+                    }
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                window.decorView.systemUiVisibility = if (visible) {
+                    View.SYSTEM_UI_FLAG_VISIBLE
+                } else {
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                        View.SYSTEM_UI_FLAG_FULLSCREEN or
+                        View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                        View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                }
+            }
+        } catch (_: Throwable) {}
+    }
+
+    fun showCustomFullscreen(view: View?, cb: WebChromeClient.CustomViewCallback?) {
+        if (view == null) { cb?.onCustomViewHidden(); return }
+        if (customView != null) { hideCustomFullscreen() }
+        customView = view
+        customViewCb = cb
+        view.setBackgroundColor(Color.BLACK)
+        root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        view.bringToFront()
+        setSystemBars(false)
+    }
+
+    fun hideCustomFullscreen(): Boolean {
+        val v = customView ?: return false
+        customView = null
+        val cb = customViewCb
+        customViewCb = null
+        try { root.removeView(v) } catch (_: Throwable) {}
+        try { cb?.onCustomViewHidden() } catch (_: Throwable) {}
+        if (systemBarsVisible) setSystemBars(true)
+        return true
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -131,6 +185,12 @@ class HomekeeperActivity : Activity() {
                     fileChooserParams: FileChooserParams?
                 ): Boolean {
                     return this@HomekeeperActivity.launchChooser(callback, fileChooserParams)
+                }
+                override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+                    this@HomekeeperActivity.showCustomFullscreen(view, callback)
+                }
+                override fun onHideCustomView() {
+                    this@HomekeeperActivity.hideCustomFullscreen()
                 }
             }
 
@@ -381,6 +441,7 @@ class HomekeeperActivity : Activity() {
     override fun onResume() { super.onResume(); try { surfaces.resumeAll() } catch (_: Throwable) {} }
 
     override fun onBackPressed() {
+        if (hideCustomFullscreen()) return
         webView.evaluateJavascript("(window.hkBack?window.hkBack():false)") { v ->
             if (v != "true") finish()
         }

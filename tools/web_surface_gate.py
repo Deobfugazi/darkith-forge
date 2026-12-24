@@ -107,13 +107,13 @@ def main():
     methods = re.findall(r"fun (webSurface\w+)\(([^)]*)\)", br)
     expected_methods = sorted([
         "webSurfaceBounds", "webSurfaceClearData", "webSurfaceClose", "webSurfaceConfig",
-        "webSurfaceDownload", "webSurfaceFind", "webSurfaceGoto", "webSurfaceNav",
-        "webSurfaceOpen", "webSurfaceOpenData", "webSurfacePermReply",
+        "webSurfaceDownload", "webSurfaceFind", "webSurfaceGoto", "webSurfaceImmersive",
+        "webSurfaceNav", "webSurfaceOpen", "webSurfaceOpenData", "webSurfacePermReply",
     ])
     check("S6 the bridge exposes exactly the expected surface methods", sorted(m for m, _ in methods) == expected_methods, str([m for m, _ in methods]))
     for m, _ in methods:
         body = re.search(r"fun " + m + r"\([^)]*\)[\s\S]*?(?=@JavascriptInterface|\Z)", br).group(0)[:1200]
-        if m not in ("webSurfaceConfig", "webSurfaceClearData", "webSurfacePermReply"):
+        if m not in ("webSurfaceConfig", "webSurfaceClearData", "webSurfacePermReply", "webSurfaceImmersive"):
             check("S6 " + m + " validates the tab id", "SurfaceGuard.validId" in body, "no id validation")
         if m in ("webSurfaceOpen", "webSurfaceGoto"):
             check("S6 " + m + " validates the URL", "SurfaceGuard.refusal" in body, "no URL validation")

@@ -23,4 +23,5 @@ window.__surf = { calls: [], open: {}, bounds: {}, failOpen: null, configs: [], 
   d.webSurfaceDownload = (id, url, name, mime) => { rec("webSurfaceDownload", [id, url, name, mime]); if (!validId(id)) return "ERROR: bad tab id"; const u = String(url || "").trim(); if (u.startsWith("data:") ? !safeData(u) : !!refusal(u)) return "ERROR: refused download"; S.downloads.push({ id, url: u, name, mime }); return "OK"; };
   d.webSurfaceFind = (id, query, dir) => { rec("webSurfaceFind", [id, query, dir]); if (!validId(id)) return "ERROR: bad tab id"; S.finds.push({ id, query, dir }); return "OK"; };
   d.webSurfaceClearData = (scope) => { rec("webSurfaceClearData", [scope]); if (!["cache", "cookies", "history", "all"].includes(scope)) return "ERROR: unknown scope"; S.clears.push(scope); return "OK"; };
+  d.webSurfaceImmersive = (on) => { rec("webSurfaceImmersive", [!!on]); S.immersive = !!on; return "OK"; };
 })();

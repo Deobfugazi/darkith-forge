@@ -68,9 +68,7 @@
     .dk-card { background-color: var(--surface-card); border: 1px solid var(--border-subtle); }
     .dk-inset { background-color: var(--surface-inset); border: 1px solid var(--border-subtle); }
     .glass-hud {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)), var(--glass-bg);
-      backdrop-filter: blur(24px) saturate(170%);
-      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01)), rgba(13, 16, 23, 0.94);
       border: 1px solid var(--border-subtle);
     }
     .tabular { font-variant-numeric: tabular-nums; }
@@ -229,10 +227,10 @@
     .tc-fbtn.danger { border-color: var(--status-block); color: var(--status-block); }
     .tc-fbar-omni { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; }
 
-    /* Unified 5-Tab Bottom Task Strip */
+    /* Unified 6-App Bottom Task Strip */
     .tc-footer { position: sticky; bottom: 0; z-index: 20; flex: none; border-left: 0; border-right: 0; border-bottom: 0; }
-    .tc-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px 8px; }
-    .tc-nav-item { min-height: 40px; padding: 0 5px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .tc-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 5px 6px; }
+    .tc-nav-item { min-height: 40px; padding: 3px 2px; border-radius: 9px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; font-size: 9.5px; font-weight: 600; color: var(--text-muted); }
     .tc-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
 
     /* Native Modal */
@@ -241,7 +239,7 @@
       border-radius: 16px; padding: 16px; border: 1px solid var(--accent);
       background: var(--surface-card); color: var(--text-primary);
     }
-    dialog.tc-dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px); }
+    dialog.tc-dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
     .tc-dlg-pre {
       margin: 10px 0 12px; padding: 10px; border-radius: 10px;
       font-family: var(--font-mono); font-size: 11px; line-height: 1.45;
@@ -310,16 +308,19 @@
  * installed instead of silently doing nothing. */
 window.HKNav = (function () {
   var KEY = {
-    home:    null,          /* the shell itself: close the window instead */
-    files:   "files",
-    browser: "browser",
-    termkit: "termkit",
-    media:   "media",
-    clinic:  "clinic"
+    home:     null,          /* the shell itself: close the window instead */
+    files:    "files",
+    browser:  "browser",
+    code:     "code",
+    codebase: "codebase",
+    savf:     "savf",
+    vault:    "vault",
+    termkit:  "termkit",
+    media:    "media",
+    clinic:   "clinic"
   };
   /* Suite apps that the shell does not ship. Named so the UI can say so. */
   var ABSENT = {
-    code:   "Forge Codebase",
     icons:  "Sign & Icon Forge",
     studio: "Darkith Studio",
     terms:  "Terminology Coupler",
@@ -605,6 +606,10 @@ window.HKB = (function () {
         <a data-hk-nav="termkit" class="tc-nav-item dk-card">
           <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
           <span class="truncate">TermKit</span>
+        </a>
+        <a data-hk-nav="clinic" class="tc-nav-item dk-card">
+          <svg width="14" height="14" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect></svg>
+          <span class="truncate">Clinic</span>
         </a>
       </nav>
     </footer>

@@ -89,6 +89,18 @@ Hardware, memory, and storage metrics must **never** be compressed into a single
 - `SANDBOX_RAN` (Linux/Chromium/POSIX host) MUST NEVER masquerade as `DEVICE_RAN` (TECNO KM4k/KM4 Android 15).
 - `tools/bench/darkith_adversarial.sh` carries the full **156/156** Android TermKit suite (device receipt: `proof/receipts/adversarial-2026-12-06T035414Z.json`). `tools/bench/darkith_adversarial_omega.sh` runs the dual-mode POSIX-safe subset (**71 checks**) with explicit `SKIP` markers where `/sdcard/Darkith` is absent. A `SKIP` is never a `PASS`.
 
+### M. Mali GPU WebView Zero-Flicker Compositor Law (NEVER #40 / MUST #59)
+- Unconditional stacked `backdrop-filter: blur(...)`, permanent `will-change`, idle `perspective: 1200px`, blinking CSS animations, unbounded `setInterval` polling, and unconditional 1 Hz clock `innerHTML` rewrites trigger Mali GPU tile-cache eviction and black-screen flickering inside Android WebView.
+- **Invariant:** Default `--blur: 0px` and `gpuBlur: false` across Homekeeper and every suite app (`file-commander`, `termkit`, `clinic`, `omni-player`). Glass blur is strictly opt-in (`body.gpu-blur`, capped at `<= 8px`), migrating legacy cached `localStorage` `blur: 24` safely off. Move `perspective` inline into transition keyframes only, guard clock writes on `HH:MM` change, and bound injection retries.
+
+### N. Native Fullscreen Zero-Blackout Law (NEVER #41 / MUST #60)
+- Calling `document.documentElement.requestFullscreen()` without `WebChromeClient.onShowCustomView` produces a pitch-black screen; letting `DK.surface.covered()` hit `#viewer-pill` or letting `ghostOver()` (`#toast.on`) hide a native WebView blanks out running 4D worlds and games.
+- **Invariant:** Wire `onShowCustomView` / `onHideCustomView` + `setSystemBars(!on)` + native floating `⤡` exit pill via `HomekeeperBridge.webSurfaceImmersive(on: Boolean)`. Exempt `#viewer-pill` in `covered()`, exempt active native immersive surfaces from `ghostOver()` blackout, hide HTML `#viewer-pill` under `body.native-imm-pill`, and hide the native pill when surfaces close.
+
+### O. Complete 6-App Suite Interconnection & Mobile Viewport Hygiene (NEVER #42 / MUST #61)
+- All 6 primary apps (`Homekeeper`, `Browser`, `File Commander`, `Codebase / SAVF Textor`, `Omega TermKit`, `Phone Clinic`) plus `Vault`, `Bookmarks`, `Bridge Map`, and `Settings` MUST be interconnected across Home Page 1, Dock, `CORE_BOOKMARKS`, Browser Launchpad, `bindAppNav()` (including aliases `code`, `savf`, `textor`, `writer`, `sysproc`), and uniform 6-column companion nav bars (zero false `ABSENT` entries for installed shell views).
+- Companion shells MUST use dynamic viewport height (`100dvh`, never hardcoded `884px`), solid opaque fixed bottom nav bars, and Codebase Zen Mode overrides inside `#omega-ergo` so the editor expands to full viewport height.
+
 ---
 
 ## 3. THE PAIRING TABLE (NEVERS & MUSTS)
@@ -113,6 +125,9 @@ Every NEVER is paired with its coupled MUST and its live enforcing gate:
 | **#37** | No stacked chrome occlusion or faked viewport/settings | **MUST #56** | Zero-Occlusion Viewport law: real `visualViewport` coupling & immersive mode | `tools/test_unified_e2e.js` |
 | **#38** | No cramped mobile dual-panes or ambiguous select-vs-focus | **MUST #57** | Mobile Ergonomics law: single/split switcher & distinct selection UX | `tools/test_file_commander_adversarial.js` |
 | **#39** | No sandbox run misrepresented as device verification | **MUST #58** | Honest Evidence Boundary: separate `SANDBOX_RAN` vs `DEVICE_RAN` | `tools/evidence_word.py` |
+| **#40** | No unconditional GPU blur, idle perspective, permanent `will-change`, or polling blink | **MUST #59** | Zero-Flicker Compositor law: `--blur: 0px` default, opt-in `<= 8px`, bounded ticks | `tools/test_unified_e2e.js` |
+| **#41** | No `requestFullscreen()` without `onShowCustomView` or `covered()`/`ghostOver()` blackout | **MUST #60** | Native Fullscreen law: `webSurfaceImmersive` + native `⤡` pill + zero blackout | `tools/web_surface_gate.py` |
+| **#42** | No disconnected core apps, false `ABSENT` nav links, or hardcoded `884px` shells | **MUST #61** | 6-App Interconnection law: Home/Bookmarks/Launchpad/6-col nav + `100dvh` | `tools/test_launcher_adversarial.js` |
 
 ---
 

@@ -123,6 +123,27 @@ class MainActivity : Activity() {
                     false
                 }
             }
+            override fun onShowCustomView(view: android.view.View?, callback: CustomViewCallback?) {
+                if (view == null) { callback?.onCustomViewHidden(); return }
+                try {
+                    view.setBackgroundColor(android.graphics.Color.BLACK)
+                    (window.decorView as? android.view.ViewGroup)?.addView(
+                        view,
+                        android.view.ViewGroup.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                    )
+                    view.tag = "__dk_fs_view"
+                } catch (_: Throwable) { callback?.onCustomViewHidden() }
+            }
+            override fun onHideCustomView() {
+                try {
+                    val decor = window.decorView as? android.view.ViewGroup ?: return
+                    val v = decor.findViewWithTag<android.view.View>("__dk_fs_view")
+                    if (v != null) decor.removeView(v)
+                } catch (_: Throwable) {}
+            }
         }
     }
 

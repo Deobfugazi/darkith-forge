@@ -219,6 +219,43 @@ class WebSurfaces(
     private var cfgPermGeo = "ask"
     private var cfgPermFiles = "ask"
     private var cfgPermDownloads = "ask"
+    private var immPill: android.widget.TextView? = null
+    private var immPillOn: Boolean = false
+
+    fun setImmersivePill(show: Boolean) {
+        immPillOn = show
+        if (!show) {
+            immPill?.visibility = View.GONE
+            return
+        }
+        val pill = immPill ?: android.widget.TextView(activity).apply {
+            val d = activity.resources.displayMetrics.density
+            text = "⤡"
+            textSize = 16f
+            setTextColor(android.graphics.Color.parseColor("#E8C268"))
+            gravity = android.view.Gravity.CENTER
+            contentDescription = "Exit fullscreen"
+            val bg = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(android.graphics.Color.argb(175, 14, 15, 18))
+                setStroke((1.5f * d).toInt().coerceAtLeast(1), android.graphics.Color.parseColor("#E8C268"))
+            }
+            background = bg
+            alpha = 0.78f
+            val sz = (40 * d).toInt()
+            val lp = FrameLayout.LayoutParams(sz, sz, android.view.Gravity.TOP or android.view.Gravity.END).apply {
+                topMargin = (14 * d).toInt()
+                rightMargin = (10 * d).toInt()
+            }
+            setOnClickListener {
+                try { pageEval("window.App&&App.toggleBrowserImmersive&&App.toggleBrowserImmersive(false)") } catch (_: Throwable) {}
+            }
+            parent.addView(this, lp)
+            immPill = this
+        }
+        pill.visibility = View.VISIBLE
+        pill.bringToFront()
+    }
 
     /** "OK" or "ERROR: <reason>". Opening an id that already exists navigates nothing and returns OK. */
     fun open(id: String, url: String): String {
@@ -290,6 +327,10 @@ class WebSurfaces(
         lp.topMargin = (y * d).toInt()
         s.view.layoutParams = lp
         s.view.visibility = View.VISIBLE
+        if (immPillOn) {
+            immPill?.visibility = View.VISIBLE
+            immPill?.bringToFront()
+        }
         return "OK"
     }
 
@@ -478,6 +519,7 @@ class WebSurfaces(
         val s = surfaces.remove(id) ?: return "OK"
         pendingPerms.entries.removeIf { it.value.id == id }
         destroy(s)
+        if (surfaces.isEmpty()) setImmersivePill(false)
         return "OK"
     }
 
@@ -486,6 +528,7 @@ class WebSurfaces(
         surfaces.clear()
         pendingPerms.clear()
         all.forEach { destroy(it) }
+        setImmersivePill(false)
     }
 
     fun pauseAll() { surfaces.values.forEach { it.view.onPause() } }
@@ -821,6 +864,15 @@ class WebSurfaces(
 
             override fun onGeolocationPermissionsHidePrompt() {
                 pendingPerms.entries.removeIf { it.value.id == id && it.value.geoCb != null }
+            }
+
+            override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+                (activity as? HomekeeperActivity)?.showCustomFullscreen(view, callback)
+                    ?: callback?.onCustomViewHidden()
+            }
+
+            override fun onHideCustomView() {
+                (activity as? HomekeeperActivity)?.hideCustomFullscreen()
             }
         }
         return wv
