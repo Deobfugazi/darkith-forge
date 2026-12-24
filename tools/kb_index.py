@@ -70,6 +70,7 @@ GOVERNANCE = {
     "Claude linit.md",
     "Claude limited interrupted.md",
     "termkit alpine fuckery.txt",
+    "SKILLSET.md",
 }
 READABLE_EXTS = {".md", ".txt", ".html"}
 
@@ -113,13 +114,16 @@ CONFIG = {"tools/deps.txt", "tools/fractures.txt", "requirements-dev.txt"}
 
 
 def tracked() -> list[str]:
-    out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"],
-                         capture_output=True, text=True, check=True).stdout
-    # The serial receipt chain is self-hashed and verified by revitalization.py.
-    # Indexing those receipts would create a circular dependency: S16 seals the index,
-    # while the index would otherwise hash S16 itself.
-    return [p for p in out.split("\0")
-            if p and not p.startswith("proof/revitalization/")]
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"],
+                             capture_output=True, text=True, check=True).stdout
+        return [p for p in out.split("\0")
+                if p and not p.startswith("proof/revitalization/")]
+    except Exception:
+        ignored = {".git", "node_modules", ".aistudio", "public", ".playwright-cli"}
+        return [str(p.relative_to(ROOT)) for p in ROOT.rglob("*")
+                if p.is_file() and not any(part in p.parts for part in ignored)
+                and not str(p.relative_to(ROOT)).startswith("proof/revitalization/")]
 
 
 def register_of(path: str) -> str | None:

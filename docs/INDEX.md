@@ -9,7 +9,7 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**131 readable files across 8 registers.**
+**133 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
@@ -24,8 +24,9 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `Claude linit.md` | 141,656 | `909e64728826` | Fucking fix everything already!!! Check my live main repo too! |
 | `DARKITH.md` | 172,729 | `86bed640ea83` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
-| `README.md` | 87,969 | `be7ce1dac09d` | DARKITH — The Forge of Verifiable Sovereignty |
+| `README.md` | 98,362 | `bc85dc4e6753` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
+| `SKILLSET.md` | 10,418 | `3d4051eb092d` | DIAMOND ARKITH HOMEKEEPER — SOVEREIGN SKILLSET & INVARIANT FORMULARY ( |
 | `Standing Progress Prime Directive.md` | 46,269 | `ba7e40f5f983` | Standing Progress Prime Directive — Omega Adversarial Gate, Diagnostic |
 | `TASKS.md` | 18,748 | `d44d23261756` | TASKS — the durable board |
 | `termkit alpine fuckery.txt` | 143,709 | `c8dcdb34d7b8` | The Alpine wall is finally closed. Here is the chain, in order. |
@@ -66,7 +67,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/WHY-YOUR-PHONE-FIGHTS-YOU-APPENDIX.md` | 6,534 | `a7eb4ee5d433` | Verification Appendix — WHY YOUR PHONE FIGHTS YOU (v3.3, frozen) |
 | `docs/WHY-YOUR-PHONE-FIGHTS-YOU.md` | 23,279 | `9957dd93116f` | WHY YOUR PHONE FIGHTS YOU — AND WHO PROFITS FROM THAT FIGHT |
 | `docs/claims/conformance-integration-claims.md` | 1,367 | `3d42d7650111` | CLAIMS RECORD — Conformance Harness Integration (supplements commit da |
-| `docs/darkith-skillset.md` | 3,565 | `d22ed498aa98` | --- |
+| `docs/darkith-skillset.md` | 3,741 | `06b34a8066c3` | --- |
 | `docs/evidence/NODAL-ZIP-VS-OURS.md` | 4,950 | `7b45fe6a3cf2` | nodal.zip vs the nodal/ already in this repo |
 | `docs/evidence/SECTOR-PAIN-LEDGER.md` | 5,077 | `9d6b452e87d8` | Sector pain ledger — primary-source observations |
 | `docs/index.html` | 9,850 | `07291e239004` | Darkith Forge — Interactive Field Guide |
@@ -114,19 +115,20 @@ content (B), one retrieval surface (C), one canonical copy (D).
 |---|---|---|---|
 | `app/src/main/assets/darkith-omega-camera.html` | 14,408 | `df105012ee67` | DARKITH Ω — camera |
 | `app/src/main/assets/darkith-omega-clearvest.html` | 424,984 | `be36c3056213` | Darkith Omega — DiamondKeep-Styled Gate Console |
+| `app/src/main/assets/darkith-omega-clinic.html` | 141,178 | `f9c0b193b85a` | ArchDev Phone Clinic — Sovereign Device Telemetry, Cleaner &amp; Omega |
 | `app/src/main/assets/darkith-omega-clock.html` | 18,082 | `36855cd22a42` | DARKITH Ω — clock |
 | `app/src/main/assets/darkith-omega-contacts.html` | 14,256 | `c6d386c47677` | DARKITH Ω — contacts |
 | `app/src/main/assets/darkith-omega-diamondkeep-ledger.html` | 605,842 | `6d22b4af2320` | Darkith Omega — DiamondKeep-Styled Gate Console |
-| `app/src/main/assets/darkith-omega-diamondkeep.html` | 121,295 | `2082acea3ba6` | Diamond Arkith — Sovereign Browser |
-| `app/src/main/assets/darkith-omega-file-commander.html` | 92,913 | `69252390f5e2` | Files — Total Exec Commander |
-| `app/src/main/assets/darkith-omega-homekeeper.html` | 53,777 | `a054f221ffc0` | Homekeeper — Sovereign Launcher |
+| `app/src/main/assets/darkith-omega-diamondkeep.html` | 124,527 | `7b57f2d556b3` | Diamond Arkith — Sovereign Browser |
+| `app/src/main/assets/darkith-omega-file-commander.html` | 112,545 | `c7c06b0a7138` | Files — Total Exec Commander |
+| `app/src/main/assets/darkith-omega-homekeeper.html` | 54,821 | `99e0058a3ab2` | Homekeeper — Sovereign Launcher |
 | `app/src/main/assets/darkith-omega-messages.html` | 13,791 | `c43b0d8585ce` | DARKITH Ω — messages |
-| `app/src/main/assets/darkith-omega-omni-player.html` | 107,959 | `b84f0fc4ecd7` | OCP-1 Omniversal Media Player — Darkith Ω |
+| `app/src/main/assets/darkith-omega-omni-player.html` | 107,946 | `6e50dd2e5b7b` | OCP-1 Omniversal Media Player — Darkith Ω |
 | `app/src/main/assets/darkith-omega-phone.html` | 12,478 | `2bccb0ab5978` | DARKITH Ω — phone |
-| `app/src/main/assets/darkith-omega-termkit.html` | 148,996 | `fda87cb22d15` | TermKit 3.1 — Omega Shell &amp; Task Manager |
+| `app/src/main/assets/darkith-omega-termkit.html` | 186,323 | `141683f64991` | TermKit 3.1 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,398,996 | `44583721861e` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,490,301 | `2f374e62be2a` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |

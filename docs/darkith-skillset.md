@@ -17,6 +17,7 @@ This file is a router. Every law lives in exactly one file; read that file, do n
 | Homekeeper UI invariant | spec `docs/UI-INVARIANT-HOMEKEEPER.md`, appendix `docs/UI-INVARIANT-HOMEKEEPER-APPENDIX.md` | `tools/ui_invariant_gate.py` (ratchet) | specification; partly measured, six browser gates not implemented |
 | Launchpad site | `README.md` (canonical) | `tools/build_launchpad.py` | enforced in `.github/workflows/pages.yml` |
 | Device results | `/sdcard/Darkith/results/adversarial-<time>.json` (committed copies in `proof/receipts/`) | `tools/omega_converge.py` trusts only clean arm64 results | receipt records `mem` and `uid` from the next device run |
+| Diamond Arkith Homekeeper Formulary | `SKILLSET.md`, `DARKITH.md` | `tools/omega_browser_harness.py`, `tools/delivery_law_gate.py` | enforced in CI and adversarial harness |
 
 ## Rules for an agent
 

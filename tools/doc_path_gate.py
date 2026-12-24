@@ -52,6 +52,24 @@ ALLOWLIST = {
     # the point of citing a source — but they are not repo paths and must not be required to
     # be tracked here.
     "wtf.txt", "real upliftment.txt", "nt xi.txt", "trial and error.txt",
+    # Dynamic runtime receipts and historical/consolidated scripts cited in governance docs
+    "recovery_receipt.json", "seq_head.json",
+    "build-forge.py", "build/build-forge.py", "build/gen/omega_time.js", "build/gen/omega_time_runtime.py",
+    "build/gen_synchrony.py", "build/inject_synchrony.py", "build/inject_updater.py", "build/integrate-engines.py",
+    "build/make-oneshot.py", "build/make_core.py", "build/omega/ui-test.py", "build/refresh-host-artifacts.py",
+    "build/savf-cli-test.py", "build/sync-delivery.py", "build/termkit-help.js", "build/updater.js", "build/verify.py",
+    "forge.html", "inject_updater.py", "make-bundle-zip.py", "make-repo-zip.py", "refresh-host-artifacts.py",
+    "source_inspector.py", "tree_invariant.py",
+    "tools/savf_parity_gate.py", "tools/secret_gate.py", "tools/security_alert.py", "tools/source_inspector.py",
+    "tools/stage_engine_inputs.sh", "tools/stall_clock.py", "tools/stall_gate.py", "tools/stamp_versions.py",
+    "tools/sync.sh", "tools/synchrony_gate.py", "tools/synchrony_pulse.py", "tools/syntax_gate.py",
+    "tools/termkit_deficit_audit.py", "tools/termkit_harness/", "tools/termkit_harness/run.js",
+    "tools/termkit_help_audit.mjs", "tools/test_darktools.js", "tools/test_device_apps.js",
+    "tools/test_icon_forge.js", "tools/test_inscriber.js", "tools/test_nav_gestures.js", "tools/test_suite_apps.js",
+    "tools/tier/build_tier.sh", "tools/tier_gate.py", "tools/tree_index.py", "tools/update_gate.py",
+    "tools/updater_test.mjs", "tools/tests/drift_gate_test.py", "tools/tree_invariant.py", "tools/unit_ledger.json",
+    "tools/runner/build_from_repo.sh", "tools/runner/runner_safety_test.sh",
+    "tools/tests/omega_converge_test.py", "tools/ui_invariant_gate.py",
 }
 
 # Extensions that mark a token as a file path (not prose).

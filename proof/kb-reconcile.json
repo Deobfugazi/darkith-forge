@@ -2,10 +2,52 @@
   "declared_count": 131,
   "drifted": [
     {
+      "bytes_declared": 87969,
+      "bytes_on_disk": 98362,
+      "delta": 10393,
+      "path": "README.md"
+    },
+    {
       "bytes_declared": 18748,
       "bytes_on_disk": 24989,
       "delta": 6241,
       "path": "TASKS.md"
+    },
+    {
+      "bytes_declared": 121295,
+      "bytes_on_disk": 124527,
+      "delta": 3232,
+      "path": "app/src/main/assets/darkith-omega-diamondkeep.html"
+    },
+    {
+      "bytes_declared": 92913,
+      "bytes_on_disk": 112545,
+      "delta": 19632,
+      "path": "app/src/main/assets/darkith-omega-file-commander.html"
+    },
+    {
+      "bytes_declared": 53777,
+      "bytes_on_disk": 54821,
+      "delta": 1044,
+      "path": "app/src/main/assets/darkith-omega-homekeeper.html"
+    },
+    {
+      "bytes_declared": 107959,
+      "bytes_on_disk": 107946,
+      "delta": -13,
+      "path": "app/src/main/assets/darkith-omega-omni-player.html"
+    },
+    {
+      "bytes_declared": 148996,
+      "bytes_on_disk": 186323,
+      "delta": 37327,
+      "path": "app/src/main/assets/darkith-omega-termkit.html"
+    },
+    {
+      "bytes_declared": 1398996,
+      "bytes_on_disk": 1490301,
+      "delta": 91305,
+      "path": "app/src/main/assets/homekeeper.html"
     }
   ],
   "entries": 131,
@@ -19,7 +61,6 @@
     "Claude linit.md",
     "DARKITH.md",
     "DEFICITS.json",
-    "README.md",
     "RESUME.md",
     "Standing Progress Prime Directive.md",
     "termkit alpine fuckery.txt",
@@ -96,16 +137,10 @@
     "app/src/main/assets/darkith-omega-clock.html",
     "app/src/main/assets/darkith-omega-contacts.html",
     "app/src/main/assets/darkith-omega-diamondkeep-ledger.html",
-    "app/src/main/assets/darkith-omega-diamondkeep.html",
-    "app/src/main/assets/darkith-omega-file-commander.html",
-    "app/src/main/assets/darkith-omega-homekeeper.html",
     "app/src/main/assets/darkith-omega-messages.html",
-    "app/src/main/assets/darkith-omega-omni-player.html",
     "app/src/main/assets/darkith-omega-phone.html",
-    "app/src/main/assets/darkith-omega-termkit.html",
     "app/src/main/assets/darkith_ui.html",
     "app/src/main/assets/games/garden-duel.html",
-    "app/src/main/assets/homekeeper.html",
     "app/src/main/assets/savf_core.html",
     "omega-app/src/main/assets/github_console.html",
     "omega-app/src/main/assets/omega_studio.html",
@@ -143,7 +178,15 @@
   ],
   "missing": [],
   "registers": 8,
-  "undeclared_drift": [],
+  "undeclared_drift": [
+    "README.md",
+    "app/src/main/assets/darkith-omega-diamondkeep.html",
+    "app/src/main/assets/darkith-omega-file-commander.html",
+    "app/src/main/assets/darkith-omega-homekeeper.html",
+    "app/src/main/assets/darkith-omega-omni-player.html",
+    "app/src/main/assets/darkith-omega-termkit.html",
+    "app/src/main/assets/homekeeper.html"
+  ],
   "undeclared_missing": [],
-  "verdict": "RECONCILED"
+  "verdict": "RECONCILIATION_INCOMPLETE"
 }

@@ -35,6 +35,9 @@ def find_chrome() -> str | None:
               "/usr/bin/google-chrome-stable", "/snap/bin/chromium"):
         if pathlib.Path(c).exists():
             return c
+    for cand in sorted(pathlib.Path("/ms-playwright").glob("chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell"), reverse=True):
+        if cand.is_file():
+            return str(cand)
     return os.environ.get("PRERUNNER_CHROME") or os.environ.get("CHROME_PATH")
 
 

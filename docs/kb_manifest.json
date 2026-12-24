@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 131,
+  "count": 133,
   "files": [
     {
       "bytes": 1977,
@@ -57,16 +57,22 @@
       "sha256": "fbe543b1d22e2afb56342cc048b0a3108481ed49cdc09fab4abbc944185c30a2"
     },
     {
-      "bytes": 87969,
+      "bytes": 98362,
       "path": "README.md",
       "register": "A-apparatus",
-      "sha256": "be7ce1dac09df117d6ab36f038ffb852e9cae877040c2001d9307f046d9ba6c9"
+      "sha256": "bc85dc4e675336fc780e4b0d5565eb5b54d8496ef7708c3f069e7d9f1b88e86f"
     },
     {
       "bytes": 11104,
       "path": "RESUME.md",
       "register": "A-apparatus",
       "sha256": "5d4a031b466b4f185b20e2a5f333373902abe3421c1b08fd4b2937e0f1f27b3e"
+    },
+    {
+      "bytes": 10418,
+      "path": "SKILLSET.md",
+      "register": "A-apparatus",
+      "sha256": "3d4051eb092d5b821171692fec1f197ae40c265c928a3053d56f68d75f8eedf5"
     },
     {
       "bytes": 46269,
@@ -279,10 +285,10 @@
       "sha256": "3d42d7650111e59db85e2ec4d23083fe285c5ee45a1e70b40ce1b51fa4a4223f"
     },
     {
-      "bytes": 3565,
+      "bytes": 3741,
       "path": "docs/darkith-skillset.md",
       "register": "B-knowledge",
-      "sha256": "d22ed498aa98d0d3827d093a5c79734c5f4c4cb1a1c5a96f69ee3e334fcf7489"
+      "sha256": "06b34a8066c32f311fd90224089dbea85a05d0d7100160536a0749a16b219623"
     },
     {
       "bytes": 4950,
@@ -507,6 +513,12 @@
       "sha256": "be36c305621365de588b2d4e0f93e9fd5162ee807818b76e590f281c561a7231"
     },
     {
+      "bytes": 141178,
+      "path": "app/src/main/assets/darkith-omega-clinic.html",
+      "register": "D-asset",
+      "sha256": "f9c0b193b85a2e93e392140bd1043f6f20c6bb1a782cf37223c6ac51186e13a9"
+    },
+    {
       "bytes": 18082,
       "path": "app/src/main/assets/darkith-omega-clock.html",
       "register": "D-asset",
@@ -525,22 +537,22 @@
       "sha256": "6d22b4af23208d6b5f137fed7cd270a97b6f7efbd2bcf6a3fef29a41ffc98bbf"
     },
     {
-      "bytes": 121295,
+      "bytes": 124527,
       "path": "app/src/main/assets/darkith-omega-diamondkeep.html",
       "register": "D-asset",
-      "sha256": "2082acea3ba6cb9e59d16c51df793ac6b1be35c9b8b771d02f87a02716a095ef"
+      "sha256": "7b57f2d556b3e66b255b17e7183cc1326644c5974ecac7242a4464333a983094"
     },
     {
-      "bytes": 92913,
+      "bytes": 112545,
       "path": "app/src/main/assets/darkith-omega-file-commander.html",
       "register": "D-asset",
-      "sha256": "69252390f5e2072a0a82e07372b9da99e13b8ec57fa94e5fc5af0505cad720c2"
+      "sha256": "c7c06b0a71387b2ba403e89b2eb70677d120e773c8d2fd1617a96c735040b79d"
     },
     {
-      "bytes": 53777,
+      "bytes": 54821,
       "path": "app/src/main/assets/darkith-omega-homekeeper.html",
       "register": "D-asset",
-      "sha256": "a054f221ffc0fd1ecf7e48affa7ef3213d83483c736a5b5b4b3df8c719eacf7c"
+      "sha256": "99e0058a3ab278aa373bd645d99e10f63792ba3c201e05665d0f9fc7eb160b58"
     },
     {
       "bytes": 13791,
@@ -549,10 +561,10 @@
       "sha256": "c43b0d8585cef56133abf6e6b6bde9fa92010dd6fc9c8d50943b0a0680f63122"
     },
     {
-      "bytes": 107959,
+      "bytes": 107946,
       "path": "app/src/main/assets/darkith-omega-omni-player.html",
       "register": "D-asset",
-      "sha256": "b84f0fc4ecd791c7099675bf5d00c0766c39216fd5f84914440e6ae9fb290316"
+      "sha256": "6e50dd2e5b7b5653f8125401404c251e9f78d1b0ca3d08f1a50cc5edaa749f58"
     },
     {
       "bytes": 12478,
@@ -561,10 +573,10 @@
       "sha256": "2bccb0ab5978142e3811988700e93691efb0e1a5e50b1f61d94ae4d8a3b1936a"
     },
     {
-      "bytes": 148996,
+      "bytes": 186323,
       "path": "app/src/main/assets/darkith-omega-termkit.html",
       "register": "D-asset",
-      "sha256": "fda87cb22d15f0900ecfc23d1e0049a3851f4110c11aac07445afc8b80a1ad65"
+      "sha256": "141683f64991252bf2d630f29a944756c746a74d0190582322cfc3b08ef7454b"
     },
     {
       "bytes": 279277,
@@ -579,10 +591,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1398996,
+      "bytes": 1490301,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "44583721861e2a7e5e677096ab3e5930b98b4d868a54de396f3e345845e273a7"
+      "sha256": "2f374e62be2ae1ab2ded86497ea703f72bcc8213e23c6ee96f043e12f556814b"
     },
     {
       "bytes": 96790,

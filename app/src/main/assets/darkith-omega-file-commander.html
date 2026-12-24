@@ -1929,7 +1929,11 @@ window.HKB = (function () {
         if (ctxMenu.classList.contains("hidden")) return;
         const t = e.target;
         if (t && t.closest && t.closest("#tc-ctx-menu, .tc-util-row")) return;
-        if (performance.now() - (ctxMenu._openedAt || 0) < 120) return;
+        if (t && (t.id === "list-l" || t.id === "list-r" || (t.classList && t.classList.contains("tc-list")))) {
+          closeCtxMenu();
+          return;
+        }
+        if (performance.now() - (ctxMenu._openedAt || 0) < 60) return;
         closeCtxMenu();
       }, { passive: true, capture: true });
 
