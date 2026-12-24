@@ -165,3 +165,99 @@ test("L2 DKC1 AES-256-GCM capsule encrypts with zero plaintext leak, roundtrips,
   corrupted[corrupted.length - 4] ^= 0x01;
   await assert.rejects(() => C.decryptCapsule(corrupted, pass), /MAC_VERIFICATION_FAILED/);
 });
+
+test("parseCpuFreqs rejects blank/offline entries without NaNM and formatMa strips IEEE-754 noise", () => {
+  const f1 = C.parseCpuFreqs("2000000\n\noffline\n1800000\n0\n");
+  assert.deepEqual(Array.from(f1.mhzList), [2000, 1800]);
+  assert.equal(f1.formatted, "2000M · 1800M");
+  assert.ok(!/NaN/.test(f1.formatted));
+
+  const f2 = C.parseCpuFreqs("Permission denied\n\n");
+  assert.equal(f2.formatted, "SELINUX_RESTRICTED");
+  assert.equal(f2.mhzList.length, 0);
+
+  assert.equal(C.formatMa(0.0010000000474974513), "0.001 mA");
+  assert.equal(C.formatMa(0.45), "0.45 mA");
+  assert.equal(C.formatMa(0), "0 mA");
+  assert.equal(C.formatMa(NaN), "—");
+});
+
+test("parseLoadAvg, parseThermalZones, and parsePsOutput classify kernel/system vs user packages", () => {
+  const la = C.parseLoadAvg("1.42 0.95 0.72 3/1024 18231");
+  assert.equal(la.l1, 1.42);
+  assert.equal(la.running, 3);
+  assert.equal(la.totalEntities, 1024);
+
+  const tz = C.parseThermalZones("thermal_zone0:soc_thermal=44800\nthermal_zone1:battery=34200\n");
+  assert.equal(tz.length, 2);
+  assert.equal(tz[0].type, "soc_thermal");
+  assert.equal(tz[0].tempC, 44.8);
+
+  const procs = C.parsePsOutput([
+    "PID USER RSS ARGS",
+    "101 root 4096 [kworker/u16:2]",
+    "2040 u0_a211 180000 com.darkith.transliaison",
+    "3112 u0_a198 124000 org.mozilla.firefox",
+    "912 system 88000 system_server",
+  ].join("\n"), "com.darkith.transliaison");
+
+  assert.equal(procs.length, 4);
+  const ff = procs.find((p) => p.pkg === "org.mozilla.firefox");
+  const selfP = procs.find((p) => p.pkg === "com.darkith.transliaison");
+  const sysP = procs.find((p) => p.cmd === "system_server");
+  assert.equal(ff.isSystem, false);
+  assert.equal(ff.isProtected, false);
+  assert.equal(selfP.isProtected, true);
+  assert.equal(sysP.isSystem, true);
+  assert.equal(sysP.isProtected, true);
+});
+
+test("configurable retention, deep large/duplicate scanner, and CR-04 security audit", () => {
+  const sample = [
+    { path: "/sdcard/darkith-release.jks", bytes: 2048, mtime: 900 },
+    { path: "/sdcard/Download/App_v3.apk", bytes: 36000000, mtime: 300 },
+    { path: "/sdcard/Download/App_v2.apk", bytes: 35000000, mtime: 200 },
+    { path: "/sdcard/Download/App_v1.apk", bytes: 34000000, mtime: 100 },
+    { path: "/sdcard/Pictures/photo_copy.png", bytes: 15000000, mtime: 500 },
+    { path: "/sdcard/Download/photo_copy.png", bytes: 15000000, mtime: 400 },
+    { path: "/sdcard/Download/empty.bin", bytes: 0, mtime: 50 },
+    { path: "/sdcard/Darkith/clinic_ledger.jsonl", bytes: 0, mtime: 55 },
+  ];
+
+  const strictPlan = C.classifySanitizeCandidates(sample, { keepApks: 1, keepLogs: 3, cleanTmp: true });
+  const staleNames = strictPlan.disposable.map((x) => x.name);
+  assert.ok(staleNames.includes("App_v2.apk"));
+  assert.ok(staleNames.includes("App_v1.apk"));
+  assert.ok(strictPlan.criticalM01.some((x) => x.name === "darkith-release.jks"));
+
+  const deep = C.findLargeAndDuplicateFiles(sample, 10 * 1024 * 1024);
+  assert.equal(deep.largeFiles.length, 5);
+  assert.equal(deep.zeroFiles.length, 1);
+  assert.equal(deep.zeroFiles[0].name, "empty.bin");
+  assert.equal(deep.duplicateGroups.length, 1);
+  assert.equal(deep.duplicateGroups[0].name, "photo_copy.png");
+  assert.ok(!deep.largeFiles.some((f) => /\.jks$/i.test(f.name)));
+
+  const critSec = C.evaluateSecurityScan({
+    m01Count: 1,
+    unsignedApks: 1,
+    signerAvailable: true,
+    signerVerified: true,
+    dangerousGranted: 6,
+    dangerousTotal: 8,
+    allFilesGranted: true,
+  });
+  assert.equal(critSec.verdict, "CRITICAL_RISK");
+
+  const okSec = C.evaluateSecurityScan({
+    m01Count: 0,
+    unsignedApks: 0,
+    signerAvailable: true,
+    signerVerified: true,
+    dangerousGranted: 8,
+    dangerousTotal: 8,
+    allFilesGranted: true,
+  });
+  assert.equal(okSec.verdict, "VERIFIED");
+});
+

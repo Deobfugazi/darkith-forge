@@ -371,6 +371,86 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         } catch (e: Exception) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
     }
 
+    private fun validPkg(pkg: String?): String? {
+        val p = (pkg ?: "").trim()
+        return if (p.isNotEmpty() && Regex("^[A-Za-z0-9._-]+$").matches(p)) p else null
+    }
+
+    @JavascriptInterface
+    fun pkgListDetailed(includeSystem: Boolean): String {
+        return try {
+            val pm = host.packageManager
+            val apps = pm.getInstalledApplications(0)
+            val rows = ArrayList<org.json.JSONObject>(apps.size)
+            for (ai in apps) {
+                val isSys = (ai.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+                if (!includeSystem && isSys) continue
+                val isUpdatedSys = (ai.flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+                val launchable = pm.getLaunchIntentForPackage(ai.packageName) != null
+                val pi = try { pm.getPackageInfo(ai.packageName, 0) } catch (_: Throwable) { null }
+                val verCode = if (pi == null) 0L else if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+                val apkBytes = try {
+                    val src = ai.sourceDir
+                    if (src.isNullOrEmpty()) 0L else { val f = java.io.File(src); if (f.isFile) f.length() else 0L }
+                } catch (_: Throwable) { 0L }
+                val label = try { pm.getApplicationLabel(ai).toString() } catch (_: Throwable) { ai.packageName }
+                val o = org.json.JSONObject()
+                o.put("name", label)
+                o.put("pkg", ai.packageName)
+                o.put("system", isSys)
+                o.put("updatedSystem", isUpdatedSys)
+                o.put("launchable", launchable)
+                o.put("enabled", ai.enabled)
+                o.put("self", ai.packageName == host.packageName)
+                o.put("versionName", pi?.versionName ?: "")
+                o.put("versionCode", verCode)
+                o.put("firstInstallMs", pi?.firstInstallTime ?: 0L)
+                o.put("lastUpdateMs", pi?.lastUpdateTime ?: 0L)
+                o.put("apkBytes", apkBytes)
+                o.put("targetSdk", ai.targetSdkVersion)
+                rows.add(o)
+            }
+            rows.sortWith(compareBy({ it.optBoolean("system", false) }, { it.optString("name", "").lowercase() }))
+            val arr = org.json.JSONArray()
+            for (r in rows) arr.put(r)
+            arr.toString()
+        } catch (e: Throwable) { err(e) }
+    }
+
+    @JavascriptInterface
+    fun openAppDetails(pkg: String?): String {
+        val p = validPkg(pkg) ?: return "ERROR: invalid package name"
+        return try {
+            val i = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$p"))
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            host.runOnUiThread { host.startActivity(i) }
+            "OK"
+        } catch (e: Throwable) { err(e) }
+    }
+
+    @JavascriptInterface
+    fun pkgUninstall(pkg: String?): String {
+        val p = validPkg(pkg) ?: return "ERROR: invalid package name"
+        if (p == host.packageName) return "ERROR: refused to uninstall self"
+        return try {
+            val i = android.content.Intent(android.content.Intent.ACTION_DELETE, android.net.Uri.parse("package:$p"))
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            host.runOnUiThread { host.startActivity(i) }
+            "OK"
+        } catch (e: Throwable) { err(e) }
+    }
+
+    @JavascriptInterface
+    fun pkgKillBackground(pkg: String?): String {
+        val p = validPkg(pkg) ?: return "ERROR: invalid package name"
+        if (p == host.packageName) return "ERROR: refused to kill self"
+        return try {
+            val am = host.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            am.killBackgroundProcesses(p)
+            "OK"
+        } catch (e: Throwable) { err(e) }
+    }
+
     // ---- hk558 kit bridge ----
     @JavascriptInterface
     fun memInfo(): String {

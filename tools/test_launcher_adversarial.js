@@ -160,45 +160,50 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
   });
   ok(redirFile.kind === "doc" && !redirFile.anyDkFrame, "dk: legacy DiamondKeep ?file= redirects to Sovereign Browser doc", JSON.stringify(redirFile));
 
-  // 2. Task strip fills full width (no black corner notch) while keeping chips & spacer clear of #sphere-wrap
-  await pg.evaluate(() => { App.openSuiteApp("files"); });
+  // 2. Task strip fills full width (no black corner notch) while keeping #task-scroll & clipped chips clear of #sphere-wrap
+  await pg.evaluate(() => { App.openSuiteApp("files"); App.openSuiteApp("termkit"); App.openSuiteApp("clinic"); });
   await pg.waitForTimeout(500);
   const clearance64 = await pg.evaluate(() => {
     const tsEl = document.getElementById("task-strip");
+    const scEl = document.getElementById("task-scroll");
+    const spEl = document.getElementById("sphere-wrap");
+    const spacerEl = tsEl.querySelector(".task-spacer");
     const ts = tsEl.getBoundingClientRect();
-    const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
-    const tabs = [...tsEl.querySelectorAll(".task-tab")];
-    const maxTabRight = tabs.reduce((m, el) => Math.max(m, el.getBoundingClientRect().right), 0);
-    const afterW = parseFloat(getComputedStyle(tsEl, "::after").width) || 0;
-    const sphereBg = getComputedStyle(document.getElementById("sphere-wrap")).backgroundColor;
+    const sc = scEl.getBoundingClientRect();
+    const sp = spEl.getBoundingClientRect();
+    const spacerW = spacerEl ? spacerEl.getBoundingClientRect().width : 0;
+    const tabs = [...scEl.querySelectorAll(".task-tab")];
+    const clippedTabRight = tabs.reduce((m, el) => Math.max(m, Math.min(el.getBoundingClientRect().right, sc.right)), 0);
+    const sphereBg = getComputedStyle(spEl).backgroundColor;
     const bkEl = document.getElementById("ergo-back");
     const wasActive = bkEl.classList.contains("active");
     bkEl.classList.add("active");
     const bk = bkEl.getBoundingClientRect();
     if (!wasActive) bkEl.classList.remove("active");
-    return { tsRight: ts.right, vw: window.innerWidth, maxTabRight, afterW, spLeft: sp.left, spRight: sp.right, bkLeft: bk.left, sphereBg, tabCount: tabs.length };
+    return { tsRight: ts.right, scRight: sc.right, vw: window.innerWidth, clippedTabRight, spacerW, spLeft: sp.left, spRight: sp.right, bkLeft: bk.left, sphereBg, tabCount: tabs.length };
   });
   ok(clearance64.tsRight >= clearance64.vw - 1 && clearance64.sphereBg === "rgba(0, 0, 0, 0)",
      "ergo: full-width glass dock eliminates bottom-right black notch", JSON.stringify(clearance64));
-  ok(clearance64.maxTabRight <= clearance64.spLeft + 1 && clearance64.afterW >= (clearance64.vw - clearance64.spLeft) + 4,
-     "ergo: task-strip chips & spacer clear #sphere-wrap at sphereSize=64", JSON.stringify(clearance64));
+  ok(clearance64.scRight <= clearance64.spLeft + 1 && clearance64.clippedTabRight <= clearance64.spLeft + 1 && clearance64.spacerW >= (clearance64.vw - clearance64.spLeft) + 2,
+     "ergo: #task-scroll, clipped tabs (incl. TermKit/Clinic/Files) & spacer clear #sphere-wrap at sphereSize=64", JSON.stringify(clearance64));
   ok(clearance64.spRight <= clearance64.bkLeft + 2, "ergo: #sphere-wrap clears #ergo-back at 390x844", JSON.stringify(clearance64));
 
   const clearance96 = await pg.evaluate(() => {
     App.set("sphereSize", 96);
+    const scEl = document.getElementById("task-scroll");
     const tsEl = document.getElementById("task-strip");
-    tsEl.scrollLeft = tsEl.scrollWidth;
+    scEl.scrollLeft = scEl.scrollWidth;
     const ts = tsEl.getBoundingClientRect();
+    const sc = scEl.getBoundingClientRect();
     const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
-    const tabs = [...tsEl.querySelectorAll(".task-tab")];
-    const maxTabRight = tabs.reduce((m, el) => Math.max(m, el.getBoundingClientRect().right), 0);
-    const out = { tsRight: ts.right, vw: window.innerWidth, maxTabRight, spLeft: sp.left, scrollLeft: tsEl.scrollLeft };
+    const clippedTabRight = [...scEl.querySelectorAll(".task-tab")].reduce((m, el) => Math.max(m, Math.min(el.getBoundingClientRect().right, sc.right)), 0);
+    const out = { tsRight: ts.right, scRight: sc.right, vw: window.innerWidth, clippedTabRight, spLeft: sp.left, scrollLeft: scEl.scrollLeft };
     App.set("sphereSize", 64);
-    tsEl.scrollLeft = 0;
+    scEl.scrollLeft = 0;
     return out;
   });
-  ok(clearance96.maxTabRight <= clearance96.spLeft + 1,
-     "ergo: task-strip scrolled ::after spacer clears #sphere-wrap at sphereSize=96", JSON.stringify(clearance96));
+  ok(clearance96.scRight <= clearance96.spLeft + 1 && clearance96.clippedTabRight <= clearance96.spLeft + 1,
+     "ergo: #task-scroll scrolled right edge & clipped tabs clear #sphere-wrap at sphereSize=96", JSON.stringify(clearance96));
 
   // Close windows & return to Home
   await pg.evaluate(() => {

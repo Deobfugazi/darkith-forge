@@ -5,14 +5,42 @@
 const { chromium } = require("playwright");
 const path = require("path");
 const fs = require("fs");
+const http = require("http");
 
-const CLINIC = path.resolve(__dirname, "..", "app", "src", "main", "assets", "darkith-omega-clinic.html");
-const SHELL = path.resolve(__dirname, "..", "app", "src", "main", "assets", "homekeeper.html");
+const ASSETS = path.resolve(__dirname, "..", "app", "src", "main", "assets");
+const CLINIC = path.join(ASSETS, "darkith-omega-clinic.html");
+const DEFAULT_CHROME = "/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell";
 
-function fakeClinicBridge() {
+function startStatic() {
+  const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml" };
+  return new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      const clean = decodeURIComponent((req.url || "/").split("?")[0]);
+      if (clean === "/embed-host") {
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+        res.end('<!doctype html><html><body style="margin:0"><iframe id="f" src="/darkith-omega-clinic.html" style="width:390px;height:700px;border:0"></iframe></body></html>');
+        return;
+      }
+      const fp = path.join(ASSETS, clean === "/" ? "homekeeper.html" : clean);
+      if (!fp.startsWith(ASSETS) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) {
+        res.writeHead(404); res.end("not found"); return;
+      }
+      let data = fs.readFileSync(fp);
+      if (path.basename(fp) === "homekeeper.html") {
+        data = Buffer.from(data.toString("utf8").replace(/file:\/\/\/android_asset\//g, "/"));
+      }
+      res.writeHead(200, { "Content-Type": mime[path.extname(fp)] || "application/octet-stream" });
+      res.end(data);
+    });
+    srv.listen(0, "127.0.0.1", () => resolve({ srv, url: `http://127.0.0.1:${srv.address().port}` }));
+  });
+}
+
+function fakeClinicBridge(opts) {
+  const restrictProcStat = !!(opts && opts.restrictProcStat);
   window.__calls = [];
   window.__fs = {
-    "/sdcard/": { d: { "darkith-release.jks": "SECRET_KEY", "Darkith": null, "Download": null } },
+    "/sdcard/": { d: { "darkith-release.jks": "SECRET_KEY", "Darkith": null, "Download": null, "Pictures": null, "DCIM": null, "Movies": null } },
     "/sdcard/Darkith/": {
       d: {
         "results": null,
@@ -41,13 +69,29 @@ function fakeClinicBridge() {
         "Homekeeper_self_v3.apk": "333",
         "Homekeeper_self_v2.apk": "222",
         "Homekeeper_self_v1.apk": "111",
-        "Homekeeper_unsigned_dbg.apk": "u00"
+        "Homekeeper_unsigned_dbg.apk": "u00",
+        "huge_backup.bin": 14 * 1024 * 1024,
+        "shared_asset.png": 1200000,
+        "empty_artifact.bin": 0
       }
-    }
+    },
+    "/sdcard/Pictures/": {
+      d: {
+        "shared_asset.png": 1200000
+      }
+    },
+    "/sdcard/DCIM/": { d: {} },
+    "/sdcard/Movies/": { d: {} }
   };
   let statTick = 0;
   const dirOf = (p) => window.__fs[p.endsWith("/") ? p : p + "/"];
   const split = (p) => { const i = p.lastIndexOf("/"); return [p.slice(0, i + 1), p.slice(i + 1)]; };
+
+  const appsDetailed = [
+    { name: "Darkith Homekeeper", pkg: "com.darkith.transliaison", system: false, launchable: true, enabled: true, self: true, versionName: "5.3.1", apkBytes: 36290000, targetSdk: 35, lastUpdateMs: 1765850000000 },
+    { name: "Termux", pkg: "com.termux", system: false, launchable: true, enabled: true, self: false, versionName: "0.118", apkBytes: 98000000, targetSdk: 34, lastUpdateMs: 1765840000000 },
+    { name: "Files", pkg: "com.android.documentsui", system: true, launchable: true, enabled: true, self: false, versionName: "15", apkBytes: 12000000, targetSdk: 35, lastUpdateMs: 1765000000000 }
+  ];
 
   window.darkith = {
     sysInfo() {
@@ -72,7 +116,14 @@ function fakeClinicBridge() {
     },
     hwSensors() {
       window.__calls.push(["hwSensors"]);
-      return JSON.stringify({ count: 2, sensors: [{ name: "BMI260 Accel", type: 1, vendor: "Bosch", powerMa: 0.45 }, { name: "STK33562 Light", type: 5, vendor: "Sensortek", powerMa: 0.12 }] });
+      return JSON.stringify({
+        count: 3,
+        sensors: [
+          { name: "BMI260 Accel", type: 1, vendor: "Bosch", powerMa: 0.45 },
+          { name: "STK33562 Light", type: 5, vendor: "Sensortek", powerMa: 0.0010000000474974513 },
+          { name: "MMC5603 Mag", type: 2, vendor: "MEMSIC", powerMa: 0.12 }
+        ]
+      });
     },
     hwSensorRead(which) {
       window.__calls.push(["hwSensorRead", which]);
@@ -86,25 +137,36 @@ function fakeClinicBridge() {
     hwPermRequest(mode) { window.__calls.push(["hwPermRequest", mode]); return JSON.stringify({ requested: [] }); },
     getInstalledApps() {
       window.__calls.push(["getInstalledApps"]);
-      return JSON.stringify([{ name: "Termux", pkg: "com.termux" }, { name: "Files", pkg: "com.android.documentsui" }]);
+      return JSON.stringify(appsDetailed.filter((a) => !a.system));
     },
+    pkgListDetailed(includeSystem) {
+      window.__calls.push(["pkgListDetailed", includeSystem]);
+      return JSON.stringify(includeSystem ? appsDetailed : appsDetailed.filter((a) => !a.system));
+    },
+    openAppDetails(pkg) { window.__calls.push(["openAppDetails", pkg]); return "OK"; },
+    pkgUninstall(pkg) { window.__calls.push(["pkgUninstall", pkg]); return "OK"; },
+    pkgKillBackground(pkg) { window.__calls.push(["pkgKillBackground", pkg]); return "OK"; },
     getAppIcon() { return "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="; },
     launchApp(pkg) { window.__calls.push(["launchApp", pkg]); return "OK"; },
     webSurfaceClearData(sc) { window.__calls.push(["webSurfaceClearData", sc]); return "OK"; },
     copyText(txt) { window.__calls.push(["copyText", txt]); return "OK"; },
     fileList(p) {
       const d = dirOf(p); if (!d) return "ERROR: not found";
-      return JSON.stringify(Object.keys(d.d).sort().map((n, idx) => ({
-        name: n,
-        type: d.d[n] === null ? "dir" : "file",
-        bytes: d.d[n] === null ? 0 : d.d[n].length,
-        mtime: 1000 + idx + (n.includes("v3") ? 300 : n.includes("v2") ? 200 : n.includes("v1") ? 100 : 0)
-      })));
+      return JSON.stringify(Object.keys(d.d).sort().map((n, idx) => {
+        const val = d.d[n];
+        const sz = val === null ? 0 : (typeof val === "number" ? val : String(val).length);
+        return {
+          name: n,
+          type: val === null ? "dir" : "file",
+          bytes: sz,
+          mtime: 1000 + idx + (n.includes("v3") ? 300 : n.includes("v2") ? 200 : n.includes("v1") ? 100 : 0)
+        };
+      }));
     },
     fileRead(p) {
       const [dp, n] = split(p); const d = dirOf(dp);
       if (!d || !(n in d.d)) return "ERROR: not found";
-      return d.d[n];
+      return typeof d.d[n] === "string" ? d.d[n] : "";
     },
     fileWrite(p, c) {
       window.__calls.push(["fileWrite", p]);
@@ -122,14 +184,18 @@ function fakeClinicBridge() {
     shellExecT(cmd) {
       if (cmd.includes("/proc/meminfo")) return "MemTotal: 4000000 kB\nMemAvailable: 1500000 kB\nCached: 400000 kB\n";
       if (cmd.includes("/proc/stat")) {
+        if (restrictProcStat) return "";
         statTick++;
         return statTick === 1
           ? "cpu  1000 0 300 4000 0 0 0 0 0 0"
           : "cpu  1280 0 390 4630 0 0 0 0 0 0";
       }
-      if (cmd.includes("scaling_cur_freq")) return "2000000\n2000000\n1800000\n1800000\n";
+      if (cmd.includes("/proc/loadavg")) return "0.84 0.72 0.65 2/910 14210\n";
+      if (cmd.includes("thermal_zone")) return "thermal_zone0:soc_thermal=41200\nthermal_zone1:battery=34200\n";
+      if (cmd.includes("scaling_cur_freq")) return "2000000\n\noffline\n1800000\n";
       if (cmd.includes("df -k")) return "Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/fuse 61000000 21000000 40000000 35% /storage/emulated/0\n";
       if (cmd.includes("dumpsys battery")) return "  level: 78\n  temperature: 342\n  voltage: 4120\n  status: 2\n";
+      if (cmd.includes("ps -A")) return "PID USER RSS ARGS\n2040 u0_a211 190000 com.darkith.transliaison\n3210 u0_a199 145000 com.termux\n910 system 82000 system_server\n";
       if (cmd.includes("logcat")) return "12-24 06:10:01 I Darkith: Clinic probe nominal";
       return "";
     }
@@ -137,8 +203,9 @@ function fakeClinicBridge() {
 }
 
 (async () => {
-  const execPath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined;
-  const browser = await chromium.launch(execPath ? { executablePath: execPath } : undefined);
+  const { srv, url: baseUrl } = await startStatic();
+  const execPath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || (fs.existsSync(DEFAULT_CHROME) ? DEFAULT_CHROME : undefined);
+  const browser = await chromium.launch({ executablePath: execPath, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   let pass = 0, fail = 0;
   const ck = (name, ok, detail) => {
     if (ok) { pass++; console.log("PASS " + name); }
@@ -148,27 +215,37 @@ function fakeClinicBridge() {
   try {
     const pg = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const errs = [];
-    pg.on("pageerror", (e) => errs.push(String(e)));
-    await pg.addInitScript(fakeClinicBridge);
+    pg.on("pageerror", (e) => errs.push(String((e && e.stack) || e)));
+    await pg.addInitScript(fakeClinicBridge, { restrictProcStat: false });
     await pg.goto("file://" + CLINIC);
     await pg.waitForTimeout(450);
 
-    // 1. Dashboard telemetry (second Scan All populates CPU delta sparkline + ring)
+    // 1. Dashboard telemetry + interactive scan splash + zero NaNM + zero Shizuku/ADB/Magisk
     await pg.click("#btn-scan-all");
-    await pg.waitForTimeout(300);
+    await pg.waitForTimeout(350);
     const dash = await pg.evaluate(() => ({
       hdr: document.getElementById("hdr-meta").textContent,
       cpuPct: document.getElementById("cpu-pct").textContent,
+      cpuFreqs: document.getElementById("cpu-freqs").textContent,
       ramHead: document.getElementById("ram-headline").textContent,
       batTemp: document.getElementById("bat-temp").textContent,
       sig: document.getElementById("sig-status").textContent,
+      splashOpen: document.getElementById("scan-splash").classList.contains("is-open"),
+      splashTitle: document.getElementById("splash-title").textContent,
+      bodyText: document.body.innerText,
       overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth
     }));
     ck("Dashboard reads real bridge model, CPU delta, RAM, temp & zero mobile overflow",
       /TECNO KM4k/.test(dash.hdr) && /%/.test(dash.cpuPct) && /GB/.test(dash.ramHead) && /34\.2 °C/.test(dash.batTemp) && dash.sig === "HMAC_BOUND" && !dash.overflowX,
-      JSON.stringify(dash));
+      JSON.stringify({ hdr: dash.hdr, cpuPct: dash.cpuPct, ramHead: dash.ramHead, batTemp: dash.batTemp, sig: dash.sig, overflowX: dash.overflowX }));
+    ck("No NaNM CPU freqs and interactive splash completes cleanly",
+      !/NaN/.test(dash.cpuFreqs) && /2000M · 1800M/.test(dash.cpuFreqs) && dash.splashOpen && /Complete/i.test(dash.splashTitle),
+      JSON.stringify({ cpuFreqs: dash.cpuFreqs, splashOpen: dash.splashOpen, splashTitle: dash.splashTitle }));
+    ck("Zero outsourced dependencies (no Shizuku / Magisk / ADB instructions)",
+      !/shizuku|magisk|adb shell/i.test(dash.bodyText),
+      "found forbidden external tool text");
 
-    // 2. Sanitizer & M01
+    // 2. Sanitizer, Configurable Retention & Deep Audit
     await pg.click('[data-tab="sanitizer"]');
     await pg.waitForTimeout(200);
     const sanBefore = await pg.evaluate(() => ({
@@ -187,31 +264,57 @@ function fakeClinicBridge() {
       v3Preserved: "Homekeeper_self_v3.apk" in window.__fs["/sdcard/Download/"].d,
       v2Preserved: "Homekeeper_self_v2.apk" in window.__fs["/sdcard/Download/"].d,
       v1Deleted: !("Homekeeper_self_v1.apk" in window.__fs["/sdcard/Download/"].d),
-      tmpDeleted: !(".adv_tmp.tmp" in window.__fs["/sdcard/Darkith/"].d),
-      receipt: document.getElementById("san-receipt").textContent
+      tmpDeleted: !(".adv_tmp.tmp" in window.__fs["/sdcard/Darkith/"].d)
     }));
     ck("Sanitizer cleans stale v1 APK & .tmp while preserving M01 .jks and latest 2 APKs",
       sanAfter.jksPreserved && sanAfter.v3Preserved && sanAfter.v2Preserved && sanAfter.v1Deleted && sanAfter.tmpDeleted,
       JSON.stringify(sanAfter));
 
-    // 3. Hardware & Apps
+    // Change retention policy to Keep newest 1 APK -> v2 becomes disposable!
+    await pg.selectOption("#pol-keep-apks", "1");
+    await pg.waitForTimeout(150);
+    const policyUpdated = await pg.textContent("#san-summary");
+    ck("Configurable APK retention policy re-classifies superseded builds", /1 disposable/.test(policyUpdated), policyUpdated);
+    await pg.selectOption("#pol-keep-apks", "2");
+
+    await pg.click("#btn-scan-large");
+    await pg.waitForTimeout(150);
+    const deepText = await pg.textContent("#large-dup-list");
+    const deepSum = await pg.textContent("#large-summary");
+    ck("Deep Audit detects >=10MB files, 0-byte clutter, and duplicate assets",
+      /1 large/.test(deepSum) && /1 zero-B/.test(deepSum) && /1 dup group/.test(deepSum) && /huge_backup\.bin/.test(deepText) && /shared_asset\.png/.test(deepText),
+      deepSum + " :: " + deepText);
+
+    // 3. Hardware, Sensors (no float noise), Security History, Thermal Zones, Running Processes + Boost, & Package Manager
     await pg.click('[data-tab="hardware"]');
     await pg.click("#btn-hw-probe");
     await pg.click("#btn-load-sensors");
     await pg.click("#btn-read-sensor");
-    await pg.click("#btn-load-apps");
-    await pg.waitForTimeout(250);
+    await pg.click("#btn-load-thermals");
+    await pg.click("#btn-load-procs");
+    await pg.click("#btn-boost-procs");
+    await pg.click('[data-app-scope="all"]');
+    await pg.waitForTimeout(300);
     const hw = await pg.evaluate(() => ({
       capsText: document.getElementById("hw-caps-kv").textContent,
       probeOut: document.getElementById("hw-probe-out").textContent,
       sensors: document.getElementById("sensors-list").textContent,
-      apps: document.getElementById("apps-list").textContent
+      thermals: document.getElementById("thermal-grid").textContent,
+      procs: document.getElementById("proc-list").textContent,
+      apps: document.getElementById("apps-list").textContent,
+      secHist: document.getElementById("sec-history-list").textContent,
+      calls: window.__calls
     }));
-    ck("Apps & HW tab probes radios, reads live sensor JSON, and loads installed apps",
-      /12/.test(hw.capsText) && /9\.81/.test(hw.probeOut) && /BMI260/.test(hw.sensors) && /Termux/.test(hw.apps),
-      JSON.stringify(hw));
+    ck("Apps & HW probes radios, reads live sensor JSON, and formats sensor mA cleanly without float noise",
+      /12/.test(hw.capsText) && /9\.81/.test(hw.probeOut) && /0\.001 mA/.test(hw.sensors) && !/0\.001000000/.test(hw.sensors),
+      JSON.stringify({ caps: hw.capsText, sensors: hw.sensors }));
+    ck("Thermal zones, active processes, RAM boost, security history, and full package manager work natively",
+      /41\.2 °C/.test(hw.thermals) && /com\.termux/.test(hw.procs) && /Files/.test(hw.apps) && /CRITICAL_RISK/.test(hw.secHist) &&
+      hw.calls.some((c) => c[0] === "pkgKillBackground" && c[1] === "com.termux") &&
+      hw.calls.some((c) => c[0] === "pkgListDetailed" && c[1] === true),
+      JSON.stringify({ thermals: hw.thermals, apps: hw.apps, secHist: hw.secHist }));
 
-    // 4. Bench & Logcat + TermKit HKNav routing
+    // 4. Bench & Logcat
     await pg.click('[data-tab="bench"]');
     await pg.click("#btn-load-adv");
     await pg.click("#btn-load-logcat");
@@ -224,16 +327,16 @@ function fakeClinicBridge() {
       /70 pass/.test(bench.sum) && /Clinic probe nominal/.test(bench.out),
       JSON.stringify(bench));
 
-    // 5. Omega Vault (L0-L4 + F-01 + L1 tamper + L2 DKC1 POC-03/04/05)
+    // 5. Omega Vault (L0-L4 + F-01 + L1 tamper + L2 DKC1)
     await pg.click('[data-tab="vault"]');
     await pg.click("#btn-append-clinical");
     await pg.fill("#sm-req", "");
     await pg.selectOption("#sm-disp", "CLEARED");
-    await pg.click("#btn-append-smith"); // must fail F-01 & keep count=1
+    await pg.click("#btn-append-smith");
     await pg.waitForTimeout(150);
     const countAfterF01 = await pg.evaluate(() => document.getElementById("ledger-status").textContent);
     await pg.fill("#sm-req", "Verify device telemetry");
-    await pg.click("#btn-append-smith"); // now valid -> count=2
+    await pg.click("#btn-append-smith");
     await pg.click("#btn-verify-chain");
     await pg.fill("#cap-pass", "km4k-secret-2026");
     await pg.click("#btn-seal-capsule");
@@ -253,25 +356,64 @@ function fakeClinicBridge() {
     const unlocked = await pg.textContent("#cap-out");
     ck("Vault unlocks sealed DKC1 capsule with matching owner passphrase", /UNLOCKED OK/.test(unlocked), unlocked);
 
-    // 6. Homekeeper Shell Integration check
+    // 6. SELinux /proc/stat restricted fallback check (must NOT mislabel as BRIDGE_ABSENT!)
+    const pgSe = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    pgSe.on("pageerror", (e) => errs.push(String(e)));
+    await pgSe.addInitScript(fakeClinicBridge, { restrictProcStat: true });
+    await pgSe.goto("file://" + CLINIC);
+    await pgSe.waitForTimeout(550);
+    const seState = await pgSe.evaluate(() => ({
+      cpuStatus: document.getElementById("cpu-status").textContent,
+      cpuPct: document.getElementById("cpu-pct").textContent,
+      sysStatus: document.getElementById("sys-status").textContent
+    }));
+    ck("Android 15 SELinux /proc/stat restriction uses loadavg/SELINUX state, never mislabeled BRIDGE_ABSENT",
+      seState.sysStatus === "VERIFIED" && /SELINUX/.test(seState.cpuStatus) && !/BRIDGE_ABSENT/.test(seState.cpuPct),
+      JSON.stringify(seState));
+    await pgSe.close();
+
+    // 7. Homekeeper Shell Integration + zero double bottom nav inside floating window
     const pgShell = await browser.newPage({ viewport: { width: 390, height: 844 } });
     pgShell.on("pageerror", (e) => errs.push(String(e)));
-    await pgShell.addInitScript(fakeClinicBridge);
-    await pgShell.goto("file://" + SHELL);
-    await pgShell.waitForTimeout(1200);
+    await pgShell.addInitScript(fakeClinicBridge, { restrictProcStat: false });
+    await pgShell.goto("file://" + path.join(ASSETS, "homekeeper.html"));
+    await pgShell.waitForTimeout(900);
     const shellCheck = await pgShell.evaluate(async () => {
       await App.resolve("aegis://asset/darkith-omega-clinic.html");
       const wins = App.winList().map((w) => w.uri);
       const hasDrawerTile = App.apps.some((a) => a.id === "app_clinic" && /darkith-omega-clinic/.test(a.action));
       return { wins, hasDrawerTile };
     });
-    ck("Homekeeper launcher opens Phone Clinic cleanly from drawer/resolve",
-      shellCheck.hasDrawerTile && shellCheck.wins.some((u) => /darkith-omega-clinic\.html/.test(u)),
-      JSON.stringify(shellCheck));
+    await pgShell.close();
+
+    // Verify embedded-shell hides .suite-nav when clinic runs inside an iframe
+    const pgEmbed = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    pgEmbed.on("pageerror", (e) => errs.push(String(e)));
+    await pgEmbed.addInitScript(fakeClinicBridge, { restrictProcStat: false });
+    await pgEmbed.goto(baseUrl + "/darkith-omega-clinic.html"); // ensure origin ready
+    await pgEmbed.setContent(`<iframe id="f" src="${baseUrl}/darkith-omega-clinic.html" style="width:390px;height:700px"></iframe>`);
+    await pgEmbed.waitForTimeout(500);
+    const embedCheck = await pgEmbed.evaluate(() => {
+      const f = document.getElementById("f");
+      const d = f && f.contentDocument;
+      if (!d) return { ok: false, reason: "no contentDocument" };
+      const nav = d.querySelector(".suite-nav");
+      return {
+        hasClass: d.body.classList.contains("embedded-shell"),
+        navDisplay: nav ? getComputedStyle(nav).display : "missing"
+      };
+    });
+    await pgEmbed.close();
+
+    ck("Homekeeper opens Phone Clinic cleanly with zero double bottom nav inside window",
+      shellCheck.hasDrawerTile && shellCheck.wins.some((u) => /darkith-omega-clinic\.html/.test(u)) &&
+      embedCheck.hasClass && embedCheck.navDisplay === "none",
+      JSON.stringify({ shellCheck, embedCheck }));
 
     ck("zero uncaught page errors across Clinic and Homekeeper shell", errs.length === 0, errs.join(" | "));
   } finally {
     await browser.close();
+    srv.close();
   }
 
   console.log(`\n${pass} passed, ${fail} failed  [SANDBOX_RAN · Chromium + fake bridge · not DEVICE_RAN]`);

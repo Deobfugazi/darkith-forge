@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>ArchDev Phone Clinic — Hardware Telemetry, Sanitizer &amp; Omega Vault (DK-SG-4.41)</title>
+  <title>ArchDev Phone Clinic — Sovereign Device Telemetry, Cleaner &amp; Omega Vault (DK-SG-4.41)</title>
   <style>
     :root, [data-theme="dark"] {
       color-scheme: dark;
       --bg-base: #07090F;
       --surface-card: #11151F;
       --surface-inset: #0C0F17;
-      --glass-bg: rgba(17, 21, 31, 0.88);
+      --glass-bg: rgba(17, 21, 31, 0.90);
       --border-subtle: rgba(255, 255, 255, 0.12);
-      --border-strong: rgba(255, 255, 255, 0.22);
+      --border-strong: rgba(255, 255, 255, 0.24);
       --text-primary: #EEF2F7;
       --text-muted: #93A0B4;
       --accent: #E8C268;
@@ -30,9 +30,9 @@
       --bg-base: #F3F6FB;
       --surface-card: #FFFFFF;
       --surface-inset: #EBF0F7;
-      --glass-bg: rgba(255, 255, 255, 0.92);
+      --glass-bg: rgba(255, 255, 255, 0.94);
       --border-subtle: rgba(15, 23, 42, 0.12);
-      --border-strong: rgba(15, 23, 42, 0.22);
+      --border-strong: rgba(15, 23, 42, 0.24);
       --text-primary: #0F172A;
       --text-muted: #475569;
       --accent: #B47D12;
@@ -54,6 +54,10 @@
       -webkit-font-smoothing: antialiased;
       transition: background-color 200ms ease, color 200ms ease;
     }
+    body.embedded-shell .suite-nav { display: none !important; }
+    body.embedded-shell .clinic-main { padding-bottom: 16px; }
+    body.embedded-shell .toast-bar { bottom: 16px; }
+
     button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; background: none; border: 0; padding: 0; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -82,7 +86,7 @@
       padding: 10px 14px 8px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
     .header-top {
       display: flex;
@@ -124,7 +128,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .btn {
@@ -155,13 +159,24 @@
       color: var(--status-block);
     }
     .btn-sm {
-      min-height: 38px;
-      padding: 0 11px;
+      min-height: 36px;
+      padding: 0 10px;
       font-size: 12px;
     }
+    .btn-xs {
+      min-height: 32px;
+      padding: 0 9px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+    .btn-toggle.is-on {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(232, 194, 104, 0.12);
+    }
     .icon-btn {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       border: 1px solid var(--border-subtle);
       background: var(--surface-card);
@@ -182,8 +197,8 @@
     }
     .tab-bar::-webkit-scrollbar { display: none; }
     .tab-btn {
-      min-height: 40px;
-      padding: 0 8px;
+      min-height: 38px;
+      padding: 0 10px;
       border-radius: 9px;
       border: 1px solid var(--border-subtle);
       background: var(--surface-card);
@@ -212,7 +227,7 @@
     .panel { display: none; flex-direction: column; gap: 14px; }
     .panel.is-active { display: flex; }
 
-    /* Non-Scalar Grid */
+    /* Grid Layouts */
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr;
@@ -229,7 +244,7 @@
       .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
-    /* Cards (Single-Elevation) */
+    /* Cards */
     .card {
       background: var(--surface-card);
       border: 1px solid var(--border-subtle);
@@ -259,7 +274,65 @@
       color: var(--text-muted);
     }
 
-    /* Status Text (Zero Pill Clutter) */
+    /* Live Interactive Scan Splash Card */
+    .scan-splash {
+      background: var(--surface-card);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .scan-splash.is-open { display: flex; }
+    .splash-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .splash-ring-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .splash-ring-wrap .ring-svg { width: 64px; height: 64px; }
+    .splash-phase-txt {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .splash-info { flex: 1 1 200px; min-width: 0; }
+    .splash-title { margin: 0; font-size: 14px; font-weight: 700; }
+    .splash-desc { margin: 3px 0 0; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+    .splash-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px;
+    }
+    .splash-step {
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .splash-step.is-done { border-color: rgba(61, 214, 140, 0.45); }
+    .splash-step.is-warn { border-color: rgba(245, 158, 11, 0.45); }
+    .splash-step.is-crit { border-color: rgba(248, 113, 113, 0.55); }
+
+    /* Status Text */
     .st-pass { color: var(--status-pass); font-weight: 700; }
     .st-warn { color: var(--status-warn); font-weight: 700; }
     .st-block { color: var(--status-block); font-weight: 700; }
@@ -351,11 +424,42 @@
       padding: 10px 12px;
       border-bottom: 1px solid var(--border-subtle);
       min-height: 48px;
+      flex-wrap: wrap;
     }
     .list-row:last-child { border-bottom: 0; }
-    .list-main { min-width: 0; flex: 1 1 auto; }
+    .list-main { min-width: 140px; flex: 1 1 auto; }
     .list-title { font-size: 13px; font-weight: 600; word-break: break-word; }
     .list-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 2px; word-break: break-all; }
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    /* Segmented inline filter */
+    .seg-row {
+      display: inline-flex;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-inset);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .seg-btn.is-active {
+      background: var(--accent);
+      color: var(--accent-on);
+      font-weight: 700;
+    }
 
     /* Forms & Inputs */
     .field-grid {
@@ -379,8 +483,8 @@
     }
     .input, .select, .textarea {
       width: 100%;
-      min-height: 42px;
-      padding: 8px 11px;
+      min-height: 40px;
+      padding: 7px 11px;
       border-radius: 9px;
       border: 1px solid var(--border-subtle);
       background: var(--surface-inset);
@@ -392,6 +496,18 @@
       border-color: var(--accent);
     }
     .textarea { min-height: 90px; resize: vertical; font-family: var(--font-mono); font-size: 12px; }
+    .chk-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .chk-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
 
     .callout {
       background: var(--surface-inset);
@@ -445,6 +561,24 @@
       color: var(--accent);
     }
 
+    /* Thermal Tiles */
+    .thermal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+    }
+    .thermal-tile {
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .thermal-zone { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .thermal-val { font-family: var(--font-mono); font-size: 16px; font-weight: 700; }
+
     /* Emergency L4 Paper Card */
     .paper-card {
       border: 1px dashed var(--accent);
@@ -453,9 +587,10 @@
       background: var(--surface-inset);
       font-family: var(--font-mono);
       font-size: 12px;
+      white-space: pre-wrap;
     }
 
-    /* Bottom Suite Nav */
+    /* Bottom Suite Nav (hidden when embedded in Homekeeper floating window) */
     .suite-nav {
       position: sticky;
       bottom: 0;
@@ -524,10 +659,11 @@
           </div>
           <div class="brand-text">
             <h1 class="brand-title">ArchDev Phone Clinic</h1>
-            <p id="hdr-meta" class="brand-meta truncate">DK-SG-4.41 · Probing environment…</p>
+            <p id="hdr-meta" class="brand-meta truncate">DK-SG-4.41 · Probing sovereign bridge…</p>
           </div>
         </div>
         <div class="header-actions">
+          <button id="btn-live-poll" type="button" class="btn btn-sm btn-toggle" aria-pressed="false" title="Toggle 3s live telemetry refresh">Live 3s</button>
           <button id="btn-scan-all" type="button" class="btn btn-primary btn-sm">Scan All</button>
           <button id="btn-theme" type="button" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">◐</button>
         </div>
@@ -543,33 +679,61 @@
     </header>
 
     <main class="clinic-main">
-      <!-- PANEL 1: DASHBOARD (6 Disjoint Buckets — CR-04 Non-Scalar) -->
+      <!-- PANEL 1: DASHBOARD (Disjoint Buckets — CR-04 Non-Scalar) -->
       <section id="panel-dashboard" class="panel is-active" aria-label="Device Dashboard">
+        <!-- Live Interactive Diagnostic Splash (Inline, never blocks tabs) -->
+        <article id="scan-splash" class="scan-splash" aria-live="polite">
+          <div class="splash-top">
+            <div class="splash-ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+                <circle class="ring-track" cx="40" cy="40" r="32"/>
+                <circle id="splash-ring" class="ring-fill" cx="40" cy="40" r="32" stroke-dasharray="201.06" stroke-dashoffset="201.06"/>
+              </svg>
+              <span id="splash-phase-txt" class="splash-phase-txt">0/4</span>
+            </div>
+            <div class="splash-info">
+              <h2 id="splash-title" class="splash-title">Sovereign Device Diagnostic</h2>
+              <p id="splash-desc" class="splash-desc">Ready — taps read real hardware, kernel, and storage buckets.</p>
+            </div>
+            <div class="actions-row">
+              <button id="btn-quick-boost" type="button" class="btn btn-primary btn-xs">Boost BG + Cache</button>
+              <button id="btn-splash-hide" type="button" class="btn btn-xs">Dismiss</button>
+            </div>
+          </div>
+          <div id="splash-steps" class="splash-steps">
+            <div class="splash-step" data-step="bridge"><span>1. Bridge &amp; Signer</span><span class="st-muted">PENDING</span></div>
+            <div class="splash-step" data-step="compute"><span>2. CPU &amp; Thermals</span><span class="st-muted">PENDING</span></div>
+            <div class="splash-step" data-step="storage"><span>3. Storage &amp; M01</span><span class="st-muted">PENDING</span></div>
+            <div class="splash-step" data-step="security"><span>4. Policy Receipt</span><span class="st-muted">PENDING</span></div>
+          </div>
+        </article>
+
         <div class="callout">
-          <strong>Disjoint Telemetry Model (CR-04):</strong> CPU, RAM, Storage, Battery/Thermal, Security (M01), and Clinical Ledger metrics are measured in separate buckets—never combined into a fabricated single-score percentage.
+          <strong>Disjoint Telemetry Model (CR-04):</strong> CPU, RAM, Storage, Battery/Thermal, Security (M01), and Vault Ledger are measured independently via Darkith's sovereign bridge—zero external daemons, zero fabricated percentages.
         </div>
 
         <div class="grid-2">
-          <!-- Bucket 1: CPU & Governor -->
+          <!-- Bucket 1: CPU, Load & Frame Jitter -->
           <article class="card">
             <div class="card-head">
-              <h2 class="card-title">CPU &amp; Core Telemetry</h2>
+              <h2 class="card-title">CPU, Load &amp; Clock Telemetry</h2>
               <span id="cpu-status" class="card-subtitle">PROBED</span>
             </div>
             <div class="spark-wrap">
-              <canvas id="cpu-chart" width="420" height="92" aria-label="CPU utilization sparkline"></canvas>
+              <canvas id="cpu-chart" width="420" height="92" aria-label="CPU or frame telemetry sparkline"></canvas>
             </div>
             <div class="kv-list">
-              <span class="kv-k">Load (delta)</span><span id="cpu-pct" class="kv-v mono">—</span>
-              <span class="kv-k">Cores / ABI</span><span id="cpu-cores" class="kv-v mono">—</span>
+              <span class="kv-k">Load (delta / avg)</span><span id="cpu-pct" class="kv-v mono">—</span>
+              <span class="kv-k">Cores / Uptime</span><span id="cpu-cores" class="kv-v mono">—</span>
               <span class="kv-k">Frequencies</span><span id="cpu-freqs" class="kv-v mono">—</span>
+              <span class="kv-k">Render Cadence</span><span id="cpu-jitter" class="kv-v mono">—</span>
             </div>
           </article>
 
-          <!-- Bucket 2: RAM & WebView Heap -->
+          <!-- Bucket 2: RAM, WebView PSS & Sovereign Boost -->
           <article class="card">
             <div class="card-head">
-              <h2 class="card-title">Memory &amp; WebView PSS</h2>
+              <h2 class="card-title">Memory, WebView PSS &amp; Boost</h2>
               <span id="ram-status" class="card-subtitle">PROBED</span>
             </div>
             <div class="ring-row">
@@ -586,6 +750,10 @@
               <span class="kv-k">WebView PSS</span><span id="ram-pss" class="kv-v mono">—</span>
               <span class="kv-k">Low-Mem Flag</span><span id="ram-low" class="kv-v mono">—</span>
               <span class="kv-k">Kernel Cached</span><span id="ram-cached" class="kv-v mono">—</span>
+            </div>
+            <div class="actions-row">
+              <button id="btn-dash-boost" type="button" class="btn btn-sm">Boost Background RAM</button>
+              <button id="btn-dash-tasks" type="button" class="btn btn-sm">Inspect Active Tasks</button>
             </div>
           </article>
 
@@ -607,12 +775,12 @@
             </div>
             <div class="kv-list">
               <span class="kv-k">Mount</span><span id="stor-mount" class="kv-v mono">—</span>
-              <span class="kv-k">Darkith Junk</span><span id="stor-junk" class="kv-v mono">—</span>
-              <span class="kv-k">Latest APKs Kept</span><span id="stor-kept" class="kv-v mono">—</span>
+              <span class="kv-k">Disposable Junk</span><span id="stor-junk" class="kv-v mono">—</span>
+              <span class="kv-k">Kept APKs</span><span id="stor-kept" class="kv-v mono">—</span>
             </div>
           </article>
 
-          <!-- Bucket 4: Battery & Thermal -->
+          <!-- Bucket 4: Battery & Thermal Zone Matrix -->
           <article class="card">
             <div class="card-head">
               <h2 class="card-title">Battery &amp; Thermal State</h2>
@@ -622,8 +790,9 @@
               <span class="kv-k">Charge Level</span><span id="bat-level" class="kv-v mono">—</span>
               <span class="kv-k">Power Source</span><span id="bat-plug" class="kv-v mono">—</span>
               <span class="kv-k">Temperature</span><span id="bat-temp" class="kv-v mono">—</span>
-              <span class="kv-k">Voltage</span><span id="bat-volt" class="kv-v mono">—</span>
-              <span class="kv-k">Android 15 Doze</span><span id="bat-doze" class="kv-v mono">No background daemon · Foreground only</span>
+              <span class="kv-k">Voltage / Draw</span><span id="bat-volt" class="kv-v mono">—</span>
+              <span class="kv-k">Peak Thermal Zone</span><span id="bat-zone-peak" class="kv-v mono">—</span>
+              <span class="kv-k">Runtime Duty</span><span id="bat-doze" class="kv-v mono">No background daemon · Foreground only</span>
             </div>
           </article>
         </div>
@@ -643,6 +812,7 @@
             <div class="actions-row">
               <button id="btn-check-signer" type="button" class="btn btn-sm">Verify Signer</button>
               <button id="btn-clear-wv-cache" type="button" class="btn btn-sm">Clear WebView Cache</button>
+              <button id="btn-open-security" type="button" class="btn btn-sm">Security Audit</button>
             </div>
           </article>
 
@@ -665,7 +835,7 @@
         </div>
       </section>
 
-      <!-- PANEL 2: SCOPED SANITIZER & M01 -->
+      <!-- PANEL 2: SCOPED SANITIZER, AUTO POLICY & DEEP FILES -->
       <section id="panel-sanitizer" class="panel" aria-label="Sanitizer and M01 Security">
         <div id="m01-banner" class="callout callout-danger" style="display:none">
           <strong>CRITICAL_RISK (M01):</strong> <span id="m01-msg"></span> Never auto-deleted—move keystore material out of shared storage into offline owner custody.
@@ -673,11 +843,42 @@
 
         <article class="card">
           <div class="card-head">
+            <h2 class="card-title">Configurable Auto-Clean Retention Policy</h2>
+            <span id="pol-status" class="card-subtitle">Persisted locally</span>
+          </div>
+          <div class="field-grid">
+            <label class="field">
+              <span class="field-label">Keep Latest Signed APKs</span>
+              <select id="pol-keep-apks" class="select">
+                <option value="1">Keep newest 1 APK</option>
+                <option value="2" selected>Keep newest 2 APKs (Default)</option>
+                <option value="3">Keep newest 3 APKs</option>
+                <option value="5">Keep newest 5 APKs</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Keep Latest Log Files</span>
+              <select id="pol-keep-logs" class="select">
+                <option value="3">Keep newest 3 logs</option>
+                <option value="5" selected>Keep newest 5 logs (Default)</option>
+                <option value="10">Keep newest 10 logs</option>
+                <option value="20">Keep newest 20 logs</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions-row">
+            <label class="chk-row"><input id="pol-clean-tmp" type="checkbox" checked> Flag .tmp / .part / .bak / .trash / .adv scratch</label>
+            <label class="chk-row"><input id="pol-auto-scan" type="checkbox" checked> Auto-scan owned folders on Clinic launch</label>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
             <h2 class="card-title">Scoped Disposable Audit (/sdcard/Darkith &amp; Download)</h2>
             <span id="san-summary" class="card-subtitle">Not scanned yet</span>
           </div>
-          <p class="card-subtitle" style="margin:0">
-            Protects the newest 2 APK builds and newest 5 log files. Only deletes verified temporary/unsigned clutter in owned Darkith paths.
+          <p id="san-policy-desc" class="card-subtitle" style="margin:0">
+            Protects your newest 2 APK builds, newest 5 log files, and all Vault/ledger files.
           </p>
           <div class="actions-row">
             <button id="btn-scan-junk" type="button" class="btn btn-primary btn-sm">Scan Owned Paths</button>
@@ -691,16 +892,29 @@
 
         <article class="card">
           <div class="card-head">
-            <h2 class="card-title">Privilege Boundary · Cross-App &amp; System Scope</h2>
-            <span class="st-warn mono" style="font-size:11px">REQUIRES_SHIZUKU</span>
+            <h2 class="card-title">Large Files, Zero-Byte Junk &amp; Duplicate Finder</h2>
+            <span id="large-summary" class="card-subtitle">Tap Deep Audit to scan</span>
+          </div>
+          <div class="actions-row">
+            <button id="btn-scan-large" type="button" class="btn btn-sm">Deep Audit (&ge; 10 MB / 0 B / Duplicates)</button>
+          </div>
+          <div id="large-dup-list" class="list-box">
+            <div class="list-row"><div class="list-main st-muted">Audits Download, Darkith, Pictures, DCIM, and Movies using native storage bridge.</div></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Sovereign Android Sandbox Boundary · Native Optimization</h2>
+            <span class="st-pass mono" style="font-size:11px">100% SELF-CONTAINED BRIDGE</span>
           </div>
           <p class="card-subtitle" style="margin:0">
-            Android 15 sandboxes prevent unprivileged apps from wiping other apps' private caches or force-stopping background packages. Copy the honest ADB/Shizuku command below instead of relying on fake boosts:
+            Uses Darkith's native Kotlin Android APIs directly—zero external helper apps or desktop shells required. Background processes reclaim via <code>ActivityManager</code>, and per-app private caches open cleanly in Android App Info.
           </p>
-          <pre id="shizuku-cmd" class="pre-log selectable">adb shell pm trim-caches 4G &amp;&amp; adb shell am kill-all</pre>
           <div class="actions-row">
-            <button id="btn-copy-shizuku" type="button" class="btn btn-sm">Copy ADB / Shizuku Command</button>
+            <button id="btn-san-boost-bg" type="button" class="btn btn-primary btn-sm">Boost Background Processes</button>
             <button id="btn-grant-danger" type="button" class="btn btn-sm">Request Missing Runtime Perms</button>
+            <button id="btn-open-allfiles-san" type="button" class="btn btn-sm">Manage All-Files Access</button>
           </div>
         </article>
 
@@ -713,8 +927,87 @@
         </article>
       </section>
 
-      <!-- PANEL 3: INSTALLED APPS & HARDWARE SENSORS -->
+      <!-- PANEL 3: APPS, ACTIVE TASKS, SECURITY, THERMALS & HARDWARE SENSORS -->
       <section id="panel-hardware" class="panel" aria-label="Apps and Hardware">
+        <div class="grid-2">
+          <!-- Security Audit & Persisted History -->
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Security Scan &amp; Integrity History</h2>
+              <span id="sec-verdict" class="card-subtitle">UNSCANNED</span>
+            </div>
+            <div id="sec-findings-list" class="list-box">
+              <div class="list-row"><div class="list-main st-muted">Tap "Run Security Scan" to audit M01 keys, APK signer HMAC, unsigned APKs, and permission posture.</div></div>
+            </div>
+            <div class="actions-row">
+              <button id="btn-security-scan" type="button" class="btn btn-primary btn-sm">Run Security Scan</button>
+              <button id="btn-clear-sec-hist" type="button" class="btn btn-sm">Clear History</button>
+            </div>
+            <div id="sec-history-list" class="list-box" style="max-height:170px;overflow:auto">
+              <div class="list-row"><div class="list-main st-muted">No saved scan receipts yet.</div></div>
+            </div>
+          </article>
+
+          <!-- Battery & Thermal Zone Matrix -->
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Battery &amp; SoC Thermal Zones</h2>
+              <button id="btn-load-thermals" type="button" class="btn btn-sm">Probe Thermals</button>
+            </div>
+            <div id="thermal-grid" class="thermal-grid">
+              <div class="thermal-tile"><span class="thermal-zone">Thermal Matrix</span><span class="thermal-val st-muted">Tap Probe</span></div>
+            </div>
+            <div class="actions-row">
+              <button id="btn-bat-settings" type="button" class="btn btn-sm">Battery Optimization Settings</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Active Running Processes & RAM Boost -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Active Running Processes &amp; RAM Boost</h2>
+            <div class="actions-row">
+              <div class="seg-row" role="group" aria-label="Process filter">
+                <button type="button" class="seg-btn is-active" data-proc-scope="all">All</button>
+                <button type="button" class="seg-btn" data-proc-scope="user">User Apps</button>
+                <button type="button" class="seg-btn" data-proc-scope="sys">System</button>
+              </div>
+              <button id="btn-load-procs" type="button" class="btn btn-sm">Scan Tasks</button>
+              <button id="btn-boost-procs" type="button" class="btn btn-primary btn-sm">Boost Background</button>
+            </div>
+          </div>
+          <div id="proc-summary" class="card-subtitle">Tap "Scan Tasks" to inspect active kernel/app processes.</div>
+          <div id="proc-list" class="list-box" style="max-height:260px;overflow:auto">
+            <div class="list-row"><div class="list-main st-muted">No process snapshot loaded yet.</div></div>
+          </div>
+        </article>
+
+        <!-- Full Sovereign App & Package Manager -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Full Package Manager (User &amp; System APKs)</h2>
+            <span id="apps-count" class="card-subtitle">0 loaded</span>
+          </div>
+          <div class="actions-row">
+            <div class="seg-row" role="group" aria-label="Package scope">
+              <button type="button" class="seg-btn is-active" data-app-scope="user">User</button>
+              <button type="button" class="seg-btn" data-app-scope="system">System</button>
+              <button type="button" class="seg-btn" data-app-scope="all">All</button>
+            </div>
+            <select id="app-sort" class="select" style="width:150px;min-height:36px">
+              <option value="name">Sort: Name A-Z</option>
+              <option value="size">Sort: APK Size</option>
+              <option value="updated">Sort: Last Updated</option>
+            </select>
+            <input id="app-filter" class="input" type="search" placeholder="Search name or pkg…" style="flex:1 1 170px;min-height:36px">
+            <button id="btn-load-apps" type="button" class="btn btn-primary btn-sm">Load Packages</button>
+          </div>
+          <div id="apps-list" class="list-box" style="max-height:360px;overflow:auto">
+            <div class="list-row"><div class="list-main st-muted">Tap "Load Packages" to inspect installed User &amp; System apps.</div></div>
+          </div>
+        </article>
+
         <div class="grid-2">
           <article class="card">
             <div class="card-head">
@@ -754,19 +1047,6 @@
             </div>
           </article>
         </div>
-
-        <article class="card">
-          <div class="card-head">
-            <h2 class="card-title">Installed Launcher Apps</h2>
-            <div class="actions-row">
-              <input id="app-filter" class="input" type="search" placeholder="Filter package or label…" style="width:200px;min-height:38px">
-              <button id="btn-load-apps" type="button" class="btn btn-sm">Load Packages</button>
-            </div>
-          </div>
-          <div id="apps-list" class="list-box" style="max-height:340px;overflow:auto">
-            <div class="list-row"><div class="list-main st-muted">Tap "Load Packages" to query PackageManager.</div></div>
-          </div>
-        </article>
       </section>
 
       <!-- PANEL 4: LOGCAT & ADVERSARIAL BENCHMARK -->
@@ -793,7 +1073,6 @@
       <!-- PANEL 5: DK-SG-4.41 L0-L4 OMEGA VAULT -->
       <section id="panel-vault" class="panel" aria-label="Omega Vault DK-SG-4.41">
         <div class="grid-2">
-          <!-- L0 Clinical Snapshot -->
           <article class="card">
             <div class="card-head">
               <h2 class="card-title">L0 · Clinical Snapshot &amp; Provenance</h2>
@@ -830,7 +1109,6 @@
             <button id="btn-append-clinical" type="button" class="btn btn-primary btn-sm">Append Clinical Snapshot to L1 Ledger</button>
           </article>
 
-          <!-- L0 Truthful Smith 4-Field Entry -->
           <article class="card">
             <div class="card-head">
               <h2 class="card-title">L0 · Truthful Smith 4-Field Entry (F-01)</h2>
@@ -871,7 +1149,6 @@
           </article>
         </div>
 
-        <!-- L1 Hash-Chained JSONL Ledger -->
         <article class="card">
           <div class="card-head">
             <h2 class="card-title">L1 · Deterministic SHA-256 Hash-Chained JSONL Ledger</h2>
@@ -885,7 +1162,6 @@
           <pre id="ledger-out" class="pre-log selectable">Ledger is empty. Append a clinical snapshot or Smith entry above.</pre>
         </article>
 
-        <!-- L2-L4 Pre-Egress AES-256-GCM Capsule + Disaster Recovery -->
         <div class="grid-2">
           <article class="card">
             <div class="card-head">
@@ -909,9 +1185,7 @@
               <h2 class="card-title">L3 / L4 · Multi-Vendor Scatter &amp; Paper Card</h2>
               <button id="btn-print-card" type="button" class="btn btn-sm">Print Card</button>
             </div>
-            <div id="paper-card" class="paper-card selectable">
-              L4 ANALOG ROOT CARD · NOT SEALED YET
-            </div>
+            <div id="paper-card" class="paper-card selectable">L4 ANALOG ROOT CARD · NOT SEALED YET</div>
             <div class="actions-row">
               <button id="btn-copy-scatter" type="button" class="btn btn-sm">Copy Termux rclone scatter_poc Command</button>
             </div>
@@ -1055,6 +1329,121 @@
       return (v / (1024 * 1024 * 1024)).toFixed(2) + " GB";
     }
 
+    function formatMa(v) {
+      if (v === null || v === undefined || v === "") return "—";
+      var n = Number(v);
+      if (!isFinite(n) || n < 0) return "—";
+      if (n === 0) return "0 mA";
+      var rounded = Math.round(n * 1000) / 1000;
+      if (rounded === 0) return n.toFixed(4).replace(/0+$/, "").replace(/\.$/, "") + " mA";
+      return String(rounded) + " mA";
+    }
+
+    function parseCpuFreqs(raw) {
+      var mhzList = [];
+      var offlineCount = 0;
+      if (typeof raw === "string" && raw.trim()) {
+        raw.trim().split(/\r?\n/).forEach(function (line) {
+          var s = line.trim();
+          if (!s) return;
+          if (/^\d+$/.test(s)) {
+            var khz = Number(s);
+            if (khz >= 100000 && khz <= 6000000) {
+              mhzList.push(Math.round(khz / 1000));
+            } else {
+              offlineCount++;
+            }
+          } else {
+            offlineCount++;
+          }
+        });
+      }
+      var formatted = mhzList.length
+        ? (mhzList.slice(0, 4).map(function (m) { return m + "M"; }).join(" · ") + (mhzList.length > 4 ? " +" + (mhzList.length - 4) : ""))
+        : (offlineCount > 0 ? "SELINUX_RESTRICTED" : "UNAVAILABLE");
+      return { mhzList: mhzList, formatted: formatted, offlineCount: offlineCount };
+    }
+
+    function parseLoadAvg(raw) {
+      if (typeof raw !== "string") return null;
+      var m = /^\s*(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+)\/(\d+)/.exec(raw);
+      if (!m) return null;
+      return {
+        l1: Number(m[1]),
+        l5: Number(m[2]),
+        l15: Number(m[3]),
+        running: Number(m[4]),
+        totalEntities: Number(m[5])
+      };
+    }
+
+    function parseThermalZones(raw) {
+      var zones = [];
+      if (typeof raw !== "string" || !raw.trim()) return zones;
+      raw.split(/\r?\n/).forEach(function (line) {
+        var s = line.trim();
+        if (!s) return;
+        var m = /^([^:=\s]+):([^=]+)=(-?\d+(?:\.\d+)?)$/.exec(s);
+        if (!m) return;
+        var num = Number(m[3]);
+        if (!isFinite(num)) return;
+        var c = Math.abs(num) >= 500 ? (num / 1000) : num;
+        if (c < -20 || c > 130) return;
+        zones.push({
+          zone: m[1],
+          type: m[2].trim(),
+          tempC: Math.round(c * 10) / 10
+        });
+      });
+      zones.sort(function (a, b) { return b.tempC - a.tempC; });
+      return zones;
+    }
+
+    function parsePsOutput(raw, selfPkg) {
+      var procs = [];
+      if (typeof raw !== "string" || !raw.trim()) return procs;
+      raw.split(/\r?\n/).forEach(function (line) {
+        var s = line.trim();
+        if (!s || /^USER\s+PID/i.test(s) || /^PID\s+USER/i.test(s)) return;
+        var pid = 0, user = "", rssKb = 0, cmd = "";
+        var m1 = /^(\d+)\s+(\S+)\s+(\d+)\s+(.+)$/.exec(s);
+        if (m1) {
+          pid = Number(m1[1]);
+          user = m1[2];
+          rssKb = Number(m1[3]) || 0;
+          cmd = m1[4].trim();
+        } else {
+          var m2 = /^(\S+)\s+(\d+)\s+\d+\s+\d+\s+(\d+)\s+\S+\s+\S+\s+\S+\s+(.+)$/.exec(s);
+          if (!m2) return;
+          user = m2[1];
+          pid = Number(m2[2]);
+          rssKb = Number(m2[3]) || 0;
+          cmd = m2[4].trim();
+        }
+        if (!pid || !cmd) return;
+        if (/^(ps\s+-A|sh\s+-c|head\s+|grep\s+)/i.test(cmd)) return;
+        var baseCmd = cmd.split(/\s+/)[0].replace(/^\[|\]$/g, "");
+        var isKernel = cmd.startsWith("[") && cmd.endsWith("]");
+        var pkgMatch = /^([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+)(?::.*)?$/.exec(baseCmd);
+        var pkg = pkgMatch ? pkgMatch[1] : "";
+        var isAppUid = /^u\d+_a\d+$/.test(user);
+        var isSystem = isKernel || !isAppUid || /^(system|root|radio|shell|media|wifi|bluetooth|nfc|logd)$/i.test(user) || /^(android|com\.android\.systemui|system_server|\/system|\/vendor|\/apex)/.test(cmd);
+        var isProtected = isKernel || !pkg || (selfPkg && pkg === selfPkg) || isSystem;
+        procs.push({
+          pid: pid,
+          user: user,
+          rssKb: rssKb,
+          rssBytes: rssKb * 1024,
+          cmd: cmd,
+          pkg: pkg,
+          isSystem: isSystem,
+          isProtected: isProtected
+        });
+      });
+      procs.sort(function (a, b) { return (b.rssKb - a.rssKb) || (a.pid - b.pid); });
+      return procs;
+    }
+
     function parseMemInfo(bridgeJson, procText) {
       var res = { total: 0, avail: 0, cached: 0, pssKb: 0, low: false, source: "ABSENT" };
       if (bridgeJson && typeof bridgeJson === "string" && bridgeJson.trim().startsWith("{")) {
@@ -1120,24 +1509,44 @@
     }
 
     function parseBatteryDump(text) {
-      var out = { level: null, tempC: null, voltageMv: null, status: "UNKNOWN" };
+      var out = { level: null, tempC: null, voltageMv: null, currentMa: null, status: "UNKNOWN" };
       if (!text || typeof text !== "string") return out;
-      var lv = /level:\s*(\d+)/i.exec(text);
-      var tp = /temperature:\s*(-?\d+)/i.exec(text);
-      var vt = /voltage:\s*(\d+)/i.exec(text);
-      var st = /status:\s*(\d+)/i.exec(text);
+      var lv = /(?:level|capacity)[:=]\s*(\d+)/i.exec(text);
+      var tp = /(?:temperature|temp)[:=]\s*(-?\d+)/i.exec(text);
+      var vt = /(?:voltage|voltage_now)[:=]\s*(\d+)/i.exec(text);
+      var cu = /(?:current_now)[:=]\s*(-?\d+)/i.exec(text);
+      var st = /(?:status)[:=]\s*([^\r\n]+)/i.exec(text);
       if (lv) out.level = Number(lv[1]);
       if (tp) out.tempC = Math.round((Number(tp[1]) / 10) * 10) / 10;
-      if (vt) out.voltageMv = Number(vt[1]);
+      if (vt) {
+        var vn = Number(vt[1]);
+        out.voltageMv = vn > 100000 ? Math.round(vn / 1000) : vn;
+      }
+      if (cu) {
+        var cn = Math.abs(Number(cu[1]));
+        out.currentMa = Math.round((cn > 10000 ? cn / 1000 : cn) * 10) / 10;
+      }
       if (st) {
         var map = { "2": "Charging", "3": "Discharging", "4": "Not Charging", "5": "Full" };
-        out.status = map[st[1]] || ("Code " + st[1]);
+        var sv = st[1].trim();
+        out.status = map[sv] || (/^\d+$/.test(sv) ? ("Code " + sv) : sv);
       }
       return out;
     }
 
-    /* M01 + Scoped Junk Classifier: keeps latest 2 APKs & newest 5 logs, flags shared keys */
-    function classifySanitizeCandidates(files) {
+    function clampInt(val, lo, hi, fallback) {
+      var n = parseInt(val, 10);
+      if (!isFinite(n)) return fallback;
+      return Math.max(lo, Math.min(hi, n));
+    }
+
+    /* M01 + Scoped Junk Classifier with configurable retention policy */
+    function classifySanitizeCandidates(files, opts) {
+      var cfg = opts || {};
+      var keepApks = clampInt(cfg.keepApks, 0, 20, 2);
+      var keepLogs = clampInt(cfg.keepLogs, 0, 50, 5);
+      var cleanTmp = cfg.cleanTmp !== false;
+
       var list = Array.isArray(files) ? files.slice() : [];
       var disposable = [];
       var protectedFiles = [];
@@ -1162,7 +1571,7 @@
           criticalM01.push(item);
           return;
         }
-        if (/^(darkith-vault|clinic_ledger|clinic_capsule_|recovery_receipt)/i.test(lower) || /\.(enc|jsonl|sha256|sh|md|txt)$/i.test(lower) && !/(\.adv|_tmp|\.bak|\.log)$/i.test(lower)) {
+        if (/^(darkith-vault|clinic_ledger|clinic_capsule_|recovery_receipt)/i.test(lower) || (/\.(enc|jsonl|sha256|sh|md|txt)$/i.test(lower) && !/(\.adv|_tmp|\.bak|\.log)$/i.test(lower))) {
           item.rule = "PROTECTED_RECORD";
           item.reason = "User/vault record";
           protectedFiles.push(item);
@@ -1179,7 +1588,7 @@
         rest.push(item);
       });
 
-      /* Unsigned APKs are disposable; signed APKs keep newest 2 */
+      /* Unsigned APKs are disposable; signed APKs keep newest keepApks */
       var signedApks = apks.filter(function (a) {
         if (/unsigned/i.test(a.name)) {
           a.rule = "UNSIGNED_APK";
@@ -1191,27 +1600,27 @@
       }).sort(function (a, b) { return (b.mtime - a.mtime) || (a.name < b.name ? 1 : -1); });
 
       signedApks.forEach(function (a, idx) {
-        if (idx < 2) {
+        if (idx < keepApks) {
           a.rule = "KEPT_RECENT_APK";
-          a.reason = "Latest APK retention (keep 2)";
+          a.reason = "Latest APK retention (keep " + keepApks + ")";
           protectedFiles.push(a);
         } else {
           a.rule = "STALE_APK";
-          a.reason = "Superseded APK beyond retention (keep 2)";
+          a.reason = "Superseded APK beyond retention (keep " + keepApks + ")";
           disposable.push(a);
         }
       });
 
-      /* Logs keep newest 5 */
+      /* Logs keep newest keepLogs */
       logs.sort(function (a, b) { return (b.mtime - a.mtime) || (a.name < b.name ? 1 : -1); });
       logs.forEach(function (l, idx) {
-        if (idx < 5) {
+        if (idx < keepLogs) {
           l.rule = "KEPT_RECENT_LOG";
-          l.reason = "Recent log retention (keep 5)";
+          l.reason = "Recent log retention (keep " + keepLogs + ")";
           protectedFiles.push(l);
         } else {
           l.rule = "STALE_LOG";
-          l.reason = "Old log beyond retention (keep 5)";
+          l.reason = "Old log beyond retention (keep " + keepLogs + ")";
           disposable.push(l);
         }
       });
@@ -1220,7 +1629,7 @@
       rest.forEach(function (r) {
         var inOwned = /^\/sdcard\/(Darkith|Download)\//.test(r.path);
         var isTmp = /(\.tmp|\.part|\.bak|\.trash)$/i.test(r.name) || /(^|\/)\.adv/.test(r.path);
-        if (inOwned && isTmp) {
+        if (cleanTmp && inOwned && isTmp) {
           r.rule = "OWNED_TEMP";
           r.reason = "Scoped temporary/scratch artifact";
           disposable.push(r);
@@ -1237,6 +1646,110 @@
         protectedFiles: protectedFiles,
         criticalM01: criticalM01,
         totalReclaimableBytes: totalReclaimableBytes
+      };
+    }
+
+    function findLargeAndDuplicateFiles(files, minLargeBytes) {
+      var threshold = (typeof minLargeBytes === "number" && isFinite(minLargeBytes) && minLargeBytes > 0)
+        ? minLargeBytes
+        : (10 * 1024 * 1024);
+      var list = Array.isArray(files) ? files : [];
+      var largeFiles = [];
+      var zeroFiles = [];
+      var bySig = {};
+      var seenPath = {};
+
+      list.forEach(function (f) {
+        if (!f || !f.path || f.type === "dir") return;
+        var p = String(f.path);
+        if (seenPath[p]) return;
+        seenPath[p] = true;
+        var name = p.slice(p.lastIndexOf("/") + 1);
+        var lower = name.toLowerCase();
+        var bytes = Number(f.bytes) || 0;
+        if (/\.(jks|keystore|pk8|pem|p12)$/i.test(lower) || /keystore/i.test(lower)) return;
+        if (/^(darkith-vault|clinic_ledger|clinic_capsule_|recovery_receipt)/i.test(lower) || /\.(enc|jsonl|sha256)$/i.test(lower)) return;
+        if (bytes >= threshold) {
+          largeFiles.push({ path: p, name: name, bytes: bytes, mtime: Number(f.mtime) || 0 });
+        } else if (bytes === 0 && !/^\.keep$/i.test(name)) {
+          zeroFiles.push({ path: p, name: name, bytes: 0, mtime: Number(f.mtime) || 0 });
+        }
+        if (bytes > 0) {
+          var sig = name.toLowerCase() + "::" + bytes;
+          if (!bySig[sig]) bySig[sig] = [];
+          bySig[sig].push({ path: p, name: name, bytes: bytes, mtime: Number(f.mtime) || 0 });
+        }
+      });
+
+      largeFiles.sort(function (a, b) { return b.bytes - a.bytes; });
+      var duplicateGroups = [];
+      Object.keys(bySig).forEach(function (sig) {
+        if (bySig[sig].length >= 2) {
+          var grp = bySig[sig].sort(function (a, b) { return b.mtime - a.mtime; });
+          duplicateGroups.push({
+            name: grp[0].name,
+            bytes: grp[0].bytes,
+            extraBytes: grp[0].bytes * (grp.length - 1),
+            files: grp
+          });
+        }
+      });
+      duplicateGroups.sort(function (a, b) { return b.extraBytes - a.extraBytes; });
+      return {
+        largeFiles: largeFiles,
+        zeroFiles: zeroFiles,
+        duplicateGroups: duplicateGroups
+      };
+    }
+
+    function evaluateSecurityScan(inputs) {
+      var inp = inputs || {};
+      var m01Count = Number(inp.m01Count) || 0;
+      var unsignedApks = Number(inp.unsignedApks) || 0;
+      var signerVerified = !!inp.signerVerified;
+      var signerAvailable = inp.signerAvailable !== false;
+      var dangerousGranted = Number(inp.dangerousGranted) || 0;
+      var dangerousTotal = Number(inp.dangerousTotal) || 0;
+      var allFilesGranted = !!inp.allFilesGranted;
+
+      var findings = [];
+      findings.push({
+        bucket: "M01_KEY_CUSTODY",
+        status: m01Count > 0 ? "CRITICAL" : "PASS",
+        detail: m01Count > 0
+          ? (m01Count + " keystore/signing artifact(s) exposed in shared storage — move offline")
+          : "0 exposed keystore files in audited shared storage"
+      });
+      findings.push({
+        bucket: "APK_SIGNER_HMAC",
+        status: !signerAvailable ? "WARN" : (signerVerified ? "PASS" : "CRITICAL"),
+        detail: !signerAvailable
+          ? "Signer probe unavailable (browser sandbox / no bridge)"
+          : (signerVerified ? "APK signer & device HMAC binding verified" : "Unsigned or unverified APK signature")
+      });
+      findings.push({
+        bucket: "UNSIGNED_ARTIFACTS",
+        status: unsignedApks > 0 ? "WARN" : "PASS",
+        detail: unsignedApks > 0
+          ? (unsignedApks + " unsigned APK build(s) found in Download/Darkith")
+          : "0 unsigned APK artifacts in shared download directories"
+      });
+      findings.push({
+        bucket: "RUNTIME_PERMS",
+        status: dangerousTotal === 0 ? "INFO" : (allFilesGranted ? "PASS" : "WARN"),
+        detail: dangerousTotal > 0
+          ? (dangerousGranted + "/" + dangerousTotal + " dangerous permissions · All-Files: " + (allFilesGranted ? "GRANTED" : "RESTRICTED"))
+          : "Permission census pending"
+      });
+
+      var hasCritical = findings.some(function (f) { return f.status === "CRITICAL"; });
+      var hasWarn = findings.some(function (f) { return f.status === "WARN"; });
+      var verdict = hasCritical ? "CRITICAL_RISK" : (hasWarn ? "ATTENTION" : "VERIFIED");
+
+      return {
+        verdict: verdict,
+        findings: findings,
+        timestamp_utc: new Date().toISOString()
       };
     }
 
@@ -1435,12 +1948,19 @@
       bytesToB64: bytesToB64,
       b64ToBytes: b64ToBytes,
       formatBytes: formatBytes,
+      formatMa: formatMa,
+      parseCpuFreqs: parseCpuFreqs,
+      parseLoadAvg: parseLoadAvg,
+      parseThermalZones: parseThermalZones,
+      parsePsOutput: parsePsOutput,
       parseMemInfo: parseMemInfo,
       parseCpuLine: parseCpuLine,
       computeCpuDelta: computeCpuDelta,
       parseStorageDf: parseStorageDf,
       parseBatteryDump: parseBatteryDump,
       classifySanitizeCandidates: classifySanitizeCandidates,
+      findLargeAndDuplicateFiles: findLargeAndDuplicateFiles,
+      evaluateSecurityScan: evaluateSecurityScan,
       computeBmi: computeBmi,
       validateSmithEntry: validateSmithEntry,
       canonicalJson: canonicalJson,
@@ -1460,18 +1980,41 @@
     var C = window.ClinicCore;
     var STORAGE_LEDGER = "dk_clinic_ledger_v1";
     var STORAGE_CAPSULE = "dk_clinic_last_capsule_v1";
+    var STORAGE_POLICY = "dk_clinic_policy_v1";
+    var STORAGE_SEC_HIST = "dk_clinic_sec_hist_v1";
     var STORAGE_THEME = "darkith_theme";
+
+    try {
+      if (window.self !== window.top) document.body.classList.add("embedded-shell");
+    } catch (e) {}
 
     var state = {
       prevCpu: null,
       cpuHistory: [],
+      jitterHistory: [],
       scanItems: null,
+      deepItems: null,
       apps: [],
+      appScope: "user",
+      procs: [],
+      procScope: "all",
+      selfPkg: "",
+      permCensus: null,
+      signerState: { available: false, verified: false },
       ledger: [],
-      lastCapsule: null
+      lastCapsule: null,
+      policy: { keepApks: 2, keepLogs: 5, cleanTmp: true, autoScanOnOpen: true },
+      secHistory: [],
+      liveTimer: null
     };
 
     function $(id) { return document.getElementById(id); }
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
 
     function toast(msg) {
       var t = $("clinic-toast");
@@ -1496,6 +2039,63 @@
       el.style.strokeDashoffset = String(circ * (1 - clamped / 100));
     }
 
+    function loadPolicy() {
+      try {
+        var raw = localStorage.getItem(STORAGE_POLICY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          state.policy.keepApks = Number(p.keepApks) >= 0 ? Number(p.keepApks) : 2;
+          state.policy.keepLogs = Number(p.keepLogs) >= 0 ? Number(p.keepLogs) : 5;
+          state.policy.cleanTmp = p.cleanTmp !== false;
+          state.policy.autoScanOnOpen = p.autoScanOnOpen !== false;
+        }
+      } catch (e) {}
+      $("pol-keep-apks").value = String(state.policy.keepApks);
+      $("pol-keep-logs").value = String(state.policy.keepLogs);
+      $("pol-clean-tmp").checked = !!state.policy.cleanTmp;
+      $("pol-auto-scan").checked = !!state.policy.autoScanOnOpen;
+      updatePolicyDesc();
+    }
+
+    function savePolicy() {
+      state.policy = {
+        keepApks: Number($("pol-keep-apks").value) || 2,
+        keepLogs: Number($("pol-keep-logs").value) || 5,
+        cleanTmp: !!$("pol-clean-tmp").checked,
+        autoScanOnOpen: !!$("pol-auto-scan").checked
+      };
+      try { localStorage.setItem(STORAGE_POLICY, JSON.stringify(state.policy)); } catch (e) {}
+      updatePolicyDesc();
+      runSanitizeScan();
+    }
+
+    function updatePolicyDesc() {
+      $("san-policy-desc").textContent =
+        "Protects your newest " + state.policy.keepApks + " APK build(s), newest " + state.policy.keepLogs +
+        " log file(s), and all Vault/ledger records." + (state.policy.cleanTmp ? " Flags scratch temp files." : "");
+    }
+
+    function measureFrameJitter() {
+      return new Promise(function (resolve) {
+        if (typeof requestAnimationFrame !== "function") { resolve(null); return; }
+        var deltas = [];
+        var prev = performance.now();
+        var count = 0;
+        function step(now) {
+          deltas.push(Math.max(0, now - prev));
+          prev = now;
+          count++;
+          if (count < 5) requestAnimationFrame(step);
+          else {
+            var avg = deltas.reduce(function (a, b) { return a + b; }, 0) / deltas.length;
+            var maxD = Math.max.apply(null, deltas);
+            resolve({ avgMs: Math.round(avg * 10) / 10, peakMs: Math.round(maxD * 10) / 10 });
+          }
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
     function drawCpuSparkline() {
       var canvas = $("cpu-chart");
       if (!canvas || !canvas.getContext) return;
@@ -1510,28 +2110,56 @@
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
       }
 
-      if (!state.cpuHistory.length) {
+      var useCpu = state.cpuHistory.length > 0;
+      var pts = useCpu ? state.cpuHistory : state.jitterHistory;
+      if (!pts.length) {
         ctx.fillStyle = "rgba(147, 160, 180, 0.72)";
         ctx.font = "11px ui-monospace, Menlo, monospace";
         ctx.textAlign = "center";
-        ctx.fillText("Tap Scan All twice on APK to plot /proc/stat delta", w / 2, h / 2 + 4);
+        ctx.fillText("Measuring compute & frame cadence…", w / 2, h / 2 + 4);
         return;
       }
-      var pts = state.cpuHistory;
+      var maxScale = useCpu ? 100 : Math.max(50, Math.max.apply(null, pts));
       var step = pts.length > 1 ? w / (pts.length - 1) : w;
-      ctx.strokeStyle = "#E8C268";
+      ctx.strokeStyle = useCpu ? "#E8C268" : "#60A5FA";
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       pts.forEach(function (v, idx) {
         var x = idx * step;
-        var py = h - 8 - ((Math.max(0, Math.min(100, v)) / 100) * (h - 16));
+        var norm = Math.max(0, Math.min(1, v / maxScale));
+        var py = h - 8 - (norm * (h - 16));
         if (idx === 0) ctx.moveTo(x, py);
         else ctx.lineTo(x, py);
       });
       ctx.stroke();
     }
 
-    async function refreshDashboard() {
+    function setSplashStep(stepKey, label, toneClass) {
+      var el = document.querySelector('#splash-steps [data-step="' + stepKey + '"]');
+      if (!el) return;
+      el.className = "splash-step" + (toneClass === "st-pass" ? " is-done" : (toneClass === "st-warn" ? " is-warn" : (toneClass === "st-block" ? " is-crit" : "")));
+      var span = el.querySelectorAll("span")[1];
+      if (span) {
+        span.textContent = label;
+        span.className = toneClass || "st-muted";
+      }
+    }
+
+    function openScanSplash() {
+      var sp = $("scan-splash");
+      if (!sp) return;
+      sp.classList.add("is-open");
+      setRing("splash-ring", 25);
+      $("splash-phase-txt").textContent = "1/4";
+      $("splash-title").textContent = "Scanning Sovereign Hardware & Storage…";
+      $("splash-desc").textContent = "Reading bridge metrics, thermal sensors, and M01 storage rules.";
+      ["bridge", "compute", "storage", "security"].forEach(function (k) { setSplashStep(k, "PROBING", "st-info"); });
+    }
+
+    async function refreshDashboard(opts) {
+      var showSplash = !!(opts && opts.splash);
+      if (showSplash) openScanSplash();
+
       var sysRes = HKB.call("sysInfo");
       var memRes = HKB.call("memInfo");
       var hasBridge = !!HKB.bridge();
@@ -1539,6 +2167,7 @@
       if (sysRes.ok) {
         try {
           var s = JSON.parse(sysRes.v);
+          state.selfPkg = s.package || "";
           $("hdr-meta").textContent = "DK-SG-4.41 · " + (s.manufacturer || "") + " " + (s.model || s.device || "Android") + " · SDK " + s.sdk + " · " + (s.abi || "");
           $("sys-model").textContent = (s.manufacturer || "") + " " + (s.model || "—");
           $("sys-sdk").textContent = "Android " + (s.release || "?") + " (SDK " + (s.sdk || "?") + ")";
@@ -1555,8 +2184,14 @@
         $("sys-status").className = "card-subtitle st-warn";
       }
 
-      /* Shell telemetry probes if available */
-      var procMem = HKB.sh("cat /proc/meminfo 2>/dev/null | head -n 12", 5);
+      if (showSplash) {
+        setSplashStep("bridge", hasBridge ? "VERIFIED" : "ABSENT", hasBridge ? "st-pass" : "st-warn");
+        setRing("splash-ring", 50);
+        $("splash-phase-txt").textContent = "2/4";
+      }
+
+      /* Memory probe */
+      var procMem = hasBridge ? HKB.sh("cat /proc/meminfo 2>/dev/null | head -n 12", 5) : { ok: false, v: "" };
       var mem = C.parseMemInfo(memRes.ok ? memRes.v : "", procMem.ok ? procMem.v : "");
       if (mem.total > 0) {
         var used = Math.max(0, mem.total - mem.avail);
@@ -1573,36 +2208,54 @@
         setRing("ram-ring", 0);
         $("ram-headline").textContent = navigator.deviceMemory ? (navigator.deviceMemory + " GB (hint)") : "UNAVAILABLE";
         $("ram-sub").textContent = "Requires APK bridge memInfo()";
-        $("ram-status").textContent = "BRIDGE_ABSENT";
+        $("ram-status").textContent = hasBridge ? "UNAVAILABLE" : "BRIDGE_ABSENT";
         $("ram-status").className = "card-subtitle st-warn";
       }
 
-      var procStat = HKB.sh("head -n 1 /proc/stat 2>/dev/null", 4);
-      var cpuFreqs = HKB.sh("cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq 2>/dev/null | head -n 8", 4);
+      /* CPU, /proc/stat vs SELINUX_RESTRICTED + /proc/loadavg + Freqs + Render Jitter */
+      var procStat = hasBridge ? HKB.sh("head -n 1 /proc/stat 2>/dev/null", 4) : { ok: false, v: "" };
+      var cpuFreqRaw = hasBridge ? HKB.sh("cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq 2>/dev/null | head -n 8", 4) : { ok: false, v: "" };
+      var loadAvgRaw = hasBridge ? HKB.sh("cat /proc/loadavg 2>/dev/null", 3) : { ok: false, v: "" };
+      var loadAvg = loadAvgRaw.ok ? C.parseLoadAvg(loadAvgRaw.v) : null;
       var currCpu = procStat.ok ? C.parseCpuLine(procStat.v) : null;
       var load = C.computeCpuDelta(state.prevCpu, currCpu);
       if (currCpu) state.prevCpu = currCpu;
+
+      var jitter = await measureFrameJitter();
+      if (!$("cpu-jitter")) return;
+      if (jitter) {
+        state.jitterHistory.push(jitter.avgMs);
+        if (state.jitterHistory.length > 24) state.jitterHistory.shift();
+        $("cpu-jitter").textContent = jitter.avgMs + " ms avg · peak " + jitter.peakMs + " ms";
+      }
+
       if (load !== null) {
         state.cpuHistory.push(load);
         if (state.cpuHistory.length > 24) state.cpuHistory.shift();
         $("cpu-pct").textContent = load.toFixed(1) + "%";
         $("cpu-status").textContent = "LIVE_PROC_STAT";
         $("cpu-status").className = "card-subtitle st-pass";
-      } else {
-        $("cpu-pct").textContent = currCpu ? "Baseline captured (tap Scan again)" : "BRIDGE_ABSENT";
-        $("cpu-status").textContent = currCpu ? "PRIMING" : "BRIDGE_ABSENT";
+      } else if (currCpu) {
+        $("cpu-pct").textContent = "Baseline captured (tap Scan again)";
+        $("cpu-status").textContent = "PRIMING";
         $("cpu-status").className = "card-subtitle st-warn";
-      }
-      $("cpu-cores").textContent = (navigator.hardwareConcurrency || "?") + " logical";
-      if (cpuFreqs.ok && cpuFreqs.v.trim()) {
-        var mhz = cpuFreqs.v.trim().split(/\s+/).filter(Boolean).map(function (x) { return Math.round(Number(x) / 1000) + "M"; });
-        $("cpu-freqs").textContent = mhz.slice(0, 4).join(" · ") + (mhz.length > 4 ? " …" : "");
+      } else if (loadAvg) {
+        $("cpu-pct").textContent = "load " + loadAvg.l1.toFixed(2) + " / " + loadAvg.l5.toFixed(2) + " (" + loadAvg.running + " run)";
+        $("cpu-status").textContent = "SELINUX_LOADAVG";
+        $("cpu-status").className = "card-subtitle st-info";
       } else {
-        $("cpu-freqs").textContent = "UNAVAILABLE";
+        $("cpu-pct").textContent = hasBridge ? "SELINUX_RESTRICTED" : "BRIDGE_ABSENT";
+        $("cpu-status").textContent = hasBridge ? "SELINUX_RESTRICTED" : "BRIDGE_ABSENT";
+        $("cpu-status").className = "card-subtitle " + (hasBridge ? "st-info" : "st-warn");
       }
+
+      $("cpu-cores").textContent = (navigator.hardwareConcurrency || "?") + " logical" + (loadAvg ? (" · " + loadAvg.totalEntities + " tasks") : "");
+      var freqInfo = C.parseCpuFreqs(cpuFreqRaw.ok ? cpuFreqRaw.v : "");
+      $("cpu-freqs").textContent = hasBridge ? freqInfo.formatted : "BRIDGE_ABSENT";
       drawCpuSparkline();
 
-      var dfRes = HKB.sh("df -k /sdcard 2>/dev/null", 4);
+      /* Storage */
+      var dfRes = hasBridge ? HKB.sh("df -k /sdcard 2>/dev/null", 4) : { ok: false, v: "" };
       var df = dfRes.ok ? C.parseStorageDf(dfRes.v) : null;
       if (df && df.totalBytes > 0) {
         var spct = Math.round((df.usedBytes / df.totalBytes) * 100);
@@ -1614,39 +2267,56 @@
         $("stor-status").className = "card-subtitle st-pass";
       } else {
         setRing("stor-ring", 0);
-        $("stor-headline").textContent = "UNAVAILABLE";
+        $("stor-headline").textContent = hasBridge ? "UNAVAILABLE" : "BRIDGE_ABSENT";
         $("stor-sub").textContent = "Requires shell df /sdcard";
         $("stor-mount").textContent = "/sdcard";
-        $("stor-status").textContent = "BRIDGE_ABSENT";
+        $("stor-status").textContent = hasBridge ? "UNAVAILABLE" : "BRIDGE_ABSENT";
         $("stor-status").className = "card-subtitle st-warn";
       }
 
-      /* Battery via dumpsys or navigator.getBattery fallback */
-      var batRes = HKB.sh("dumpsys battery 2>/dev/null", 5);
+      /* Battery + Thermal Zones */
+      var batRes = hasBridge ? HKB.sh("dumpsys battery 2>/dev/null", 5) : { ok: false, v: "" };
       var bat = batRes.ok ? C.parseBatteryDump(batRes.v) : null;
+      if ((!bat || bat.level === null) && hasBridge) {
+        var sysBat = HKB.sh(
+          'for k in capacity status temp voltage_now current_now; do v=$(cat /sys/class/power_supply/battery/$k 2>/dev/null); [ -n "$v" ] && echo "$k=$v"; done',
+          4
+        );
+        if (sysBat.ok && sysBat.v.trim()) bat = C.parseBatteryDump(sysBat.v);
+      }
+
+      var zones = hasBridge ? await probeThermalZones() : [];
+      $("bat-zone-peak").textContent = zones.length ? (zones[0].type + ": " + zones[0].tempC + " °C") : (hasBridge ? "SELINUX_RESTRICTED" : "BRIDGE_ABSENT");
+
       if (bat && bat.level !== null) {
         $("bat-level").textContent = bat.level + "%";
         $("bat-plug").textContent = bat.status;
-        $("bat-temp").textContent = bat.tempC !== null ? (bat.tempC + " °C") : "—";
-        $("bat-volt").textContent = bat.voltageMv ? (bat.voltageMv + " mV") : "—";
-        $("bat-status").textContent = "DUMPSYS";
+        $("bat-temp").textContent = bat.tempC !== null ? (bat.tempC + " °C") : (zones.length ? (zones[0].tempC + " °C (SoC)") : "—");
+        $("bat-volt").textContent = (bat.voltageMv ? (bat.voltageMv + " mV") : "—") + (bat.currentMa ? (" · " + C.formatMa(bat.currentMa)) : "");
+        $("bat-status").textContent = "VERIFIED_BAT";
         $("bat-status").className = "card-subtitle st-pass";
       } else if (navigator.getBattery) {
         try {
           var nb = await navigator.getBattery();
           $("bat-level").textContent = Math.round(nb.level * 100) + "%";
           $("bat-plug").textContent = nb.charging ? "Charging (Web API)" : "Discharging (Web API)";
-          $("bat-temp").textContent = "UNAVAILABLE (thermal needs APK shell)";
+          $("bat-temp").textContent = zones.length ? (zones[0].tempC + " °C (SoC)") : (hasBridge ? "SELINUX_RESTRICTED" : "UNAVAILABLE");
           $("bat-volt").textContent = "—";
           $("bat-status").textContent = "WEB_BATTERY";
           $("bat-status").className = "card-subtitle st-info";
         } catch (e) {
           $("bat-level").textContent = "UNAVAILABLE";
-          $("bat-status").textContent = "BRIDGE_ABSENT";
+          $("bat-status").textContent = hasBridge ? "UNAVAILABLE" : "BRIDGE_ABSENT";
         }
       } else {
         $("bat-level").textContent = "UNAVAILABLE";
-        $("bat-status").textContent = "BRIDGE_ABSENT";
+        $("bat-status").textContent = hasBridge ? "UNAVAILABLE" : "BRIDGE_ABSENT";
+      }
+
+      if (showSplash) {
+        setSplashStep("compute", zones.length ? (zones[0].tempC + "°C PEAK") : "PROBED", "st-pass");
+        setRing("splash-ring", 75);
+        $("splash-phase-txt").textContent = "3/4";
       }
 
       /* Permission Census */
@@ -1654,13 +2324,54 @@
       if (pRes.ok) {
         try {
           var pj = JSON.parse(pRes.v);
+          state.permCensus = pj;
           $("sys-perms").textContent = pj.dangerousGranted + " / " + pj.dangerousTotal + " granted";
         } catch (e) {}
       } else {
+        state.permCensus = null;
         $("sys-perms").textContent = "BRIDGE_ABSENT";
       }
 
       await checkSigner();
+      if (showSplash) {
+        var plan = state.scanItems || { disposable: [], criticalM01: [], totalReclaimableBytes: 0 };
+        setSplashStep("storage", plan.criticalM01.length ? (plan.criticalM01.length + " M01") : (plan.disposable.length + " JUNK"), plan.criticalM01.length ? "st-block" : "st-pass");
+        var sec = runSecurityAudit({ save: true });
+        setSplashStep("security", sec.verdict, sec.verdict === "VERIFIED" ? "st-pass" : (sec.verdict === "CRITICAL_RISK" ? "st-block" : "st-warn"));
+        setRing("splash-ring", 100);
+        $("splash-phase-txt").textContent = "4/4";
+        $("splash-title").textContent = "Diagnostic Complete · Verdict: " + sec.verdict;
+        $("splash-desc").textContent =
+          plan.disposable.length + " disposable (" + C.formatBytes(plan.totalReclaimableBytes) + ") · " +
+          plan.criticalM01.length + " M01 risk(s) · Security receipt saved.";
+      }
+    }
+
+    async function probeThermalZones() {
+      var res = HKB.sh('for z in /sys/class/thermal/thermal_zone*; do [ -d "$z" ] || continue; tp=$(cat "$z/type" 2>/dev/null); tv=$(cat "$z/temp" 2>/dev/null); [ -n "$tv" ] && echo "${z##*/}:$tp=$tv"; done | head -n 16', 4);
+      var zones = res.ok ? C.parseThermalZones(res.v) : [];
+      renderThermals(zones, !!HKB.bridge());
+      return zones;
+    }
+
+    function renderThermals(zones, hasBridge) {
+      var grid = $("thermal-grid");
+      if (!grid) return;
+      grid.replaceChildren();
+      if (!zones.length) {
+        var tile = document.createElement("div");
+        tile.className = "thermal-tile";
+        tile.innerHTML = '<span class="thermal-zone">Thermal Zones</span><span class="thermal-val st-muted" style="font-size:12px">' + (hasBridge ? "SELINUX_RESTRICTED" : "BRIDGE_ABSENT") + '</span>';
+        grid.appendChild(tile);
+        return;
+      }
+      zones.slice(0, 12).forEach(function (z) {
+        var tile = document.createElement("div");
+        tile.className = "thermal-tile";
+        var cls = z.tempC >= 55 ? "st-block" : (z.tempC >= 43 ? "st-warn" : "st-pass");
+        tile.innerHTML = '<span class="thermal-zone truncate">' + escapeHtml(z.type) + '</span><span class="thermal-val ' + cls + '">' + z.tempC + ' °C</span>';
+        grid.appendChild(tile);
+      });
     }
 
     async function checkSigner() {
@@ -1668,12 +2379,15 @@
       if (sig.ok) {
         try {
           var j = JSON.parse(sig.v);
+          var signedOk = !!(j.signer && j.signer !== "unsigned");
+          state.signerState = { available: true, verified: signedOk, signer: j.signer, device: j.device };
           $("sig-digest").textContent = j.signer ? (j.signer.slice(0, 16) + "…") : "unsigned";
           $("sig-dev").textContent = j.device ? (j.device.slice(0, 12) + "…") : "unknown";
-          $("sig-status").textContent = j.signer === "unsigned" ? "UNSIGNED" : "HMAC_BOUND";
-          $("sig-status").className = "card-subtitle " + (j.signer === "unsigned" ? "st-warn" : "st-pass");
+          $("sig-status").textContent = signedOk ? "HMAC_BOUND" : "UNSIGNED";
+          $("sig-status").className = "card-subtitle " + (signedOk ? "st-pass" : "st-warn");
         } catch (e) {}
       } else {
+        state.signerState = { available: false, verified: false };
         $("sig-digest").textContent = "UNAVAILABLE";
         $("sig-dev").textContent = "—";
         $("sig-status").textContent = "BRIDGE_ABSENT";
@@ -1704,14 +2418,14 @@
       if (!HKB.bridge()) {
         $("san-summary").textContent = "BRIDGE_ABSENT";
         $("junk-list").innerHTML = '<div class="list-row"><div class="list-main st-warn">Cannot list /sdcard/Darkith/ or /sdcard/Download/ without Homekeeper bridge.</div></div>';
-        return;
+        return null;
       }
       var files = []
         .concat(listDirFiles("/sdcard/Darkith/"))
         .concat(listDirFiles("/sdcard/Darkith/results/"))
         .concat(listDirFiles("/sdcard/Download/"))
         .concat(listDirFiles("/sdcard/"));
-      var plan = C.classifySanitizeCandidates(files);
+      var plan = C.classifySanitizeCandidates(files, state.policy);
       state.scanItems = plan;
 
       $("stor-junk").textContent = plan.disposable.length + " items (" + C.formatBytes(plan.totalReclaimableBytes) + ")";
@@ -1736,7 +2450,7 @@
         emptyRow.className = "list-row";
         emptyRow.textContent = "Owned Darkith directories are clean (0 disposable clutter). Protected latest builds untouched.";
         box.appendChild(emptyRow);
-        return;
+        return plan;
       }
       plan.criticalM01.forEach(function (k) {
         var row = document.createElement("div");
@@ -1760,6 +2474,7 @@
         row.appendChild(main);
         box.appendChild(row);
       });
+      return plan;
     }
 
     function executeCleanSelected() {
@@ -1790,6 +2505,260 @@
       }, null, 2);
       toast("Cleaned " + deleted.length + " file(s) (" + C.formatBytes(freed) + ")");
       runSanitizeScan();
+    }
+
+    function runDeepFileAudit() {
+      if (!HKB.bridge()) {
+        $("large-summary").textContent = "BRIDGE_ABSENT";
+        return;
+      }
+      var dirs = ["/sdcard/Download/", "/sdcard/Darkith/", "/sdcard/Darkith/results/", "/sdcard/Pictures/", "/sdcard/DCIM/", "/sdcard/Movies/"];
+      var all = [];
+      dirs.forEach(function (d) { all = all.concat(listDirFiles(d)); });
+      var res = C.findLargeAndDuplicateFiles(all, 10 * 1024 * 1024);
+      state.deepItems = res;
+      $("large-summary").textContent = res.largeFiles.length + " large · " + res.zeroFiles.length + " zero-B · " + res.duplicateGroups.length + " dup group(s)";
+
+      var box = $("large-dup-list");
+      box.replaceChildren();
+      if (!res.largeFiles.length && !res.zeroFiles.length && !res.duplicateGroups.length) {
+        box.innerHTML = '<div class="list-row"><div class="list-main st-muted">No files &ge; 10 MB, 0-byte clutter, or duplicates found across audited folders.</div></div>';
+        return;
+      }
+
+      res.duplicateGroups.forEach(function (g) {
+        var row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = '<div class="list-main"><div class="list-title st-warn">DUPLICATE (' + g.files.length + 'x): ' + escapeHtml(g.name) + '</div><div class="list-meta">' + C.formatBytes(g.bytes) + ' each · Extra wasted: ' + C.formatBytes(g.extraBytes) + ' · ' + escapeHtml(g.files.map(function (f) { return f.path; }).join(" | ")) + '</div></div>';
+        var act = document.createElement("div");
+        act.className = "row-actions";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-danger btn-xs";
+        btn.textContent = "Keep Newest";
+        btn.addEventListener("click", function () {
+          var removed = 0;
+          g.files.slice(1).forEach(function (oldCopy) {
+            if (HKB.call("fileDelete", oldCopy.path).ok) removed++;
+          });
+          toast("Removed " + removed + " duplicate copy(ies)");
+          runDeepFileAudit();
+        });
+        act.appendChild(btn);
+        row.appendChild(act);
+        box.appendChild(row);
+      });
+
+      res.largeFiles.slice(0, 20).forEach(function (lf) {
+        var row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = '<div class="list-main"><div class="list-title">LARGE: ' + escapeHtml(lf.name) + '</div><div class="list-meta">' + escapeHtml(lf.path) + ' · ' + C.formatBytes(lf.bytes) + '</div></div>';
+        var act = document.createElement("div");
+        act.className = "row-actions";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-danger btn-xs";
+        btn.textContent = "Delete";
+        btn.addEventListener("click", function () {
+          var r = HKB.call("fileDelete", lf.path);
+          toast(r.ok ? ("Deleted " + lf.name) : r.err);
+          runDeepFileAudit();
+        });
+        act.appendChild(btn);
+        row.appendChild(act);
+        box.appendChild(row);
+      });
+
+      res.zeroFiles.slice(0, 15).forEach(function (zf) {
+        var row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = '<div class="list-main"><div class="list-title">0-BYTE: ' + escapeHtml(zf.name) + '</div><div class="list-meta">' + escapeHtml(zf.path) + '</div></div>';
+        var act = document.createElement("div");
+        act.className = "row-actions";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-danger btn-xs";
+        btn.textContent = "Delete";
+        btn.addEventListener("click", function () {
+          var r = HKB.call("fileDelete", zf.path);
+          toast(r.ok ? ("Deleted " + zf.name) : r.err);
+          runDeepFileAudit();
+        });
+        act.appendChild(btn);
+        row.appendChild(act);
+        box.appendChild(row);
+      });
+    }
+
+    /* Security Scan & History */
+    function loadSecHistory() {
+      try {
+        var raw = localStorage.getItem(STORAGE_SEC_HIST);
+        state.secHistory = raw ? (JSON.parse(raw) || []) : [];
+      } catch (e) { state.secHistory = []; }
+      renderSecHistory();
+    }
+
+    function renderSecHistory() {
+      var box = $("sec-history-list");
+      if (!box) return;
+      box.replaceChildren();
+      if (!state.secHistory.length) {
+        box.innerHTML = '<div class="list-row"><div class="list-main st-muted">No saved scan receipts yet.</div></div>';
+        return;
+      }
+      state.secHistory.slice(0, 12).forEach(function (entry) {
+        var row = document.createElement("div");
+        row.className = "list-row";
+        var cls = entry.verdict === "VERIFIED" ? "st-pass" : (entry.verdict === "CRITICAL_RISK" ? "st-block" : "st-warn");
+        row.innerHTML = '<div class="list-main"><div class="list-title ' + cls + '">' + escapeHtml(entry.verdict) + '</div><div class="list-meta">' + escapeHtml(entry.timestamp_utc) + ' · ' + escapeHtml(entry.summary) + '</div></div>';
+        box.appendChild(row);
+      });
+    }
+
+    function runSecurityAudit(opts) {
+      var plan = state.scanItems || { disposable: [], criticalM01: [] };
+      var unsignedCount = (plan.disposable || []).filter(function (d) { return d.rule === "UNSIGNED_APK"; }).length;
+      var census = state.permCensus || { dangerousGranted: 0, dangerousTotal: 0, special: {} };
+      var result = C.evaluateSecurityScan({
+        m01Count: (plan.criticalM01 || []).length,
+        unsignedApks: unsignedCount,
+        signerAvailable: state.signerState.available,
+        signerVerified: state.signerState.verified,
+        dangerousGranted: census.dangerousGranted,
+        dangerousTotal: census.dangerousTotal,
+        allFilesGranted: !!(census.special && census.special.allfiles)
+      });
+
+      var vEl = $("sec-verdict");
+      vEl.textContent = result.verdict;
+      vEl.className = "card-subtitle " + (result.verdict === "VERIFIED" ? "st-pass" : (result.verdict === "CRITICAL_RISK" ? "st-block" : "st-warn"));
+
+      var box = $("sec-findings-list");
+      box.replaceChildren();
+      result.findings.forEach(function (f) {
+        var row = document.createElement("div");
+        row.className = "list-row";
+        var cls = f.status === "PASS" ? "st-pass" : (f.status === "CRITICAL" ? "st-block" : (f.status === "WARN" ? "st-warn" : "st-info"));
+        row.innerHTML = '<div class="list-main"><div class="list-title">' + escapeHtml(f.bucket) + '</div><div class="list-meta">' + escapeHtml(f.detail) + '</div></div><span class="' + cls + ' mono" style="font-size:11px">' + escapeHtml(f.status) + '</span>';
+        box.appendChild(row);
+      });
+
+      if (opts && opts.save) {
+        state.secHistory.unshift({
+          verdict: result.verdict,
+          timestamp_utc: result.timestamp_utc,
+          summary: (plan.criticalM01 || []).length + " M01 · " + unsignedCount + " unsigned · " + (plan.disposable || []).length + " junk"
+        });
+        state.secHistory = state.secHistory.slice(0, 20);
+        try { localStorage.setItem(STORAGE_SEC_HIST, JSON.stringify(state.secHistory)); } catch (e) {}
+        renderSecHistory();
+      }
+      return result;
+    }
+
+    /* Active Running Processes & Sovereign RAM Boost */
+    function loadProcesses() {
+      if (!HKB.bridge()) {
+        $("proc-summary").textContent = "BRIDGE_ABSENT";
+        $("proc-list").innerHTML = '<div class="list-row"><div class="list-main st-warn">Requires APK shell bridge to list processes.</div></div>';
+        return;
+      }
+      var r = HKB.sh("ps -A -o PID,USER,RSS,ARGS 2>/dev/null || ps -A 2>/dev/null", 6);
+      if (!r.ok || !r.v.trim()) {
+        state.procs = [];
+        $("proc-summary").textContent = "SELINUX_RESTRICTED (cross-app ps blocked by Android 15 SELinux)";
+        $("proc-list").innerHTML = '<div class="list-row"><div class="list-main st-info">Cross-process /proc enumeration restricted by Android 15 SELinux. You can still boost installed background packages directly using Android ActivityManager below.</div></div>';
+        return;
+      }
+      state.procs = C.parsePsOutput(r.v, state.selfPkg);
+      renderProcesses();
+    }
+
+    function renderProcesses() {
+      var box = $("proc-list");
+      box.replaceChildren();
+      var filtered = state.procs.filter(function (p) {
+        if (state.procScope === "user") return !p.isSystem;
+        if (state.procScope === "sys") return p.isSystem;
+        return true;
+      });
+      var userCnt = state.procs.filter(function (p) { return !p.isSystem; }).length;
+      var sysCnt = state.procs.length - userCnt;
+      $("proc-summary").textContent = state.procs.length + " visible process(es) · " + userCnt + " user · " + sysCnt + " system";
+      if (!filtered.length) {
+        box.innerHTML = '<div class="list-row"><div class="list-main st-muted">No matching processes in this filter.</div></div>';
+        return;
+      }
+      filtered.slice(0, 50).forEach(function (p) {
+        var row = document.createElement("div");
+        row.className = "list-row";
+        var tag = p.isSystem ? '<span class="st-info">[SYS]</span>' : '<span class="st-pass">[APP]</span>';
+        row.innerHTML = '<div class="list-main"><div class="list-title truncate">' + tag + ' ' + escapeHtml(p.cmd) + '</div><div class="list-meta">PID ' + p.pid + ' · ' + escapeHtml(p.user) + ' · RSS ' + C.formatBytes(p.rssBytes) + '</div></div>';
+        var acts = document.createElement("div");
+        acts.className = "row-actions";
+        if (p.pkg && !p.isProtected) {
+          var kb = document.createElement("button");
+          kb.type = "button";
+          kb.className = "btn btn-xs btn-danger";
+          kb.textContent = "Kill BG";
+          kb.addEventListener("click", function () {
+            var res = HKB.call("pkgKillBackground", p.pkg);
+            toast(res.ok ? ("Killed BG: " + p.pkg) : res.err);
+            loadProcesses();
+          });
+          acts.appendChild(kb);
+        }
+        if (p.pkg) {
+          var info = document.createElement("button");
+          info.type = "button";
+          info.className = "btn btn-xs";
+          info.textContent = "App Info";
+          info.addEventListener("click", function () { HKB.call("openAppDetails", p.pkg); });
+          acts.appendChild(info);
+        }
+        if (!acts.children.length) {
+          var prot = document.createElement("span");
+          prot.className = "card-subtitle";
+          prot.textContent = "PROTECTED";
+          acts.appendChild(prot);
+        }
+        row.appendChild(acts);
+        box.appendChild(row);
+      });
+    }
+
+    async function boostBackgroundMemory() {
+      if (!HKB.bridge()) { toast("BRIDGE_ABSENT"); return; }
+      var beforeRes = HKB.call("memInfo");
+      var beforeMem = beforeRes.ok ? C.parseMemInfo(beforeRes.v, "") : { avail: 0 };
+      HKB.call("webSurfaceClearData", "cache");
+
+      var targets = [];
+      if (state.apps.length) {
+        state.apps.forEach(function (a) {
+          if (a.pkg && !a.self && !a.system) targets.push(a.pkg);
+        });
+      } else {
+        var r = HKB.has("pkgListDetailed") ? HKB.call("pkgListDetailed", false) : HKB.call("getInstalledApps");
+        if (r.ok) {
+          try {
+            (JSON.parse(r.v) || []).forEach(function (a) {
+              if (a.pkg && !a.self && !a.system) targets.push(a.pkg);
+            });
+          } catch (e) {}
+        }
+      }
+      var killed = 0;
+      targets.forEach(function (pkg) {
+        if (HKB.call("pkgKillBackground", pkg).ok) killed++;
+      });
+
+      var afterRes = HKB.call("memInfo");
+      var afterMem = afterRes.ok ? C.parseMemInfo(afterRes.v, "") : { avail: 0 };
+      var delta = Math.max(0, (afterMem.avail || 0) - (beforeMem.avail || 0));
+      toast("Boosted: trimmed WebView cache, signaled " + killed + " BG pkg(s)" + (delta > 0 ? (" (+" + C.formatBytes(delta) + " free)") : ""));
+      await refreshDashboard();
     }
 
     /* Hardware & Apps */
@@ -1832,14 +2801,17 @@
         (j.sensors || []).forEach(function (s) {
           var row = document.createElement("div");
           row.className = "list-row";
-          row.innerHTML = '<div class="list-main"><div class="list-title">' + escapeHtml(s.name) + '</div><div class="list-meta">' + escapeHtml(s.vendor) + ' · Type ' + s.type + ' · ' + s.powerMa + ' mA</div></div>';
+          row.innerHTML = '<div class="list-main"><div class="list-title">' + escapeHtml(s.name) + '</div><div class="list-meta">' + escapeHtml(s.vendor) + ' · Type ' + s.type + ' · ' + C.formatMa(s.powerMa) + '</div></div>';
           box.appendChild(row);
         });
       } catch (e) {}
     }
 
     function loadInstalledApps() {
-      var r = HKB.call("getInstalledApps");
+      var includeSystem = state.appScope !== "user";
+      var r = HKB.has("pkgListDetailed")
+        ? HKB.call("pkgListDetailed", includeSystem)
+        : HKB.call("getInstalledApps");
       var box = $("apps-list");
       if (!r.ok) {
         box.innerHTML = '<div class="list-row"><div class="list-main st-warn">' + escapeHtml(r.err) + '</div></div>';
@@ -1853,16 +2825,27 @@
 
     function renderApps() {
       var q = ($("app-filter").value || "").trim().toLowerCase();
+      var sortBy = $("app-sort") ? $("app-sort").value : "name";
       var box = $("apps-list");
       box.replaceChildren();
       var list = state.apps.filter(function (a) {
+        if (state.appScope === "user" && a.system) return false;
+        if (state.appScope === "system" && !a.system) return false;
         return !q || String(a.name || "").toLowerCase().includes(q) || String(a.pkg || "").toLowerCase().includes(q);
+      }).slice();
+
+      list.sort(function (a, b) {
+        if (sortBy === "size") return (Number(b.apkBytes) || 0) - (Number(a.apkBytes) || 0);
+        if (sortBy === "updated") return (Number(b.lastUpdateMs) || 0) - (Number(a.lastUpdateMs) || 0);
+        return String(a.name || a.pkg || "").localeCompare(String(b.name || b.pkg || ""));
       });
+
+      $("apps-count").textContent = list.length + " pkg(s)";
       if (!list.length) {
-        box.innerHTML = '<div class="list-row"><div class="list-main st-muted">No matching packages.</div></div>';
+        box.innerHTML = '<div class="list-row"><div class="list-main st-muted">No matching packages in current filter.</div></div>';
         return;
       }
-      list.slice(0, 60).forEach(function (a) {
+      list.slice(0, 80).forEach(function (a) {
         var row = document.createElement("div");
         row.className = "list-row";
         var iconEl = document.createElement("div");
@@ -1876,20 +2859,65 @@
           img.alt = "";
           iconEl = img;
         }
+        var ver = a.versionName ? ("v" + a.versionName) : "";
+        var sz = a.apkBytes ? C.formatBytes(a.apkBytes) : "";
+        var sdk = a.targetSdk ? ("SDK " + a.targetSdk) : "";
+        var kindTag = a.system ? "SYS" : "USER";
+        var metaParts = [a.pkg, kindTag, ver, sz, sdk].filter(Boolean).join(" · ");
+
         var main = document.createElement("div");
         main.className = "list-main";
-        main.innerHTML = '<div class="list-title truncate">' + escapeHtml(a.name) + '</div><div class="list-meta truncate">' + escapeHtml(a.pkg) + '</div>';
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn btn-sm";
-        btn.textContent = "Launch";
-        btn.addEventListener("click", function () {
-          var lr = HKB.call("launchApp", a.pkg);
-          toast(lr.ok ? ("Launched " + a.name) : lr.err);
-        });
+        main.innerHTML = '<div class="list-title truncate">' + escapeHtml(a.name) + '</div><div class="list-meta truncate">' + escapeHtml(metaParts) + '</div>';
+
+        var acts = document.createElement("div");
+        acts.className = "row-actions";
+        if (a.launchable !== false) {
+          var launchBtn = document.createElement("button");
+          launchBtn.type = "button";
+          launchBtn.className = "btn btn-xs";
+          launchBtn.textContent = "Launch";
+          launchBtn.addEventListener("click", function () {
+            var lr = HKB.call("launchApp", a.pkg);
+            toast(lr.ok ? ("Launched " + a.name) : lr.err);
+          });
+          acts.appendChild(launchBtn);
+        }
+        if (HKB.has("openAppDetails")) {
+          var infoBtn = document.createElement("button");
+          infoBtn.type = "button";
+          infoBtn.className = "btn btn-xs";
+          infoBtn.textContent = "Info";
+          infoBtn.addEventListener("click", function () {
+            var r = HKB.call("openAppDetails", a.pkg);
+            if (!r.ok) toast(r.err);
+          });
+          acts.appendChild(infoBtn);
+        }
+        if (!a.self && HKB.has("pkgKillBackground")) {
+          var killBtn = document.createElement("button");
+          killBtn.type = "button";
+          killBtn.className = "btn btn-xs";
+          killBtn.textContent = "Kill BG";
+          killBtn.addEventListener("click", function () {
+            var r = HKB.call("pkgKillBackground", a.pkg);
+            toast(r.ok ? ("Killed BG: " + a.name) : r.err);
+          });
+          acts.appendChild(killBtn);
+        }
+        if (!a.self && !a.system && HKB.has("pkgUninstall")) {
+          var unBtn = document.createElement("button");
+          unBtn.type = "button";
+          unBtn.className = "btn btn-xs btn-danger";
+          unBtn.textContent = "Uninstall";
+          unBtn.addEventListener("click", function () {
+            var r = HKB.call("pkgUninstall", a.pkg);
+            toast(r.ok ? ("Uninstall prompt: " + a.name) : r.err);
+          });
+          acts.appendChild(unBtn);
+        }
         row.appendChild(iconEl);
         row.appendChild(main);
-        row.appendChild(btn);
+        row.appendChild(acts);
         box.appendChild(row);
       });
     }
@@ -1978,9 +3006,14 @@
       renderPaperCard();
     }
 
-    function escapeHtml(s) {
-      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    function activateTab(target) {
+      document.querySelectorAll(".tab-btn").forEach(function (b) {
+        var active = b.getAttribute("data-tab") === target;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll(".panel").forEach(function (p) {
+        p.classList.toggle("is-active", p.id === "panel-" + target);
       });
     }
 
@@ -1995,22 +3028,44 @@
 
       document.querySelectorAll(".tab-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var target = btn.getAttribute("data-tab");
-          document.querySelectorAll(".tab-btn").forEach(function (b) {
-            var active = b === btn;
-            b.classList.toggle("is-active", active);
-            b.setAttribute("aria-selected", active ? "true" : "false");
-          });
-          document.querySelectorAll(".panel").forEach(function (p) {
-            p.classList.toggle("is-active", p.id === "panel-" + target);
-          });
+          activateTab(btn.getAttribute("data-tab"));
         });
       });
 
-      $("btn-scan-all").addEventListener("click", function () {
-        refreshDashboard();
-        runSanitizeScan();
+      $("btn-live-poll").addEventListener("click", function () {
+        if (state.liveTimer) {
+          clearInterval(state.liveTimer);
+          state.liveTimer = null;
+          $("btn-live-poll").classList.remove("is-on");
+          $("btn-live-poll").setAttribute("aria-pressed", "false");
+          toast("Live 3s telemetry paused");
+        } else {
+          state.liveTimer = setInterval(function () { refreshDashboard(); }, 3000);
+          $("btn-live-poll").classList.add("is-on");
+          $("btn-live-poll").setAttribute("aria-pressed", "true");
+          toast("Live 3s telemetry active");
+          refreshDashboard();
+        }
       });
+
+      $("btn-scan-all").addEventListener("click", async function () {
+        runSanitizeScan();
+        await refreshDashboard({ splash: true });
+      });
+      $("btn-splash-hide").addEventListener("click", function () {
+        $("scan-splash").classList.remove("is-open");
+      });
+      $("btn-quick-boost").addEventListener("click", boostBackgroundMemory);
+      $("btn-dash-boost").addEventListener("click", boostBackgroundMemory);
+      $("btn-dash-tasks").addEventListener("click", function () {
+        activateTab("hardware");
+        loadProcesses();
+      });
+      $("btn-open-security").addEventListener("click", function () {
+        activateTab("hardware");
+        runSecurityAudit({ save: true });
+      });
+
       $("btn-check-signer").addEventListener("click", checkSigner);
       $("btn-clear-wv-cache").addEventListener("click", function () {
         var r = HKB.call("webSurfaceClearData", "cache");
@@ -2020,28 +3075,78 @@
         var r = HKB.call("hwOpen", "allfiles");
         if (!r.ok) toast(r.err);
       });
+      $("btn-open-allfiles-san").addEventListener("click", function () {
+        var r = HKB.call("hwOpen", "allfiles");
+        if (!r.ok) toast(r.err);
+      });
       $("btn-open-battery").addEventListener("click", function () {
         var r = HKB.call("hwOpen", "battery");
         if (!r.ok) toast(r.err);
       });
+      $("btn-bat-settings").addEventListener("click", function () {
+        var r = HKB.call("hwOpen", "battery");
+        if (!r.ok) toast(r.err);
+      });
 
+      /* Policy & Sanitizer */
+      ["pol-keep-apks", "pol-keep-logs", "pol-clean-tmp", "pol-auto-scan"].forEach(function (id) {
+        $(id).addEventListener("change", savePolicy);
+      });
       $("btn-scan-junk").addEventListener("click", runSanitizeScan);
       $("btn-clean-selected").addEventListener("click", executeCleanSelected);
+      $("btn-scan-large").addEventListener("click", runDeepFileAudit);
       $("btn-trim-webview").addEventListener("click", function () {
         var r = HKB.call("webSurfaceClearData", "cache");
         toast(r.ok ? "WebView cache trimmed" : r.err);
       });
-      $("btn-copy-shizuku").addEventListener("click", function () {
-        var txt = $("shizuku-cmd").textContent;
-        var r = HKB.call("copyText", txt);
-        if (!r.ok && navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
-        toast("Copied Shizuku/ADB command");
-      });
+      $("btn-san-boost-bg").addEventListener("click", boostBackgroundMemory);
       $("btn-grant-danger").addEventListener("click", function () {
         var r = HKB.call("hwPermRequest", "all");
         toast(r.ok ? "Permission request opened" : r.err);
       });
 
+      /* Security Scan & History */
+      $("btn-security-scan").addEventListener("click", function () {
+        if (!state.scanItems) runSanitizeScan();
+        var sec = runSecurityAudit({ save: true });
+        toast("Security scan: " + sec.verdict);
+      });
+      $("btn-clear-sec-hist").addEventListener("click", function () {
+        state.secHistory = [];
+        try { localStorage.removeItem(STORAGE_SEC_HIST); } catch (e) {}
+        renderSecHistory();
+        toast("Security scan history cleared");
+      });
+      $("btn-load-thermals").addEventListener("click", probeThermalZones);
+
+      /* Active Running Processes */
+      document.querySelectorAll("[data-proc-scope]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.procScope = btn.getAttribute("data-proc-scope");
+          document.querySelectorAll("[data-proc-scope]").forEach(function (b) {
+            b.classList.toggle("is-active", b === btn);
+          });
+          renderProcesses();
+        });
+      });
+      $("btn-load-procs").addEventListener("click", loadProcesses);
+      $("btn-boost-procs").addEventListener("click", boostBackgroundMemory);
+
+      /* Full Package Manager */
+      document.querySelectorAll("[data-app-scope]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.appScope = btn.getAttribute("data-app-scope");
+          document.querySelectorAll("[data-app-scope]").forEach(function (b) {
+            b.classList.toggle("is-active", b === btn);
+          });
+          loadInstalledApps();
+        });
+      });
+      $("app-sort").addEventListener("change", renderApps);
+      $("btn-load-apps").addEventListener("click", loadInstalledApps);
+      $("app-filter").addEventListener("input", renderApps);
+
+      /* HW & Sensors */
       $("btn-hw-probe").addEventListener("click", loadHardwareCaps);
       $("btn-load-sensors").addEventListener("click", loadSensors);
       $("btn-read-sensor").addEventListener("click", function () {
@@ -2066,9 +3171,7 @@
         $("hw-probe-out").textContent = r.ok ? r.v : r.err;
       });
 
-      $("btn-load-apps").addEventListener("click", loadInstalledApps);
-      $("app-filter").addEventListener("input", renderApps);
-
+      /* Bench */
       $("btn-load-adv").addEventListener("click", loadAdvReceipt);
       $("btn-go-termkit-bench").addEventListener("click", function () {
         HKNav.go("termkit");
@@ -2078,6 +3181,7 @@
         $("bench-logcat-out").textContent = r.ok ? (r.v || "(empty logcat)") : r.err;
       });
 
+      /* L0-L4 Vault */
       ["cl-height", "cl-weight", "cl-blood", "cl-prov", "cl-allergies"].forEach(function (id) {
         $(id).addEventListener("input", updateLiveBmi);
       });
@@ -2223,26 +3327,32 @@
       });
     }
 
+    function init() {
+      bindEvents();
+      loadPolicy();
+      loadSecHistory();
+      loadVaultState();
+      updateLiveBmi();
+      if (state.policy.autoScanOnOpen && HKB.bridge()) runSanitizeScan();
+      refreshDashboard();
+    }
+
     window.ArchDevClinic = {
       refreshDashboard: refreshDashboard,
       runSanitizeScan: runSanitizeScan,
+      runDeepFileAudit: runDeepFileAudit,
+      runSecurityAudit: runSecurityAudit,
+      boostBackgroundMemory: boostBackgroundMemory,
+      loadProcesses: loadProcesses,
       loadInstalledApps: loadInstalledApps,
       loadSensors: loadSensors,
       core: C
     };
 
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () {
-        bindEvents();
-        loadVaultState();
-        updateLiveBmi();
-        refreshDashboard();
-      });
+      document.addEventListener("DOMContentLoaded", init);
     } else {
-      bindEvents();
-      loadVaultState();
-      updateLiveBmi();
-      refreshDashboard();
+      init();
     }
   })();
   </script>
