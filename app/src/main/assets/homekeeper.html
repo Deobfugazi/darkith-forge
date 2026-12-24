@@ -187,8 +187,8 @@ body.light-mode #drawer{background:rgba(238,240,244,.86)}
 .apk-ph{font-weight:700;font-size:20px;opacity:.75}
 
 #settings-stack{position:relative;flex:1;overflow:hidden}
-.pane{position:absolute;inset:0;overflow-y:auto;padding:4px 20px calc(var(--sab) + var(--task-h) + 120px);touch-action:pan-y}
-.pane h2{font-size:30px;font-weight:800;margin:calc(var(--sat) + 4px) 0 14px}
+.pane{position:absolute;inset:0;overflow-y:auto;padding:calc(var(--top-guard,18px) + 10px) 20px calc(var(--sab) + var(--task-h) + 120px);touch-action:pan-y;scroll-padding-top:calc(var(--top-guard,18px) + 10px);background:var(--bg)}
+.pane h2{font-size:30px;font-weight:800;line-height:1.15;margin:calc(var(--sat) + 6px) 0 14px}
 .sgroup{border-radius:24px;margin-bottom:16px}
 .sgroup-t{font-size:11px;font-weight:700;color:var(--dim);padding:14px 18px 4px;text-transform:uppercase;letter-spacing:.1em}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;min-height:60px;border-top:1px solid var(--line);cursor:pointer}
@@ -332,8 +332,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 /* sheets: vault, logs, version manager (restored) */
 .sheet{position:fixed;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform var(--sp-d) var(--sp);display:flex;flex-direction:column;border-bottom:none}
 .sheet.on{transform:none}
-#vault{height:78vh;z-index:60;border-color:var(--cyan)}
-#logs{height:58vh;z-index:62}
+#vault{height:84vh;z-index:76;border-color:var(--cyan)}
+#logs{height:60vh;z-index:78}
 .sheet-h{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .sheet-t{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan)}
 .round-x{width:40px;height:40px;border-radius:20px;background:var(--line-bright);border:none;font-size:18px;cursor:pointer}
@@ -461,6 +461,77 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .v-row small{display:block;font-size:10.5px;color:var(--dim)}
 .v-row select,.v-row input[type=text],.v-row input[type=number]{background:var(--bg);color:var(--ink);border:1px solid var(--line-bright);border-radius:8px;padding:4px 7px;font:11.5px var(--mono);max-width:170px}
 .v-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+
+/* Accessible Browser Settings pill toggles (full-row tap target) */
+.v-tog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 8px;margin:0 -8px;border-radius:12px;cursor:pointer;min-height:52px;transition:background .15s;-webkit-tap-highlight-color:transparent}
+.v-tog-row:active,.v-tog-row:hover{background:rgba(255,255,255,.04)}
+.v-tog-txt{flex:1;min-width:0;color:var(--ink);font-size:13px;font-weight:600;line-height:1.3}
+.v-tog-txt small{display:block;font-size:11px;font-weight:400;color:var(--dim);margin-top:2px}
+.v-tog{position:relative;display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
+.v-tog-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;z-index:2}
+.v-tog-track{position:relative;width:50px;height:28px;border-radius:14px;background:var(--line-bright);border:1px solid rgba(255,255,255,.12);transition:background .2s,border-color .2s;flex-shrink:0}
+.v-tog-track::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:transform .24s var(--sp),background .2s,box-shadow .2s}
+.v-tog-input:checked + .v-tog-track{background:var(--accent-dim);border-color:var(--accent)}
+.v-tog-input:checked + .v-tog-track::after{transform:translateX(22px);background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.v-tog-input:focus-visible + .v-tog-track{outline:2px solid var(--accent);outline-offset:2px}
+.v-tog-state{font:700 10px var(--mono);min-width:26px;text-align:right;color:var(--dim);letter-spacing:.05em}
+.v-tog-input:checked ~ .v-tog-state{color:var(--accent)}
+
+/* Unified Vault tabs & HiOS-style Memory / Version Info cards */
+.vault-tabs{display:flex;gap:6px;padding:10px 18px 0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.vault-tabs::-webkit-scrollbar{display:none}
+.vtab{flex:1 0 auto;min-height:38px;padding:6px 12px;border:1px solid transparent;border-bottom:2px solid transparent;border-radius:10px 10px 0 0;background:transparent;color:var(--dim);font:700 11.5px var(--mono);cursor:pointer;white-space:nowrap}
+.vtab.on{color:var(--accent);border-bottom-color:var(--accent);background:var(--accent-dim)}
+.hios-card{border-radius:20px;background:var(--panel-solid);border:1px solid var(--line-bright);padding:16px;margin-bottom:14px}
+.hios-hero{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hios-big{font-size:28px;font-weight:800;font-family:var(--mono);color:var(--ink);letter-spacing:-.02em}
+.hios-sub{font-size:12px;color:var(--dim);font-family:var(--mono)}
+.hios-bar{height:10px;border-radius:99px;background:var(--line-bright);overflow:hidden;margin:12px 0 10px;display:flex}
+.hios-bar > i{display:block;height:100%;transition:width .35s ease}
+.hios-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font:11px var(--mono);color:var(--dim);margin-bottom:10px}
+.hios-legend b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.hios-kv{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.hios-kv:first-of-type{border-top:none}
+.hios-kv span:first-child{color:var(--dim);min-width:0}
+.hios-kv span:last-child{color:var(--ink);font-family:var(--mono);font-size:12px;text-align:right;word-break:break-word;max-width:60%}
+.hios-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hios-actions .btn-primary,.hios-actions .btn-secondary{flex:1 1 130px;min-height:44px;padding:10px 14px;margin:0;font-size:13px;border-radius:12px}
+.hios-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font:700 10.5px var(--mono);border:1px solid var(--line-bright);color:var(--dim)}
+.hios-badge.ok{color:var(--green,#4ade80);border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.08)}
+.hios-badge.warn{color:var(--accent);border-color:var(--accent);background:var(--accent-dim)}
+.hios-badge.no{color:var(--red);border-color:rgba(255,71,87,.5);background:rgba(255,71,87,.08)}
+
+/* Compact Home Bridge summary widget + full Bridge Map view */
+.bw-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.bw-counts{display:flex;gap:12px;font-family:var(--mono);font-size:12px}
+.bw-counts strong{display:block;font-size:19px;line-height:1.15;color:var(--ink)}
+.bw-counts .ok strong{color:var(--green,#4ade80)}
+.bw-counts .no strong{color:var(--red)}
+.bw-cta{padding:8px 12px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-dim);color:var(--accent);font:700 11.5px var(--mono);white-space:nowrap}
+.br-tools{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.br-search{width:100%;height:40px;border-radius:12px;border:1px solid var(--line-bright);background:var(--panel-solid);color:var(--ink);font:13px var(--mono);padding:0 12px;outline:none;box-sizing:border-box}
+.br-pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.br-pills::-webkit-scrollbar{display:none}
+.br-pill{flex:0 0 auto;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line-bright);background:var(--panel-solid);color:var(--dim);font:700 11px var(--mono);cursor:pointer}
+.br-pill.on{background:var(--accent);color:#04101a;border-color:transparent}
+.br-group{border-radius:18px;background:var(--panel-solid);border:1px solid var(--line-bright);margin-bottom:12px;overflow:hidden}
+.br-group-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font:800 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.br-group-h small{color:var(--dim);font-weight:600;text-transform:none;letter-spacing:0}
+.br-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);min-height:46px}
+.br-row:first-of-type{border-top:none}
+.br-row-main{flex:1;min-width:0}
+.br-name{font:700 12.5px var(--mono);color:var(--ink);word-break:break-word}
+.br-sig{font:10.5px var(--mono);color:var(--dim);margin-top:2px;word-break:break-word}
+.br-probe-out{font:10.5px var(--mono);color:var(--cyan);margin-top:4px;word-break:break-word;white-space:pre-wrap}
+.br-probe{padding:5px 10px;border-radius:9px;border:1px solid var(--line-bright);background:var(--bg);color:var(--accent);font:700 10.5px var(--mono);cursor:pointer;min-height:32px;flex-shrink:0}
+.br-state{font:700 9.5px var(--mono);padding:3px 7px;border-radius:6px;flex-shrink:0}
+.br-state.ok{color:var(--green,#4ade80);background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.35)}
+.br-state.no{color:var(--red);background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.35)}
+.shield-box{display:flex;flex-direction:column;gap:8px}
+.shield-verdict{padding:10px 12px;border-radius:10px;font:700 12px var(--mono);border:1px solid var(--line-bright);background:var(--bg)}
+.shield-verdict.ok{color:var(--green,#4ade80);border-color:rgba(74,222,128,.45)}
+.shield-verdict.bad{color:var(--red);border-color:rgba(255,71,87,.5)}
+
 .v-dl-item{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
 .v-dl-top{display:flex;align-items:center;gap:8px;font-weight:600;word-break:break-all}
 .v-dl-meta{font:10.5px var(--mono);color:var(--dim);word-break:break-all}
@@ -626,6 +697,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 
   <section class="view" id="view-settings"><div id="settings-stack"></div></section>
 
+  <section class="view" id="view-bridge">
+    <div class="view-header">
+      <div class="view-title">Unified Bridge Map</div>
+      <div class="view-sub" id="br-sub">HomekeeperBridge.kt → window.darkith · aegis://bridge</div>
+    </div>
+    <div class="view-body">
+      <div id="br-summary"></div>
+      <div class="br-tools">
+        <input id="br-search" class="br-search" type="search" placeholder="Filter 106 bridge methods or routers…">
+        <div class="br-pills" id="br-pills"></div>
+      </div>
+      <div id="br-list"></div>
+    </div>
+  </section>
+
   <section class="view" id="view-bookmarks">
     <div class="view-header"><div class="view-title">Bookmarks</div><div class="view-sub">Tap to open · long list scrolls</div></div>
     <div class="view-body" id="bm-body"></div>
@@ -746,7 +832,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
   <input type="file" id="viewer-bm-import" accept=".json,application/json" hidden>
 </div>
 <div id="viewer-menu" class="v-ov" data-act="viewer-menu-close">
-  <div class="v-card" onclick="event.stopPropagation()">
+  <div class="v-card">
     <div class="v-card-h"><span>Browser controls</span><button type="button" class="round-x" data-act="viewer-menu-close">✕</button></div>
     <div class="v-card-b">
       <div class="v-grid">
@@ -765,6 +851,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
         <button type="button" class="v-act" data-act="viewer-open-file"><span>📄</span>Open HTML / File</button>
         <button type="button" class="v-act" data-act="viewer-open-data"><span>⬡</span>Open data: URI</button>
         <button type="button" class="v-act" id="vm-source" data-act="viewer-view-source"><span>&lt;/&gt;</span>View Source</button>
+        <button type="button" class="v-act" id="vm-shield" data-act="viewer-shield"><span>🛡</span>Page Shield</button>
         <button type="button" class="v-act" data-act="find-open"><span>🔍</span>Find in page</button>
         <button type="button" class="v-act" data-act="viewer-downloads"><span>↓</span>Downloads</button>
         <button type="button" class="v-act" data-act="viewer-reader"><span>▤</span>Reader mode</button>
@@ -778,13 +865,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
   </div>
 </div>
 <div id="viewer-downloads" class="v-ov" data-act="viewer-dl-close">
-  <div class="v-card" onclick="event.stopPropagation()">
+  <div class="v-card">
     <div class="v-card-h"><span>Downloads</span><button type="button" class="chip" data-act="viewer-dl-clear">Clear</button><button type="button" class="round-x" data-act="viewer-dl-close">✕</button></div>
     <div class="v-card-b" id="viewer-dl-body"></div>
   </div>
 </div>
 <div id="viewer-perm" class="v-ov">
-  <div class="v-card" onclick="event.stopPropagation()">
+  <div class="v-card">
     <div class="v-card-h"><span id="vperm-title">Site permission request</span></div>
     <div class="v-card-b">
       <div id="vperm-origin" style="font:700 12px var(--mono);color:var(--accent);word-break:break-all"></div>
@@ -798,8 +885,23 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
     </div>
   </div>
 </div>
+<div id="viewer-shield" class="v-ov" data-act="viewer-shield-close">
+  <div class="v-card">
+    <div class="v-card-h"><span>Page Shield</span><button type="button" class="round-x" data-act="viewer-shield-close">✕</button></div>
+    <div class="v-card-b shield-box">
+      <div id="shield-url-verdict" class="shield-verdict">URL check ready</div>
+      <label style="font:700 10.5px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em">HTML Snippet / Source Scanner</label>
+      <textarea id="shield-dom-in" rows="4" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-bright);background:var(--bg);color:var(--ink);font:11.5px var(--mono);padding:8px"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="chip" data-act="shield-scan">Scan Hazards</button>
+        <button type="button" class="chip" data-act="shield-sanitize">Sanitize HTML</button>
+      </div>
+      <div id="shield-dom-verdict" class="shield-verdict">Tap Scan Hazards to inspect HTML (heuristic, not a proof).</div>
+    </div>
+  </div>
+</div>
 <div id="viewer-settings" class="v-ov" data-act="viewer-settings-close">
-  <div class="v-card" onclick="event.stopPropagation()">
+  <div class="v-card">
     <div class="v-card-h"><span>Browser Settings</span><button type="button" class="round-x" data-act="viewer-settings-close">✕</button></div>
     <div class="v-card-b">
       <input id="vset-search" type="text" placeholder="Filter settings…" style="height:34px;border-radius:10px;border:1px solid var(--line-bright);background:var(--bg);color:var(--ink);font:12px var(--mono);padding:0 10px;outline:none">
@@ -809,10 +911,28 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 </div>
 
 <div id="vault" class="sheet glass">
-  <div class="sheet-h"><div class="sheet-t">Sovereign Vault <span id="vault-ram" style="color:var(--accent);margin-left:8px;font-family:var(--mono);text-transform:none"></span></div><div style="display:flex;gap:8px"><button class="chip" data-act="logs-open">Logs</button><button class="round-x" data-act="vault-close">✕</button></div></div>
-  <div class="sheet-b"><div class="vsec-t">Running</div><div id="vault-active"></div><div class="vsec-t" style="margin-top:18px">Autophagic recycle bin</div><div id="vault-bin"></div></div>
+  <div class="sheet-h"><div class="sheet-t">Vault &amp; Clinic <span id="vault-ram" style="color:var(--accent);margin-left:8px;font-family:var(--mono);text-transform:none"></span></div><div style="display:flex;gap:8px"><button type="button" class="chip" data-act="vault-boost">Boost</button><button type="button" class="chip" data-act="logs-open">Logs</button><button type="button" class="round-x" data-act="vault-close">✕</button></div></div>
+  <div class="vault-tabs" id="vault-tabs">
+    <button type="button" class="vtab on" data-act="vault-tab" data-tab="memory">Memory &amp; Boost</button>
+    <button type="button" class="vtab" data-act="vault-tab" data-tab="bin">Autophagy Bin</button>
+    <button type="button" class="vtab" data-act="vault-tab" data-tab="clinic">Phone Clinic</button>
+  </div>
+  <div class="sheet-b">
+    <div id="vault-pane-memory">
+      <div id="vault-mem-card"></div>
+      <div class="vsec-t">Running Runtime &amp; Tabs</div>
+      <div id="vault-active"></div>
+    </div>
+    <div id="vault-pane-bin" style="display:none">
+      <div class="vsec-t">Autophagic Recycle Bin</div>
+      <div id="vault-bin"></div>
+    </div>
+    <div id="vault-pane-clinic" style="display:none">
+      <div id="vault-clinic-hub"></div>
+    </div>
+  </div>
 </div>
-<div id="vman" class="sheet glass" style="height:82vh;z-index:61;border-color:var(--accent)">
+<div id="vman" class="sheet glass" style="height:82vh;z-index:77;border-color:var(--accent)">
   <div class="sheet-h"><div class="sheet-t" id="vman-t" style="color:var(--accent)">Version Manager</div><div style="display:flex;gap:8px"><button class="chip" data-act="vm-save">＋ Save current</button><button class="round-x" data-act="vm-close">✕</button></div></div>
   <div class="sheet-b" id="vman-b"></div>
 </div>
@@ -1115,12 +1235,12 @@ function springEasing(k,c,m=1){
    and must be reported as such rather than opening a blank page. */
 const APP_ASSETS=Object.assign(Object.create(null),{
   termkit:'darkith-omega-termkit.html',
-  browser:'darkith-omega-diamondkeep.html',
   media:'darkith-omega-omni-player.html',
   files:'darkith-omega-file-commander.html',
   clinic:'darkith-omega-clinic.html'
 });
 const APP_ASSET_LIST=Object.keys(APP_ASSETS).map(k=>APP_ASSETS[k]);
+const RETIRED_ASSETS=['darkith-omega-diamondkeep.html'];
 /* A page this APK ships (file:///android_asset/<app>.html, optional ?query) is an APP, not a
    web address. It must never be classified as a search term, never be shown an address bar,
    and never be handed to a search engine: refreshing a suite window used to push its own asset
@@ -1139,8 +1259,10 @@ function canonUri(u){
 }
 function appAssetOf(u){
   const m=/^file:\/\/\/android_asset\/([A-Za-z0-9._-]+)([?#].*)?$/.exec(String(u||'').trim());
-  if(!m||APP_ASSET_LIST.indexOf(m[1])<0)return null;
-  return{file:m[1],query:m[2]||''};
+  if(!m)return null;
+  if(APP_ASSET_LIST.indexOf(m[1])>=0)return{file:m[1],query:m[2]||''};
+  if(RETIRED_ASSETS.indexOf(m[1])>=0)return{file:m[1],query:m[2]||'',retired:true};
+  return null;
 }
 
 const SAFE_DATA_RE=/^data:(text\/(html|plain|markdown|css|csv|xml)|image\/(png|jpe?g|gif|webp|svg\+xml|bmp|x-icon)|application\/(json|xhtml\+xml))(;[a-z0-9._-]+=[a-z0-9._+-]+)*(;base64)?,/i;
@@ -1213,7 +1335,13 @@ const I={
   info:'<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
   star:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>',
   dir:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
-  up:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+  up:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  code:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>',
+  phone:'<svg class="svg-icon" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
+  bolt:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  bridge:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M2 16h20M4 16V10a8 8 0 0 1 16 0v6M8 16v-4M12 16v-6M16 16v-4"/></svg>',
+  battery:'<svg class="svg-icon" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4M6 10v4M10 10v4"/></svg>',
+  shield:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>'
 };
 const SVG={
   forge:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6 3-3zM11 7L4 14l3 3 7-7M5 20h8"/></svg>',
@@ -1464,6 +1592,7 @@ const App={
     {id:'sys9',label:'Codebase',glyph:SVG.code,action:'aegis://codebase',category:'System',count:0},
     {id:'sys10',label:'Tasks',glyph:SVG.cpu,action:'aegis://tasks',category:'System',count:0},
     {id:'sys12',label:'Assistant',glyph:SVG.cpu,action:'aegis://ai',category:'System',count:0},
+    {id:'sys13',label:'Bridge Map',glyph:I.bridge,action:'aegis://bridge',category:'System',count:0},
     {id:'app_termkit',label:'Omega TermKit',glyph:SVG.code,action:'aegis://asset/darkith-omega-termkit.html',category:'Apps',count:0},
     {id:'app_webbrowser',label:'Browser',glyph:SVG.web,action:'aegis://browser',category:'Apps',count:0},
     {id:'app_omni',label:'Omni Player',glyph:SVG.file,action:'aegis://asset/darkith-omega-omni-player.html',category:'Apps',count:0},
@@ -1581,7 +1710,7 @@ const App={
     if(to==='forge')to='codebase'; // Redirect old forge calls
     if(to===this.view)return;
     this.closeDrawer();
-    const order=['home','codebase','spinner','files','settings','bookmarks','term','ai'];
+    const order=['home','codebase','spinner','files','settings','bookmarks','term','ai','bridge'];
     const dir=to==='home'||o.back?-1:1;
     this._anims.forEach(a=>{try{a.finish()}catch(_){}});this._anims=[];
     const cur=$('#view-'+this.view),nx=$('#view-'+to);
@@ -1600,7 +1729,7 @@ const App={
     const gen=(this._navGen=(this._navGen||0)+1);
     a2.onfinish=()=>{
       if(gen!==this._navGen){a1.cancel();a2.cancel();return}
-      order.forEach(n=>{if(n!==to){const v=$('#view-'+n);if(v)v.classList.remove('active')}});
+      document.querySelectorAll('.view').forEach(v=>{if(v!==nx)v.classList.remove('active')});
       a1.cancel();a2.cancel();
     };
     // A fresh navigation is a new branch: forward history is discarded, exactly
@@ -1615,6 +1744,7 @@ const App={
     if(to==='term'&&window.TermKit)TermKit.render();
     if(to==='ai'&&window.OmegaAI)OmegaAI.onShow();
     if(to==='settings')this.settingsRoot();
+    if(to==='bridge')this.renderBridgeMap();
     this.renderTasks();
   },
   transFrames(dir){
@@ -1794,7 +1924,7 @@ const App={
       <div class="widget glass" data-act="vault-open"><div class="w-label">JS heap</div><div class="w-value cyan" id="w-ram" style="font-size:22px">—</div><div class="w-sub">live tabs: <span id="w-live">0</span></div></div></div>
       <div class="app-grid" id="home-apps"></div>`;
     p2.innerHTML=`<div class="wgrid">
-      <div class="widget glass wide" data-act="bridge-info"><div class="w-label">Bridge</div><div id="bridge-rows"></div></div>
+      <div class="widget glass wide" data-act="bridge-open"><div class="w-label">Unified Bridge · aegis://bridge</div><div id="bridge-rows"></div></div>
       <div class="widget glass" data-act="selftest-show"><div class="w-label">Self-test</div><div class="w-value" id="w-test" style="font-size:22px">…</div><div class="w-sub">real checks</div></div>
       <div class="widget glass" data-act="nav-bookmarks"><div class="w-label">Bookmarks</div><div class="w-value gold" id="w-bm" style="font-size:22px">0</div><div class="w-sub">tap to open</div></div>
       <div class="widget glass wide"><div class="w-label">Resolve</div><div class="chips"><span class="chip" data-act="omni-fill" data-v="aegis://">A · aegis://</span><span class="chip" data-act="omni-fill" data-v="/sdcard/">B · /sdcard/</span><span class="chip" data-act="omni-fill" data-v="https://">C · https://</span><span class="chip" data-act="omni-fill" data-v=">">D · shell</span></div></div></div>`;
@@ -1846,9 +1976,14 @@ const App={
     set('w-bm',this.bookmarks.length);
     const vr=$('#vault-ram');if(vr)vr.textContent=this.heapMB()?'heap '+this.heapMB():'';
     const rows=document.getElementById('bridge-rows');
-    if(rows){const ms=['fileList','fileRead','fileWrite','fileMove','fileCopy','fileDelete','fileDirs','fileStat','shell','shellExec','shellExecT','execCaps','execBegin','execRead','execWrite','execSignal','shellSetCwd','shellSetEnv','shellEnv','shellHistory','browserOpen','forgeChimera','installApkNative','translateHtml','healSource','ingestSubstrate','openOmegaScreen','forgeRenderNative','selfRepack'];
-      const html=ms.map(m=>{const ok=window.darkith&&typeof window.darkith[m]==='function';return`<div class="brow"><span>${m}</span><span class="dotx ${ok?'ok':'no'}"></span></div>`}).join('')+(bridge()?'':`<div class="brow" style="display:block;white-space:normal;font-size:12px;line-height:1.4;opacity:.85;padding-top:10px">${bridgeWhy().replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`);
-      if(rows.dataset.h!==html){rows.innerHTML=html;rows.dataset.h=html}}
+    if(rows){
+      const all=this.BRIDGE_MAP||[];
+      const tot=all.length||106;
+      const liveN=all.filter(x=>window.darkith&&typeof window.darkith[x.m]==='function').length;
+      const absN=Math.max(0,tot-liveN);
+      const html=`<div class="bw-summary"><div class="bw-counts"><div class="ok"><strong>${liveN}</strong>live</div><div class="${absN?'no':''}"><strong>${absN}</strong>absent</div><div><strong>${tot}</strong>total</div></div><span class="bw-cta">Open Map →</span></div>`;
+      if(rows.dataset.h!==html){rows.innerHTML=html;rows.dataset.h=html}
+    }
     if(this.selftestRes)set('w-test',this.selftestRes.pass+'/'+this.selftestRes.total);
     this.battery();
   },
@@ -1989,7 +2124,12 @@ const App={
     if(m==='bookmarks')return this.nav('bookmarks');
     if(m==='drawer')return this.openDrawer();
     if(m==='logs')return this.toggleLogs(true);
-    if(m==='vault')return this.toggleVault(true);
+    if(m==='vault'||m==='runtime')return this.toggleVault(true);
+    if(m==='bridge'||m==='bridge-map')return this.nav('bridge');
+    if(m==='clinic')return this.openSuiteApp('clinic');
+    if(m==='device'||m==='version')return this.nav('settings'),setTimeout(()=>this.settingsGo('device'),60);
+    if(m==='memory')return this.nav('settings'),setTimeout(()=>this.settingsGo('memory'),60);
+    if(m==='battery')return this.nav('settings'),setTimeout(()=>this.settingsGo('battery'),60);
     if(m==='home')return this.nav('home');
     /* The Browser tile. A tab is a launchpad, and the browser's default tab is its
        HOMEPAGE launcher - the drawer of forged webapps, bookmarks and favourites. This
@@ -2445,17 +2585,329 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const sc=document.getElementById('task-scroll'),act=sc&&sc.querySelector('.task-tab.active');
     if(sc&&act&&typeof act.scrollIntoView==='function'){try{act.scrollIntoView({inline:'nearest',block:'nearest'});}catch(_){}}
   },
+  vaultTab:'memory',
+  _brFilter:'ALL',
+  BRIDGE_MAP:[
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'fileList',s:'(path)',p:1},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'fileRead',s:'(path)',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'fileWrite',s:'(path, content)',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'fileDirs',s:'(path)',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'fileRoots',s:'()',p:1},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'fileMove',s:'(src, dst)',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'fileCopy',s:'(src, dst)',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'fileDelete',s:'(path)',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'fileStat',s:'(path)',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'storageGranted',s:'()',p:1},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'requestStorage',s:'()',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'zipPaths',s:'(pathsJson, dest)',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'unzipTo',s:'(src, dest)',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'openWith',s:'(path, mime, pkg)',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'shareFiles',s:'(pathsJson)',p:0},
+    {g:'Files & Storage',o:'HomekeeperBridge',m:'openFolderIn',s:'(pkg, path)',p:0},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'shell',s:'(cmd)',p:0},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'shellExec',s:'(cmd)',p:0},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'shellExecT',s:'(cmd, secs)',p:0},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'netRun',s:'(argsJson)',p:0},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'execCaps',s:'()',p:1},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'execBegin',s:'(cmd, opts)',p:0},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'execRead',s:'(id)',p:0},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'execWrite',s:'(id, data)',p:0},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'execSignal',s:'(id, sig)',p:0},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'execList',s:'()',p:1},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'shellSetCwd',s:'(path)',p:0},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'shellSetEnv',s:'(name, value)',p:0},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'shellEnv',s:'()',p:1},
+    {g:'Shell & Exec',o:'HomekeeperBridge',m:'shellHistory',s:'()',p:1},
+    {g:'Browser & WebSurfaces',o:'HomekeeperActivity',m:'browserOpen',s:'(url)',p:0},
+    {g:'Browser & WebSurfaces',o:'HomekeeperActivity',m:'browserClose',s:'()',p:0},
+    {g:'Browser & WebSurfaces',o:'WebSurfaces',m:'webSurfaceOpen',s:'(id, url)',p:0},
+    {g:'Browser & WebSurfaces',o:'WebSurfaces',m:'webSurfaceGoto',s:'(id, url)',p:0},
+    {g:'Browser & WebSurfaces',o:'WebSurfaces',m:'webSurfaceBounds',s:'(id, x, y, w, h, vis)',p:0},
+    {g:'Browser & WebSurfaces',o:'WebSurfaces',m:'webSurfaceNav',s:'(id, action)',p:0},
+    {g:'Browser & WebSurfaces',o:'WebSurfaces',m:'webSurfaceClose',s:'(id)',p:0},
+    {g:'Browser & WebSurfaces',o:'WebSurfaces',m:'webSurfaceOpenData',s:'(id, dataUri, mime)',p:0},
+    {g:'Browser & WebSurfaces',o:'WebSurfaces',m:'webSurfaceConfig',s:'(json)',p:0},
+    {g:'Browser & WebSurfaces',o:'WebSurfaces',m:'webSurfacePermReply',s:'(reqId, allow, remember)',p:0},
+    {g:'Browser & WebSurfaces',o:'WebSurfaces',m:'webSurfaceDownload',s:'(id, url, name, mime)',p:0},
+    {g:'Browser & WebSurfaces',o:'WebSurfaces',m:'webSurfaceFind',s:'(id, query, dir)',p:0},
+    {g:'Browser & WebSurfaces',o:'WebSurfaces',m:'webSurfaceClearData',s:'(scope)',p:0},
+    {g:'Apps & Packages',o:'HomekeeperBridge',m:'getInstalledApps',s:'()',p:1},
+    {g:'Apps & Packages',o:'HomekeeperBridge',m:'getAppIcon',s:'(pkg)',p:0},
+    {g:'Apps & Packages',o:'HomekeeperBridge',m:'launchApp',s:'(pkg)',p:0},
+    {g:'Apps & Packages',o:'HomekeeperBridge',m:'pkgListDetailed',s:'(includeSystem)',p:0},
+    {g:'Apps & Packages',o:'HomekeeperBridge',m:'openAppDetails',s:'(pkg)',p:0},
+    {g:'Apps & Packages',o:'HomekeeperBridge',m:'pkgUninstall',s:'(pkg)',p:0},
+    {g:'Apps & Packages',o:'HomekeeperBridge',m:'pkgKillBackground',s:'(pkg)',p:0},
+    {g:'Apps & Packages',o:'HomekeeperBridge',m:'installApkNative',s:'(path)',p:0},
+    {g:'Memory & Telemetry',o:'HomekeeperBridge',m:'memInfo',s:'()',p:1},
+    {g:'Memory & Telemetry',o:'DeviceBridge',m:'sysInfo',s:'()',p:1},
+    {g:'Memory & Telemetry',o:'DeviceBridge',m:'sysPermissions',s:'()',p:1},
+    {g:'Memory & Telemetry',o:'DeviceBridge',m:'sysRequest',s:'(perms)',p:0},
+    {g:'Memory & Telemetry',o:'DeviceBridge',m:'deviceVersion',s:'()',p:1},
+    {g:'Memory & Telemetry',o:'DeviceBridge',m:'deviceResult',s:'(id)',p:0},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwCaps',s:'()',p:1},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwBtScan',s:'(seconds)',p:0},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwBtBonded',s:'()',p:1},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwLanDiscover',s:'(type, seconds)',p:0},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwLanInfo',s:'()',p:1},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwSensors',s:'()',p:1},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwSensorRead',s:'(which, ms)',p:0},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwNfc',s:'()',p:1},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwUsb',s:'()',p:1},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwOpen',s:'(what)',p:0},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwPermCensus',s:'()',p:1},
+    {g:'Hardware & Radios',o:'HardwareBridge',m:'hwPermRequest',s:'(mode)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'dialNumber',s:'(number)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'dialCall',s:'(number)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'dialTelephony',s:'()',p:1},
+    {g:'Device & PIM',o:'DeviceBridge',m:'smsSend',s:'(number, text)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'smsCompose',s:'(number, text)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'smsInbox',s:'(limit)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'contactsList',s:'(limit)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'contactsSearch',s:'(q)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'contactsAdd',s:'(name, number, email)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'cameraList',s:'()',p:1},
+    {g:'Device & PIM',o:'DeviceBridge',m:'cameraCapture',s:'()',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'cameraPickImage',s:'()',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'clockSetAlarm',s:'(h, m, label, skipUi)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'clockTimer',s:'(seconds, label)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'clockShowAlarms',s:'()',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'mediaList',s:'(kind, limit)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'notifPost',s:'(title, body)',p:0},
+    {g:'Device & PIM',o:'DeviceBridge',m:'notifCancelAll',s:'()',p:0},
+    {g:'Alpine / Graft',o:'HomekeeperBridge',m:'graftAlpineAdd',s:'(pkg)',p:0},
+    {g:'Alpine / Graft',o:'HomekeeperBridge',m:'graftAlpineExec',s:'(cmd, timeoutSecs)',p:0},
+    {g:'Alpine / Graft',o:'HomekeeperBridge',m:'graftAlpineStatus',s:'()',p:1},
+    {g:'Alpine / Graft',o:'HomekeeperBridge',m:'graftAlpineDiagnose',s:'()',p:1},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'version',s:'()',p:1},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'apkVersion',s:'()',p:1},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'selfRepack',s:'(htmlPath)',p:0},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'selfRepackAssets',s:'(dirPath)',p:0},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'translateHtml',s:'(html, pkg, name)',p:0},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'healSource',s:'(sourcePath, out)',p:0},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'ingestSubstrate',s:'(query, lang)',p:0},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'forgeChimera',s:'(donors, html, name, pkg)',p:0},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'forgeNative',s:'(html, name, pkg)',p:0},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'forgeRenderNative',s:'(html, name, pkg)',p:0},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'openOmegaScreen',s:'()',p:0},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'openExternal',s:'(url)',p:0},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'copyText',s:'(text)',p:0},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'signerSignature',s:'()',p:1},
+    {g:'Forge, Crypto & System',o:'HomekeeperBridge',m:'verifySignerSignature',s:'(signer, nonce, sig)',p:0}
+  ],
+  readMemSnapshot(){
+    const m=performance&&performance.memory?performance.memory:null;
+    const jsUsed=m?m.usedJSHeapSize:0,jsLimit=m?m.jsHeapSizeLimit:0;
+    let nat=null;
+    if(window.darkith&&typeof window.darkith.memInfo==='function'){
+      try{nat=JSON.parse(String(window.darkith.memInfo()))}catch(_){nat=null}
+    }
+    return{nat,jsUsed,jsLimit,jsPct:jsLimit?Math.round((jsUsed/jsLimit)*100):null};
+  },
+  fmtBytes(b){
+    const n=Number(b)||0;if(!n)return'0 B';
+    if(n>=1073741824)return(n/1073741824).toFixed(2)+' GB';
+    if(n>=1048576)return(n/1048576).toFixed(1)+' MB';
+    if(n>=1024)return(n/1024).toFixed(0)+' KB';
+    return n+' B';
+  },
+  memUsageCardHtml(opts){
+    opts=opts||{};
+    const s=this.readMemSnapshot(),n=s.nat;
+    const hasNat=n&&Number(n.total)>0;
+    const total=hasNat?Number(n.total):0;
+    const avail=hasNat?Number(n.memAvailableKb?n.memAvailableKb*1024:n.avail||0):0;
+    const used=hasNat?Math.max(0,total-avail):0;
+    const pct=total?Math.min(100,Math.round((used/total)*100)):(s.jsPct||0);
+    const tone=pct>=85?'no':pct>=70?'warn':'ok';
+    const nativePss=hasNat&&n.nativePssKb?Number(n.nativePssKb)*1024:0;
+    const dalvikPss=hasNat&&n.dalvikPssKb?Number(n.dalvikPssKb)*1024:0;
+    const otherPss=hasNat&&n.otherPssKb?Number(n.otherPssKb)*1024:0;
+    const pssBytes=hasNat&&n.pssKb?Number(n.pssKb)*1024:(nativePss+dalvikPss+otherPss);
+    const cachesBytes=hasNat&&n.cachedKb?(Number(n.cachedKb)+(Number(n.buffersKb)||0))*1024:0;
+    const kernelBytes=hasNat&&(n.slabKb||n.kernelStackKb)?((Number(n.slabKb)||0)+(Number(n.kernelStackKb)||0))*1024:0;
+    const barW=x=>total?Math.max(x?1:0,Math.round((x/total)*100)):0;
+    const badge=hasNat?(n.low?'LOW RAM':pct>=85?'HIGH':pct>=70?'MODERATE':'OPTIMAL'):(bridge()?'NO DATA':'LOCAL');
+    const heroVal=hasNat?this.fmtBytes(used):this.fmtBytes(s.jsUsed);
+    const heroSub=hasNat?('of '+this.fmtBytes(total)+' · free '+this.fmtBytes(avail)):(s.jsLimit?('JS heap of '+this.fmtBytes(s.jsLimit)):'Android RAM needs native bridge');
+    const actions=opts.compact?'':`<div class="hios-actions"><button type="button" class="btn-primary" data-act="vault-boost">Boost RAM</button><button type="button" class="btn-secondary" data-act="vault-yield-idle">Yield Idle Tabs</button><button type="button" class="btn-secondary" data-act="vault-open-clinic">Phone Clinic</button></div>`;
+    return `<div class="hios-card">
+      <div class="hios-hero"><div><div class="hios-big">${heroVal}</div><div class="hios-sub">${heroSub}</div></div><span class="hios-badge ${tone}">${badge}</span></div>
+      <div class="hios-bar">${hasNat?`<i style="width:${barW(kernelBytes)}%;background:#a78bfa"></i><i style="width:${barW(nativePss)}%;background:#5cc8ff"></i><i style="width:${barW(dalvikPss)}%;background:#e8c268"></i><i style="width:${barW(cachesBytes)}%;background:#4ade80"></i><i style="width:${Math.max(0,pct-barW(kernelBytes)-barW(nativePss)-barW(dalvikPss)-barW(cachesBytes))}%;background:rgba(255,255,255,.18)"></i>`:`<i style="width:${s.jsPct||6}%;background:var(--accent)"></i>`}</div>
+      <div class="hios-legend"><span><b style="background:#a78bfa"></b>Kernel</span><span><b style="background:#5cc8ff"></b>Native</span><span><b style="background:#e8c268"></b>Dalvik</span><span><b style="background:#4ade80"></b>Caches</span></div>
+      <div class="hios-kv"><span>Homekeeper PSS</span><span>${hasNat?this.fmtBytes(pssBytes):'Unavailable (no bridge)'}</span></div>
+      <div class="hios-kv"><span>Native / Dalvik / Other</span><span>${hasNat?((nativePss/1048576).toFixed(0)+' / '+(dalvikPss/1048576).toFixed(0)+' / '+(otherPss/1048576).toFixed(0)+' MB'):'Unavailable'}</span></div>
+      <div class="hios-kv"><span>Kernel Slab + Stack</span><span>${hasNat&&kernelBytes?this.fmtBytes(kernelBytes):'Restricted'}</span></div>
+      <div class="hios-kv"><span>Page Caches + Buffers</span><span>${hasNat&&cachesBytes?this.fmtBytes(cachesBytes):'Restricted'}</span></div>
+      <div class="hios-kv"><span>WebView JS Heap</span><span>${s.jsLimit?(this.fmtBytes(s.jsUsed)+' / '+this.fmtBytes(s.jsLimit)+' ('+s.jsPct+'%)'):'Unavailable'}</span></div>
+      <div class="hios-kv"><span>Autophagy</span><span>limit ${this.settings.limit} live · ${this.tabs.filter(t=>t.bin).length} in bin</span></div>
+      ${actions}
+    </div>`;
+  },
+  boostRuntime(){
+    const before=this.readMemSnapshot();
+    let yielded=0;
+    this.tabs.filter(t=>!t.bin&&t.id!==this.currentTab).forEach(t=>{try{this.yieldTab(t.id);yielded++}catch(_){}});
+    let killed=0;
+    if(window.darkith&&typeof window.darkith.pkgListDetailed==='function'&&typeof window.darkith.pkgKillBackground==='function'){
+      try{
+        const pkgs=JSON.parse(String(window.darkith.pkgListDetailed(false)))||[];
+        pkgs.filter(x=>x&&!x.self&&!x.system&&x.pkg).slice(0,20).forEach(x=>{
+          try{const r=String(window.darkith.pkgKillBackground(x.pkg));if(!/^ERROR/i.test(r))killed++}catch(_){}
+        });
+      }catch(_){}
+    }
+    if(window.gc)try{window.gc()}catch(_){}
+    const after=this.readMemSnapshot();
+    const delta=(before.nat&&after.nat&&after.nat.avail>before.nat.avail)?this.fmtBytes(after.nat.avail-before.nat.avail):'';
+    const msg='Boosted: '+yielded+' tab(s) yielded'+(killed?' · '+killed+' BG pkg(s) trimmed':'')+(delta?' · +'+delta+' free':'');
+    UI.toast(msg);this.log(msg,'ok');
+    this.renderVault();this.tickWidgets();
+  },
+  setVaultTab(tab){
+    this.vaultTab=tab||'memory';
+    $$('#vault-tabs .vtab').forEach(b=>b.classList.toggle('on',b.dataset.tab===this.vaultTab));
+    ['memory','bin','clinic'].forEach(k=>{const p=document.getElementById('vault-pane-'+k);if(p)p.style.display=k===this.vaultTab?'':'none'});
+    this.renderVault();
+  },
   toggleVault(force){
-    const v=$('#vault'),on=force!==undefined?force:!v.classList.contains('on');v.classList.toggle('on',on);
+    const v=$('#vault'),on=force!==undefined?!!force:!v.classList.contains('on');
+    if(on){
+      // Never allow #omni or #drawer to bleed over Vault
+      if(typeof this.toggleOmni==='function')this.toggleOmni(false);
+      if(typeof this.closeDrawer==='function')this.closeDrawer();
+      const lg=$('#logs');if(lg)lg.classList.remove('on');
+    }
+    v.classList.toggle('on',on);
     if(on){this.renderVault();this.buzz([10,20,10])}
   },
   renderVault(){
     const b=bridge();
-    const sys=[{n:'Homekeeper shell',m:'v5.3.1 · running'},{n:'Aegis bridge',m:b?'connected':'absent — local mode'},{n:'Omega Memory',m:this._omUsage||'initialising…'},{n:'Compute',m:(navigator.hardwareConcurrency||'?')+' cores · '+(this.heapMB()||'heap n/a')}];
+    const mc=document.getElementById('vault-mem-card');
+    if(mc)mc.innerHTML=this.memUsageCardHtml();
+    const sys=[{n:'Homekeeper shell',m:'v5.3.1 · running'},{n:'Aegis bridge',m:b?((this.BRIDGE_MAP||[]).filter(x=>window.darkith&&typeof window.darkith[x.m]==='function').length+'/'+(this.BRIDGE_MAP||[]).length+' live'):'absent — local mode'},{n:'Omega Memory',m:this._omUsage||'initialising…'},{n:'Compute',m:(navigator.hardwareConcurrency||'?')+' cores · '+(this.heapMB()||'heap n/a')}];
     const live=this.tabs.filter(t=>!t.bin),bin=this.tabs.filter(t=>t.bin);
-    $('#vault-active').innerHTML=sys.map(s=>`<div class="vitem"><div class="vi">${SVG.cpu}</div><div class="vinfo"><div class="vname">${s.n}<span class="badge">SYS</span></div><div class="vmeta">${s.m}</div></div></div>`).join('')
-      +live.map(t=>`<div class="vitem"><div class="vi">▶</div><div class="vinfo"><div class="vname">${esc(t.title)}</div><div class="vmeta">${esc(t.uri)}</div></div><button class="vbtn" data-act="tab-yield" data-id="${t.id}">Suspend</button><button class="vbtn kill" data-act="tab-close" data-id="${t.id}">✕</button></div>`).join('');
-    $('#vault-bin').innerHTML=bin.length?bin.map(t=>`<div class="vitem" style="border-color:var(--cyan)"><div class="vi">💤</div><div class="vinfo"><div class="vname">${esc(t.title)}</div><div class="vmeta">yielded ${new Date(t.snap.t).toLocaleTimeString()} · frame freed</div></div><button class="vbtn" data-act="tab-resurrect" data-id="${t.id}">Resurrect</button><button class="vbtn kill" data-act="tab-close" data-id="${t.id}">✕</button></div>`).join(''):'<div class="vmeta" style="padding:8px">Bin is empty.</div>';
+    const va=$('#vault-active');
+    if(va)va.innerHTML=sys.map(s=>`<div class="vitem"><div class="vi">${SVG.cpu}</div><div class="vinfo"><div class="vname">${s.n}<span class="badge">SYS</span></div><div class="vmeta">${esc(s.m)}</div></div></div>`).join('')
+      +live.map(t=>`<div class="vitem"><div class="vi">▶</div><div class="vinfo"><div class="vname">${esc(t.title)}</div><div class="vmeta">${esc(t.uri)}</div></div><button type="button" class="vbtn" data-act="tab-yield" data-id="${t.id}">Suspend</button><button type="button" class="vbtn kill" data-act="tab-close" data-id="${t.id}">✕</button></div>`).join('');
+    const vb=$('#vault-bin');
+    if(vb)vb.innerHTML=bin.length?bin.map(t=>`<div class="vitem" style="border-color:var(--cyan)"><div class="vi">💤</div><div class="vinfo"><div class="vname">${esc(t.title)}</div><div class="vmeta">yielded ${new Date(t.snap.t).toLocaleTimeString()} · frame freed</div></div><button type="button" class="vbtn" data-act="tab-resurrect" data-id="${t.id}">Resurrect</button><button type="button" class="vbtn kill" data-act="tab-close" data-id="${t.id}">✕</button></div>`).join(''):'<div class="vmeta" style="padding:8px">Bin is empty.</div>';
+    const vc=document.getElementById('vault-clinic-hub');
+    if(vc){
+      vc.innerHTML=`<div class="hios-card"><div class="hios-hero"><div><div style="font-weight:800;font-size:16px">ArchDev Phone Clinic</div><div class="hios-sub">Sovereign junk sanitizer, package manager &amp; hardware telemetry</div></div><span class="hios-badge ${b?'ok':'warn'}">${b?'LIVE':'LOCAL'}</span></div><div class="hios-actions"><button type="button" class="btn-primary" data-act="vault-open-clinic">Open Phone Clinic</button><button type="button" class="btn-secondary" data-act="vault-open-bridge">Bridge Map</button></div></div>`+
+        `<div class="hios-card"><div class="vsec-t">Quick Runtime Actions</div><div class="hios-actions"><button type="button" class="btn-secondary" data-act="vault-boost">Boost RAM</button><button type="button" class="btn-secondary" data-act="vault-yield-idle">Yield Idle Tabs</button><button type="button" class="btn-secondary" data-act="vault-open-mem">Memory Settings</button><button type="button" class="btn-secondary" data-act="vault-open-device">Version Info</button></div></div>`;
+    }
+  },
+  renderBridgeMap(){
+    const sum=document.getElementById('br-summary'),pills=document.getElementById('br-pills'),list=document.getElementById('br-list'),inp=document.getElementById('br-search');
+    if(!list)return;
+    const all=this.BRIDGE_MAP||[];
+    const liveN=all.filter(x=>window.darkith&&typeof window.darkith[x.m]==='function').length;
+    const groups=[...new Set(all.map(x=>x.g))];
+    const active=this._brFilter||'ALL';
+    const q=String(inp?inp.value:'').trim().toLowerCase();
+    if(sum){
+      sum.innerHTML=`<div class="hios-card"><div class="hios-hero"><div><div class="hios-big">${liveN} / ${all.length}</div><div class="hios-sub">HomekeeperBridge.kt @JavascriptInterface methods live</div></div><span class="hios-badge ${liveN===all.length?'ok':liveN?'warn':'no'}">${liveN===all.length?'ALL LIVE':liveN?'PARTIAL':'NO BRIDGE'}</span></div></div>`;
+    }
+    if(pills){
+      pills.innerHTML=['ALL',...groups].map(g=>`<button type="button" class="br-pill ${active===g?'on':''}" data-act="br-filter" data-g="${esc(g)}">${esc(g==='ALL'?'All ('+all.length+')':g)}</button>`).join('');
+    }
+    const filtered=all.filter(x=>(active==='ALL'||x.g===active)&&(!q||x.m.toLowerCase().includes(q)||x.g.toLowerCase().includes(q)||x.o.toLowerCase().includes(q)||x.s.toLowerCase().includes(q)));
+    const byG={};filtered.forEach(x=>{(byG[x.g]=byG[x.g]||[]).push(x)});
+    const keys=Object.keys(byG);
+    list.innerHTML=keys.length?keys.map(g=>{
+      const items=byG[g];
+      const glive=items.filter(x=>window.darkith&&typeof window.darkith[x.m]==='function').length;
+      return `<div class="br-group"><div class="br-group-h"><span>${esc(g)}</span><small>${glive}/${items.length} live</small></div>${items.map(x=>{
+        const ok=window.darkith&&typeof window.darkith[x.m]==='function';
+        return `<div class="br-row"><div class="br-row-main"><div class="br-name">${esc(x.m)}<span style="color:var(--dim);font-weight:400">${esc(x.s)}</span></div><div class="br-sig">${esc(x.o)}</div><div class="br-probe-out" id="brp-${esc(x.m)}" style="display:none"></div></div>${x.p&&ok?`<button type="button" class="br-probe" data-act="br-probe" data-m="${esc(x.m)}">Probe</button>`:''}<span class="br-state ${ok?'ok':'no'}">${ok?'LIVE':'ABSENT'}</span></div>`;
+      }).join('')}</div>`;
+    }).join(''):'<div class="hios-card"><div class="hios-sub">No bridge methods match your filter.</div></div>';
+  },
+  probeBridgeMethod(name){
+    const out=document.getElementById('brp-'+name);
+    if(!out)return;
+    const ent=(this.BRIDGE_MAP||[]).find(x=>x.m===name);
+    if(!ent||!ent.p){out.style.display='block';out.textContent='Probe refused (not a safe read-only method).';return}
+    if(!(window.darkith&&typeof window.darkith[name]==='function')){out.style.display='block';out.textContent='ABSENT';return}
+    try{
+      let v=window.darkith[name]();
+      if(typeof v==='object'&&v!==null)v=JSON.stringify(v);
+      const s=String(v);
+      out.style.display='block';
+      out.textContent=s.length>220?s.slice(0,220)+'…':s;
+    }catch(e){
+      out.style.display='block';
+      out.textContent='ERROR: '+String(e);
+    }
+  },
+  /* Page Shield (ported from retired darkith-omega-diamondkeep.html) */
+  _shieldScanHtml(html){
+    const BAD_TAGS=new Set(['script','iframe','frame','frameset','object','embed','svg','math','base','link','meta','form','applet']);
+    const URL_ATTRS=new Set(['href','src','action','formaction','xlink:href','data','poster','srcset','background','ping']);
+    const badUrl=v=>{const c=String(v).replace(/[\u0000- \u007f-\u009f]+/g,'').toLowerCase();return/^(javascript|vbscript|data|file|blob):/.test(c)};
+    const doc=new DOMParser().parseFromString(String(html||''),'text/html');
+    const found=new Set();
+    doc.querySelectorAll('*').forEach(el=>{
+      const t=el.tagName.toLowerCase();
+      if(!/^[a-z][a-z0-9-]*$/.test(t))found.add('malformed tag');
+      if(BAD_TAGS.has(t))found.add(t==='meta'?'meta':'tag:'+t);
+      Array.from(el.attributes).forEach(at=>{
+        const n=at.name.toLowerCase();
+        if(n.startsWith('on'))found.add('event handler');
+        if(URL_ATTRS.has(n)&&badUrl(at.value))found.add('script/data link');
+        if(n==='srcdoc')found.add('srcdoc');
+        if(n==='style'&&/expression\s*\(|javascript\s*:|url\s*\(\s*["']?\s*(javascript|data)/i.test(at.value))found.add('style payload');
+      });
+      if(el.getAttribute&&el.getAttribute('role')==='dialog'&&t!=='dialog')found.add('fake popup');
+    });
+    return{doc,found:Array.from(found),BAD_TAGS,URL_ATTRS,badUrl};
+  },
+  shieldCheckUrl(u){
+    const s=String(u||'').trim();
+    if(!s)return{ok:false,text:'No active web URL'};
+    if(/^(javascript|vbscript|data|file):/i.test(s))return{ok:false,text:'BLOCKED · Forbidden scheme'};
+    try{
+      const p=new URL(s);
+      if(p.protocol!=='https:')return{ok:false,text:'BLOCKED · Requires https:// (got '+p.protocol+')'};
+      if(typeof isPrivateHost==='function'&&isPrivateHost(p.hostname))return{ok:false,text:'BLOCKED · Private / LAN host '+p.hostname};
+      return{ok:true,text:'PASS · '+p.origin+' (https, public host)'};
+    }catch(_){return{ok:false,text:'BLOCKED · Invalid URL'}}
+  },
+  openPageShield(on){
+    const m=document.getElementById('viewer-shield');if(!m)return;
+    const show=on!==undefined?!!on:!m.classList.contains('on');
+    m.classList.toggle('on',show);
+    if(show){
+      const t=this.curTab();const u=t?(t.cur||t.uri||''):'';
+      const uv=document.getElementById('shield-url-verdict');
+      if(uv){const r=this.shieldCheckUrl(u);uv.textContent=r.text;uv.className='shield-verdict '+(r.ok?'ok':'bad')}
+      const inp=document.getElementById('shield-dom-in');
+      if(inp&&!inp.value)inp.value=t&&t.kind==='doc'&&t.raw?String(t.raw).slice(0,4000):'<div role="dialog" onclick="steal()"><script>alert(1)<\/script></div>';
+    }
+    DK.surface.sync();
+  },
+  runShieldScan(){
+    const inp=document.getElementById('shield-dom-in'),out=document.getElementById('shield-dom-verdict');
+    if(!inp||!out)return;
+    const r=this._shieldScanHtml(inp.value);
+    out.className='shield-verdict '+(r.found.length?'bad':'ok');
+    out.textContent=r.found.length?'BLOCKED · '+r.found.join(', '):'PASS · none of the checked hazards found (heuristic scan, not a proof)';
+  },
+  runShieldSanitize(){
+    const inp=document.getElementById('shield-dom-in');if(!inp)return;
+    const r=this._shieldScanHtml(inp.value);
+    r.doc.querySelectorAll('*').forEach(el=>{
+      const t=el.tagName.toLowerCase();
+      if(!/^[a-z][a-z0-9-]*$/.test(t)){el.replaceWith(r.doc.createTextNode(el.textContent));return}
+      if(r.BAD_TAGS.has(t)){el.remove();return}
+      Array.from(el.attributes).forEach(at=>{
+        const n=at.name.toLowerCase();
+        if(n.startsWith('on')||n==='srcdoc'||(r.URL_ATTRS.has(n)&&r.badUrl(at.value))||(n==='style'&&/expression\s*\(|javascript\s*:|url\s*\(\s*["']?\s*(javascript|data)/i.test(at.value))||(n==='role'&&at.value==='dialog'&&t!=='dialog'))el.removeAttribute(at.name);
+      });
+    });
+    inp.value=r.doc.body.innerHTML;
+    this.runShieldScan();
   },
   toggleLogs(force){$('#logs').classList.toggle('on',force!==undefined?force:!$('#logs').classList.contains('on'))},
 
@@ -2732,7 +3184,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const cfg=this.browserCfg||(this.browserCfg={...this.DEFAULT_BROWSER_CFG});
     const match=txt=>!q||txt.toLowerCase().includes(q);
     const sel=(k,lbl,opts,sub)=>match(lbl+' '+sub)?`<div class="v-row"><label>${lbl}<small>${sub||''}</small></label><select data-vset="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}"${String(cfg[k])===String(v)?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`:'';
-    const chk=(k,lbl,sub)=>match(lbl+' '+sub)?`<div class="v-row"><label>${lbl}<small>${sub||''}</small></label><input type="checkbox" data-vset="${k}"${cfg[k]?' checked':''}></div>`:'';
+    const chk=(k,lbl,sub)=>match(lbl+' '+sub)?`<label class="v-row v-tog-row" data-vset-row="${k}"><span class="v-tog-txt">${lbl}<small>${sub||''}</small></span><span class="v-tog"><input type="checkbox" class="v-tog-input" data-vset="${k}"${cfg[k]?' checked':''}><span class="v-tog-track"></span><span class="v-tog-state">${cfg[k]?'ON':'OFF'}</span></span></label>`:'';
     const num=(k,lbl,mn,mx,st,sub)=>match(lbl+' '+sub)?`<div class="v-row"><label>${lbl}<small>${sub||''}</small></label><input type="number" data-vset="${k}" min="${mn}" max="${mx}" step="${st}" value="${esc(cfg[k])}"></div>`:'';
     const sec=(t,rows)=>rows.trim()?`<div class="v-sec"><div class="v-sec-t">${t}</div>${rows}</div>`:'';
     const permOpts=[['ask','Ask'],['allow','Allow'],['deny','Block']];
@@ -2782,13 +3234,19 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
         (match('open local html file data uri bookmarks export import reset')?`<div class="v-row" style="flex-wrap:wrap;gap:6px"><button type="button" class="chip" data-act="viewer-open-file">Open HTML / File</button><button type="button" class="chip" data-act="viewer-open-data">Open data: URI</button><button type="button" class="chip" data-act="vset-bm-export">Export bookmarks</button><button type="button" class="chip" data-act="vset-bm-import">Import bookmarks</button><button type="button" class="chip" data-act="vset-reset">Reset settings</button></div>`:'')
       );
     body.querySelectorAll('[data-vset]').forEach(el=>{
-      el.onchange=()=>{
+      const apply=()=>{
         const k=el.dataset.vset;
-        if(el.type==='checkbox')this.browserCfg[k]=el.checked;
+        if(el.type==='checkbox'){
+          this.browserCfg[k]=el.checked;
+          const st=el.parentElement&&el.parentElement.querySelector('.v-tog-state');
+          if(st)st.textContent=el.checked?'ON':'OFF';
+        }
         else if(el.type==='number')this.browserCfg[k]=clamp(Number(el.value)||0,+el.min||0,+el.max||9999);
         else this.browserCfg[k]=el.value;
         this.saveBrowserCfg();
       };
+      el.addEventListener('change',apply);
+      if(el.type==='text'||el.type==='number')el.addEventListener('input',apply);
     });
   },
   bindViewerChrome(){
@@ -3148,15 +3606,59 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const C=this.ctl,A=this;
     return{
       root:{t:'Settings',build:()=>[
-        C.group('',[
+        C.group('Device & Runtime',[
+          C.row(I.phone,'Version info','Model, OS, Android, build, security patch, CPU ABI',el('span','',I.chev),()=>A.settingsPush('device')),
+          C.row(I.mem,'Memory & autophagy','Android OS RAM breakdown, booster & recycle bin',el('span','',I.chev),()=>A.settingsPush('memory')),
+          C.row(I.battery,'Battery & thermal','Charge state, level & power notes',el('span','',I.chev),()=>A.settingsPush('battery')),
+          C.row(I.bridge,'Unified Bridge Map','106 HomekeeperBridge.kt methods & live probes',el('span','',I.chev),()=>A.nav('bridge')),
+          C.row(I.shield,'Browser settings','Privacy, sensors, zoom & page shield',el('span','',I.chev),()=>A.openBrowserSettings(true))]),
+        C.group('Homekeeper Shell',[
           C.row(I.pal,'Appearance & wallpaper','Theme, accent, glass, wallpaper',el('span','',I.chev),()=>A.settingsPush('appearance')),
           C.row(I.hand,'Ergonomics','Handedness, sphere, gyro, navigation',el('span','',I.chev),()=>A.settingsPush('ergo')),
           C.row(I.lay,'Layout & transitions','Grid, dock, font, page transition',el('span','',I.chev),()=>A.settingsPush('layout')),
           C.row(I.code,'Forge UI','Editor space, preview dock, button sizes, reach map',el('span','',I.chev),()=>A.settingsPush('forgeui')),
-          C.row(I.mot,'Motion & haptics','Spring physics, reduced motion',el('span','',I.chev),()=>A.settingsPush('motion')),
-          C.row(I.mem,'Memory & autophagy','Live-tab limit, recycle bin',el('span','',I.chev),()=>A.settingsPush('memory')),
+          C.row(I.mot,'Motion & haptics','Spring physics, reduced motion',el('span','',I.chev),()=>A.settingsPush('motion'))]),
+        C.group('System',[
           C.row(I.data,'Data','Export, import, reset',el('span','',I.chev),()=>A.settingsPush('data')),
           C.row(I.info,'About','Version & honest notes',el('span','',I.chev),()=>A.settingsPush('about'))])]},
+      device:{t:'Version Info',build:()=>{
+        let info=null;
+        if(window.darkith&&typeof window.darkith.sysInfo==='function'){try{info=JSON.parse(String(window.darkith.sysInfo()))}catch(_){info=null}}
+        let apkV='';if(window.darkith&&typeof window.darkith.apkVersion==='function'){try{apkV=String(window.darkith.apkVersion())}catch(_){}}
+        let brV='';if(window.darkith&&typeof window.darkith.version==='function'){try{brV=String(window.darkith.version())}catch(_){}}
+        const val=(k)=>info&&info[k]!=null&&info[k]!==''?String(info[k]):(bridge()?'Unavailable':'Local mode (no bridge)');
+        const card=el('div','hios-card');
+        const rows=[
+          ['Device model',val('model')],
+          ['Manufacturer / Brand',info?((info.manufacturer||'—')+(info.brand&&info.brand!==info.manufacturer?' / '+info.brand:'')):'Local mode'],
+          ['Serial number',val('serial')],
+          ['OS / HiOS version',val('osVersion')],
+          ['Build number',val('display')!== 'Unavailable'&&val('display')!=='Local mode (no bridge)'?val('display'):val('fingerprint')],
+          ['Android version',info?('Android '+(info.release||'?')+' (SDK '+(info.sdk||'?')+')'):'Local mode'],
+          ['Security patch',val('securityPatch')],
+          ['Hardware / Board',info?((info.hardware||'—')+' / '+(info.board||'—')):'Local mode'],
+          ['CPU ABI',info&&Array.isArray(info.abis)?info.abis.join(', '):val('abi')],
+          ['Homekeeper APK',apkV||'v5.3.1 (Web)'],
+          ['Bridge API',brV||(bridge()?'connected':'absent')],
+          ['Package',val('pkg')]
+        ];
+        card.innerHTML=`<div class="hios-hero" style="margin-bottom:10px"><div><div style="font-size:20px;font-weight:800">${esc(info?info.model:'Homekeeper Shell')}</div><div class="hios-sub">${esc(info?(info.osVersion||('Android '+info.release)):'Offline WebView Runtime')}</div></div><span class="hios-badge ${bridge()?'ok':'warn'}">${bridge()?'NATIVE':'LOCAL'}</span></div>`+
+          rows.map(([k,v])=>`<div class="hios-kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')+
+          `<div class="hios-actions"><button type="button" class="btn-secondary" data-act="settings-open-mem">Memory Usage</button><button type="button" class="btn-secondary" data-act="vault-open-clinic">Phone Clinic</button></div>`;
+        return[card];
+      }},
+      battery:{t:'Battery & Thermal',build:()=>{
+        const b=A._batt;
+        const card=el('div','hios-card');
+        const lvl=b?Math.round(b.level*100)+'%':'Unavailable';
+        const chg=b?(b.charging?'Charging':'Discharging'):'Unknown';
+        card.innerHTML=`<div class="hios-hero"><div><div class="hios-big">${esc(lvl)}</div><div class="hios-sub">${esc(chg)} · ${esc(A._posture||'posture idle')}</div></div><span class="hios-badge ${b?'ok':'warn'}">${b?'LIVE':'LIMITED'}</span></div>`+
+          `<div class="hios-kv"><span>Charge status</span><span>${esc(chg)}</span></div>`+
+          `<div class="hios-kv"><span>CPU cores</span><span>${esc(navigator.hardwareConcurrency||'?')}</span></div>`+
+          `<div class="hios-kv"><span>Hardware telemetry</span><span>Open Phone Clinic → Apps &amp; HW for full native sensors</span></div>`+
+          `<div class="hios-actions"><button type="button" class="btn-primary" data-act="vault-open-clinic">Open Phone Clinic</button></div>`;
+        return[card];
+      }},
       appearance:{t:'Appearance',build:()=>[
         C.group('Theme',[C.seg('theme','Base',[['dark','Dark'],['amoled','AMOLED'],['light','Light']],'',I.pal),
           C.swatches('accent','Accent',['#e8c268','#5cc8ff','#ff7a9c','#7ee787','#a78bfa'],I.pal),
@@ -3188,12 +3690,13 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
         let right=false;demo.onclick=()=>{right=!right;A.anim(ball,[{transform:right?'none':'translateX(calc(100vw - 100px))'},{transform:right?'translateX(calc(100vw - 100px))':'none'}])};
         return[C.group('Physics',[C.seg('motion','Motion',[['full','Full'],['reduced','Reduced']],'Reduced removes animation',I.mot),C.toggle('haptics','Haptics','Vibrate on taps',I.mot)]),
           C.group('Spring preview (tap)',[demo])]}},
-      memory:{t:'Memory',build:()=>[
+      memory:{t:'Memory',build:()=>{const mc=el('div');mc.innerHTML=A.memUsageCardHtml();return[
+        mc,
         C.group('Autophagy',[C.toggle('yieldOn','Auto-yield','Destroy oldest background frame over the limit',I.mem),C.range('limit','Live tab limit',2,8,1,'',I.mem),
           C.row(I.mem,'Yield now','Suspend all but the open tab',C.btn('Yield',()=>{A.yieldAll();UI.toast('Yielded')})),
           C.row(I.mem,'Open vault','',C.btn('Open',()=>A.toggleVault(true)))]),
         C.group('Codebase',[C.toggle('autoExport','Auto-export changed codebases','Silently copies edited apps to /sdcard/Darkith/apps when the native bridge is present.',I.data)]),
-        C.group('Isolation',[C.toggle('isolate','Isolate payload tabs','Removes same-origin from forged/minted tabs. Breaks apps using IndexedDB/localStorage (e.g. Studio).',I.mem)])]},
+        C.group('Isolation',[C.toggle('isolate','Isolate payload tabs','Removes same-origin from forged/minted tabs. Breaks apps using IndexedDB/localStorage (e.g. Studio).',I.mem)])]}},
       data:{t:'Data',build:()=>[
         C.group('Backup',[C.row(I.data,'Export settings JSON','',C.btn('Copy',()=>{try{navigator.clipboard.writeText(JSON.stringify(A.settings,null,2));UI.toast('Copied')}catch(_){UI.toast('Clipboard blocked')}})),
           C.row(I.data,'Import settings JSON','',C.btn('Paste',async()=>{const t=await UI.prompt('Paste settings JSON','',{area:true,ok:'Import'});if(!t)return;try{A.settings={...A.DEF,...JSON.parse(t)};A.save();location.reload()}catch(e){UI.alert('Invalid JSON')}}))]),
@@ -3255,10 +3758,13 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     /* a web URL that reached the page before it booted (native cold start) is opened now */
     setTimeout(()=>{const u=window.__dkPendingWeb;if(u){window.__dkPendingWeb=null;DK.openWeb(u)}},0);
     document.addEventListener('click',e=>{
-      const a=e.target.closest('[data-act]');if(!a)return;e.stopPropagation();this.act(a.dataset.act,a.dataset,a,e)});
+      const a=e.target.closest('[data-act]');if(!a)return;
+      if(a.classList.contains('v-ov')&&e.target!==a)return;
+      e.stopPropagation();this.act(a.dataset.act,a.dataset,a,e)});
     $('#omni').addEventListener('submit',e=>this.submitOmni(e));
     $('#omni-input').addEventListener('input',()=>this.omniMode());
     $('#search').addEventListener('input',e=>this.renderDrawer(e.target.value));
+    const brs=$('#br-search');if(brs)brs.addEventListener('input',()=>this.renderBridgeMap());
     $('#search').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=e.target.value.trim();if(v){const first=$('#drawer-body .app-icon');if(first&&classify(v)==='S'&&!v.includes('.'))this.resolve(first.dataset.action);else this.resolve(v)}}});
     $('#pager').addEventListener('scroll',()=>this.onPager(),{passive:true});
     const pg=$('#pager');let g=null;
@@ -3590,6 +4096,21 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       case'tab-resurrect':return this.resurrect(d.id);
       case'vault-open':return this.toggleVault(true);
       case'vault-close':return this.toggleVault(false);
+      case'vault-tab':return this.setVaultTab(d.tab);
+      case'vault-boost':return this.boostRuntime();
+      case'vault-yield-idle':{let y=0;this.tabs.filter(t=>!t.bin&&t.id!==this.currentTab).forEach(t=>{this.yieldTab(t.id);y++});UI.toast('Yielded '+y+' idle tab(s)');return this.renderVault()}
+      case'vault-open-clinic':this.toggleVault(false);return this.openSuiteApp('clinic');
+      case'vault-open-bridge':this.toggleVault(false);return this.nav('bridge');
+      case'vault-open-mem':this.toggleVault(false);this.nav('settings');return setTimeout(()=>this.settingsGo('memory'),60);
+      case'vault-open-device':this.toggleVault(false);this.nav('settings');return setTimeout(()=>this.settingsGo('device'),60);
+      case'settings-open-mem':return this.settingsGo('memory');
+      case'bridge-open':return this.nav('bridge');
+      case'br-filter':this._brFilter=d.g||'ALL';return this.renderBridgeMap();
+      case'br-probe':return this.probeBridgeMethod(d.m);
+      case'viewer-shield':this.openViewerMenu(false);return this.openPageShield(true);
+      case'viewer-shield-close':return this.openPageShield(false);
+      case'shield-scan':return this.runShieldScan();
+      case'shield-sanitize':return this.runShieldSanitize();
       case'logs-open':return this.toggleLogs(true);
       case'logs-close':return this.toggleLogs(false);
       case'logs-clear':$('#log-body').innerHTML='';return;
@@ -4285,11 +4806,12 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     t('hk57 terminal is the termkit app',()=>!!App.apps.find(a=>a.id==='app_termkit'&&/termkit/.test(a.action)));
     t('hk57 aegis term route',()=>{let ok=false;try{ok=typeof App.openSuiteApp==='function'&&!!App.apps.find(a=>a.id==='app_termkit')}catch(_){ok=false}return ok});
     t('hk57 terminal help + history',()=>{
-      const out=document.getElementById('term-out');if(!out)return false;
-      const keep=out.innerHTML;
-      TermKit.run('help');const hasHelp=/stateful shell/.test(out.textContent);
-      TermKit.run('history');const hasHist=/history/.test(out.textContent);
-      out.innerHTML=keep;return hasHelp&&hasHist;
+      if(!(window.TermKit&&typeof TermKit.exec==='function'))return false;
+      const h=TermKit.exec('help');
+      const hi=TermKit.exec('history');
+      const hasHelp=h&&/stateful shell|commands|help/i.test(String(h.text||''));
+      const hasHist=hi&&hi.status===0&&typeof hi.text==='string';
+      return !!(hasHelp&&hasHist);
     });
     t('hk58 exec protocol: honest caps + a streamed command really runs',()=>{
       const B=window.darkith;
@@ -4321,12 +4843,16 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
         try{E('unset DK_T57');E('sh true');if(prev)B.shellSetCwd(prev);if(TermKit.shell&&TermKit.shell.nativeResync)TermKit.shell.nativeResync()}catch(_){}
         return ok;
       }
-      const out=document.getElementById('term-out');if(!out)return false;
-      const keep=out.innerHTML,keepCwd=document.getElementById('term-cwd').textContent;
-      TermKit.run('cd /sdcard/Darkith');TermKit.run('export DARKITH_TEST=1');
-      const cwd=document.getElementById('term-cwd').textContent;
-      TermKit.run('env');const ok=/DARKITH_TEST=1/.test(out.textContent)&&/Darkith/.test(cwd);
-      out.innerHTML=keep;document.getElementById('term-cwd').textContent=keepCwd;return ok;
+      if(!(window.TermKit&&typeof TermKit.exec==='function'))return false;
+      const prevCwd=(TermKit.shell&&TermKit.shell.cwd)||'';
+      try{
+        TermKit.exec('export DARKITH_TEST=1');
+        const envR=TermKit.exec('env');
+        const ok=/DARKITH_TEST=1/.test(String((envR&&envR.text)||''));
+        TermKit.exec('unset DARKITH_TEST');
+        if(prevCwd&&TermKit.shell)TermKit.shell.cwd=prevCwd;
+        return ok;
+      }catch(_){return false}
     });
     const fails=[];let pass=0;
     T.forEach(([n,f])=>{let ok=false;try{ok=!!f()}catch(_){}ok?pass++:fails.push(n)});

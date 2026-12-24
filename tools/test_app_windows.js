@@ -5,9 +5,10 @@
 const { chromium } = require("playwright"); const fs = require("fs"), path = require("path");
 const FAKE = fs.readFileSync(path.join(__dirname, "lib", "fakebridge.js"), "utf8");
 const PAGE = process.argv[2] || path.join(__dirname, "..", "app", "src", "main", "assets", "homekeeper.html");
-const APPS = ["darkith-omega-termkit.html", "darkith-omega-diamondkeep.html", "darkith-omega-file-commander.html", "darkith-omega-omni-player.html", "darkith-omega-clinic.html"];
+const APPS = ["darkith-omega-termkit.html", "darkith-omega-file-commander.html", "darkith-omega-omni-player.html", "darkith-omega-clinic.html"];
+const RETIRED_DK = "darkith-omega-diamondkeep.html";
 (async () => {
-  const b = await chromium.launch(); let pass = 0, fail = 0;
+  const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || "/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell" }); let pass = 0, fail = 0;
   const ck = (n, o, d) => { o ? pass++ : fail++; console.log((o ? "PASS " : "FAIL ") + n + (o ? "" : " :: " + d)); };
   const pg = await b.newPage({ viewport: { width: 390, height: 800 } });
   const errs = []; pg.on("pageerror", e => errs.push(String(e)));
@@ -30,13 +31,13 @@ const APPS = ["darkith-omega-termkit.html", "darkith-omega-diamondkeep.html", "d
     await App.resolve("file:///android_asset/" + a);
     const L = App.winList();
     return { added: L.length - before, uris: L.map(w => w.uri), tabs: App.tabs.map(x => x.uri) };
-  }, APPS[2]);
-  ck("resolve(file:///android_asset/app) opens exactly that app", t.added === 1 && t.uris.includes("file:///android_asset/" + APPS[2]), JSON.stringify(t));
+  }, APPS[1]);
+  ck("resolve(file:///android_asset/app) opens exactly that app", t.added === 1 && t.uris.includes("file:///android_asset/" + APPS[1]), JSON.stringify(t));
   const dkRedir = await pg.evaluate(async (a) => {
     const before = App.winList().length;
     await App.resolve("file:///android_asset/" + a);
     return { added: App.winList().length - before, tabs: App.tabs.map(x => x.uri) };
-  }, APPS[1]);
+  }, RETIRED_DK);
   ck("retired DiamondKeep redirects to Sovereign Browser instead of opening duplicate window", dkRedir.added === 0 && dkRedir.tabs.includes("aegis://browser"), JSON.stringify(dkRedir));
   ck("...and nothing at https://file:/// or a search engine", ![...t.uris, ...t.tabs].some(u => /^https:\/\/file:|marginalia|duckduckgo/i.test(u)), JSON.stringify(t));
   const t2 = await pg.evaluate(async () => { const n = App.winList().length + App.tabs.length; await App.resolve("file:///etc/passwd"); return { grew: App.winList().length + App.tabs.length - n }; });

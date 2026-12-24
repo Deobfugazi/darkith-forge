@@ -49,7 +49,6 @@ SURFACES = {
     # window.App (the router) plus the two surfaces it always mounts.
     "homekeeper.html": ["App", "TermKit", "omegaTime"],
     "darkith-omega-termkit.html": ["HKNav", "HKB", "route", "omegaTime"],
-    "darkith-omega-diamondkeep.html": ["HKNav", "HKB", "gateUrl"],
     "darkith-omega-file-commander.html": ["HKNav", "HKB"],
     "darkith-omega-omni-player.html": ["HKNav", "HKB", "DarkithMedia"],
     "darkith-omega-clinic.html": ["HKNav", "HKB", "ArchDevClinic", "ClinicCore"],

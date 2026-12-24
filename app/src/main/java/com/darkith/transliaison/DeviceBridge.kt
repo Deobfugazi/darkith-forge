@@ -85,14 +85,36 @@ class DeviceBridge(private val host: HomekeeperActivity) {
     /* ------------------------------------------------------------------ sys* */
 
     @JavascriptInterface fun sysInfo(): String = try {
+        val secPatch = if (android.os.Build.VERSION.SDK_INT >= 23) Build.VERSION.SECURITY_PATCH else ""
+        val serialVal = if (android.os.Build.VERSION.SDK_INT >= 29) "RESTRICTED" else try { @Suppress("DEPRECATION") Build.SERIAL } catch (_: Throwable) { "RESTRICTED" }
+        val osVer = try {
+            val sp = Class.forName("android.os.SystemProperties").getMethod("get", String::class.java, String::class.java)
+            val hios = (sp.invoke(null, "ro.tr_os_version", "") as? String).orEmpty()
+            val xos = (sp.invoke(null, "ro.xos.version", "") as? String).orEmpty()
+            val disp = (sp.invoke(null, "ro.build.display.id", "") as? String).orEmpty()
+            hios.ifBlank { xos.ifBlank { disp } }
+        } catch (_: Throwable) { Build.DISPLAY ?: "" }
         ok(
             "sdk" to Build.VERSION.SDK_INT,
             "release" to Build.VERSION.RELEASE,
             "device" to Build.DEVICE,
             "model" to Build.MODEL,
             "manufacturer" to Build.MANUFACTURER,
+            "brand" to Build.BRAND,
+            "hardware" to Build.HARDWARE,
+            "board" to Build.BOARD,
+            "product" to Build.PRODUCT,
+            "display" to Build.DISPLAY,
+            "osVersion" to osVer,
+            "securityPatch" to secPatch,
+            "bootloader" to Build.BOOTLOADER,
+            "serial" to serialVal,
             "abi" to Build.SUPPORTED_ABIS.joinToString(","),
-            "package" to host.packageName
+            "package" to host.packageName,
+            "incremental" to Build.VERSION.INCREMENTAL,
+            "type" to Build.TYPE,
+            "tags" to Build.TAGS,
+            "host" to Build.HOST
         )
     } catch (e: Throwable) { err(e) }
 

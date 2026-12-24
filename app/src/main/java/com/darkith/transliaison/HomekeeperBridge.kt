@@ -458,8 +458,42 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             val am = host.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
             val mi = android.app.ActivityManager.MemoryInfo()
             am.getMemoryInfo(mi)
-            val pss = am.getProcessMemoryInfo(intArrayOf(android.os.Process.myPid()))[0].totalPss
-            "{\"total\":" + mi.totalMem + ",\"avail\":" + mi.availMem + ",\"threshold\":" + mi.threshold + ",\"low\":" + mi.lowMemory + ",\"pssKb\":" + pss + "}"
+            val dmi = am.getProcessMemoryInfo(intArrayOf(android.os.Process.myPid()))[0]
+            val pss = dmi.totalPss
+            val nativePss = dmi.nativePss
+            val dalvikPss = dmi.dalvikPss
+            val otherPss = dmi.otherPss
+            val procMap = HashMap<String, Long>()
+            try {
+                java.io.File("/proc/meminfo").forEachLine { line ->
+                    val idx = line.indexOf(':')
+                    if (idx > 0) {
+                        val key = line.substring(0, idx).trim()
+                        val numStr = line.substring(idx + 1).trim().split(Regex("\\s+"))[0]
+                        val v = numStr.toLongOrNull()
+                        if (v != null) procMap[key] = v
+                    }
+                }
+            } catch (_: Throwable) {}
+            val obj = org.json.JSONObject()
+            obj.put("total", mi.totalMem)
+            obj.put("avail", mi.availMem)
+            obj.put("threshold", mi.threshold)
+            obj.put("low", mi.lowMemory)
+            obj.put("pssKb", pss)
+            obj.put("nativePssKb", nativePss)
+            obj.put("dalvikPssKb", dalvikPss)
+            obj.put("otherPssKb", otherPss)
+            if (procMap.containsKey("Cached")) obj.put("cachedKb", procMap["Cached"]!!)
+            if (procMap.containsKey("Buffers")) obj.put("buffersKb", procMap["Buffers"]!!)
+            if (procMap.containsKey("Slab")) obj.put("slabKb", procMap["Slab"]!!)
+            if (procMap.containsKey("SReclaimable")) obj.put("sReclaimableKb", procMap["SReclaimable"]!!)
+            if (procMap.containsKey("KernelStack")) obj.put("kernelStackKb", procMap["KernelStack"]!!)
+            if (procMap.containsKey("MemAvailable")) obj.put("memAvailableKb", procMap["MemAvailable"]!!)
+            if (procMap.containsKey("SwapTotal")) obj.put("swapTotalKb", procMap["SwapTotal"]!!)
+            if (procMap.containsKey("SwapFree")) obj.put("swapFreeKb", procMap["SwapFree"]!!)
+            if (procMap.containsKey("AnonPages")) obj.put("anonPagesKb", procMap["AnonPages"]!!)
+            obj.toString()
         } catch (e: Exception) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
     }
 

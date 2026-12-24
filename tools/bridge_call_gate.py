@@ -29,7 +29,6 @@ BRIDGE = os.path.join(ROOT, "app", "src", "main", "java", "com", "darkith",
 PAGES = [
     "app/src/main/assets/homekeeper.html",
     "app/src/main/assets/darkith-omega-termkit.html",
-    "app/src/main/assets/darkith-omega-diamondkeep.html",
     "app/src/main/assets/darkith-omega-file-commander.html",
     "app/src/main/assets/darkith-omega-omni-player.html",
     "app/src/main/assets/darkith-omega-clinic.html",

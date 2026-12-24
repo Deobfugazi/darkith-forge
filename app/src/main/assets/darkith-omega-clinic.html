@@ -190,23 +190,23 @@
     .tab-bar {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       overflow-x: auto;
       scrollbar-width: none;
       padding-bottom: 2px;
     }
     .tab-bar::-webkit-scrollbar { display: none; }
     .tab-btn {
-      min-height: 38px;
-      padding: 0 10px;
+      flex: 1 0 auto;
+      min-height: 36px;
+      padding: 0 8px;
       border-radius: 9px;
       border: 1px solid var(--border-subtle);
       background: var(--surface-card);
       color: var(--text-muted);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
-      flex-shrink: 0;
       transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
     }
     .tab-btn.is-active {
@@ -420,23 +420,66 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px 10px;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border-subtle);
       min-height: 48px;
       flex-wrap: wrap;
+      box-sizing: border-box;
     }
     .list-row:last-child { border-bottom: 0; }
-    .list-main { min-width: 140px; flex: 1 1 auto; }
-    .list-title { font-size: 13px; font-weight: 600; word-break: break-word; }
-    .list-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 2px; word-break: break-all; }
+    .list-main { min-width: 0; flex: 1 1 150px; overflow: hidden; }
+    .list-title { font-size: 13px; font-weight: 600; word-break: break-word; line-height: 1.25; }
+    .list-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); margin-top: 2px; word-break: break-all; line-height: 1.3; }
     .row-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      flex-shrink: 0;
+      flex: 0 1 auto;
     }
+    /* Two-tier mobile-safe card layout: zero overlap between app name/meta & action buttons */
+    .pkg-card, .proc-card {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      box-sizing: border-box;
+    }
+    .pkg-card:last-child, .proc-card:last-child { border-bottom: 0; }
+    .pkg-card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .pkg-card-top .list-main { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+    .pkg-card-top .list-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pkg-card-top .list-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pkg-kind {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+    .pkg-kind.is-user { color: var(--accent); border-color: var(--accent); }
+    .pkg-card-acts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    .pkg-card-acts:has(> :nth-child(4)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pkg-card-acts .btn { width: 100%; justify-content: center; text-align: center; padding: 0 6px; min-height: 34px; }
+    .app-icon-img { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; object-fit: cover; display: flex; align-items: center; justify-content: center; background: var(--surface-card); border: 1px solid var(--border-subtle); font-weight: 700; font-size: 12px; color: var(--accent); }
 
     /* Segmented inline filter */
     .seg-row {
@@ -2665,13 +2708,61 @@
         return;
       }
       var r = HKB.sh("ps -A -o PID,USER,RSS,ARGS 2>/dev/null || ps -A 2>/dev/null", 6);
-      if (!r.ok || !r.v.trim()) {
+      var parsed = (r.ok && r.v && r.v.trim()) ? C.parsePsOutput(r.v, state.selfPkg) : [];
+      if (!parsed.length) {
         state.procs = [];
-        $("proc-summary").textContent = "SELINUX_RESTRICTED (cross-app ps blocked by Android 15 SELinux)";
-        $("proc-list").innerHTML = '<div class="list-row"><div class="list-main st-info">Cross-process /proc enumeration restricted by Android 15 SELinux. You can still boost installed background packages directly using Android ActivityManager below.</div></div>';
+        var box = $("proc-list");
+        box.replaceChildren();
+        $("proc-summary").textContent = "SELINUX_RESTRICTED · ActivityManager fallback";
+        var note = document.createElement("div");
+        note.className = "list-row";
+        note.innerHTML = '<div class="list-main st-info">Android SELinux blocks cross-app ps / /proc listing. Below are installed user packages eligible for direct ActivityManager background trim (no root/Shizuku).</div>';
+        box.appendChild(note);
+        var fallbackPkgs = (state.apps || []).filter(function (a) { return a && !a.self && !a.system; });
+        if (!fallbackPkgs.length && HKB.has("pkgListDetailed")) {
+          var pr = HKB.call("pkgListDetailed", false);
+          if (pr.ok) {
+            try { fallbackPkgs = (JSON.parse(pr.v) || []).filter(function (a) { return a && !a.self && !a.system; }); } catch (e) {}
+          }
+        }
+        if (!fallbackPkgs.length) {
+          var empty = document.createElement("div");
+          empty.className = "list-row";
+          empty.innerHTML = '<div class="list-main st-muted">No user background packages returned by PackageManager.</div>';
+          box.appendChild(empty);
+          return;
+        }
+        fallbackPkgs.slice(0, 30).forEach(function (a) {
+          var card = document.createElement("div");
+          card.className = "proc-card";
+          card.innerHTML = '<div class="pkg-card-top"><div class="list-main"><div class="list-title">' + escapeHtml(a.name || a.pkg) + '</div><div class="list-meta">' + escapeHtml(a.pkg) + ' · ActivityManager target</div></div><span class="pkg-kind is-user">BG</span></div>';
+          var acts = document.createElement("div");
+          acts.className = "pkg-card-acts";
+          if (HKB.has("pkgKillBackground")) {
+            var kb = document.createElement("button");
+            kb.type = "button";
+            kb.className = "btn btn-xs btn-danger";
+            kb.textContent = "Kill BG";
+            kb.addEventListener("click", function () {
+              var res = HKB.call("pkgKillBackground", a.pkg);
+              toast(res.ok ? ("Killed BG: " + (a.name || a.pkg)) : res.err);
+            });
+            acts.appendChild(kb);
+          }
+          if (HKB.has("openAppDetails")) {
+            var ib = document.createElement("button");
+            ib.type = "button";
+            ib.className = "btn btn-xs";
+            ib.textContent = "App Info";
+            ib.addEventListener("click", function () { HKB.call("openAppDetails", a.pkg); });
+            acts.appendChild(ib);
+          }
+          card.appendChild(acts);
+          box.appendChild(card);
+        });
         return;
       }
-      state.procs = C.parsePsOutput(r.v, state.selfPkg);
+      state.procs = parsed;
       renderProcesses();
     }
 
@@ -2692,11 +2783,12 @@
       }
       filtered.slice(0, 50).forEach(function (p) {
         var row = document.createElement("div");
-        row.className = "list-row";
-        var tag = p.isSystem ? '<span class="st-info">[SYS]</span>' : '<span class="st-pass">[APP]</span>';
-        row.innerHTML = '<div class="list-main"><div class="list-title truncate">' + tag + ' ' + escapeHtml(p.cmd) + '</div><div class="list-meta">PID ' + p.pid + ' · ' + escapeHtml(p.user) + ' · RSS ' + C.formatBytes(p.rssBytes) + '</div></div>';
+        row.className = "proc-card";
+        var kindCls = p.isSystem ? "pkg-kind" : "pkg-kind is-user";
+        var kindTxt = p.isSystem ? "SYS" : "APP";
+        row.innerHTML = '<div class="pkg-card-top"><div class="list-main"><div class="list-title">' + escapeHtml(p.cmd) + '</div><div class="list-meta">PID ' + p.pid + ' · ' + escapeHtml(p.user) + ' · RSS ' + C.formatBytes(p.rssBytes) + '</div></div><span class="' + kindCls + '">' + kindTxt + '</span></div>';
         var acts = document.createElement("div");
-        acts.className = "row-actions";
+        acts.className = "pkg-card-acts";
         if (p.pkg && !p.isProtected) {
           var kb = document.createElement("button");
           kb.type = "button";
@@ -2847,7 +2939,9 @@
       }
       list.slice(0, 80).forEach(function (a) {
         var row = document.createElement("div");
-        row.className = "list-row";
+        row.className = "pkg-card";
+        var top = document.createElement("div");
+        top.className = "pkg-card-top";
         var iconEl = document.createElement("div");
         iconEl.className = "app-icon-img";
         iconEl.textContent = (a.name || "?").slice(0, 2).toUpperCase();
@@ -2863,14 +2957,23 @@
         var sz = a.apkBytes ? C.formatBytes(a.apkBytes) : "";
         var sdk = a.targetSdk ? ("SDK " + a.targetSdk) : "";
         var kindTag = a.system ? "SYS" : "USER";
-        var metaParts = [a.pkg, kindTag, ver, sz, sdk].filter(Boolean).join(" · ");
+        var metaParts = [a.pkg, ver, sz, sdk].filter(Boolean).join(" · ");
 
         var main = document.createElement("div");
         main.className = "list-main";
-        main.innerHTML = '<div class="list-title truncate">' + escapeHtml(a.name) + '</div><div class="list-meta truncate">' + escapeHtml(metaParts) + '</div>';
+        main.innerHTML = '<div class="list-title">' + escapeHtml(a.name) + '</div><div class="list-meta">' + escapeHtml(metaParts) + '</div>';
+
+        var badge = document.createElement("span");
+        badge.className = a.system ? "pkg-kind" : "pkg-kind is-user";
+        badge.textContent = kindTag;
+
+        top.appendChild(iconEl);
+        top.appendChild(main);
+        top.appendChild(badge);
+        row.appendChild(top);
 
         var acts = document.createElement("div");
-        acts.className = "row-actions";
+        acts.className = "pkg-card-acts";
         if (a.launchable !== false) {
           var launchBtn = document.createElement("button");
           launchBtn.type = "button";
@@ -2915,9 +3018,7 @@
           });
           acts.appendChild(unBtn);
         }
-        row.appendChild(iconEl);
-        row.appendChild(main);
-        row.appendChild(acts);
+        if (acts.children.length) row.appendChild(acts);
         box.appendChild(row);
       });
     }
