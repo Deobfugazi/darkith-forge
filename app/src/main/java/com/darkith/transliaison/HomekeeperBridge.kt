@@ -45,6 +45,59 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     @JavascriptInterface fun storageGranted(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager() else true
     @JavascriptInterface fun requestStorage(): String { host.runOnUiThread { host.askAllFiles() }; return "OK" }
 
+    /** NT XXI-A canonical typed file listing router: fsList(null) returns roots; fsList(path) lists dir or describes file. */
+    @JavascriptInterface fun fsList(path: String?): String {
+        return try {
+            val raw = path?.trim()
+            if (raw.isNullOrEmpty()) {
+                val roots = JSONArray()
+                val seen = LinkedHashSet<String>()
+                seen.add(Environment.getExternalStorageDirectory().absolutePath)
+                host.getExternalFilesDirs(null).forEach { it?.let { f -> seen.add(f.absolutePath) } }
+                seen.forEach { p ->
+                    val f = File(p)
+                    roots.put(JSONObject().apply {
+                        put("name", f.name.ifEmpty { p })
+                        put("path", p)
+                        put("type", "root")
+                        put("bytes", 0L)
+                        put("mtime", f.lastModified())
+                    })
+                }
+                return JSONObject().apply {
+                    put("ok", true); put("kind", "root"); put("entries", roots); put("error", JSONObject.NULL)
+                }.toString()
+            }
+            val f = File(norm(raw))
+            if (!f.exists()) {
+                return JSONObject().apply {
+                    put("ok", false); put("kind", "file"); put("entries", JSONArray()); put("error", "ERROR: not found")
+                }.toString()
+            }
+            if (!f.isDirectory) {
+                val arr = JSONArray().put(JSONObject().apply {
+                    put("name", f.name); put("path", f.absolutePath); put("type", "file"); put("bytes", f.length()); put("mtime", f.lastModified())
+                })
+                return JSONObject().apply {
+                    put("ok", true); put("kind", "file"); put("entries", arr); put("error", JSONObject.NULL)
+                }.toString()
+            }
+            val arr = JSONArray()
+            f.listFiles()?.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))?.forEach { itF ->
+                arr.put(JSONObject().apply {
+                    put("name", itF.name); put("path", itF.absolutePath); put("type", if (itF.isDirectory) "dir" else "file"); put("bytes", if (itF.isDirectory) 0L else itF.length()); put("mtime", itF.lastModified())
+                })
+            }
+            JSONObject().apply {
+                put("ok", true); put("kind", "dir"); put("entries", arr); put("error", JSONObject.NULL)
+            }.toString()
+        } catch (e: Throwable) {
+            JSONObject().apply {
+                put("ok", false); put("kind", "dir"); put("entries", JSONArray()); put("error", err(e))
+            }.toString()
+        }
+    }
+
     @JavascriptInterface fun fileList(path: String?): String {
         return try {
             val d = File(norm(path))

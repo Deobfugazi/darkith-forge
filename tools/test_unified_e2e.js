@@ -56,6 +56,12 @@ const ENRICHED_BRIDGE = FAKE + `
   };
   // Register stubs for any HomekeeperBridge method not yet in fakebridge.js so Bridge Map reports real count
   B.execList = () => "[]";
+  B.fsList = (p) => JSON.stringify({
+    ok: true,
+    kind: p ? "dir" : "root",
+    entries: [{ name: p || "0", path: p || "/sdcard", type: p ? "dir" : "root", bytes: 0, mtime: 0 }],
+    error: null
+  });
   B.fileRoots = () => '["/sdcard"]';
   B.deviceVersion = () => "dev-2";
   B.deviceResult = () => "{}";
@@ -155,25 +161,31 @@ function ok(cond, msg, detail) {
       const el = document.getElementById("bridge-rows");
       return { text: el ? el.textContent : "", hasSummary: !!(el && el.querySelector(".bw-summary")), oldDots: document.querySelectorAll("#bridge-rows .brow").length };
     });
-    ok(bw.hasSummary && bw.oldDots === 0 && /107/.test(bw.text), "home Bridge widget is compact summary (no dot overflow)", JSON.stringify(bw));
+    ok(bw.hasSummary && bw.oldDots === 0 && /108/.test(bw.text), "home Bridge widget is compact summary (no dot overflow)", JSON.stringify(bw));
     await pg.screenshot({ path: path.join(SHOT_DIR, "01_home.png") });
 
-    // Bridge Map (aegis://bridge)
+    // Bridge Map (aegis://bridge) — NT XXI-A: ZERO green LIVE badges pre-probe
     await pg.evaluate(() => App.resolve("aegis://bridge"));
     await pg.waitForTimeout(350);
     const brInfo = await pg.evaluate(() => {
       const rows = document.querySelectorAll("#br-list .br-row");
       const pills = document.querySelectorAll("#br-pills .br-pill");
       const liveCount = document.querySelectorAll("#br-list .br-state.ok").length;
-      return { total: rows.length, pills: pills.length, liveCount };
+      const k1 = App.bridgeIdempotencyKey("smsSend", ["123", "hi"], "src1", "dev1");
+      const k2 = App.bridgeIdempotencyKey("smsSend", ["123", "hi"], "src1", "dev1");
+      const k3 = App.bridgeIdempotencyKey("smsSend", ["123", "bye"], "src1", "dev1");
+      return { total: rows.length, pills: pills.length, liveCount, idempOk: k1.length === 64 && k1 === k2 && k1 !== k3 };
     });
-    ok(brInfo.total === 107 && brInfo.pills >= 9, "Bridge Map lists all 107 methods across routers", JSON.stringify(brInfo));
+    ok(brInfo.total === 108 && brInfo.pills >= 9 && brInfo.liveCount === 0 && brInfo.idempOk, "Bridge Map lists 108 NT XXI-A methods with 0 pre-probe LIVE and deterministic SHA-256 idempotency", JSON.stringify(brInfo));
 
-    // Probe a safe method
+    // Probe safe methods: version() and canonical fsList(null)
     await pg.click('.br-probe[data-m="version"]');
     await pg.waitForTimeout(150);
+    await pg.click('.br-probe[data-m="fsList"]');
+    await pg.waitForTimeout(150);
     const probeTxt = await pg.textContent("#brp-version");
-    ok(/hkb-4\.41/.test(probeTxt || ""), "Bridge Map safe Probe executes live version()", probeTxt);
+    const fsStatus = await pg.getAttribute('#br-list .br-row[data-br-m="fsList"]', "data-br-status");
+    ok(/hkb-4\.41/.test(probeTxt || "") && fsStatus === "LIVE", "Bridge Map safe Probe executes live version() and canonical fsList(null)", probeTxt + " / fsList=" + fsStatus);
 
     // Search filter
     await pg.fill("#br-search", "memInfo");

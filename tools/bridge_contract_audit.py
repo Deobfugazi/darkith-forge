@@ -63,6 +63,15 @@ def main():
     dash_phantom = sorted(dash - bridge)   # health panel shows a dot for a method that is not real
     dash_omitted = sorted(bridge - dash - {"storageGranted", "version", "browserClose"})
 
+    nt21_errors = []
+    if "BRIDGE_MAP" in html:
+        import os
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import bridge_call_gate as bcg
+        sigs = dict(re.findall(r"@JavascriptInterface\s+fun\s+([A-Za-z0-9_]+)\s*\(([^)]*)\)", kt))
+        nt21_errors, _ = bcg.audit_bridge_map(html, sigs, bcg.kotlin_duplicates())
+        nt21_errors.extend(bcg.check_probe_router_safety(html))
+
     report = {
         "ui_html": args[0], "bridge_kt": args[1],
         "counts": {"ui": len(ui), "bridge": len(bridge), "dashboard": len(dash)},
@@ -70,10 +79,12 @@ def main():
         "UNUSED_bridge_has_ui_never_calls": unused,
         "DASHBOARD_phantom_dot": dash_phantom,
         "DASHBOARD_omitted_real_methods": dash_omitted,
+        "NT21_CONTRACT_ERRORS": nt21_errors,
     }
     if "--json" in sys.argv:
-        print(json.dumps(report, indent=2)); return
-    print("== bridge contract audit ==")
+        print(json.dumps(report, indent=2))
+        sys.exit(1 if (missing or nt21_errors) else 0)
+    print("== bridge contract audit (NT XXI-A) ==")
     print(f"   UI methods called : {len(ui)}")
     print(f"   bridge methods    : {len(bridge)}")
     print(f"   dashboard ms[]    : {len(dash)}")
@@ -82,6 +93,10 @@ def main():
     print(f"UNUSED  (bridge has, UI never calls) -> {unused or 'NONE'}")
     print(f"DASHBOARD phantom dot (ms[] not a real method) -> {dash_phantom or 'NONE'}")
     print(f"DASHBOARD omitted (real method not shown) -> {dash_omitted or 'NONE'}")
+    if "BRIDGE_MAP" in html:
+        print(f"NT XXI-A contract errors -> {nt21_errors or 'NONE  ✓ 9-field/idemp/precedence valid'}")
+    if missing or nt21_errors:
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

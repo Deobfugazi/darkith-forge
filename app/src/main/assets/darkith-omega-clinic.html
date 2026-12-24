@@ -79,7 +79,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: var(--glass-bg, rgba(13, 16, 23, 0.96));
+      background: var(--bg-canvas, #0d1017);
       border-bottom: 1px solid var(--border-subtle);
       padding: 10px 14px 8px;
       display: flex;
@@ -414,6 +414,9 @@
       background: var(--surface-inset);
       overflow: hidden;
     }
+    .list-box > * {
+      flex: 0 0 auto;
+    }
     .list-row {
       display: flex;
       align-items: center;
@@ -422,10 +425,56 @@
       padding: 10px 12px;
       border-bottom: 1px solid var(--border-subtle);
       min-height: 48px;
+      flex-shrink: 0;
       flex-wrap: wrap;
       box-sizing: border-box;
     }
     .list-row:last-child { border-bottom: 0; }
+    .proc-note {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--status-info, #38bdf8);
+      background: rgba(56, 189, 248, 0.08);
+      flex: 0 0 auto;
+      word-break: break-word;
+    }
+    .proc-mem-live {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-inset);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    .proc-mem-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .proc-mem-k { color: var(--text-muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .proc-mem-v { font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reclaim-ledger {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-inset);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.45;
+    }
+    .reclaim-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .reclaim-row { padding: 5px 0; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 1px; }
+    .reclaim-row:first-of-type { border-top: 0; }
+    .delta-pos { color: var(--status-pass, #16a34a); font-weight: 700; }
+    .delta-zero { color: var(--text-muted); font-weight: 700; }
+    .delta-neg { color: var(--status-warn, #d97706); font-weight: 700; }
+    .proc-delta-pill { font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--surface-card); white-space: nowrap; flex-shrink: 0; }
     .list-main { min-width: 0; flex: 1 1 150px; overflow: hidden; }
     .list-title { font-size: 13px; font-weight: 600; word-break: break-word; line-height: 1.25; }
     .list-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); margin-top: 2px; word-break: break-all; line-height: 1.3; }
@@ -1026,8 +1075,17 @@
               <button id="btn-boost-procs" type="button" class="btn btn-primary btn-sm">Boost Background</button>
             </div>
           </div>
+          <div id="proc-mem-live" class="proc-mem-live" aria-live="polite">
+            <div class="proc-mem-cell"><span class="proc-mem-k">Avail RAM</span><span class="proc-mem-v">—</span></div>
+            <div class="proc-mem-cell"><span class="proc-mem-k">Used / Total</span><span class="proc-mem-v">—</span></div>
+            <div class="proc-mem-cell"><span class="proc-mem-k">PSS / Cached</span><span class="proc-mem-v">—</span></div>
+          </div>
+          <div id="proc-reclaim-ledger" class="reclaim-ledger" aria-live="polite">
+            <div class="reclaim-head"><b>Reclamation Arithmetic Ledger</b><span class="delta-zero">0 cycles</span></div>
+            <div class="card-subtitle">Tap "Boost Background" (auto) or any row's "Kill BG" (manual) to record live before → after RAM arithmetic.</div>
+          </div>
           <div id="proc-summary" class="card-subtitle">Tap "Scan Tasks" to inspect active kernel/app processes.</div>
-          <div id="proc-list" class="list-box" style="max-height:260px;overflow:auto">
+          <div id="proc-list" class="list-box" style="max-height:320px;overflow:auto">
             <div class="list-row"><div class="list-main st-muted">No process snapshot loaded yet.</div></div>
           </div>
         </article>
@@ -2710,8 +2768,118 @@
       return result;
     }
 
-    /* Active Running Processes & Sovereign RAM Boost */
+    /* Active Running Processes & Sovereign RAM Boost with Live Arithmetic */
+    var reclaimLedger = [];
+    var pkgLastDelta = {};
+
+    function readLiveMem() {
+      if (!HKB.has("memInfo")) return null;
+      var r = HKB.call("memInfo");
+      if (!r.ok) return null;
+      var m = C.parseMemInfo(r.v, "");
+      if (!m || !m.total) return null;
+      return {
+        total: Number(m.total) || 0,
+        avail: Number(m.avail) || 0,
+        used: Math.max(0, (Number(m.total) || 0) - (Number(m.avail) || 0)),
+        pss: Number(m.pssBytes || ((m.pssKb || 0) * 1024)) || 0,
+        cached: Number(m.cachedBytes || ((m.cachedKb || 0) * 1024)) || 0,
+        sReclaim: Number((m.sReclaimableKb || 0) * 1024) || 0
+      };
+    }
+
+    function fmtSignedBytes(b) {
+      var n = Number(b) || 0;
+      if (n > 0) return "+" + C.formatBytes(n);
+      if (n < 0) return "−" + C.formatBytes(Math.abs(n));
+      return "0 B";
+    }
+
+    function deltaClass(b) {
+      var n = Number(b) || 0;
+      if (n > 0) return "delta-pos";
+      if (n < 0) return "delta-neg";
+      return "delta-zero";
+    }
+
+    function renderProcLiveMem(snap) {
+      var el = $("proc-mem-live");
+      if (!el) return;
+      var m = snap || readLiveMem();
+      if (!m) {
+        el.innerHTML = '<div class="proc-mem-cell"><span class="proc-mem-k">Avail RAM</span><span class="proc-mem-v">BRIDGE_ABSENT</span></div>'
+          + '<div class="proc-mem-cell"><span class="proc-mem-k">Used / Total</span><span class="proc-mem-v">—</span></div>'
+          + '<div class="proc-mem-cell"><span class="proc-mem-k">PSS / Cached</span><span class="proc-mem-v">—</span></div>';
+        return;
+      }
+      var pct = m.total ? Math.round((m.used / m.total) * 100) : 0;
+      el.innerHTML = '<div class="proc-mem-cell"><span class="proc-mem-k">Avail RAM</span><span class="proc-mem-v">' + escapeHtml(C.formatBytes(m.avail)) + '</span></div>'
+        + '<div class="proc-mem-cell"><span class="proc-mem-k">Used (' + pct + '%)</span><span class="proc-mem-v">' + escapeHtml(C.formatBytes(m.used)) + ' / ' + escapeHtml(C.formatBytes(m.total)) + '</span></div>'
+        + '<div class="proc-mem-cell"><span class="proc-mem-k">PSS / Cached</span><span class="proc-mem-v">' + escapeHtml(C.formatBytes(m.pss)) + ' / ' + escapeHtml(C.formatBytes(m.cached)) + '</span></div>';
+    }
+
+    function recordReclaimCycle(mode, target, count, before, after, ok) {
+      var bAv = before ? before.avail : null;
+      var aAv = after ? after.avail : null;
+      var dAv = (bAv !== null && aAv !== null) ? (aAv - bAv) : null;
+      var bPss = before ? before.pss : null;
+      var aPss = after ? after.pss : null;
+      var dPss = (bPss !== null && aPss !== null) ? (aPss - bPss) : null;
+      var rec = {
+        n: reclaimLedger.length ? reclaimLedger[0].n + 1 : 1,
+        at: new Date().toLocaleTimeString(),
+        mode: mode === "AUTO" ? "AUTO" : "MANUAL",
+        target: String(target || ""),
+        count: Number(count) || 0,
+        ok: ok !== false,
+        bAv: bAv, aAv: aAv, dAv: dAv, dPss: dPss
+      };
+      reclaimLedger.unshift(rec);
+      if (reclaimLedger.length > 15) reclaimLedger.length = 15;
+      renderReclaimLedger();
+      renderProcLiveMem(after);
+      return rec;
+    }
+
+    function renderReclaimLedger() {
+      var el = $("proc-reclaim-ledger");
+      if (!el) return;
+      if (!reclaimLedger.length) {
+        el.innerHTML = '<div class="reclaim-head"><b>Reclamation Arithmetic Ledger</b><span class="delta-zero">0 cycles</span></div><div class="card-subtitle">Tap "Boost Background" (auto) or any row\'s "Kill BG" (manual) to record live before → after RAM arithmetic.</div>';
+        return;
+      }
+      var hasAv = reclaimLedger.some(function (r) { return r.dAv !== null; });
+      var sumAv = reclaimLedger.reduce(function (s, r) { return s + (r.dAv !== null ? r.dAv : 0); }, 0);
+      var rows = reclaimLedger.slice(0, 6).map(function (r) {
+        var arith = r.dAv !== null
+          ? (escapeHtml(C.formatBytes(r.aAv)) + " − " + escapeHtml(C.formatBytes(r.bAv)) + ' = <span class="' + deltaClass(r.dAv) + '">' + escapeHtml(fmtSignedBytes(r.dAv)) + "</span>" + (r.dPss ? (' · PSS Δ ' + escapeHtml(fmtSignedBytes(r.dPss))) : ""))
+          : "memInfo unavailable";
+        return '<div class="reclaim-row"><span><b>#' + r.n + " [" + r.mode + "]</b> " + escapeHtml(r.target) + ' <span class="st-muted">· ' + escapeHtml(r.at) + "</span></span><span>" + arith + "</span></div>";
+      }).join("");
+      el.innerHTML = '<div class="reclaim-head"><b>Reclamation Ledger (' + reclaimLedger.length + ')</b><span class="' + (hasAv ? deltaClass(sumAv) : "delta-zero") + '">Σ Δ Avail: ' + escapeHtml(hasAv ? fmtSignedBytes(sumAv) : "n/a") + "</span></div>" + rows;
+    }
+
+    function trimSinglePkgWithArithmetic(pkg, label, badgeEl) {
+      var before = readLiveMem();
+      var res = HKB.call("pkgKillBackground", pkg);
+      setTimeout(function () {
+        var after = readLiveMem();
+        var rec = recordReclaimCycle("MANUAL", label || pkg, res.ok ? 1 : 0, before, after, res.ok);
+        var txt = res.ok
+          ? (rec.dAv !== null ? ("Δ " + fmtSignedBytes(rec.dAv)) : "trimmed")
+          : "ERR";
+        pkgLastDelta[pkg] = { text: txt, cls: res.ok ? deltaClass(rec.dAv) : "delta-neg" };
+        if (badgeEl) {
+          badgeEl.textContent = txt;
+          badgeEl.className = "proc-delta-pill " + pkgLastDelta[pkg].cls;
+          badgeEl.style.display = "inline-flex";
+        }
+        toast(res.ok ? ("Killed BG: " + (label || pkg) + (rec.dAv !== null ? (" · Δ " + fmtSignedBytes(rec.dAv) + " avail") : "")) : res.err);
+      }, 120);
+    }
+
     function loadProcesses() {
+      renderProcLiveMem();
       if (!HKB.bridge()) {
         $("proc-summary").textContent = "BRIDGE_ABSENT";
         $("proc-list").innerHTML = '<div class="list-row"><div class="list-main st-warn">Requires APK shell bridge to list processes.</div></div>';
@@ -2725,8 +2893,8 @@
         box.replaceChildren();
         $("proc-summary").textContent = "SELINUX_RESTRICTED · ActivityManager fallback";
         var note = document.createElement("div");
-        note.className = "list-row";
-        note.innerHTML = '<div class="list-main st-info">Android SELinux blocks cross-app ps / /proc listing. Below are installed user packages eligible for direct ActivityManager background trim (no root/Shizuku).</div>';
+        note.className = "proc-note";
+        note.textContent = "Android SELinux blocks cross-app ps / /proc RSS listing. Below are installed user packages eligible for direct ActivityManager background trim (no root/Shizuku). Live system RAM delta is measured before & after every trim.";
         box.appendChild(note);
         var fallbackPkgs = (state.apps || []).filter(function (a) { return a && !a.self && !a.system; });
         if (!fallbackPkgs.length && HKB.has("pkgListDetailed")) {
@@ -2745,7 +2913,13 @@
         fallbackPkgs.slice(0, 30).forEach(function (a) {
           var card = document.createElement("div");
           card.className = "proc-card";
-          card.innerHTML = '<div class="pkg-card-top"><div class="list-main"><div class="list-title">' + escapeHtml(a.name || a.pkg) + '</div><div class="list-meta">' + escapeHtml(a.pkg) + ' · ActivityManager target</div></div><span class="pkg-kind is-user">BG</span></div>';
+          var ld = pkgLastDelta[a.pkg];
+          var dPill = document.createElement("span");
+          dPill.className = "proc-delta-pill " + (ld ? ld.cls : "delta-zero");
+          dPill.style.display = ld ? "inline-flex" : "none";
+          dPill.textContent = ld ? ld.text : "";
+          card.innerHTML = '<div class="pkg-card-top"><div class="list-main"><div class="list-title">' + escapeHtml(a.name || a.pkg) + '</div><div class="list-meta">' + escapeHtml(a.pkg) + ' · RSS: SELinux-blocked · ActivityManager target</div></div><span class="pkg-kind is-user">BG</span></div>';
+          card.querySelector(".pkg-card-top").insertBefore(dPill, card.querySelector(".pkg-kind"));
           var acts = document.createElement("div");
           acts.className = "pkg-card-acts";
           if (HKB.has("pkgKillBackground")) {
@@ -2754,8 +2928,7 @@
             kb.className = "btn btn-xs btn-danger";
             kb.textContent = "Kill BG";
             kb.addEventListener("click", function () {
-              var res = HKB.call("pkgKillBackground", a.pkg);
-              toast(res.ok ? ("Killed BG: " + (a.name || a.pkg)) : res.err);
+              trimSinglePkgWithArithmetic(a.pkg, a.name || a.pkg, dPill);
             });
             acts.appendChild(kb);
           }
@@ -2779,6 +2952,7 @@
     function renderProcesses() {
       var box = $("proc-list");
       box.replaceChildren();
+      renderProcLiveMem();
       var filtered = state.procs.filter(function (p) {
         if (state.procScope === "user") return !p.isSystem;
         if (state.procScope === "sys") return p.isSystem;
@@ -2796,7 +2970,13 @@
         row.className = "proc-card";
         var kindCls = p.isSystem ? "pkg-kind" : "pkg-kind is-user";
         var kindTxt = p.isSystem ? "SYS" : "APP";
+        var ld = p.pkg ? pkgLastDelta[p.pkg] : null;
+        var dPill = document.createElement("span");
+        dPill.className = "proc-delta-pill " + (ld ? ld.cls : "delta-zero");
+        dPill.style.display = ld ? "inline-flex" : "none";
+        dPill.textContent = ld ? ld.text : "";
         row.innerHTML = '<div class="pkg-card-top"><div class="list-main"><div class="list-title">' + escapeHtml(p.cmd) + '</div><div class="list-meta">PID ' + p.pid + ' · ' + escapeHtml(p.user) + ' · RSS ' + C.formatBytes(p.rssBytes) + '</div></div><span class="' + kindCls + '">' + kindTxt + '</span></div>';
+        row.querySelector(".pkg-card-top").insertBefore(dPill, row.querySelector(".pkg-kind"));
         var acts = document.createElement("div");
         acts.className = "pkg-card-acts";
         if (p.pkg && !p.isProtected) {
@@ -2805,9 +2985,7 @@
           kb.className = "btn btn-xs btn-danger";
           kb.textContent = "Kill BG";
           kb.addEventListener("click", function () {
-            var res = HKB.call("pkgKillBackground", p.pkg);
-            toast(res.ok ? ("Killed BG: " + p.pkg) : res.err);
-            loadProcesses();
+            trimSinglePkgWithArithmetic(p.pkg, p.cmd || p.pkg, dPill);
           });
           acts.appendChild(kb);
         }
@@ -2832,8 +3010,7 @@
 
     async function boostBackgroundMemory() {
       if (!HKB.bridge()) { toast("BRIDGE_ABSENT"); return; }
-      var beforeRes = HKB.call("memInfo");
-      var beforeMem = beforeRes.ok ? C.parseMemInfo(beforeRes.v, "") : { avail: 0 };
+      var beforeMem = readLiveMem();
       HKB.call("webSurfaceClearData", "cache");
 
       var targets = [];
@@ -2856,10 +3033,11 @@
         if (HKB.call("pkgKillBackground", pkg).ok) killed++;
       });
 
-      var afterRes = HKB.call("memInfo");
-      var afterMem = afterRes.ok ? C.parseMemInfo(afterRes.v, "") : { avail: 0 };
-      var delta = Math.max(0, (afterMem.avail || 0) - (beforeMem.avail || 0));
-      toast("Boosted: trimmed WebView cache, signaled " + killed + " BG pkg(s)" + (delta > 0 ? (" (+" + C.formatBytes(delta) + " free)") : ""));
+      await new Promise(function (resolve) { setTimeout(resolve, 120); });
+      var afterMem = readLiveMem();
+      var rec = recordReclaimCycle("AUTO", "Autophagic Boost (" + killed + " BG + cache)", killed, beforeMem, afterMem, true);
+      var dTxt = rec.dAv !== null ? (" · Δ " + fmtSignedBytes(rec.dAv) + " avail") : "";
+      toast("Boost #" + rec.n + ": cache + " + killed + " BG pkg(s)" + dTxt);
       await refreshDashboard();
     }
 

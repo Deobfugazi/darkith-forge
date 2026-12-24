@@ -82,16 +82,218 @@ def page_calls(src):
     return names
 
 
+def bridge_signatures():
+    with open(BRIDGE, encoding="utf-8", errors="replace") as f:
+        kt = f.read()
+    return dict(re.findall(r"@JavascriptInterface\s+fun\s+([A-Za-z0-9_]+)\s*\(([^)]*)\)", kt))
+
+
+def kotlin_duplicates():
+    """Return {method_name: sorted(list_of_kt_classes)} for any method declared in >1 bridge .kt file."""
+    import glob
+    from collections import defaultdict
+    by_m = defaultdict(set)
+    java_dir = os.path.join(ROOT, "app", "src", "main", "java")
+    for p in sorted(glob.glob(os.path.join(java_dir, "**", "*.kt"), recursive=True)):
+        with open(p, encoding="utf-8", errors="replace") as f:
+            txt = f.read()
+        cls = os.path.basename(p).replace(".kt", "")
+        for m in re.findall(r"@JavascriptInterface\s+fun\s+([A-Za-z0-9_]+)\s*\(", txt):
+            by_m[m].add(cls)
+    return {m: sorted(v) for m, v in by_m.items() if len(v) > 1}
+
+
+VALID_CLASSES = {"read_only", "side_effect", "state_mutating", "ambiguous"}
+VALID_TYPES = {"string", "json", "json-array", "array", "boolean", "object"}
+
+
+def parse_bridge_precedence(hk_src):
+    m = re.search(r"BRIDGE_PRECEDENCE\s*:\s*\{([\s\S]*?)\}", hk_src)
+    if not m:
+        return {}
+    return dict(re.findall(r"([A-Za-z0-9_]+)\s*:\s*'([^']+)'", m.group(1)))
+
+
+def parse_bridge_map_entries(hk_src):
+    m_block = re.search(r"BRIDGE_MAP\s*:\s*\[\s*([\s\S]*?)\n\s*\],", hk_src)
+    if not m_block:
+        return []
+    entries = []
+    for raw in re.findall(r"\{([^{}]+)\}", m_block.group(1)):
+        ent = {}
+        for k, v in re.findall(r"([a-zA-Z_][a-zA-Z0-9_]*)\s*:\s*('[^']*'|null|true|false|-?\d+|\[[^\]]*\])", raw):
+            if v.startswith("'") and v.endswith("'"):
+                ent[k] = v[1:-1]
+            elif v == "null":
+                ent[k] = None
+            elif v == "true":
+                ent[k] = True
+            elif v == "false":
+                ent[k] = False
+            elif v.startswith("["):
+                ent[k] = v
+            else:
+                ent[k] = int(v)
+        if "m" in ent:
+            entries.append(ent)
+    return entries
+
+
+def audit_bridge_map(hk_src, sigs, kt_dups=None):
+    """NT XXI-A / NT XXII: enforce all 9 declaration fields, idempotency, precedence,
+    arity, probe safety, deprecation canonical target, and static probe router hygiene."""
+    errs = []
+    entries = parse_bridge_map_entries(hk_src)
+    if not entries:
+        return ["BRIDGE_MAP could not be parsed from homekeeper.html"], 0
+
+    req_fields = ("m", "o", "s", "arity", "t", "cls", "p", "perm", "hw")
+    seen = {}
+    for ent in entries:
+        m = ent.get("m")
+        if m in seen:
+            errs.append("DUP BRIDGE_MAP entry: %s" % m)
+        seen[m] = ent
+
+        # 1. All 9 non-negotiable declaration fields must be present (perm/hw may be None)
+        missing_f = [f for f in req_fields if f not in ent]
+        if missing_f:
+            errs.append("MISSING DECLARATION FIELD(S) (NT XXI-A): %s lacks %s" % (m, ",".join(missing_f)))
+            continue
+
+        # 2. Valid class and expected_runtime_type
+        cls = ent["cls"]
+        if cls not in VALID_CLASSES:
+            errs.append("INVALID CLASS (NT XXI-A): %s cls=%r" % (m, cls))
+        if ent["t"] not in VALID_TYPES:
+            errs.append("INVALID TYPE (NT XXI-A): %s t=%r" % (m, ent["t"]))
+
+        # 3. Idempotence Law: side_effect must declare idemp:true; read_only must NOT
+        if cls == "side_effect" and ent.get("idemp") is not True:
+            errs.append("IDEMPOTENCY KEY MISSING (NT XXI-A): side_effect %s lacks idemp:true" % m)
+        if cls == "read_only" and ent.get("idemp") is True:
+            errs.append("IDEMPOTENCY ON READ_ONLY (NT XXI-A): read_only %s must not require idemp" % m)
+
+        # 4. Probe safety: NEVER auto-probe side_effect, state_mutating, or ambiguous
+        p = ent["p"]
+        if p == 1 and cls != "read_only":
+            errs.append("UNSAFE PROBE (F-BRIDGE-06): %s cls=%s must have p:0" % (m, cls))
+
+        # 5. Kotlin @JavascriptInterface presence & exact arity
+        if m not in sigs:
+            errs.append("MISSING in HomekeeperBridge.kt (F-BRIDGE-02): %s (map says %s)" % (m, ent["o"]))
+            continue
+        k_args = sigs[m].strip()
+        s = ent["s"]
+        n_s = 0 if s == "()" else len([x for x in s.strip("()").split(",") if x.strip()])
+        n_k = 0 if not k_args else len([x for x in k_args.split(",") if x.strip()])
+        if n_s != n_k or ent["arity"] != n_k:
+            errs.append("ARITY MISMATCH (NT XXI-A): %s sig=%s(%d) declared_arity=%s kotlin=(%s)(%d)" % (m, s, n_s, ent["arity"], k_args, n_k))
+
+        # 6. Probe arguments required whenever p:1 has arity > 0
+        if p == 1 and n_k > 0:
+            pa_raw = ent.get("probeArgs")
+            if not isinstance(pa_raw, str) or not pa_raw.startswith("["):
+                errs.append("PROBE ARGS MISSING/MISMATCH (NT XXI): %s requires %d arg(s), probeArgs absent" % (m, n_k))
+            else:
+                inner = pa_raw[1:-1].strip()
+                n_pa = 0 if not inner else len([x for x in inner.split(",") if x.strip()])
+                if n_pa != n_k:
+                    errs.append("PROBE ARGS MISSING/MISMATCH (NT XXI): %s requires %d arg(s), probeArgs has %d" % (m, n_k, n_pa))
+
+        # 7. Deprecated alias must declare canonical replacement
+        if ent.get("deprecated") is True:
+            can = ent.get("canonical")
+            if not can or can == m:
+                errs.append("DEPRECATED WITHOUT CANONICAL (F-BRIDGE-10): %s" % m)
+
+    # Verify canonical targets resolve to real entries in BRIDGE_MAP
+    for ent in entries:
+        if ent.get("deprecated") is True and ent.get("canonical") and ent["canonical"] not in seen:
+            errs.append("BROKEN CANONICAL TARGET (F-BRIDGE-10): %s -> %s" % (ent["m"], ent["canonical"]))
+
+    # 8. Cross-Kotlin duplicate method names must be resolved in BRIDGE_PRECEDENCE
+    if kt_dups is not None:
+        prec = parse_bridge_precedence(hk_src)
+        for dm, classes in sorted(kt_dups.items()):
+            if dm not in prec:
+                errs.append("UNRESOLVED DUPLICATE (F-BRIDGE-05): %s in %s lacks BRIDGE_PRECEDENCE" % (dm, classes))
+            elif prec[dm] not in classes:
+                errs.append("INVALID PRECEDENCE (F-BRIDGE-05): %s -> %s not in %s" % (dm, prec[dm], classes))
+
+    return errs, len(entries)
+
+
+def check_probe_router_safety(hk_src):
+    """Static check: probeAllSafeBridge must filter strictly on read_only and refuse side_effect."""
+    m = re.search(r"probeAllSafeBridge\(\)\s*\{([\s\S]*?)\n  \},", hk_src)
+    if not m:
+        return ["probeAllSafeBridge() not found"]
+    body = m.group(1)
+    if "cls==='read_only'" not in body and 'cls==="read_only"' not in body:
+        return ["probeAllSafeBridge() does not restrict auto-probe to cls==='read_only'"]
+    return []
+
+
+def check_dex_presence(have):
+    """Honestly inspect compiled classes*.dex if present; otherwise report SKIP (never PASS)."""
+    import glob
+    dex_files = sorted(glob.glob(os.path.join(ROOT, "**", "classes*.dex"), recursive=True))
+    if not dex_files:
+        return "SKIP", "no compiled classes*.dex in sandbox (cannot verify dex presence)"
+    blob = b""
+    for df in dex_files:
+        with open(df, "rb") as f:
+            blob += f.read()
+    missing = sorted(m for m in have if m.encode("utf-8") not in blob)
+    if missing:
+        return "FAIL", "missing from classes*.dex: " + ", ".join(missing[:10])
+    return "PASS", "%d dex file(s) contain all %d method names" % (len(dex_files), len(have))
+
+
+def selftest():
+    """Negative controls: prove every NT XXI-A / NT XXII gate rule can FAIL when violated."""
+    sigs = {"fileList": "path: String?", "fsList": "path: String?", "smsSend": "number: String?, text: String?", "version": ""}
+    def wrap(lines, prec=""):
+        return "BRIDGE_PRECEDENCE:{" + prec + "},\nBRIDGE_MAP:[\n" + "\n".join(lines) + "\n  ],"
+
+    base_ok = "{g:'F',o:'HomekeeperBridge',m:'fsList',s:'(path)',arity:1,t:'json',cls:'read_only',p:1,perm:'MANAGE_EXTERNAL_STORAGE',hw:null,probeArgs:[null]},"
+    cases = [
+        ("0-arg p:1 fileList", wrap(["{g:'F',o:'HomekeeperBridge',m:'fileList',s:'(path)',arity:1,t:'json-array',cls:'read_only',p:1,perm:'MANAGE_EXTERNAL_STORAGE',hw:null},"]), None, "PROBE ARGS MISSING"),
+        ("missing declaration field", wrap(["{g:'F',o:'HomekeeperBridge',m:'version',s:'()',p:1},"]), None, "MISSING DECLARATION FIELD"),
+        ("side_effect marked p:1", wrap(["{g:'P',o:'HomekeeperBridge',m:'smsSend',s:'(n, t)',arity:2,t:'string',cls:'side_effect',p:1,perm:'SEND_SMS',hw:'TELEPHONY',idemp:true,probeArgs:['0','x']},"]), None, "UNSAFE PROBE"),
+        ("side_effect missing idemp", wrap(["{g:'P',o:'HomekeeperBridge',m:'smsSend',s:'(n, t)',arity:2,t:'string',cls:'side_effect',p:0,perm:'SEND_SMS',hw:'TELEPHONY'},"]), None, "IDEMPOTENCY KEY MISSING"),
+        ("unresolved duplicate", wrap([base_ok]), {"version": ["DeviceBridge", "HomekeeperBridge"]}, "UNRESOLVED DUPLICATE"),
+        ("deprecated without canonical", wrap([base_ok, "{g:'F',o:'HomekeeperBridge',m:'fileList',s:'(path)',arity:1,t:'json-array',cls:'read_only',p:1,perm:'MANAGE_EXTERNAL_STORAGE',hw:null,probeArgs:['/sdcard'],deprecated:true},"]), None, "DEPRECATED WITHOUT CANONICAL"),
+    ]
+    all_ok = True
+    for label, html, dups, needle in cases:
+        errs, _ = audit_bridge_map(html, sigs, dups)
+        hit = any(needle in e for e in errs)
+        print("selftest [%s]: %s" % (label, "REFUSED (ok)" if hit else "NOT CAUGHT (BROKEN: %s)" % errs))
+        if not hit:
+            all_ok = False
+    # Positive control: canonical entry passes cleanly
+    errs_pos, _ = audit_bridge_map(wrap([base_ok], "version:'HomekeeperBridge'"), sigs, {"version": ["DeviceBridge", "HomekeeperBridge"]})
+    pos_ok = not errs_pos
+    print("selftest [positive canonical]: %s" % ("PASS" if pos_ok else "FAIL (%s)" % errs_pos))
+    return 0 if (all_ok and pos_ok) else 1
+
+
 def main():
+    if "--selftest" in sys.argv:
+        return selftest()
     if not os.path.isfile(BRIDGE):
         print("BLOCKED: no bridge at %s" % BRIDGE)
         return 2
     have = bridge_methods()
+    sigs = bridge_signatures()
+    kt_dups = kotlin_duplicates()
     if not have:
         print("BLOCKED: the bridge exposes no @JavascriptInterface methods")
         return 2
 
-    print("== bridge call gate: %d bridge methods ==" % len(have))
+    print("== bridge call gate (NT XXI-A / NT XXII): %d bridge methods ==" % len(have))
     failures = 0
     for rel in PAGES:
         p = os.path.join(ROOT, rel)
@@ -101,15 +303,9 @@ def main():
         with open(p, encoding="utf-8", errors="replace") as f:
             src = f.read()
         called = page_calls(src) - NOT_BRIDGE
-        # Only names in the bridge's own namespaces can be a contract violation. A page
-        # calls DOM (addEventListener), Blob (subarray), and typed-array (toString)
-        # methods through variables that are not the bridge at all. Restricting to the
-        # prefixes the bridge actually uses keeps the gate precise: it cannot cry wolf,
-        # so it will not be switched off, and every real graft*/hw*/file*/shell* call is
-        # still checked.
-        PREFIXES = ("graft", "hw", "file", "shell", "net", "forge", "donor", "apk",
+        PREFIXES = ("graft", "hw", "file", "fs", "shell", "net", "forge", "donor", "apk",
                     "pkg", "camera", "clock", "contacts", "media", "dial", "sms",
-                    "notif", "omega", "omega", "browser", "open", "share", "install",
+                    "notif", "browser", "open", "share", "install",
                     "selfRepack", "selfSibling", "signer", "record", "copy", "device",
                     "sys", "storage", "request", "launch", "heal", "ingest", "translate",
                     "zip", "unzip", "exec", "mem", "root", "under", "verify", "norm")
@@ -122,11 +318,31 @@ def main():
                 print("          - %s" % m)
         else:
             print("  PASS  %-42s %d call(s), all real" % (rel, len(called)))
+
+    hk_path = os.path.join(ROOT, "app/src/main/assets/homekeeper.html")
+    if os.path.isfile(hk_path):
+        with open(hk_path, encoding="utf-8", errors="replace") as f:
+            hk_src = f.read()
+        bm_errs, bm_cnt = audit_bridge_map(hk_src, sigs, kt_dups)
+        bm_errs.extend(check_probe_router_safety(hk_src))
+        if bm_errs:
+            failures += 1
+            print("  FAIL  BRIDGE_MAP (NT XXI-A) has %d contract error(s):" % len(bm_errs))
+            for e in bm_errs:
+                print("          - %s" % e)
+        else:
+            print("  PASS  BRIDGE_MAP (NT XXI-A)                 %d entries: 9-field, idemp, arity, %d dups resolved" % (bm_cnt, len(kt_dups)))
+
+    dex_st, dex_msg = check_dex_presence(have)
+    print("  %-5s classes*.dex presence                 %s" % (dex_st, dex_msg))
+    if dex_st == "FAIL":
+        failures += 1
+
     print()
     if failures:
         print("BRIDGE CALL GATE: FAIL")
         return 1
-    print("BRIDGE CALL GATE: PASS")
+    print("BRIDGE CALL GATE: PASS (note: dex=SKIP is never DEVICE_RAN)")
     return 0
 
 
