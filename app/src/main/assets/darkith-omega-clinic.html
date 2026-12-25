@@ -850,6 +850,20 @@
           </div>
         </article>
 
+        <article id="web-apk-panel" class="card" hidden style="margin-bottom:10px;border-color:rgba(232,194,104,.55);background:rgba(232,194,104,.07)">
+          <div class="card-head" style="margin-bottom:6px">
+            <h2 class="card-title" style="color:var(--accent)">Signed APK Delivery · Homekeeper_OMEGA.apk</h2>
+            <span id="web-apk-badge" class="badge badge-info">WEB PREVIEW</span>
+          </div>
+          <div id="web-apk-clinic-meta" class="mono" style="font-size:11px;color:var(--text-muted);word-break:break-all;margin-bottom:8px">Checking /download/Homekeeper_OMEGA.apk…</div>
+          <div id="web-apk-clinic-prog" style="height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:8px;display:none"><i style="display:block;height:100%;width:0%;background:var(--accent)"></i></div>
+          <div id="web-apk-clinic-status" class="mono" style="font-size:11px;color:var(--status-pass);margin-bottom:8px;word-break:break-word"></div>
+          <div class="actions-row">
+            <button id="btn-clinic-dl-apk" type="button" class="btn btn-primary btn-sm">⬇ Download &amp; Verify APK</button>
+            <a class="btn btn-sm" href="/download/Homekeeper_OMEGA.apk" download="Homekeeper_OMEGA.apk">Direct Link</a>
+          </div>
+        </article>
+
         <div class="callout">
           <strong>Disjoint Telemetry Model (CR-04):</strong> CPU, RAM, Storage, Battery/Thermal, Security (M01), and Vault Ledger are measured independently via Darkith's sovereign bridge—zero external daemons, zero fabricated percentages.
         </div>
@@ -4086,8 +4100,102 @@
       });
     }
 
+    function setupWebApkPanel() {
+      var panel = $("web-apk-panel");
+      if (!panel) return;
+      if (HKB.bridge() || String(location.protocol || "").indexOf("http") !== 0) {
+        panel.hidden = true;
+        return;
+      }
+      panel.hidden = false;
+      var metaEl = $("web-apk-clinic-meta");
+      var stEl = $("web-apk-clinic-status");
+      var progEl = $("web-apk-clinic-prog");
+      var barEl = progEl && progEl.firstElementChild;
+      var btn = $("btn-clinic-dl-apk");
+      var expectedSha = "";
+      fetch("/download/Homekeeper_OMEGA.apk.sha256", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.text() : ""; })
+        .then(function (txt) {
+          expectedSha = String(txt || "").trim().split(/\s+/)[0].toLowerCase();
+          return fetch("/download/Homekeeper_OMEGA.apk", { method: "HEAD", cache: "no-store" });
+        })
+        .then(function (hr) {
+          var bytes = hr && hr.ok ? Number(hr.headers.get("content-length") || 0) : 0;
+          if (metaEl) {
+            metaEl.textContent = bytes
+              ? ("Size: " + (bytes / 1048576).toFixed(2) + " MB (" + bytes + " bytes)" + (expectedSha ? " · SHA-256: " + expectedSha : ""))
+              : ("SHA-256: " + (expectedSha || "ready"));
+          }
+        })
+        .catch(function () {
+          if (metaEl) metaEl.textContent = "Tap Download & Verify APK to fetch /download/Homekeeper_OMEGA.apk";
+        });
+      if (btn) {
+        btn.addEventListener("click", async function () {
+          btn.disabled = true;
+          if (progEl) progEl.style.display = "block";
+          if (barEl) barEl.style.width = "0%";
+          if (stEl) { stEl.style.color = "var(--accent)"; stEl.textContent = "Fetching APK stream…"; }
+          try {
+            var resp = await fetch("/download/Homekeeper_OMEGA.apk", { cache: "no-store" });
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            var total = Number(resp.headers.get("content-length")) || 0;
+            var reader = resp.body && resp.body.getReader ? resp.body.getReader() : null;
+            var chunks = [], loaded = 0;
+            if (reader) {
+              while (true) {
+                var step = await reader.read();
+                if (step.done) break;
+                chunks.push(step.value);
+                loaded += step.value.byteLength;
+                if (total > 0 && barEl && stEl) {
+                  var pct = Math.min(100, Math.round(loaded * 100 / total));
+                  barEl.style.width = pct + "%";
+                  stEl.textContent = "Downloading " + pct + "% (" + (loaded / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " MB)";
+                }
+              }
+            } else {
+              var ab = await resp.arrayBuffer();
+              chunks.push(new Uint8Array(ab));
+              loaded = ab.byteLength;
+              if (barEl) barEl.style.width = "100%";
+            }
+            var blob = new Blob(chunks, { type: "application/vnd.android.package-archive" });
+            var got = "";
+            if (window.crypto && crypto.subtle) {
+              if (stEl) stEl.textContent = "Verifying SHA-256…";
+              var dig = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+              got = Array.from(new Uint8Array(dig)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+              if (expectedSha && got !== expectedSha) throw new Error("SHA-256 mismatch: " + got);
+            }
+            var u = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = u;
+            a.download = "Homekeeper_OMEGA.apk";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+            if (stEl) {
+              stEl.style.color = "var(--status-pass)";
+              stEl.textContent = "Saved Homekeeper_OMEGA.apk (" + loaded + " bytes" + (got ? ", SHA-256 OK: " + got.slice(0, 16) + "…" : "") + ")";
+            }
+          } catch (e) {
+            if (stEl) {
+              stEl.style.color = "var(--status-block)";
+              stEl.textContent = "Error: " + (e && e.message ? e.message : e) + " — try Direct Link.";
+            }
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+    }
+
     function init() {
       bindEvents();
+      setupWebApkPanel();
       loadPolicy();
       loadSecHistory();
       loadVaultState();
