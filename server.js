@@ -47,6 +47,42 @@ app.get(['/', '/index.html', '/homekeeper.html', '/assets/homekeeper.html'], (_r
 // Serve packaged Android WebView assets (suite apps, vendor scripts, games)
 app.use('/assets', express.static(ASSETS_DIR, { dotfiles: 'ignore' }));
 
+// Direct signed APK download routes (BYTE-CLOSURE: serves the live compiled app-signed.apk + sha256)
+const APK_PATH = path.join(ROOT_DIR, 'app-signed.apk');
+const crypto = require('node:crypto');
+let cachedApkSha = null;
+function getApkSha256() {
+  const stat = fs.statSync(APK_PATH);
+  const key = `${stat.size}:${stat.mtimeMs}`;
+  if (cachedApkSha && cachedApkSha.key === key) {
+    return cachedApkSha.hash;
+  }
+  const hash = crypto.createHash('sha256').update(fs.readFileSync(APK_PATH)).digest('hex');
+  cachedApkSha = { key, hash };
+  return hash;
+}
+
+app.get(['/download/Homekeeper_OMEGA.apk', '/download/app-signed.apk', '/Homekeeper_OMEGA.apk'], (_req, res) => {
+  if (!fs.existsSync(APK_PATH)) {
+    return res.status(404).type('text/plain').send('APK not built on disk');
+  }
+  return res.sendFile(APK_PATH, {
+    headers: {
+      'Content-Type': 'application/vnd.android.package-archive',
+      'Content-Disposition': 'attachment; filename="Homekeeper_OMEGA.apk"',
+      'Cache-Control': 'no-store'
+    }
+  });
+});
+
+app.get(['/download/Homekeeper_OMEGA.apk.sha256', '/Homekeeper_OMEGA.apk.sha256'], (_req, res) => {
+  if (!fs.existsSync(APK_PATH)) {
+    return res.status(404).type('text/plain').send('APK not built on disk');
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  return res.type('text/plain').send(`${getApkSha256()}  Homekeeper_OMEGA.apk\n`);
+});
+
 // Serve root-level standalone HTML studio apps via explicit allowlist
 app.get('/:file', (req, res, next) => {
   const filename = req.params.file;

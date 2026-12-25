@@ -90,7 +90,10 @@ function fakeClinicBridge(opts) {
   const appsDetailed = [
     { name: "Darkith Homekeeper", pkg: "com.darkith.transliaison", system: false, launchable: true, enabled: true, self: true, versionName: "5.3.1", apkBytes: 36290000, targetSdk: 35, lastUpdateMs: 1765850000000 },
     { name: "Termux", pkg: "com.termux", system: false, launchable: true, enabled: true, self: false, versionName: "0.118", apkBytes: 98000000, targetSdk: 34, lastUpdateMs: 1765840000000 },
-    { name: "Files", pkg: "com.android.documentsui", system: true, launchable: true, enabled: true, self: false, versionName: "15", apkBytes: 12000000, targetSdk: 35, lastUpdateMs: 1765000000000 }
+    { name: "Carlcare Service", pkg: "com.transsion.carlcare", system: false, launchable: true, enabled: true, self: false, versionName: "7.0.1", apkBytes: 18000000, targetSdk: 34, lastUpdateMs: 1765830000000 },
+    { name: "EnhanceTimer", pkg: "com.transsion.software.anticross.enhancetimer", system: true, launchable: false, enabled: true, self: false, versionName: "1.2.0", apkBytes: 4200000, targetSdk: 35, lastUpdateMs: 1765820000000 },
+    { name: "Files", pkg: "com.android.documentsui", system: true, launchable: true, enabled: true, self: false, versionName: "15", apkBytes: 12000000, targetSdk: 35, lastUpdateMs: 1765000000000 },
+    { name: "System UI", pkg: "com.android.systemui", system: true, launchable: false, enabled: true, self: false, versionName: "15", apkBytes: 51200000, targetSdk: 35, lastUpdateMs: 1765000000000 }
   ];
 
   window.darkith = {
@@ -150,6 +153,41 @@ function fakeClinicBridge(opts) {
     launchApp(pkg) { window.__calls.push(["launchApp", pkg]); return "OK"; },
     webSurfaceClearData(sc) { window.__calls.push(["webSurfaceClearData", sc]); return "OK"; },
     copyText(txt) { window.__calls.push(["copyText", txt]); return "OK"; },
+    osOwnershipStatus() {
+      window.__calls.push(["osOwnershipStatus"]);
+      return JSON.stringify({
+        pkg: "com.darkith.transliaison",
+        uid: 10312,
+        pid: 18420,
+        seLinux: "u:r:untrusted_app:s0:c56,c257,c512,c768",
+        isDeviceOwner: false,
+        isProfileOwner: false,
+        isAdminActive: false,
+        isSystemUser: true,
+        allFilesAccess: true,
+        canInstallPackages: true,
+        batteryExempt: true,
+        adbEnabled: false,
+        adbWifiEnabled: true,
+        developerOptions: true,
+        appManagerInstalled: true,
+        shizukuInstalled: false,
+        apkCertSha256: "a1b2c3d4e5f6070899887766554433221100",
+        repackCertSha256: "ffff0000eeee1111dddd2222cccc3333bbbb",
+        signingCertsMatch: false,
+        sdcardNoexec: true,
+        nativeLibDir: "/data/app/darkith/lib/arm64",
+        filesDir: "/data/user/0/com.darkith.transliaison/files"
+      });
+    },
+    clearDeviceOwner(tok) {
+      window.__calls.push(["clearDeviceOwner", tok]);
+      return tok === "CLEAR_DEVICE_OWNER" ? "ERROR: com.darkith.transliaison is not active Device Owner (uid=10312)" : "ERROR: confirmation token required (pass 'CLEAR_DEVICE_OWNER')";
+    },
+    openSystemOwnerGate(target) {
+      window.__calls.push(["openSystemOwnerGate", target]);
+      return "OK: opened " + target;
+    },
     fileList(p) {
       const d = dirOf(p); if (!d) return "ERROR: not found";
       return JSON.stringify(Object.keys(d.d).sort().map((n, idx) => {
@@ -313,6 +351,41 @@ function fakeClinicBridge(opts) {
       hw.calls.some((c) => c[0] === "pkgKillBackground" && c[1] === "com.termux") &&
       hw.calls.some((c) => c[0] === "pkgListDetailed" && c[1] === true),
       JSON.stringify({ thermals: hw.thermals, apps: hw.apps, secHist: hw.secHist }));
+
+    // 3b. OS Ownership Probe, native owner gates, NT XXII 5-tier triage & App Manager blocklist export
+    await pg.click("#btn-probe-owner");
+    await pg.click('[data-own-gate="device_admin"]');
+    await pg.fill("#own-clear-token", "CLEAR_DEVICE_OWNER");
+    await pg.click("#btn-clear-device-owner");
+    await pg.click('[data-debloat-pkg="com.android.systemui"]');
+    const refSys = await pg.textContent("#debloat-out");
+    await pg.click('[data-debloat-pkg="com.transsion.software.anticross.enhancetimer"]');
+    const riskNeed = await pg.textContent("#debloat-out");
+    await pg.check("#debloat-confirm-risk");
+    await pg.click("#btn-export-am-blocklist");
+    await pg.waitForTimeout(200);
+    const ownAndDebloat = await pg.evaluate(() => ({
+      ownVerdict: document.getElementById("own-verdict").textContent,
+      ownKv: document.getElementById("own-kv").textContent,
+      sysTier: document.querySelector('[data-pkg="com.android.systemui"]').getAttribute("data-tier"),
+      carlTier: document.querySelector('[data-pkg="com.transsion.carlcare"]').getAttribute("data-tier"),
+      termuxTier: document.querySelector('[data-pkg="com.termux"]').getAttribute("data-tier"),
+      enhTier: document.querySelector('[data-pkg="com.transsion.software.anticross.enhancetimer"]').getAttribute("data-tier"),
+      debloatSummary: document.getElementById("debloat-summary").textContent,
+      calls: window.__calls
+    }));
+    const amCall = ownAndDebloat.calls.find((c) => c[0] === "copyText" && /carlcare/.test(c[1]));
+    ck("OS Ownership Probe surfaces cert mismatch, UID 10312, noexec, and dispatches Android gates & clearDeviceOwner",
+      ownAndDebloat.ownVerdict === "CERT_MISMATCH" && /10312/.test(ownAndDebloat.ownKv) && /NOEXEC/.test(ownAndDebloat.ownKv) &&
+      ownAndDebloat.calls.some((c) => c[0] === "openSystemOwnerGate" && c[1] === "device_admin") &&
+      ownAndDebloat.calls.some((c) => c[0] === "clearDeviceOwner" && c[1] === "CLEAR_DEVICE_OWNER"),
+      JSON.stringify(ownAndDebloat));
+    ck("NT XXII Debloat Triage enforces 5 tiers, refuses REFUSE_SYSTEM, gates ADMIT_WITH_RISK, and exports ADMIT blocklist",
+      ownAndDebloat.sysTier === "REFUSE_SYSTEM" && ownAndDebloat.carlTier === "ADMIT" &&
+      ownAndDebloat.termuxTier === "REFUSE_UNCLASSIFIED" && ownAndDebloat.enhTier === "ADMIT_WITH_RISK" &&
+      /"status": "REFUSED"/.test(refSys) && /"status": "CONFIRMATION_REQUIRED"/.test(riskNeed) &&
+      !!amCall && !/systemui|termux/.test(amCall[1]),
+      JSON.stringify({ refSys, riskNeed, amCall }));
 
     // 4. Bench & Logcat
     await pg.click('[data-tab="bench"]');

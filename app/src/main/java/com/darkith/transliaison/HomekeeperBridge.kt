@@ -1084,6 +1084,143 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         else hmacHex(digest, "darkith:signer=$digest:device=${deviceId()}:nonce=$nonce") == sig
     } catch (e: Throwable) { false }
 
+    private fun isPkgInstalled(pkg: String): Boolean = try {
+        if (Build.VERSION.SDK_INT >= 33) {
+            host.packageManager.getPackageInfo(pkg, android.content.pm.PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            host.packageManager.getPackageInfo(pkg, 0)
+        }
+        true
+    } catch (_: Throwable) { false }
+
+    private fun selfRepackCertDigest(): String = try {
+        val f = java.io.File(ApkSignerRunner.KEY_DIR, ApkSignerRunner.KEY_FILE)
+        if (!f.isFile) "UNGENERATED"
+        else {
+            val all = f.readBytes()
+            val magic = ApkSignerRunner.MAGIC.toByteArray(Charsets.US_ASCII)
+            if (all.size < magic.size + 4 || !all.copyOfRange(0, magic.size).contentEquals(magic)) "INVALID"
+            else {
+                val inp = java.io.DataInputStream(java.io.ByteArrayInputStream(all, magic.size, all.size - magic.size))
+                val n = inp.readInt()
+                val start = magic.size + 4
+                if (n <= 0 || start + n >= all.size) "TRUNCATED"
+                else {
+                    val certDer = all.copyOfRange(start + n, all.size)
+                    java.security.MessageDigest.getInstance("SHA-256").digest(certDer).joinToString("") { "%02x".format(it) }
+                }
+            }
+        }
+    } catch (_: Throwable) { "UNREADABLE" }
+
+    /**
+     * Read-only diagnostic answering WHY Android blocks ownership/install/exec actions:
+     * returns live UID, SELinux attr, DeviceOwner/Admin state, signing cert parity,
+     * ADB/Wireless Debugging flags, App Manager / Shizuku availability, and /sdcard noexec state.
+     */
+    @JavascriptInterface
+    fun osOwnershipStatus(): String = try {
+        val dpm = host.getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
+        val adminComp = android.content.ComponentName(host, DarkithAdminReceiver::class.java)
+        val um = host.getSystemService(Context.USER_SERVICE) as android.os.UserManager
+        val pm = host.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        val seLinux = try {
+            java.io.File("/proc/self/attr/current").readText(Charsets.UTF_8).trim().trim('\u0000')
+        } catch (_: Throwable) { "SELINUX_RESTRICTED" }
+        val sdNoexec = try {
+            val mounts = java.io.File("/proc/mounts").readText(Charsets.UTF_8)
+            mounts.lines().any { (it.contains("/storage/emulated") || it.contains("/sdcard")) && it.contains("noexec") }
+        } catch (_: Throwable) { true }
+        val adbOn = try {
+            android.provider.Settings.Global.getInt(host.contentResolver, android.provider.Settings.Global.ADB_ENABLED, 0) == 1
+        } catch (_: Throwable) { false }
+        val adbWifiOn = try {
+            android.provider.Settings.Global.getInt(host.contentResolver, "adb_wifi_enabled", 0) == 1
+        } catch (_: Throwable) { false }
+        val devOpts = try {
+            android.provider.Settings.Global.getInt(host.contentResolver, android.provider.Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
+        } catch (_: Throwable) { false }
+        val apkCert = signerDigest()
+        val repackCert = selfRepackCertDigest()
+        val certMatch = apkCert == repackCert
+        JSONObject().apply {
+            put("pkg", host.packageName)
+            put("uid", android.os.Process.myUid())
+            put("pid", android.os.Process.myPid())
+            put("seLinux", seLinux)
+            put("isDeviceOwner", dpm.isDeviceOwnerApp(host.packageName))
+            put("isProfileOwner", dpm.isProfileOwnerApp(host.packageName))
+            put("isAdminActive", dpm.isAdminActive(adminComp))
+            put("isSystemUser", if (Build.VERSION.SDK_INT >= 23) um.isSystemUser else true)
+            put("allFilesAccess", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager() else true)
+            put("canInstallPackages", if (Build.VERSION.SDK_INT >= 26) host.packageManager.canRequestPackageInstalls() else true)
+            put("batteryExempt", if (Build.VERSION.SDK_INT >= 23) pm.isIgnoringBatteryOptimizations(host.packageName) else true)
+            put("adbEnabled", adbOn)
+            put("adbWifiEnabled", adbWifiOn)
+            put("developerOptions", devOpts)
+            put("appManagerInstalled", isPkgInstalled("io.github.muntashirakon.AppManager"))
+            put("shizukuInstalled", isPkgInstalled("moe.shizuku.privileged.api"))
+            put("apkCertSha256", apkCert)
+            put("repackCertSha256", repackCert)
+            put("signingCertsMatch", certMatch)
+            put("sdcardNoexec", sdNoexec)
+            put("nativeLibDir", host.applicationInfo.nativeLibraryDir)
+            put("filesDir", host.filesDir.absolutePath)
+        }.toString()
+    } catch (e: Throwable) { err(e) }
+
+    /** Device Owner escape hatch (OwnerLauncherController pattern): requires exact "CLEAR_DEVICE_OWNER". */
+    @JavascriptInterface
+    fun clearDeviceOwner(confirm: String?): String = try {
+        if (confirm != "CLEAR_DEVICE_OWNER") {
+            "ERROR: confirmation token required (pass 'CLEAR_DEVICE_OWNER')"
+        } else {
+            val dpm = host.getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
+            if (!dpm.isDeviceOwnerApp(host.packageName)) {
+                "ERROR: ${host.packageName} is not active Device Owner (uid=${android.os.Process.myUid()})"
+            } else {
+                @Suppress("DEPRECATION")
+                dpm.clearDeviceOwnerApp(host.packageName)
+                "OK: Device Owner cleared for ${host.packageName}"
+            }
+        }
+    } catch (e: Throwable) { err(e) }
+
+    /** Open the exact native Android gate or probe instrument requested by the owner. */
+    @JavascriptInterface
+    fun openSystemOwnerGate(target: String?): String = try {
+        val t = (target ?: "").trim().lowercase()
+        val intent: Intent? = when (t) {
+            "app_details", "restricted_settings" -> Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${host.packageName}"))
+            "dev_options", "wireless_adb" -> Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+            "unknown_apps" -> if (Build.VERSION.SDK_INT >= 26) {
+                Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${host.packageName}"))
+            } else Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS)
+            "all_files" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${host.packageName}"))
+            } else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${host.packageName}"))
+            "battery" -> if (Build.VERSION.SDK_INT >= 23) {
+                Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${host.packageName}"))
+            } else Intent(android.provider.Settings.ACTION_SETTINGS)
+            "device_admin" -> Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+                putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, android.content.ComponentName(host, DarkithAdminReceiver::class.java))
+                putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Enable Darkith Homekeeper Device Admin identity")
+            }
+            "app_manager" -> host.packageManager.getLaunchIntentForPackage("io.github.muntashirakon.AppManager")
+            "shizuku" -> host.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+            else -> null
+        }
+        if (intent == null) {
+            if (t == "app_manager" || t == "shizuku") "ERROR: package not installed for gate '$t'"
+            else "ERROR: unknown owner gate '$t'"
+        } else {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            host.runOnUiThread { host.startActivity(intent) }
+            "OK: opened $t"
+        }
+    } catch (e: Throwable) { err(e) }
+
     /* ------------------------------------------------------------ device families
        One JS object ("darkith") must expose everything, so DeviceBridge's families are
        forwarded here rather than registered as a second interface. SPI-19: each family

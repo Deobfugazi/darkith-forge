@@ -250,7 +250,7 @@ class WebSurfaces(
             setOnClickListener {
                 try { pageEval("window.App&&App.toggleBrowserImmersive&&App.toggleBrowserImmersive(false)") } catch (_: Throwable) {}
             }
-            parent.addView(this, lp)
+            this@WebSurfaces.parent.addView(this, lp)
             immPill = this
         }
         pill.visibility = View.VISIBLE

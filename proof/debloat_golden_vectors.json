@@ -1,0 +1,132 @@
+{
+  "version": "darkith-debloat-1",
+  "vectors": [
+    {
+      "name": "refuse-core-integrity-monitor",
+      "kind": "triage",
+      "input": {
+        "pkg": "com.transsion.software.anticross.antimonitor",
+        "installed": ["com.transsion.software.anticross.antimonitor"]
+      },
+      "expected": {
+        "tier": "REFUSE_CORE",
+        "coordinate": "integrity_monitor:com.transsion.software.anticross.antimonitor"
+      }
+    },
+    {
+      "name": "admit-with-risk-enhancetimer",
+      "kind": "triage",
+      "input": {
+        "pkg": "com.transsion.software.anticross.enhancetimer",
+        "installed": ["com.transsion.software.anticross.enhancetimer"]
+      },
+      "expected": {
+        "tier": "ADMIT_WITH_RISK",
+        "coordinate": "admit_with_risk:com.transsion.software.anticross.enhancetimer"
+      }
+    },
+    {
+      "name": "refuse-unclassified",
+      "kind": "triage",
+      "input": {
+        "pkg": "com.unknown.external.safe_claim",
+        "installed": ["com.unknown.external.safe_claim"]
+      },
+      "expected": {
+        "tier": "REFUSE_UNCLASSIFIED",
+        "coordinate": "not_in_formulary:com.unknown.external.safe_claim"
+      }
+    },
+    {
+      "name": "cycle-detection",
+      "kind": "triage",
+      "input": {
+        "pkg": "com.example.a",
+        "installed": ["com.example.a", "com.example.b"]
+      },
+      "expected": {
+        "tier": "REFUSE_CORE",
+        "coordinate": "transitive_dep:com.example.b:transitive_dep:com.example.a:cyclic_dependency:com.example.a"
+      }
+    },
+    {
+      "name": "replacement-missing",
+      "kind": "triage",
+      "input": {
+        "pkg": "com.example.replaceable",
+        "installed": ["com.example.replaceable"]
+      },
+      "expected": {
+        "tier": "REFUSE_CORE",
+        "coordinate": "replacement_missing:com.example.replacement"
+      }
+    },
+    {
+      "name": "system-partition-refused",
+      "kind": "triage",
+      "input": {
+        "pkg": "com.android.systemui",
+        "installed": ["com.android.systemui"]
+      },
+      "expected": {
+        "tier": "REFUSE_SYSTEM",
+        "coordinate": "system_partition:com.android.systemui"
+      }
+    },
+    {
+      "name": "safe-admit-closed-deps",
+      "kind": "triage",
+      "input": {
+        "pkg": "com.transsion.carlcare",
+        "installed": ["com.transsion.carlcare"]
+      },
+      "expected": {
+        "tier": "ADMIT",
+        "coordinate": "admit_verified:com.transsion.carlcare"
+      }
+    },
+    {
+      "name": "idempotency-key-deterministic",
+      "kind": "idempotency",
+      "input": {
+        "pkg": "com.transsion.carlcare",
+        "action": "disable",
+        "source_sha": "deadbeef1234",
+        "device_id": "tecno-km4k-01"
+      },
+      "expected": {
+        "key": "89c433f861726e5f96a656ec4efb28eae29a1ec75f7106f91444e5051981f337",
+        "apply_calls": 1
+      }
+    },
+    {
+      "name": "admit-with-risk-requires-confirmation",
+      "kind": "confirmation",
+      "input": {
+        "pkg": "com.transsion.software.anticross.spec",
+        "installed": ["com.transsion.software.anticross.spec"],
+        "action": "disable",
+        "source_sha": "deadbeef1234",
+        "device_id": "tecno-km4k-01"
+      },
+      "expected": {
+        "tier": "ADMIT_WITH_RISK",
+        "coordinate": "admit_with_risk:com.transsion.software.anticross.spec",
+        "unconfirmed_status": "CONFIRMATION_REQUIRED",
+        "confirmed_status": "APPLIED"
+      }
+    },
+    {
+      "name": "transitive-refusal-via-framework",
+      "kind": "triage",
+      "input": {
+        "pkg": "com.example.dep_on_fwk",
+        "installed": ["com.example.dep_on_fwk", "com.transsion.tranfacfwk"]
+      },
+      "expected": {
+        "tier": "REFUSE_CORE",
+        "coordinate": "transitive_dep:com.transsion.tranfacfwk:core_framework:com.transsion.tranfacfwk"
+      }
+    }
+  ]
+}

@@ -128,6 +128,9 @@ const ENRICHED_BRIDGE = FAKE + `
   B.graftAlpineExec = () => "OK";
   B.graftAlpineStatus = () => "{}";
   B.graftAlpineDiagnose = () => "{}";
+  B.osOwnershipStatus = () => JSON.stringify({ pkg: "com.darkith.transliaison", uid: 10312, pid: 18420, seLinux: "u:r:untrusted_app:s0", isDeviceOwner: false, isProfileOwner: false, isAdminActive: false, isSystemUser: true, allFilesAccess: true, canInstallPackages: true, batteryExempt: true, adbEnabled: false, adbWifiEnabled: false, developerOptions: true, appManagerInstalled: false, shizukuInstalled: false, apkCertSha256: "abc", repackCertSha256: "abc", signingCertsMatch: true, sdcardNoexec: true, nativeLibDir: "/data/app/lib", filesDir: "/data/user/0/files" });
+  B.clearDeviceOwner = (tok) => "ERROR: confirmation token required";
+  B.openSystemOwnerGate = (t) => "OK: opened " + t;
 })();
 `;
 
@@ -161,7 +164,7 @@ function ok(cond, msg, detail) {
       const el = document.getElementById("bridge-rows");
       return { text: el ? el.textContent : "", hasSummary: !!(el && el.querySelector(".bw-summary")), oldDots: document.querySelectorAll("#bridge-rows .brow").length };
     });
-    ok(bw.hasSummary && bw.oldDots === 0 && /108/.test(bw.text), "home Bridge widget is compact summary (no dot overflow)", JSON.stringify(bw));
+    ok(bw.hasSummary && bw.oldDots === 0 && /111/.test(bw.text), "home Bridge widget is compact summary (no dot overflow)", JSON.stringify(bw));
     await pg.screenshot({ path: path.join(SHOT_DIR, "01_home.png") });
 
     // Bridge Map (aegis://bridge) — NT XXI-A: ZERO green LIVE badges pre-probe
@@ -176,7 +179,7 @@ function ok(cond, msg, detail) {
       const k3 = App.bridgeIdempotencyKey("smsSend", ["123", "bye"], "src1", "dev1");
       return { total: rows.length, pills: pills.length, liveCount, idempOk: k1.length === 64 && k1 === k2 && k1 !== k3 };
     });
-    ok(brInfo.total === 108 && brInfo.pills >= 9 && brInfo.liveCount === 0 && brInfo.idempOk, "Bridge Map lists 108 NT XXI-A methods with 0 pre-probe LIVE and deterministic SHA-256 idempotency", JSON.stringify(brInfo));
+    ok(brInfo.total === 111 && brInfo.pills >= 9 && brInfo.liveCount === 0 && brInfo.idempOk, "Bridge Map lists 111 NT XXI-A methods with 0 pre-probe LIVE and deterministic SHA-256 idempotency", JSON.stringify(brInfo));
 
     // Probe safe methods: version() and canonical fsList(null)
     await pg.click('.br-probe[data-m="version"]');

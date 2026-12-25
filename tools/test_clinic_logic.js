@@ -261,3 +261,55 @@ test("configurable retention, deep large/duplicate scanner, and CR-04 security a
   assert.equal(okSec.verdict, "VERIFIED");
 });
 
+test("NT XXII 5-tier debloat formulary resolves tiers, cycles, missing replacements, provenance, and SHA-256 idempotency", async () => {
+  const formularyPath = path.resolve(__dirname, "..", "proof", "debloat_formulary.json");
+  const formulary = JSON.parse(fs.readFileSync(formularyPath, "utf8"));
+
+  // Frozen TECNO entries in built-in DEBLOAT_FORMULARY_V1
+  assert.equal(C.triageDebloatPackage("com.transsion.carlcare", new Set(), C.DEBLOAT_FORMULARY_V1).tier, "ADMIT");
+  assert.equal(C.triageDebloatPackage("com.transsion.software.anticross.enhancetimer", new Set(), C.DEBLOAT_FORMULARY_V1).tier, "ADMIT_WITH_RISK");
+  assert.equal(C.triageDebloatPackage("com.transsion.software.anticross.antimonitor", new Set(), C.DEBLOAT_FORMULARY_V1).tier, "REFUSE_CORE");
+  assert.equal(C.triageDebloatPackage("com.android.systemui", new Set(), C.DEBLOAT_FORMULARY_V1).tier, "REFUSE_SYSTEM");
+  const unclass = C.triageDebloatPackage("com.unknown.mystery", new Set(), C.DEBLOAT_FORMULARY_V1);
+  assert.equal(unclass.tier, "REFUSE_UNCLASSIFIED");
+  assert.equal(unclass.coordinate, "not_in_formulary:com.unknown.mystery");
+
+  // Transitive dependency, cycle detection, replacement present vs missing against full JSON formulary
+  const cyc = C.triageDebloatPackage("com.example.a", new Set(["com.example.a", "com.example.b"]), formulary);
+  assert.equal(cyc.tier, "REFUSE_CORE");
+  assert.ok(cyc.coordinate.includes("cyclic_dependency"));
+
+  const depFwk = C.triageDebloatPackage("com.example.dep_on_fwk", new Set(["com.example.dep_on_fwk", "com.transsion.tranfacfwk"]), formulary);
+  assert.equal(depFwk.tier, "REFUSE_CORE");
+  assert.ok(depFwk.coordinate.startsWith("transitive_dep:com.transsion.tranfacfwk:"));
+
+  assert.equal(C.triageDebloatPackage("com.example.replaceable", new Set(), formulary).tier, "REFUSE_CORE");
+  assert.equal(C.triageDebloatPackage("com.example.replaceable", new Set(["com.example.replacement"]), formulary).tier, "ADMIT");
+
+  // Cross-language SHA-256 parity with tools/debloat_formulary.py & proof/debloat_golden_vectors.json
+  const k = await C.debloatIdempotencyKey("com.transsion.carlcare", "disable", "deadbeef1234", "tecno-km4k-01");
+  assert.equal(k, "89c433f861726e5f96a656ec4efb28eae29a1ec75f7106f91444e5051981f337");
+
+  // Ledger refusal, confirmation gate, and idempotent replay
+  const ledger = {};
+  let execCount = 0;
+  const execFn = (pkg, act) => { execCount++; return { ok: true, pkg, act }; };
+
+  const refused = await C.applyDebloatLedger("com.android.systemui", "disable", { tier: "REFUSE_SYSTEM", coordinate: "system_partition:com.android.systemui" }, "s1", "d1", ledger, execFn, true);
+  assert.equal(refused.status, "REFUSED");
+  assert.equal(execCount, 0);
+
+  const needConfirm = await C.applyDebloatLedger("com.transsion.software.anticross.spec", "disable", { tier: "ADMIT_WITH_RISK", coordinate: "admit_with_risk:spec" }, "s1", "d1", ledger, execFn, false);
+  assert.equal(needConfirm.status, "CONFIRMATION_REQUIRED");
+  assert.equal(execCount, 0);
+
+  const applied1 = await C.applyDebloatLedger("com.transsion.carlcare", "disable", { tier: "ADMIT", coordinate: "admit_verified:com.transsion.carlcare" }, "s1", "d1", ledger, execFn, false);
+  const applied2 = await C.applyDebloatLedger("com.transsion.carlcare", "disable", { tier: "ADMIT", coordinate: "admit_verified:com.transsion.carlcare" }, "s1", "d1", ledger, execFn, false);
+  assert.equal(applied1.status, "APPLIED");
+  assert.equal(applied1.idempotent_replay, false);
+  assert.equal(applied2.idempotent_replay, true);
+  assert.equal(applied1.idempotency_key, applied2.idempotency_key);
+  assert.equal(execCount, 1);
+});
+
+

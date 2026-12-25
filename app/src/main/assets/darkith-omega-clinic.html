@@ -527,6 +527,50 @@
     }
     .pkg-card-acts .btn { width: 100%; justify-content: center; text-align: center; padding: 0 6px; min-height: 34px; }
     .app-icon-img { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; object-fit: cover; display: flex; align-items: center; justify-content: center; background: var(--surface-card); border: 1px solid var(--border-subtle); font-weight: 700; font-size: 12px; color: var(--accent); }
+    .tier-badge {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+    .tier-badge.tier-admit { color: var(--status-pass); border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.08); }
+    .tier-badge.tier-risk { color: var(--status-warn); border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08); }
+    .tier-badge.tier-refuse { color: var(--status-block); border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.08); }
+    .pkg-triage-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-inset);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .own-confirm-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .own-confirm-row .input { flex: 1 1 200px; min-height: 36px; font-family: var(--font-mono); font-size: 11.5px; }
+    .own-details {
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: var(--surface-inset);
+      padding: 8px 11px;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+    .own-details summary { cursor: pointer; font-weight: 700; font-family: var(--font-mono); color: var(--accent); }
+    .own-details ul { margin: 8px 0 2px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 
     /* Segmented inline filter */
     .seg-row {
@@ -1090,10 +1134,50 @@
           </div>
         </article>
 
-        <!-- Full Sovereign App & Package Manager -->
+        <!-- OS Ownership & Privilege Boundary Probe -->
         <article class="card">
           <div class="card-head">
-            <h2 class="card-title">Full Package Manager (User &amp; System APKs)</h2>
+            <h2 class="card-title">OS Ownership &amp; Privilege Boundary Probe</h2>
+            <span id="own-verdict" class="card-subtitle">UNPROBED</span>
+          </div>
+          <div id="own-explain" class="callout">
+            Android isolates every APK under an unprivileged sandbox UID (<code>u0_aXXX</code>, SELinux <code>untrusted_app</code>). Over-installs fail whenever the installed APK cert differs from <code>ApkSignerRunner</code>, and <code>/sdcard</code> is mounted <code>noexec</code>. Use the native gates below to inspect and elevate via official Android owner paths.
+          </div>
+          <div id="own-kv" class="kv-list">
+            <span class="kv-k">UID / Process</span><span class="kv-v mono st-muted">Tap Probe OS Ownership</span>
+            <span class="kv-k">Device Owner / Admin</span><span class="kv-v mono st-muted">—</span>
+            <span class="kv-k">Signing Cert Parity</span><span class="kv-v mono st-muted">—</span>
+            <span class="kv-k">Android Owner Gates</span><span class="kv-v mono st-muted">—</span>
+            <span class="kv-k">Exec &amp; Probe Surface</span><span class="kv-v mono st-muted">—</span>
+          </div>
+          <div class="actions-row">
+            <button id="btn-probe-owner" type="button" class="btn btn-primary btn-sm">Probe OS Ownership</button>
+            <button type="button" class="btn btn-sm" data-own-gate="device_admin">Enable Device Admin</button>
+            <button type="button" class="btn btn-sm" data-own-gate="app_details">App Info / Restricted</button>
+            <button type="button" class="btn btn-sm" data-own-gate="unknown_apps">Unknown Apps</button>
+            <button type="button" class="btn btn-sm" data-own-gate="dev_options">Dev Options / Wireless</button>
+            <button type="button" class="btn btn-sm" data-own-gate="app_manager">Open App Manager</button>
+          </div>
+          <div class="own-confirm-row">
+            <input id="own-clear-token" class="input" type="text" placeholder="Type CLEAR_DEVICE_OWNER to release active Device Owner">
+            <button id="btn-clear-device-owner" type="button" class="btn btn-danger btn-sm">Clear Device Owner</button>
+          </div>
+          <details class="own-details">
+            <summary>OS-Block Bypass Map (Locked Bootloader · KM4k Android 15)</summary>
+            <ul>
+              <li><strong>Cert Mismatch (INSTALL_FAILED_UPDATE_INCOMPATIBLE):</strong> Signer cert in APK must match installed signature. On mismatch, uninstall prior build cleanly or align with <code>darkith_signing_v2.key</code>.</li>
+              <li><strong>Unprivileged Sandbox (u0_aXXX &ne; UID 2000):</strong> Enable Wireless Debugging in Developer Options to pair App Manager / local shell UID <code>2000</code> (can block components or clear admins without root).</li>
+              <li><strong>Stuck Device Owner:</strong> When <code>isDeviceOwner=true</code> blocks removal, enter <code>CLEAR_DEVICE_OWNER</code> above to call <code>dpm.clearDeviceOwnerApp</code> via <code>DarkithAdminReceiver</code>.</li>
+              <li><strong>Android 13–15 Restricted Settings:</strong> Open App Info &rarr; 3-dot menu &rarr; <em>Allow restricted settings</em> before granting Device Admin or Accessibility/All-Files gates.</li>
+              <li><strong>/sdcard noexec Boundary:</strong> Android mounts shared storage <code>noexec</code>; ELF binaries run exclusively from <code>nativeLibraryDir</code> (<code>libproot.so</code>), app <code>filesDir</code>, or Termux home.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- Full Sovereign App & Package Manager + NT XXII Debloat Triage -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Full Package Manager &amp; NT XXII Debloat Triage</h2>
             <span id="apps-count" class="card-subtitle">0 loaded</span>
           </div>
           <div class="actions-row">
@@ -1110,9 +1194,17 @@
             <input id="app-filter" class="input" type="search" placeholder="Search name or pkg…" style="flex:1 1 170px;min-height:36px">
             <button id="btn-load-apps" type="button" class="btn btn-primary btn-sm">Load Packages</button>
           </div>
-          <div id="apps-list" class="list-box" style="max-height:360px;overflow:auto">
-            <div class="list-row"><div class="list-main st-muted">Tap "Load Packages" to inspect installed User &amp; System apps.</div></div>
+          <div class="pkg-triage-bar">
+            <span id="debloat-summary">NT XXII (darkith-debloat-1): 0 triaged · Load Packages to resolve tiers</span>
+            <div class="actions-row">
+              <label class="chk-row" style="font-size:11.5px"><input id="debloat-confirm-risk" type="checkbox"> Confirm ADMIT_WITH_RISK</label>
+              <button id="btn-export-am-blocklist" type="button" class="btn btn-xs">Copy App Manager Blocklist</button>
+            </div>
           </div>
+          <div id="apps-list" class="list-box" style="max-height:380px;overflow:auto">
+            <div class="list-row"><div class="list-main st-muted">Tap "Load Packages" to inspect and triage installed User &amp; System apps.</div></div>
+          </div>
+          <pre id="debloat-out" class="pre-log selectable">NT XXII formulary: darkith-debloat-1 (unclassified packages default to REFUSE_UNCLASSIFIED).</pre>
         </article>
 
         <div class="grid-2">
@@ -2054,6 +2146,224 @@
       return { ok: headerOk && leaked.length === 0, headerOk: headerOk, leakedTokens: leaked };
     }
 
+    /* NT XXII 5-Tier Debloat Triage Formulary & Cycle-Safe Resolver (darkith-debloat-1) */
+    var DEBLOAT_VALID_TIERS = {
+      ADMIT: true,
+      ADMIT_WITH_RISK: true,
+      REFUSE_CORE: true,
+      REFUSE_UNCLASSIFIED: true,
+      REFUSE_SYSTEM: true
+    };
+    var DEBLOAT_VALID_ACTIONS = { disable: true, uninstall: true, freeze: true };
+    var DEBLOAT_FORMULARY_V1 = {
+      version: "darkith-debloat-1",
+      device: "TECNO-KM4k",
+      tiers: ["ADMIT", "ADMIT_WITH_RISK", "REFUSE_CORE", "REFUSE_UNCLASSIFIED", "REFUSE_SYSTEM"],
+      entries: {
+        "com.transsion.software.anticross.antimonitor": {
+          id: "com.transsion.software.anticross.antimonitor",
+          label: "Transsion AntiCross AntiMonitor",
+          tier: "REFUSE_CORE",
+          coordinate: "integrity_monitor:com.transsion.software.anticross.antimonitor",
+          provenance: "device_features_manifest:com.transsion.software.anticross.antimonitor",
+          dependencies: [],
+          replacement: null,
+          risk_note: "Vendor integrity monitor; removal risks boot or runtime policy failure",
+          probe_safe: false
+        },
+        "com.transsion.software.anticross.crackmonitor": {
+          id: "com.transsion.software.anticross.crackmonitor",
+          label: "Transsion AntiCross CrackMonitor",
+          tier: "REFUSE_CORE",
+          coordinate: "integrity_monitor:com.transsion.software.anticross.crackmonitor",
+          provenance: "device_features_manifest:com.transsion.software.anticross.crackmonitor",
+          dependencies: [],
+          replacement: null,
+          risk_note: "Vendor integrity monitor; core platform enforcement",
+          probe_safe: false
+        },
+        "com.transsion.software.anticross.devicelock": {
+          id: "com.transsion.software.anticross.devicelock",
+          label: "Transsion AntiCross DeviceLock",
+          tier: "REFUSE_CORE",
+          coordinate: "security_boundary:com.transsion.software.anticross.devicelock",
+          provenance: "device_features_manifest:com.transsion.software.anticross.devicelock",
+          dependencies: [],
+          replacement: null,
+          risk_note: "Device lock security boundary; must never be silently removed",
+          probe_safe: false
+        },
+        "com.transsion.software.anticross.nvrecover": {
+          id: "com.transsion.software.anticross.nvrecover",
+          label: "Transsion AntiCross NVRecover",
+          tier: "REFUSE_CORE",
+          coordinate: "recovery_path:com.transsion.software.anticross.nvrecover",
+          provenance: "device_features_manifest:com.transsion.software.anticross.nvrecover",
+          dependencies: [],
+          replacement: null,
+          risk_note: "NVRAM recovery path; removal breaks vendor recovery",
+          probe_safe: false
+        },
+        "com.transsion.software.anticross.enhancetimer": {
+          id: "com.transsion.software.anticross.enhancetimer",
+          label: "Transsion Performance EnhanceTimer",
+          tier: "ADMIT_WITH_RISK",
+          coordinate: "admit_with_risk:com.transsion.software.anticross.enhancetimer",
+          provenance: "device_features_manifest:com.transsion.software.anticross.enhancetimer",
+          dependencies: [],
+          replacement: null,
+          risk_note: "May affect performance tuning; no boot dependency",
+          probe_safe: true
+        },
+        "com.transsion.software.anticross.spec": {
+          id: "com.transsion.software.anticross.spec",
+          label: "TECNO Performance Spec",
+          tier: "ADMIT_WITH_RISK",
+          coordinate: "admit_with_risk:com.transsion.software.anticross.spec",
+          provenance: "device_features_manifest:com.transsion.software.anticross.spec",
+          dependencies: [],
+          replacement: null,
+          risk_note: "May affect performance tuning; no boot dependency",
+          probe_safe: true
+        },
+        "com.transsion.tranfacfwk": {
+          id: "com.transsion.tranfacfwk",
+          label: "Transsion Core Framework (tranfacfwk)",
+          tier: "REFUSE_CORE",
+          coordinate: "core_framework:com.transsion.tranfacfwk",
+          provenance: "device_features_manifest:com.transsion.tranfacfwk",
+          dependencies: [],
+          replacement: null,
+          risk_note: "Core Transsion system framework dependency",
+          probe_safe: false
+        },
+        "com.scorpio.software.securitycom": {
+          id: "com.scorpio.software.securitycom",
+          label: "Scorpio Security Provider",
+          tier: "REFUSE_CORE",
+          coordinate: "security_provider:com.scorpio.software.securitycom",
+          provenance: "device_features_manifest:com.scorpio.software.securitycom",
+          dependencies: [],
+          replacement: null,
+          risk_note: "Vendor security provider; core protection path",
+          probe_safe: false
+        },
+        "com.android.systemui": {
+          id: "com.android.systemui",
+          label: "Android System UI",
+          tier: "REFUSE_SYSTEM",
+          coordinate: "system_partition:com.android.systemui",
+          provenance: "aosp_core_manifest:com.android.systemui",
+          dependencies: [],
+          replacement: null,
+          risk_note: "System UI shell; removing breaks device usability",
+          probe_safe: false
+        },
+        "com.transsion.carlcare": {
+          id: "com.transsion.carlcare",
+          label: "Carlcare Service",
+          tier: "ADMIT",
+          coordinate: "admit_verified:com.transsion.carlcare",
+          provenance: "tecno_bloat_audit:com.transsion.carlcare",
+          dependencies: [],
+          replacement: null,
+          risk_note: null,
+          probe_safe: true
+        }
+      }
+    };
+
+    function triageDebloatPackage(pkg, installedSet, formulary, stack) {
+      var form = formulary || DEBLOAT_FORMULARY_V1;
+      var entries = (form && form.entries) || {};
+      var curStack = Array.isArray(stack) ? stack : [];
+      var hasPkg = function (name) {
+        if (!installedSet) return false;
+        if (typeof installedSet.has === "function") return installedSet.has(name);
+        if (Array.isArray(installedSet)) return installedSet.indexOf(name) !== -1;
+        return !!installedSet[name];
+      };
+      var entry = entries[pkg] || null;
+      if (!entry) {
+        return { tier: "REFUSE_UNCLASSIFIED", coordinate: "not_in_formulary:" + pkg, chain: null };
+      }
+      if (!entry.provenance) {
+        return { tier: "REFUSE_UNCLASSIFIED", coordinate: "no_provenance:" + pkg, chain: null };
+      }
+      if (curStack.indexOf(pkg) !== -1) {
+        return { tier: "REFUSE_CORE", coordinate: "cyclic_dependency:" + pkg, chain: curStack.concat([pkg]) };
+      }
+      var nextStack = curStack.concat([pkg]);
+      var tier = entry.tier || "REFUSE_UNCLASSIFIED";
+      if (!DEBLOAT_VALID_TIERS[tier]) {
+        return { tier: "REFUSE_UNCLASSIFIED", coordinate: "invalid_tier:" + pkg, chain: nextStack };
+      }
+      if (tier.indexOf("REFUSE") === 0) {
+        return { tier: tier, coordinate: entry.coordinate, chain: nextStack };
+      }
+      var rep = entry.replacement;
+      if (rep && !hasPkg(rep)) {
+        return { tier: "REFUSE_CORE", coordinate: "replacement_missing:" + rep, chain: nextStack };
+      }
+      var deps = Array.isArray(entry.dependencies) ? entry.dependencies : [];
+      for (var i = 0; i < deps.length; i++) {
+        var dep = deps[i];
+        if (!hasPkg(dep)) continue;
+        var depRes = triageDebloatPackage(dep, installedSet, form, nextStack);
+        if (depRes.tier.indexOf("REFUSE") === 0) {
+          return {
+            tier: "REFUSE_CORE",
+            coordinate: "transitive_dep:" + dep + ":" + depRes.coordinate,
+            chain: depRes.chain
+          };
+        }
+      }
+      return { tier: tier, coordinate: entry.coordinate, chain: nextStack };
+    }
+
+    async function debloatIdempotencyKey(pkg, action, sourceSha, deviceId) {
+      if (!DEBLOAT_VALID_ACTIONS[action]) {
+        throw new Error("INVALID_DEBLOAT_ACTION: " + action);
+      }
+      return await sha256Hex(canonicalJson({
+        pkg: String(pkg || ""),
+        action: String(action),
+        source_sha: String(sourceSha || ""),
+        device_id: String(deviceId || "")
+      }));
+    }
+
+    async function applyDebloatLedger(pkg, action, tierResult, sourceSha, deviceId, ledger, executor, operatorConfirmed) {
+      var tier = tierResult && tierResult.tier ? tierResult.tier : "REFUSE_UNCLASSIFIED";
+      var coord = (tierResult && tierResult.coordinate) || ("not_in_formulary:" + pkg);
+      if (tier.indexOf("REFUSE") === 0) {
+        return { status: "REFUSED", tier: tier, coordinate: coord, pkg: pkg, action: action };
+      }
+      if (tier === "ADMIT_WITH_RISK" && !operatorConfirmed) {
+        return { status: "CONFIRMATION_REQUIRED", tier: tier, coordinate: coord, pkg: pkg, action: action };
+      }
+      var store = ledger || {};
+      var key = await debloatIdempotencyKey(pkg, action, sourceSha, deviceId);
+      if (store[key]) {
+        return Object.assign({}, store[key], { idempotent_replay: true });
+      }
+      var execRes = typeof executor === "function" ? executor(pkg, action) : { ok: false, note: "no_executor" };
+      var receipt = {
+        status: "APPLIED",
+        idempotency_key: key,
+        pkg: pkg,
+        action: action,
+        tier: tier,
+        coordinate: coord,
+        source_sha: sourceSha,
+        device_id: deviceId,
+        result: execRes,
+        idempotent_replay: false
+      };
+      store[key] = receipt;
+      return receipt;
+    }
+
     root.ClinicCore = {
       bytesToHex: bytesToHex,
       bytesToB64: bytesToB64,
@@ -2080,7 +2390,11 @@
       verifyLedgerChain: verifyLedgerChain,
       encryptCapsule: encryptCapsule,
       decryptCapsule: decryptCapsule,
-      inspectCapsuleNoLeak: inspectCapsuleNoLeak
+      inspectCapsuleNoLeak: inspectCapsuleNoLeak,
+      DEBLOAT_FORMULARY_V1: DEBLOAT_FORMULARY_V1,
+      triageDebloatPackage: triageDebloatPackage,
+      debloatIdempotencyKey: debloatIdempotencyKey,
+      applyDebloatLedger: applyDebloatLedger
     };
   })(typeof globalThis !== "undefined" ? globalThis : window);
   /* CLINIC_CORE:END */
@@ -2116,6 +2430,8 @@
       lastCapsule: null,
       policy: { keepApks: 2, keepLogs: 5, cleanTmp: true, autoScanOnOpen: true },
       secHistory: [],
+      debloatLedger: {},
+      ownership: null,
       liveTimer: null
     };
 
@@ -3087,6 +3403,61 @@
       } catch (e) {}
     }
 
+    function probeOsOwnership() {
+      var kv = $("own-kv");
+      var vEl = $("own-verdict");
+      if (!kv || !vEl) return null;
+      var r = HKB.call("osOwnershipStatus");
+      if (!r.ok) {
+        vEl.textContent = HKB.bridge() ? "METHOD_UNAVAILABLE" : "BRIDGE_ABSENT";
+        vEl.className = "card-subtitle st-warn";
+        kv.innerHTML = '<span class="kv-k">Bridge</span><span class="kv-v mono st-warn">' + escapeHtml(r.err || "Unavailable") + '</span>';
+        return null;
+      }
+      try {
+        var j = JSON.parse(r.v);
+        state.ownership = j;
+        var certStatus = (j.repackCertSha256 === "UNGENERATED")
+          ? "APK_CERT ONLY (repack key not yet generated)"
+          : (j.signingCertsMatch ? "MATCHED" : "MISMATCH (INSTALL_FAILED_UPDATE_INCOMPATIBLE risk)");
+        var ownerLabel = j.isDeviceOwner ? "DEVICE_OWNER" : (j.isProfileOwner ? "PROFILE_OWNER" : (j.isAdminActive ? "DEVICE_ADMIN_ONLY" : "UNTRUSTED_APP (not Device Owner)"));
+        vEl.textContent = j.isDeviceOwner ? "DEVICE_OWNER" : (j.signingCertsMatch || j.repackCertSha256 === "UNGENERATED" ? "APP_UID_" + j.uid : "CERT_MISMATCH");
+        vEl.className = "card-subtitle " + (j.isDeviceOwner ? "st-pass" : (!j.signingCertsMatch && j.repackCertSha256 !== "UNGENERATED" ? "st-block" : "st-warn"));
+        kv.replaceChildren();
+        var rows = [
+          ["UID / PID / User", "uid=" + j.uid + " · pid=" + j.pid + (j.isSystemUser ? " · system_user" : " · secondary_user")],
+          ["SELinux Context", j.seLinux || "SELINUX_RESTRICTED"],
+          ["Owner Posture", ownerLabel],
+          ["APK Cert vs Repack", certStatus + " (" + String(j.apkCertSha256 || "").slice(0, 12) + "…)"],
+          ["Android Gates", "All-Files=" + (j.allFilesAccess ? "YES" : "NO") + " · Install=" + (j.canInstallPackages ? "YES" : "NO") + " · BattExempt=" + (j.batteryExempt ? "YES" : "NO")],
+          ["Host / Probe Tools", "DevOpts=" + (j.developerOptions ? "ON" : "OFF") + " · WifiDebug=" + (j.adbWifiEnabled ? "ON" : "OFF") + " · AppMgr=" + (j.appManagerInstalled ? "INSTALLED" : "ABSENT")],
+          ["Exec Boundary", (j.sdcardNoexec ? "/sdcard=NOEXEC" : "/sdcard=EXEC") + " · nativeLib=" + String(j.nativeLibDir || "—")]
+        ];
+        rows.forEach(function (pair) {
+          var k = document.createElement("span"); k.className = "kv-k"; k.textContent = pair[0];
+          var v = document.createElement("span"); v.className = "kv-v mono"; v.textContent = pair[1];
+          kv.appendChild(k); kv.appendChild(v);
+        });
+        return j;
+      } catch (e) {
+        vEl.textContent = "PARSE_ERROR";
+        vEl.className = "card-subtitle st-block";
+        return null;
+      }
+    }
+
+    function openOwnerGate(target) {
+      var r = HKB.call("openSystemOwnerGate", target);
+      toast(r.ok ? ("Opened Android gate: " + target) : r.err);
+    }
+
+    function clearDeviceOwnerUi() {
+      var tok = ($("own-clear-token") ? $("own-clear-token").value : "").trim();
+      var r = HKB.call("clearDeviceOwner", tok);
+      toast(r.ok ? r.v : r.err);
+      probeOsOwnership();
+    }
+
     function loadInstalledApps() {
       var includeSystem = state.appScope !== "user";
       var r = HKB.has("pkgListDetailed")
@@ -3103,11 +3474,70 @@
       } catch (e) {}
     }
 
+    function tierBadgeClass(tier) {
+      if (tier === "ADMIT") return "tier-badge tier-admit";
+      if (tier === "ADMIT_WITH_RISK") return "tier-badge tier-risk";
+      return "tier-badge tier-refuse";
+    }
+
+    async function triageSinglePackage(pkg, name, tri) {
+      var confirmed = !!($("debloat-confirm-risk") && $("debloat-confirm-risk").checked);
+      var devId = (state.ownership && state.ownership.apkCertSha256) || state.selfPkg || "km4k-device";
+      var receipt = await C.applyDebloatLedger(
+        pkg,
+        "disable",
+        tri,
+        C.DEBLOAT_FORMULARY_V1.version,
+        devId,
+        state.debloatLedger,
+        function (targetPkg) {
+          return HKB.has("openAppDetails") ? HKB.call("openAppDetails", targetPkg) : { ok: false, err: "openAppDetails unavailable" };
+        },
+        confirmed
+      );
+      if ($("debloat-out")) {
+        $("debloat-out").textContent = JSON.stringify(receipt, null, 2);
+      }
+      if (receipt.status === "REFUSED") {
+        toast("REFUSED (" + receipt.tier + "): " + receipt.coordinate);
+      } else if (receipt.status === "CONFIRMATION_REQUIRED") {
+        toast("Check 'Confirm ADMIT_WITH_RISK' before triaging " + (name || pkg));
+      } else {
+        toast((receipt.idempotent_replay ? "Idempotent replay: " : "Triaged ") + (name || pkg) + " [" + receipt.tier + "]");
+      }
+      return receipt;
+    }
+
+    function exportAppManagerBlocklist() {
+      var installedSet = new Set(state.apps.map(function (a) { return a.pkg; }));
+      var confirmRisk = !!($("debloat-confirm-risk") && $("debloat-confirm-risk").checked);
+      var admitted = [];
+      state.apps.forEach(function (a) {
+        if (!a || !a.pkg || a.self) return;
+        var tri = C.triageDebloatPackage(a.pkg, installedSet, C.DEBLOAT_FORMULARY_V1);
+        if (tri.tier === "ADMIT" || (tri.tier === "ADMIT_WITH_RISK" && confirmRisk)) {
+          admitted.push(a.pkg);
+        }
+      });
+      var payload = admitted.join(" ");
+      if (!payload) {
+        var msg = "0 ADMIT packages in loaded list (unclassified/core/system are strictly refused under NT XXII).";
+        if ($("debloat-out")) $("debloat-out").textContent = msg;
+        toast(msg);
+        return;
+      }
+      HKB.call("copyText", payload);
+      if (navigator.clipboard) navigator.clipboard.writeText(payload).catch(function () {});
+      if ($("debloat-out")) $("debloat-out").textContent = "App Manager 1-click Ops signatures (" + admitted.length + "):\n" + payload;
+      toast("Copied " + admitted.length + " ADMIT pkg(s) for App Manager");
+    }
+
     function renderApps() {
       var q = ($("app-filter").value || "").trim().toLowerCase();
       var sortBy = $("app-sort") ? $("app-sort").value : "name";
       var box = $("apps-list");
       box.replaceChildren();
+      var installedSet = new Set(state.apps.map(function (a) { return a.pkg; }));
       var list = state.apps.filter(function (a) {
         if (state.appScope === "user" && a.system) return false;
         if (state.appScope === "system" && !a.system) return false;
@@ -3120,14 +3550,28 @@
         return String(a.name || a.pkg || "").localeCompare(String(b.name || b.pkg || ""));
       });
 
+      var tierCounts = { ADMIT: 0, ADMIT_WITH_RISK: 0, REFUSE: 0 };
+      list.forEach(function (a) {
+        var t = C.triageDebloatPackage(a.pkg, installedSet, C.DEBLOAT_FORMULARY_V1).tier;
+        if (t === "ADMIT") tierCounts.ADMIT++;
+        else if (t === "ADMIT_WITH_RISK") tierCounts.ADMIT_WITH_RISK++;
+        else tierCounts.REFUSE++;
+      });
+      if ($("debloat-summary")) {
+        $("debloat-summary").textContent = "NT XXII (darkith-debloat-1): " + tierCounts.ADMIT + " ADMIT · " + tierCounts.ADMIT_WITH_RISK + " RISK · " + tierCounts.REFUSE + " REFUSE";
+      }
+
       $("apps-count").textContent = list.length + " pkg(s)";
       if (!list.length) {
         box.innerHTML = '<div class="list-row"><div class="list-main st-muted">No matching packages in current filter.</div></div>';
         return;
       }
       list.slice(0, 80).forEach(function (a) {
+        var tri = C.triageDebloatPackage(a.pkg, installedSet, C.DEBLOAT_FORMULARY_V1);
         var row = document.createElement("div");
         row.className = "pkg-card";
+        row.setAttribute("data-pkg", a.pkg);
+        row.setAttribute("data-tier", tri.tier);
         var top = document.createElement("div");
         top.className = "pkg-card-top";
         var iconEl = document.createElement("div");
@@ -3145,11 +3589,15 @@
         var sz = a.apkBytes ? C.formatBytes(a.apkBytes) : "";
         var sdk = a.targetSdk ? ("SDK " + a.targetSdk) : "";
         var kindTag = a.system ? "SYS" : "USER";
-        var metaParts = [a.pkg, ver, sz, sdk].filter(Boolean).join(" · ");
+        var metaParts = [a.pkg, ver, sz, sdk, tri.coordinate].filter(Boolean).join(" · ");
 
         var main = document.createElement("div");
         main.className = "list-main";
         main.innerHTML = '<div class="list-title">' + escapeHtml(a.name) + '</div><div class="list-meta">' + escapeHtml(metaParts) + '</div>';
+
+        var tierEl = document.createElement("span");
+        tierEl.className = tierBadgeClass(tri.tier);
+        tierEl.textContent = tri.tier;
 
         var badge = document.createElement("span");
         badge.className = a.system ? "pkg-kind" : "pkg-kind is-user";
@@ -3157,6 +3605,7 @@
 
         top.appendChild(iconEl);
         top.appendChild(main);
+        top.appendChild(tierEl);
         top.appendChild(badge);
         row.appendChild(top);
 
@@ -3183,6 +3632,17 @@
             if (!r.ok) toast(r.err);
           });
           acts.appendChild(infoBtn);
+        }
+        if (!a.self) {
+          var triBtn = document.createElement("button");
+          triBtn.type = "button";
+          triBtn.className = "btn btn-xs" + (tri.tier === "ADMIT" ? " btn-primary" : "");
+          triBtn.setAttribute("data-debloat-pkg", a.pkg);
+          triBtn.textContent = tri.tier.indexOf("REFUSE") === 0 ? "Triage (Refused)" : "Triage Block";
+          triBtn.addEventListener("click", function () {
+            triageSinglePackage(a.pkg, a.name, tri);
+          });
+          acts.appendChild(triBtn);
         }
         if (!a.self && HKB.has("pkgKillBackground")) {
           var killBtn = document.createElement("button");
@@ -3421,6 +3881,16 @@
       $("btn-load-procs").addEventListener("click", loadProcesses);
       $("btn-boost-procs").addEventListener("click", boostBackgroundMemory);
 
+      /* OS Ownership & Debloat Triage */
+      $("btn-probe-owner").addEventListener("click", probeOsOwnership);
+      document.querySelectorAll("[data-own-gate]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openOwnerGate(btn.getAttribute("data-own-gate"));
+        });
+      });
+      $("btn-clear-device-owner").addEventListener("click", clearDeviceOwnerUi);
+      $("btn-export-am-blocklist").addEventListener("click", exportAppManagerBlocklist);
+
       /* Full Package Manager */
       document.querySelectorAll("[data-app-scope]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -3623,6 +4093,7 @@
       loadVaultState();
       updateLiveBmi();
       if (state.policy.autoScanOnOpen && HKB.bridge()) runSanitizeScan();
+      if (HKB.has("osOwnershipStatus")) probeOsOwnership();
       refreshDashboard();
     }
 
@@ -3632,6 +4103,7 @@
       runDeepFileAudit: runDeepFileAudit,
       runSecurityAudit: runSecurityAudit,
       boostBackgroundMemory: boostBackgroundMemory,
+      probeOsOwnership: probeOsOwnership,
       loadProcesses: loadProcesses,
       loadInstalledApps: loadInstalledApps,
       loadSensors: loadSensors,

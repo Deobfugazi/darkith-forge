@@ -236,19 +236,28 @@ def check_probe_router_safety(hk_src):
 
 
 def check_dex_presence(have):
-    """Honestly inspect compiled classes*.dex if present; otherwise report SKIP (never PASS)."""
-    import glob
-    dex_files = sorted(glob.glob(os.path.join(ROOT, "**", "classes*.dex"), recursive=True))
-    if not dex_files:
-        return "SKIP", "no compiled classes*.dex in sandbox (cannot verify dex presence)"
-    blob = b""
-    for df in dex_files:
+    """Honestly inspect compiled classes*.dex (or app-signed.apk) if present; otherwise report SKIP."""
+    import glob, zipfile
+    dex_blobs = []
+    sources = []
+    for df in sorted(glob.glob(os.path.join(ROOT, "**", "classes*.dex"), recursive=True)):
         with open(df, "rb") as f:
-            blob += f.read()
+            dex_blobs.append(f.read())
+        sources.append(os.path.basename(df))
+    apk = os.path.join(ROOT, "app-signed.apk")
+    if os.path.isfile(apk):
+        with zipfile.ZipFile(apk) as z:
+            for name in z.namelist():
+                if re.fullmatch(r"classes\d*\.dex", name):
+                    dex_blobs.append(z.read(name))
+                    sources.append("app-signed.apk:" + name)
+    if not dex_blobs:
+        return "SKIP", "no compiled classes*.dex or app-signed.apk in sandbox (cannot verify dex presence)"
+    blob = b"".join(dex_blobs)
     missing = sorted(m for m in have if m.encode("utf-8") not in blob)
     if missing:
         return "FAIL", "missing from classes*.dex: " + ", ".join(missing[:10])
-    return "PASS", "%d dex file(s) contain all %d method names" % (len(dex_files), len(have))
+    return "PASS", "%s contain(s) all %d method names" % (", ".join(sources), len(have))
 
 
 def selftest():
@@ -308,7 +317,8 @@ def main():
                     "notif", "browser", "open", "share", "install",
                     "selfRepack", "selfSibling", "signer", "record", "copy", "device",
                     "sys", "storage", "request", "launch", "heal", "ingest", "translate",
-                    "zip", "unzip", "exec", "mem", "root", "under", "verify", "norm")
+                    "zip", "unzip", "exec", "mem", "root", "under", "verify", "norm",
+                    "osOwnership", "clearDevice")
         called = {c for c in called if c.startswith(PREFIXES)}
         missing = sorted(called - have)
         if missing:

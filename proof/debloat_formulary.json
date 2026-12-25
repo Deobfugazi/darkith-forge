@@ -1,0 +1,168 @@
+{
+  "version": "darkith-debloat-1",
+  "device": "TECNO-KM4k",
+  "frozen_at": "2026-12-25",
+  "tiers": [
+    "ADMIT",
+    "ADMIT_WITH_RISK",
+    "REFUSE_CORE",
+    "REFUSE_UNCLASSIFIED",
+    "REFUSE_SYSTEM"
+  ],
+  "entries": {
+    "com.transsion.software.anticross.antimonitor": {
+      "id": "com.transsion.software.anticross.antimonitor",
+      "label": "Transsion AntiCross AntiMonitor",
+      "tier": "REFUSE_CORE",
+      "coordinate": "integrity_monitor:com.transsion.software.anticross.antimonitor",
+      "provenance": "device_features_manifest:com.transsion.software.anticross.antimonitor",
+      "dependencies": [],
+      "replacement": null,
+      "risk_note": "Vendor integrity monitor; removal risks boot or runtime policy failure",
+      "probe_safe": false
+    },
+    "com.transsion.software.anticross.crackmonitor": {
+      "id": "com.transsion.software.anticross.crackmonitor",
+      "label": "Transsion AntiCross CrackMonitor",
+      "tier": "REFUSE_CORE",
+      "coordinate": "integrity_monitor:com.transsion.software.anticross.crackmonitor",
+      "provenance": "device_features_manifest:com.transsion.software.anticross.crackmonitor",
+      "dependencies": [],
+      "replacement": null,
+      "risk_note": "Vendor integrity monitor; core platform enforcement",
+      "probe_safe": false
+    },
+    "com.transsion.software.anticross.devicelock": {
+      "id": "com.transsion.software.anticross.devicelock",
+      "label": "Transsion AntiCross DeviceLock",
+      "tier": "REFUSE_CORE",
+      "coordinate": "security_boundary:com.transsion.software.anticross.devicelock",
+      "provenance": "device_features_manifest:com.transsion.software.anticross.devicelock",
+      "dependencies": [],
+      "replacement": null,
+      "risk_note": "Device lock security boundary; must never be silently removed",
+      "probe_safe": false
+    },
+    "com.transsion.software.anticross.nvrecover": {
+      "id": "com.transsion.software.anticross.nvrecover",
+      "label": "Transsion AntiCross NVRecover",
+      "tier": "REFUSE_CORE",
+      "coordinate": "recovery_path:com.transsion.software.anticross.nvrecover",
+      "provenance": "device_features_manifest:com.transsion.software.anticross.nvrecover",
+      "dependencies": [],
+      "replacement": null,
+      "risk_note": "NVRAM recovery path; removal breaks vendor recovery",
+      "probe_safe": false
+    },
+    "com.transsion.software.anticross.enhancetimer": {
+      "id": "com.transsion.software.anticross.enhancetimer",
+      "label": "Transsion Performance EnhanceTimer",
+      "tier": "ADMIT_WITH_RISK",
+      "coordinate": "admit_with_risk:com.transsion.software.anticross.enhancetimer",
+      "provenance": "device_features_manifest:com.transsion.software.anticross.enhancetimer",
+      "dependencies": [],
+      "replacement": null,
+      "risk_note": "May affect performance tuning; no boot dependency",
+      "probe_safe": true
+    },
+    "com.transsion.software.anticross.spec": {
+      "id": "com.transsion.software.anticross.spec",
+      "label": "TECNO Performance Spec",
+      "tier": "ADMIT_WITH_RISK",
+      "coordinate": "admit_with_risk:com.transsion.software.anticross.spec",
+      "provenance": "device_features_manifest:com.transsion.software.anticross.spec",
+      "dependencies": [],
+      "replacement": null,
+      "risk_note": "May affect performance tuning; no boot dependency",
+      "probe_safe": true
+    },
+    "com.transsion.tranfacfwk": {
+      "id": "com.transsion.tranfacfwk",
+      "label": "Transsion Core Framework (tranfacfwk)",
+      "tier": "REFUSE_CORE",
+      "coordinate": "core_framework:com.transsion.tranfacfwk",
+      "provenance": "device_features_manifest:com.transsion.tranfacfwk",
+      "dependencies": [],
+      "replacement": null,
+      "risk_note": "Core Transsion system framework dependency",
+      "probe_safe": false
+    },
+    "com.scorpio.software.securitycom": {
+      "id": "com.scorpio.software.securitycom",
+      "label": "Scorpio Security Provider",
+      "tier": "REFUSE_CORE",
+      "coordinate": "security_provider:com.scorpio.software.securitycom",
+      "provenance": "device_features_manifest:com.scorpio.software.securitycom",
+      "dependencies": [],
+      "replacement": null,
+      "risk_note": "Vendor security provider; core protection path",
+      "probe_safe": false
+    },
+    "com.android.systemui": {
+      "id": "com.android.systemui",
+      "label": "Android System UI",
+      "tier": "REFUSE_SYSTEM",
+      "coordinate": "system_partition:com.android.systemui",
+      "provenance": "aosp_core_manifest:com.android.systemui",
+      "dependencies": [],
+      "replacement": null,
+      "risk_note": "System UI shell; removing breaks device usability",
+      "probe_safe": false
+    },
+    "com.transsion.carlcare": {
+      "id": "com.transsion.carlcare",
+      "label": "Carlcare Service",
+      "tier": "ADMIT",
+      "coordinate": "admit_verified:com.transsion.carlcare",
+      "provenance": "tecno_bloat_audit:com.transsion.carlcare",
+      "dependencies": [],
+      "replacement": null,
+      "risk_note": null,
+      "probe_safe": true
+    },
+    "com.example.a": {
+      "id": "com.example.a",
+      "label": "Cycle Fixture A",
+      "tier": "ADMIT",
+      "coordinate": "admit_verified:com.example.a",
+      "provenance": "golden_vector_fixture:cycle-detection",
+      "dependencies": ["com.example.b"],
+      "replacement": null,
+      "risk_note": null,
+      "probe_safe": true
+    },
+    "com.example.b": {
+      "id": "com.example.b",
+      "label": "Cycle Fixture B",
+      "tier": "ADMIT",
+      "coordinate": "admit_verified:com.example.b",
+      "provenance": "golden_vector_fixture:cycle-detection",
+      "dependencies": ["com.example.a"],
+      "replacement": null,
+      "risk_note": null,
+      "probe_safe": true
+    },
+    "com.example.replaceable": {
+      "id": "com.example.replaceable",
+      "label": "Replaceable Package Fixture",
+      "tier": "ADMIT",
+      "coordinate": "admit_verified:com.example.replaceable",
+      "provenance": "golden_vector_fixture:replacement-missing",
+      "dependencies": [],
+      "replacement": "com.example.replacement",
+      "risk_note": null,
+      "probe_safe": true
+    },
+    "com.example.dep_on_fwk": {
+      "id": "com.example.dep_on_fwk",
+      "label": "Framework Dependent Fixture",
+      "tier": "ADMIT",
+      "coordinate": "admit_verified:com.example.dep_on_fwk",
+      "provenance": "golden_vector_fixture:transitive-refusal-via-framework",
+      "dependencies": ["com.transsion.tranfacfwk"],
+      "replacement": null,
+      "risk_note": null,
+      "probe_safe": true
+    }
+  }
+}

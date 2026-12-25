@@ -116,6 +116,12 @@ Hardware, memory, and storage metrics must **never** be compressed into a single
 ### Q. Live Memory Arithmetic Reclamation Law (NEVER #44 / MUST #63)
 - Every one-tap autophagic boost (`Boost Background` / `Boost RAM`) and every manual per-task trim (`Kill BG` / `Suspend`) MUST read live `memInfo()` before and after the operation and articulate exact signed arithmetic: `afterAvail − beforeAvail = ±Δ` (plus `Δ PSS` / JS heap delta when available) in a persistent session ledger. Zero fabricated MB gains; zero collapsed `.list-box` flex banners overlapping task cards.
 
+### R. NT XXII — App Manager External Probe, Debloat Triage & OS Ownership Escape (NEVER #46 / MUST #65)
+- **App Manager Privilege Boundary:** Runs as unprivileged `untrusted_app` (`u0_aXXX`), not root/Shizuku, unless paired via Wireless Debugging (UID `2000`). Its `1-click ops` component blocker acts solely as a **bridge-layer probe/execution instrument**, never an oracle.
+- **5-Tier Debloat Triage Formulary (`darkith-debloat-1`):** Every target package resolves through `triage_tier` / `ClinicCore.triageDebloatPackage` to exactly one frozen tier: `ADMIT` | `ADMIT_WITH_RISK` | `REFUSE_CORE` | `REFUSE_UNCLASSIFIED` | `REFUSE_SYSTEM`. Unknown/unproven packages MUST default to `REFUSE_UNCLASSIFIED`, cycles and missing replacements MUST resolve `REFUSE_CORE`, `REFUSE_*` is never admitted, and `ADMIT_WITH_RISK` requires explicit owner confirmation.
+- **Idempotence:** Debloat execution receipts hash `{ pkg, action, source_sha, device_id }` deterministically via SHA-256 across both Python (`tools/debloat_formulary.py`) and JS (`ClinicCore.debloatIdempotencyKey`).
+- **OS Ownership & Vendor Gate Transparency:** While Darkith executes zero background daemons (NEVER #34 / MUST #53), owner-triggered diagnostics in Phone Clinic (`osOwnershipStatus()`, `openSystemOwnerGate()`, `clearDeviceOwner("CLEAR_DEVICE_OWNER")`, `DarkithAdminReceiver`) honestly surface Android's sandbox walls (`u0_aXXX` vs UID `2000`, `apksigner` cert parity mismatches causing `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, Android 13–15 Restricted Settings, Device Admin/Owner lockouts, and `/sdcard` `noexec`) and route to official Android gates without faking privilege.
+
 ---
 
 ## 3. THE PAIRING TABLE (NEVERS & MUSTS)
@@ -146,6 +152,7 @@ Every NEVER is paired with its coupled MUST and its live enforcing gate:
 | **#43** | No `LIVE` bridge badge from declaration, 0-arg probe mismatch, or ignored `Method not found` | **MUST #62** | NT XXI Probe-Derived Bridge Truth: 6-state badge + `probeArgs` + arity gate | `tools/bridge_call_gate.py` |
 | **#44** | No unmeasured RAM boost or overlapping process list banner | **MUST #63** | Live Memory Arithmetic law: before/after `Δ` ledger + `flex: 0 0 auto` rows | `tools/test_clinic_e2e.js` |
 | **#45** | No declaration conflation, missing 9-field/idempotency metadata, or unresolved duplicate/alias | **MUST #64** | NT XXI-A / NT XXII Consolidation Law: 9-field contract + SHA-256 `idemp` + `fsList` + `BRIDGE_PRECEDENCE` | `tools/bridge_call_gate.py` |
+| **#46** | No unverified debloat list admission, silent core deletion, or concealed OS ownership blocks | **MUST #65** | NT XXII Debloat & Ownership Law: 5-tier formulary (`REFUSE_UNCLASSIFIED` default) + live UID/cert/gate probe | `tools/debloat_triage_test.py` |
 
 ---
 
@@ -159,15 +166,18 @@ node --test tools/test_clinic_logic.js
 
 # 2. End-to-End Headless Playwright Verification
 node tools/test_clinic_e2e.js
+node tools/test_unified_e2e.js
 node tools/test_launcher_adversarial.js
 node tools/test_file_commander_adversarial.js
 node tools/test_fc_to_browser_e2e.js
 node tools/test_termkit_sync.js
 
-# 3. Hash-Bound Omega Browser Security Harness
+# 3. Hash-Bound Omega Browser Security & NT XXII Debloat Harnesses
 python3 tools/omega_browser_harness.py
 python3 tools/omega_browser_harness.py --verify
 python3 tools/omega_browser_harness.py --selftest
+python3 tools/debloat_triage_test.py --selftest
+python3 tools/debloat_triage_test.py
 
 # 4. Mandatory Python Governance Gates
 python3 tools/boot_integrity_gate.py

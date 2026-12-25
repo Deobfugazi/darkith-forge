@@ -1476,3 +1476,11 @@
 {"at": "2026-12-20T08:50:33Z", "event": "release", "generation": 156, "resource": "forge-build", "tool": "claim.py"}
 {"at": "2026-12-20T08:54:51Z", "event": "acquire", "generation": 157, "note": "build.sh . Darkith com.darkith.transliaison", "resource": "forge-build", "scopes": ["/workspace/project/darkith-forge"], "tool": "claim.py", "ttl": 7200}
 {"at": "2026-12-20T08:55:30Z", "event": "release", "generation": 157, "resource": "forge-build", "tool": "claim.py"}
+{"at": "2026-12-24T21:18:38Z", "event": "acquire", "generation": 1, "note": "build.sh . Darkith com.darkith.transliaison", "resource": "forge-build", "scopes": ["/app/applet"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-24T21:19:13Z", "event": "release", "generation": 1, "resource": "forge-build", "tool": "claim.py"}
+{"at": "2026-12-24T21:21:08Z", "event": "acquire", "generation": 2, "note": "build.sh . Darkith com.darkith.transliaison", "resource": "forge-build", "scopes": ["/app/applet"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-24T21:22:17Z", "event": "release", "generation": 2, "resource": "forge-build", "tool": "claim.py"}
+{"at": "2026-12-25T00:34:03Z", "event": "acquire", "generation": 1, "note": "build.sh . Darkith com.darkith.transliaison", "resource": "forge-build", "scopes": ["/app/applet"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-25T00:34:03Z", "event": "release", "generation": 1, "resource": "forge-build", "tool": "claim.py"}
+{"at": "2026-12-25T00:39:51Z", "event": "acquire", "generation": 2, "note": "build.sh . Darkith com.darkith.transliaison", "resource": "forge-build", "scopes": ["/app/applet"], "tool": "claim.py", "ttl": 7200}
+{"at": "2026-12-25T00:40:56Z", "event": "release", "generation": 2, "resource": "forge-build", "tool": "claim.py"}

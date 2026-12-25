@@ -164,6 +164,19 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name="com.darkith.transliaison.DarkithAdminReceiver"
+            android:exported="true"
+            android:label="Darkith Homekeeper Owner"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/darkith_device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
         <!-- DK-SIC-001 7.2: the real input-method service. Without the permission,
              the action and the im metadata the picker will not list this keyboard. -->
         <service

@@ -735,7 +735,7 @@ body.native-imm-pill #viewer-pill{display:none!important}
     <div class="view-body">
       <div id="br-summary"></div>
       <div class="br-tools">
-        <input id="br-search" class="br-search" type="search" placeholder="Filter 108 bridge methods, class, perm, hw…">
+        <input id="br-search" class="br-search" type="search" placeholder="Filter 111 bridge methods, class, perm, hw…">
         <div class="br-pills" id="br-pills"></div>
       </div>
       <div id="br-list"></div>
@@ -2752,6 +2752,9 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     {g:'Apps & Packages',o:'HomekeeperBridge',m:'pkgUninstall',s:'(pkg)',arity:1,t:'string',cls:'side_effect',p:0,perm:'REQUEST_DELETE_PACKAGES',hw:null,idemp:true},
     {g:'Apps & Packages',o:'HomekeeperBridge',m:'pkgKillBackground',s:'(pkg)',arity:1,t:'string',cls:'side_effect',p:0,perm:'KILL_BACKGROUND_PROCESSES',hw:null,idemp:true},
     {g:'Apps & Packages',o:'HomekeeperBridge',m:'installApkNative',s:'(path)',arity:1,t:'string',cls:'side_effect',p:0,perm:'REQUEST_INSTALL_PACKAGES',hw:null,idemp:true},
+    {g:'Apps & Packages',o:'HomekeeperBridge',m:'osOwnershipStatus',s:'()',arity:0,t:'json',cls:'read_only',p:1,perm:null,hw:null},
+    {g:'Apps & Packages',o:'HomekeeperBridge',m:'clearDeviceOwner',s:'(confirm)',arity:1,t:'string',cls:'state_mutating',p:0,perm:'BIND_DEVICE_ADMIN',hw:null},
+    {g:'Apps & Packages',o:'HomekeeperBridge',m:'openSystemOwnerGate',s:'(target)',arity:1,t:'string',cls:'side_effect',p:0,perm:null,hw:null,idemp:true},
     {g:'Memory & Telemetry',o:'HomekeeperBridge',m:'memInfo',s:'()',arity:0,t:'json',cls:'read_only',p:1,perm:null,hw:null},
     {g:'Memory & Telemetry',o:'DeviceBridge',m:'sysInfo',s:'()',arity:0,t:'json',cls:'read_only',p:1,perm:null,hw:null},
     {g:'Memory & Telemetry',o:'DeviceBridge',m:'sysPermissions',s:'()',arity:0,t:'json',cls:'read_only',p:1,perm:null,hw:null},

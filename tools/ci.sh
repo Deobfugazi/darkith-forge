@@ -773,6 +773,12 @@ fi
     run "bridge call gate (no call to a missing method)" python3 tools/bridge_call_gate.py
   fi
 
+  # NT XXII: Idempotent Debloat Triage Formulary + App Manager probe instrument gate
+  if [ -f tools/debloat_triage_test.py ]; then
+    run "debloat triage formulary selftest" python3 tools/debloat_triage_test.py --selftest
+    run "debloat triage formulary (golden vectors + negative control)" python3 tools/debloat_triage_test.py
+  fi
+
   # The browser's private-address gate must block every non-public host. Measured leaks
   # in the shipped regex: 172.16.0.1, 172.20.1.1, 172.31.255.255, 100.64.0.1, [fd00::1],
   # [::1]. A dotted-string regex cannot express 172.16/12 or 100.64/10.
