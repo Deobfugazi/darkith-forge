@@ -143,10 +143,13 @@ setTimeout(mount,400);
 
 function getHomekeeperHtml() {
   if (homekeeperHtml === null) {
-    const raw = fs.readFileSync(HOMEKEEPER_PATH, 'utf8');
-    homekeeperHtml = raw
-      .replace("const uri='file:///android_asset/'+file+query;", "const uri='/assets/'+file+query;")
-      .replace('</body>', WEB_APK_INJECT);
+    const raw = fs
+      .readFileSync(HOMEKEEPER_PATH, 'utf8')
+      .replace("const uri='file:///android_asset/'+file+query;", "const uri='/assets/'+file+query;");
+    const idx = raw.lastIndexOf('</body>');
+    homekeeperHtml = idx >= 0
+      ? raw.slice(0, idx) + WEB_APK_INJECT + raw.slice(idx + 7)
+      : raw + WEB_APK_INJECT;
   }
   return homekeeperHtml;
 }
