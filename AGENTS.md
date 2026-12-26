@@ -1474,3 +1474,26 @@ complete required skill set. Lack of an external skill is never a valid stop con
 For comparative field reports and evidence contracts, also follow `docs/skillsearch.md`
 (v4.0.0) and its byte-identical mirror skill `.agents/skills/comparative-field-report.md`.
 Enforced in `tools/ci.sh` by `tools/skillset_gate.py` and indexed via `tools/kb_index.py`.
+
+## FORMULARY Corrective Deltas (Adopted Alongside Existing Darkith Laws)
+
+These five additive deltas extend (and never replace) existing Darkith doctrine. See
+`docs/FORMULARY-CONVERGENCE-EVIDENCE.md` for the cross-instance record.
+
+1. **Human Intent Declaration & Chain of Title:** Manifests and receipts (including
+   `bridge/bridge_tree.json` and run receipts emitted by `app/src/main/assets/homekeeper.html`)
+   carry `provenance` fields: `intent_declaration`, `accepted_by`, `rights`, and
+   `deliverable_target`.
+2. **Loop Cap = 3 -> Escalate:** Cap automated fix-and-retest loops at **3** attempts on
+   the same failure class. If the defect survives attempt 3, stop and escalate with the
+   measured evidence instead of spinning silently.
+3. **Pre-mortem Before Planning (M11):** Before executing non-trivial mutations, state the
+   likeliest failure modes (data loss, phantom surfaces, missing isolation, silent skips)
+   and the gate that catches each one.
+4. **Weak-Model Evaluation (M12):** Verify that instructions and gates remain unambiguous
+   and fail-closed even when executed by a fresh, memoryless session with no chat context.
+5. **Rule of Two (N3):** When an action combines **private data** + **untrusted content**
+   + **external side effects**, enforce a hard human confirmation gate (never auto-run).
+   Enforced for the Bridge Map by `tools/bridge_map_gate.py` (count-only PIM, zero `SKIP`,
+   52 `MISSING_ISOLATION(<adapter>)` methods blocked from direct execution).
+

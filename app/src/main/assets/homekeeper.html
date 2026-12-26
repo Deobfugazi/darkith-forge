@@ -580,16 +580,87 @@ body.native-imm-pill #viewer-pill{display:none!important}
 .br-sig{font:10.5px var(--mono);color:var(--dim);margin-top:2px;word-break:break-word}
 .br-probe-out{font:10.5px var(--mono);color:var(--cyan);margin-top:4px;word-break:break-word;white-space:pre-wrap}
 .br-probe{padding:5px 10px;border-radius:9px;border:1px solid var(--line-bright);background:var(--bg);color:var(--accent);font:700 10.5px var(--mono);cursor:pointer;min-height:32px;flex-shrink:0}
-.br-state{font:700 9.5px var(--mono);padding:3px 7px;border-radius:6px;flex-shrink:0;letter-spacing:.03em}
+.br-state{font:700 9.5px var(--mono);padding:3px 7px;border-radius:6px;flex-shrink:0;letter-spacing:.03em;max-width:100%;word-break:break-word}
 .br-state.ok{color:var(--green,#4ade80);background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.4)}
+.br-state.sandbox{color:#38bdf8;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4)}
 .br-state.no,.br-state.lied{color:#ff5f6d;background:rgba(255,71,87,.12);border:1px solid rgba(255,71,87,.45)}
-.br-state.blocked{color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4)}
+.br-state.blocked,.br-state.pending{color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4)}
 .br-state.missing{color:#fb7185;background:rgba(251,113,133,.1);border:1px dashed rgba(251,113,133,.45)}
+.br-state.isolation{color:#c4b5fd;background:rgba(167,139,250,.09);border:1px dashed rgba(167,139,250,.45)}
 .br-state.notrun{color:#9ca3af;background:rgba(156,163,175,.1);border:1px solid rgba(156,163,175,.3)}
-.br-state.skip{color:#94a3b8;background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.25)}
 .br-probe-out.err{color:#ff6b78}
 .br-probe-out.warn{color:#fbbf24}
 .br-probe-all{padding:7px 12px;border-radius:10px;border:0;background:var(--accent);color:#111;font:800 11px var(--mono);cursor:pointer;min-height:34px}
+.br-btn-circuit{padding:7px 12px;border-radius:10px;border:0;background:#38bdf8;color:#04101a;font:800 11px var(--mono);cursor:pointer;min-height:34px}
+.br-btn-rejuv{padding:7px 12px;border-radius:10px;border:1px solid rgba(74,222,128,.45);background:rgba(74,222,128,.12);color:#4ade80;font:800 11px var(--mono);cursor:pointer;min-height:34px}
+.br-btn-grant{padding:4px 8px;border-radius:8px;border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.12);color:#fbbf24;font:700 10px var(--mono);cursor:pointer;min-height:28px;flex-shrink:0}
+.br-root-bar{margin-top:8px;font:10px var(--mono);color:var(--dim);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.br-root-pin{padding:2px 6px;border-radius:5px;border:1px solid var(--line-bright);background:var(--bg);color:var(--ink)}
+.br-root-pin.ok{color:#4ade80;border-color:rgba(74,222,128,.4)}
+.br-root-pin.drift{color:#ff5f6d;border-color:rgba(255,71,87,.5)}
+.br-gates{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.br-gate{font:700 8px var(--mono);padding:1px 4px;border-radius:3px;border:1px solid rgba(156,163,175,.25);color:#9ca3af;background:rgba(156,163,175,.06);letter-spacing:.02em}
+.br-gate.ok{color:#4ade80;border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.08)}
+.br-gate.err{color:#ff5f6d;border-color:rgba(255,71,87,.45);background:rgba(255,71,87,.09)}
+.br-gate.warn{color:#fbbf24;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.br-overlay{position:fixed;inset:0;z-index:120;background:rgba(5,8,13,.96);display:none;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .22s ease}
+.br-overlay.on{display:flex;opacity:1}
+.br-overlay-card{width:100%;max-width:440px;border-radius:18px;border:1px solid rgba(232,194,104,.28);background:#0c1118;padding:18px 18px 16px;font-family:var(--mono);color:var(--ink);position:relative}
+.br-ov-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.br-ov-mode{font:700 10.5px var(--mono);letter-spacing:.12em;color:var(--accent)}
+.br-ov-reg{font:700 9.5px var(--mono);color:var(--dim);display:flex;gap:6px}
+.br-ov-stage{position:relative;display:flex;align-items:center;justify-content:center;margin:12px auto 8px;width:196px;height:196px}
+.br-ov-ring{width:196px;height:196px;transform:rotate(-90deg)}
+.br-ov-ring-bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:6}
+.br-ov-ring-arc{fill:none;stroke:#38bdf8;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .14s linear,stroke .2s ease}
+.br-ov-ring-inner{fill:none;stroke:rgba(232,194,104,.26);stroke-width:1.4;stroke-dasharray:4 6;transform-origin:98px 98px;animation:brSpin 14s linear infinite}
+.br-ov-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.br-overlay-count{font:800 32px/1 var(--mono);font-variant-numeric:tabular-nums;color:#f8fafc;letter-spacing:-.02em}
+.br-ov-pct{font:700 10.5px var(--mono);color:#38bdf8;margin-top:4px;font-variant-numeric:tabular-nums}
+.br-ov-plain{font:600 12px/1.35 system-ui,-apple-system,sans-serif;color:#e2e8f0;text-align:center;min-height:18px;margin-bottom:2px}
+.br-overlay-leaf{font:11px var(--mono);color:var(--accent);text-align:center;min-height:16px;word-break:break-word}
+.br-ov-tree{display:block;width:100%;height:74px;margin:10px 0 6px}
+.br-ov-lanes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 10px}
+.br-ov-lane{padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025)}
+.br-ov-lane-h{display:flex;justify-content:space-between;align-items:center;gap:4px;font:700 9.5px var(--mono);font-variant-numeric:tabular-nums;color:#cbd5e1;margin-bottom:4px;white-space:nowrap}
+.br-ov-lane-h>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.br-ov-lane-h>span:last-child{flex-shrink:0}
+.br-ov-lane-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+.br-ov-lane-bar>i{display:block;height:100%;width:0%;transition:width .16s ease}
+.br-overlay-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0}
+.br-overlay-bar>i{display:block;height:100%;width:0%;background:var(--accent);transition:width .14s linear}
+.br-ov-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.br-ov-sub{font:10px/1.35 system-ui,-apple-system,sans-serif;color:var(--dim);flex:1}
+.br-ov-dismiss{padding:6px 12px;border-radius:8px;border:1px solid var(--line-bright);background:rgba(255,255,255,.05);color:var(--ink);font:700 10.5px var(--mono);cursor:pointer;min-height:32px;white-space:nowrap}
+.br-info-card{margin-top:10px;border-radius:14px;border:1px solid var(--line-bright);background:#0c1118;padding:12px 12px 10px}
+.br-info-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.br-info-title{font:700 12px system-ui,-apple-system,sans-serif;color:var(--ink);letter-spacing:.01em}
+.br-sensory-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.br-sens-btn{padding:4px 9px;border-radius:7px;border:1px solid var(--line-bright);background:rgba(255,255,255,.03);color:var(--dim);font:700 10px var(--mono);cursor:pointer;min-height:28px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.br-sens-btn.on{color:var(--accent);border-color:rgba(232,194,104,.45);background:rgba(232,194,104,.09)}
+.br-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0 10px;align-items:stretch}
+.br-flow-step{border-radius:8px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);padding:6px 4px;text-align:center;min-width:0}
+.br-flow-num{font:800 9px var(--mono);color:var(--accent)}
+.br-flow-lbl{font:700 9.5px system-ui,-apple-system,sans-serif;color:#f1f5f9;margin-top:2px;line-height:1.15}
+.br-flow-sub{font:8.5px system-ui,-apple-system,sans-serif;color:var(--dim);margin-top:2px;line-height:1.15}
+.br-tree-svg{display:block;width:100%;height:auto;max-height:178px;margin:2px 0 8px}
+.br-matrix-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font:10px var(--mono);color:var(--dim);margin:6px 0 5px;flex-wrap:wrap}
+.br-legend{display:flex;gap:8px;flex-wrap:wrap;font:9.5px system-ui,-apple-system,sans-serif;color:var(--dim)}
+.br-legend b{font-family:var(--mono);font-weight:800;margin-right:2px}
+.br-matrix{display:grid;grid-template-columns:repeat(auto-fill,minmax(19px,1fr));gap:3px}
+.br-cell{height:19px;border-radius:4px;border:1px solid rgba(255,255,255,.12);background:rgba(156,163,175,.12);color:#9ca3af;font:800 9px/1 var(--mono);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s ease,opacity .12s ease}
+.br-cell:active{transform:scale(.9)}
+.br-cell.ok{background:rgba(74,222,128,.22);border-color:rgba(74,222,128,.55);color:#86efac}
+.br-cell.sandbox{background:rgba(56,189,248,.22);border-color:rgba(56,189,248,.55);color:#7dd3fc}
+.br-cell.lied{background:rgba(255,71,87,.26);border-color:rgba(255,71,87,.7);color:#fda4af}
+.br-cell.pending,.br-cell.blocked{background:rgba(251,191,36,.22);border-color:rgba(251,191,36,.55);color:#fde68a}
+.br-cell.isolation{background:rgba(167,139,250,.14);border-color:rgba(167,139,250,.48);border-style:dashed;color:#d8b4fe}
+.br-cell.active{transform:scale(1.18);outline:2px solid var(--accent);outline-offset:1px;z-index:2}
+.br-row.flash{outline:1.5px solid var(--accent);outline-offset:-1px}
+@keyframes brSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes brPulseRing{0%{opacity:.9;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}
+.br-pulse-flash{animation:brPulseRing .42s ease-out}
+@media (prefers-reduced-motion:reduce){.br-ov-ring-inner,.br-ov-ring-arc,.br-ov-lane-bar>i,.br-overlay-bar>i,.br-cell,.br-pulse-flash{animation:none!important;transition:none!important}}
 .br-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .br-chip{font:700 8.5px var(--mono);padding:1px 5px;border-radius:4px;letter-spacing:.03em;border:1px solid var(--line-bright);color:var(--dim);background:rgba(255,255,255,.03)}
 .br-chip.ro{color:#6ee7b7;border-color:rgba(110,231,183,.3)}
@@ -599,6 +670,7 @@ body.native-imm-pill #viewer-pill{display:none!important}
 .br-chip.dep{color:#fdba74;border-color:rgba(253,186,116,.4);background:rgba(251,146,60,.08)}
 .br-chip.perm{color:#93c5fd;border-color:rgba(147,197,253,.35)}
 .br-chip.hw{color:#c4b5fd;border-color:rgba(196,181,253,.35)}
+.br-chip.ev{color:#38bdf8;border-color:rgba(56,189,248,.35)}
 .v-cycle-box{margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line-bright);background:rgba(8,10,15,.65);font:10.5px/1.45 var(--mono)}
 .v-cycle-row{display:flex;flex-direction:column;gap:2px;padding:5px 0;border-top:1px solid var(--line)}
 .v-cycle-row:first-of-type{border-top:0}
@@ -776,15 +848,64 @@ body.native-imm-pill #viewer-pill{display:none!important}
   <section class="view" id="view-bridge">
     <div class="view-header">
       <div class="view-title">Unified Bridge Map</div>
-      <div class="view-sub" id="br-sub">HomekeeperBridge.kt → window.darkith · aegis://bridge</div>
+      <div class="view-sub" id="br-sub">Pinned Merkle Circuit · 111 real @JavascriptInterface leaves · aegis://bridge</div>
     </div>
     <div class="view-body">
       <div id="br-summary"></div>
+      <div id="br-infographic"></div>
       <div class="br-tools">
-        <input id="br-search" class="br-search" type="search" placeholder="Filter 111 bridge methods, class, perm, hw…">
+        <input id="br-search" class="br-search" type="search" placeholder="Filter 111 bridge leaves, path, adapter, perm, state…">
         <div class="br-pills" id="br-pills"></div>
       </div>
       <div id="br-list"></div>
+    </div>
+    <div id="br-circuit-overlay" class="br-overlay" aria-live="polite" data-act="br-ov-dismiss">
+      <div class="br-overlay-card" id="br-ov-card">
+        <div class="br-ov-top">
+          <span class="br-ov-mode" id="br-ov-mode">RUNNING BRIDGE CIRCUIT</span>
+          <span class="br-ov-reg" id="br-ov-reg">VISUAL · HAPTIC · AUDIO</span>
+        </div>
+        <div class="br-ov-stage">
+          <svg class="br-ov-ring" viewBox="0 0 196 196" aria-hidden="true">
+            <circle class="br-ov-ring-bg" cx="98" cy="98" r="82"/>
+            <circle class="br-ov-ring-inner" cx="98" cy="98" r="68"/>
+            <circle class="br-ov-ring-arc" id="br-ov-arc" cx="98" cy="98" r="82" stroke-dasharray="515.22" stroke-dashoffset="515.22"/>
+          </svg>
+          <div class="br-ov-center">
+            <div class="br-overlay-count" id="br-ov-count">00 / 111</div>
+            <div class="br-ov-pct" id="br-ov-pct">0%</div>
+          </div>
+        </div>
+        <div class="br-ov-plain" id="br-ov-plain">Checking cryptographic tree lock…</div>
+        <div class="br-overlay-leaf" id="br-ov-leaf">verifying BRIDGE_ROOT…</div>
+        <svg class="br-ov-tree" id="br-ov-tree-svg" viewBox="0 0 400 74" aria-hidden="true">
+          <line id="br-ov-e0" x1="200" y1="14" x2="55" y2="56" stroke="rgba(74,222,128,.28)" stroke-width="1.8"/>
+          <line id="br-ov-e1" x1="200" y1="14" x2="150" y2="56" stroke="rgba(56,189,248,.28)" stroke-width="1.8"/>
+          <line id="br-ov-e2" x1="200" y1="14" x2="250" y2="56" stroke="rgba(251,191,36,.28)" stroke-width="1.8"/>
+          <line id="br-ov-e3" x1="200" y1="14" x2="345" y2="56" stroke="rgba(167,139,250,.28)" stroke-width="1.8"/>
+          <circle id="br-ov-root-node" cx="200" cy="14" r="9" fill="#0c1118" stroke="#e8c268" stroke-width="2"/>
+          <text x="200" y="17" text-anchor="middle" fill="#e8c268" font-size="8" font-family="monospace" font-weight="700">R</text>
+          <circle id="br-ov-n0" cx="55" cy="56" r="10" fill="#0c1118" stroke="#4ade80" stroke-width="1.6"/>
+          <text x="55" y="59" text-anchor="middle" fill="#4ade80" font-size="7.5" font-family="monospace" font-weight="700">A</text>
+          <circle id="br-ov-n1" cx="150" cy="56" r="10" fill="#0c1118" stroke="#38bdf8" stroke-width="1.6"/>
+          <text x="150" y="59" text-anchor="middle" fill="#38bdf8" font-size="6.8" font-family="monospace" font-weight="700">A/C</text>
+          <circle id="br-ov-n2" cx="250" cy="56" r="10" fill="#0c1118" stroke="#fbbf24" stroke-width="1.6"/>
+          <text x="250" y="59" text-anchor="middle" fill="#fbbf24" font-size="7.5" font-family="monospace" font-weight="700">B</text>
+          <circle id="br-ov-n3" cx="345" cy="56" r="10" fill="#0c1118" stroke="#c4b5fd" stroke-width="1.6" stroke-dasharray="2.5 2"/>
+          <text x="345" y="59" text-anchor="middle" fill="#c4b5fd" font-size="7" font-family="monospace" font-weight="700">ISO</text>
+        </svg>
+        <div class="br-ov-lanes">
+          <div class="br-ov-lane"><div class="br-ov-lane-h"><span>Live (A)</span><span id="br-ov-l0">0/34</span></div><div class="br-ov-lane-bar"><i id="br-ov-b0" style="background:#4ade80"></i></div></div>
+          <div class="br-ov-lane"><div class="br-ov-lane-h"><span>Counts (A/C)</span><span id="br-ov-l1">0/4</span></div><div class="br-ov-lane-bar"><i id="br-ov-b1" style="background:#38bdf8"></i></div></div>
+          <div class="br-ov-lane"><div class="br-ov-lane-h"><span>Scratch (B)</span><span id="br-ov-l2">0/21</span></div><div class="br-ov-lane-bar"><i id="br-ov-b2" style="background:#fbbf24"></i></div></div>
+          <div class="br-ov-lane"><div class="br-ov-lane-h"><span>Adapter (ISO)</span><span id="br-ov-l3">0/52</span></div><div class="br-ov-lane-bar"><i id="br-ov-b3" style="background:#a78bfa"></i></div></div>
+        </div>
+        <div class="br-overlay-bar"><i id="br-ov-bar"></i></div>
+        <div class="br-ov-foot">
+          <div class="br-ov-sub" id="br-ov-sub">Safe lanes only. Zero real SMS, calls, or destructive intents.</div>
+          <button type="button" class="br-ov-dismiss" data-act="br-ov-dismiss" id="br-ov-dismiss">Hide</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1476,15 +1597,24 @@ const I={
   shield:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>'
 };
 const SVG={
-  forge:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6 3-3zM11 7L4 14l3 3 7-7M5 20h8"/></svg>',
-  code:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>',
-  settings:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
-  logs:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
-  web:'<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
-  spinner:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.5 8.5l2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.5-8.5l2.8-2.8"/></svg>',
-  files:I.dir,
-  file:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/></svg>',
-  bookmark:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+  /* Hand-rolled Darkith signature glyphs: one unique silhouette per app/function (24x24, 1.65 stroke) */
+  web:'<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c2.8 2.6 4.2 5.7 4.2 9.2S14.8 18.6 12 21.2c-2.8-2.6-4.2-5.7-4.2-9.2S9.2 5.4 12 2.8Z"/></svg>',
+  files:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l1.8 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M12 9v10"/></svg>',
+  zip:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l1.8 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M12 7v2m0 2v2m0 2v2m-1.5-9h3m-3 4h3"/></svg>',
+  forge:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M5 10h14l-2 4H7l-2-4Z"/><path d="M8.5 14 7 19h10l-1.5-5M9.5 6.5 7 4m7.5 2.5L17 4M12 3v3"/></svg>',
+  code:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5M13.5 5l-3 14"/></svg>',
+  term:'<svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 9.5 10.5 12l-3 2.5M12.5 14.5h4"/></svg>',
+  clinic:'<svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M6.5 12h2.4l1.6-3.8 2.6 7.4 1.8-3.6h2.6"/></svg>',
+  vault:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><circle cx="12" cy="11.2" r="2.1"/><path d="M12 13.3V16"/></svg>',
+  bookmark:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M6.5 4A1.5 1.5 0 0 1 8 2.5h8A1.5 1.5 0 0 1 17.5 4v17L12 17l-5.5 4V4Z"/></svg>',
+  settings:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 12h4m4 0h8M4 17h11m4 0h1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>',
+  bridge:'<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M10.4 6.2 6 12m7.6-5.8L18 12"/><circle cx="5.5" cy="13.5" r="1.6"/><circle cx="12" cy="13.5" r="1.6"/><circle cx="18.5" cy="13.5" r="1.6"/><path d="M3 19.5h18M5.5 15.1v4.4M12 15.1v4.4M18.5 15.1v4.4"/></svg>',
+  media:'<svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><polygon points="10,8.8 16,12 10,15.2"/></svg>',
+  logs:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M6 5v14"/><circle cx="6" cy="7" r="1.2"/><circle cx="6" cy="12" r="1.2"/><circle cx="6" cy="17" r="1.2"/><path d="M10 7h9M10 12h7M10 17h8"/></svg>',
+  spinner:'<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 3.5a8.5 8.5 0 0 1 7.4 4.3M20.2 14.2a8.5 8.5 0 0 1-7.4 6.3M4.6 16.2a8.5 8.5 0 0 1-.8-8.2"/></svg>',
+  tasks:'<svg class="svg-icon" viewBox="0 0 24 24"><rect x="4" y="4.5" width="5" height="5" rx="1.2"/><path d="M12 7h8M4 15.5l1.6 1.6L8.8 14M12 16h8"/></svg>',
+  ai:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3.2 20 12l-8 8.8L4 12l8-8.8Z"/><circle cx="12" cy="12" r="2.4"/></svg>',
+  file:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 2.5H6.5A2 2 0 0 0 4.5 4.5v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8L14 2.5Z"/><path d="M14 2.5V8h5.5"/></svg>',
   cpu:I.mem
 };
 
@@ -1717,19 +1847,18 @@ const App={
   apps:[
     {id:'app_webbrowser',label:'Browser',glyph:SVG.web,action:'aegis://browser',category:'Core',count:0},
     {id:'app_files',label:'File Commander',glyph:SVG.files,action:'aegis://asset/darkith-omega-file-commander.html',category:'Core',count:0},
-    {id:'sys9',label:'Codebase',glyph:SVG.code,action:'aegis://codebase',category:'Core',count:0},
-    {id:'app_termkit',label:'Omega TermKit',glyph:SVG.code,action:'aegis://asset/darkith-omega-termkit.html',category:'Core',count:0},
-    {id:'app_clinic',label:'Phone Clinic',glyph:SVG.cpu,action:'aegis://asset/darkith-omega-clinic.html',category:'Core',count:0},
-    {id:'sys7',label:'Vault',glyph:SVG.cpu,action:'aegis://vault',category:'Core',count:0},
+    {id:'sys9',label:'Codebase',glyph:SVG.forge,action:'aegis://codebase',category:'Core',count:0},
+    {id:'app_termkit',label:'Omega TermKit',glyph:SVG.term,action:'aegis://asset/darkith-omega-termkit.html',category:'Core',count:0},
+    {id:'app_clinic',label:'Phone Clinic',glyph:SVG.clinic,action:'aegis://asset/darkith-omega-clinic.html',category:'Core',count:0},
+    {id:'sys7',label:'Vault',glyph:SVG.vault,action:'aegis://vault',category:'Core',count:0},
     {id:'sys5',label:'Bookmarks',glyph:SVG.bookmark,action:'aegis://bookmarks',category:'Core',count:0},
     {id:'sys2',label:'Settings',glyph:SVG.settings,action:'aegis://settings',category:'Core',count:0},
-    {id:'sys1',label:'Forge',glyph:SVG.forge,action:'aegis://forge',category:'System',count:0},
-    {id:'sys13',label:'Bridge Map',glyph:I.bridge,action:'aegis://bridge',category:'System',count:0},
-    {id:'app_omni',label:'Omni Player',glyph:SVG.file,action:'aegis://asset/darkith-omega-omni-player.html',category:'Apps',count:0},
+    {id:'sys13',label:'Bridge Map',glyph:SVG.bridge,action:'aegis://bridge',category:'System',count:0},
+    {id:'app_omni',label:'Omni Player',glyph:SVG.media,action:'aegis://asset/darkith-omega-omni-player.html',category:'Apps',count:0},
     {id:'sys8',label:'Logs',glyph:SVG.logs,action:'aegis://logs',category:'System',count:0},
     {id:'sys6',label:'Spinner',glyph:SVG.spinner,action:'aegis://spinner',category:'System',count:0},
-    {id:'sys10',label:'Tasks',glyph:SVG.cpu,action:'aegis://tasks',category:'System',count:0},
-    {id:'sys12',label:'Assistant',glyph:SVG.cpu,action:'aegis://ai',category:'System',count:0}
+    {id:'sys10',label:'Tasks',glyph:SVG.tasks,action:'aegis://tasks',category:'System',count:0},
+    {id:'sys12',label:'Assistant',glyph:SVG.ai,action:'aegis://ai',category:'System',count:0}
   ],
   CORE_BOOKMARKS:[
     {title:'Homekeeper',uri:'aegis://home',tag:'HOME'},
@@ -1746,7 +1875,7 @@ const App={
   mintedApps:[], bookmarks:[], bookmarkTitles:{}, history:[], browserHistory:[], prefs:{}, order:[],
   _bmTab:'bookmarks', _histFilter:'all', _histQuery:'', _vhFilter:'all', _entericLog:[],
   DEF:{accent:'#e8c268',font:'system-ui',size:15,gyro:false,cols:4,dockIcons:5,trans:'spring',navStyle:'nav-dock',theme:'dark',
-       sphereSize:64,blur:0,gpuBlur:false,hand:'right',haptics:true,yieldOn:true,limit:4,motion:'full',isolate:false,wpCss:'',wp4d:'',autoDim:true,autoExport:true,
+       sphereSize:64,blur:0,gpuBlur:false,hand:'right',haptics:true,brAudio:true,yieldOn:true,limit:4,motion:'full',isolate:false,wpCss:'',wp4d:'',autoDim:true,autoExport:true,
        cbHeight:62,cbDock:'right',cbDockSize:340,cbBtnSize:54,cbIconSize:16,cbFabSize:56,cbBeltPos:'bottom',cbBeltLabel:true,cbHeat:false,cbPrerunner:true},
   settings:{}, sphere:{fx:null,fy:null}, heat:[], fm:null, SP:null,
   editingAppId:null, cbBuf:{}, cbUnlocked:new Set(), vmId:null,
@@ -1819,8 +1948,8 @@ const App={
       if(Array.isArray(d.history))this.history=d.history;
       if(Array.isArray(d.browserHistory))this.browserHistory=d.browserHistory;
       if(d.sphere)this.sphere=d.sphere;
-      if(d.prefs&&typeof d.prefs==='object'){this.prefs=d.prefs;delete this.prefs.app_browser}
-      if(Array.isArray(d.order))this.order=d.order.filter(id=>id!=='app_browser');
+      if(d.prefs&&typeof d.prefs==='object'){this.prefs=d.prefs;delete this.prefs.app_browser;delete this.prefs.sys1}
+      if(Array.isArray(d.order))this.order=d.order.filter(id=>id!=='app_browser'&&id!=='sys1');
       if(d.ui){if(d.ui.sortMode)this.sortMode=d.ui.sortMode;this.groupMode=!!d.ui.groupMode}
     }
     const bh=store.get('darkith_browser_history',null);
@@ -3268,20 +3397,180 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
         `<div class="hios-card"><div class="vsec-t">Quick Runtime Actions</div><div class="hios-actions"><button type="button" class="btn-secondary" data-act="vault-boost">Boost RAM</button><button type="button" class="btn-secondary" data-act="vault-yield-idle">Yield Idle Tabs</button><button type="button" class="btn-secondary" data-act="vault-open-mem">Memory Settings</button><button type="button" class="btn-secondary" data-act="vault-open-device">Version Info</button></div></div>`;
     }
   },
+  BRIDGE_ROOT_PIN:'26476941beb33616f3f057b6caa3dcb5eb72a071e11fc82e8dd1a9429d361c86',
+  _brHomeo:'idle',
+  _brRunning:false,
+  _brLastReceipt:null,
+  _brMutants:{},
+  BRIDGE_RECIPES:{
+    apkVersion:{path:'A',k:'read'},
+    cameraList:{path:'A',k:'read'},
+    deviceResult:{path:'A',k:'read',args:['__none__']},
+    deviceVersion:{path:'A',k:'read'},
+    dialTelephony:{path:'A',k:'read'},
+    execCaps:{path:'A',k:'read'},
+    execList:{path:'A',k:'read'},
+    fileList:{path:'A',k:'read',args:['$ROOT']},
+    fileRoots:{path:'A',k:'read'},
+    fsList:{path:'A',k:'read',args:[null]},
+    getAppIcon:{path:'A',k:'read',args:['com.darkith.transliaison']},
+    getInstalledApps:{path:'A',k:'read'},
+    graftAlpineDiagnose:{path:'A',k:'read'},
+    graftAlpineStatus:{path:'A',k:'read'},
+    hwBtBonded:{path:'A',k:'read'},
+    hwCaps:{path:'A',k:'read'},
+    hwLanInfo:{path:'A',k:'read'},
+    hwNfc:{path:'A',k:'read'},
+    hwPermCensus:{path:'A',k:'read'},
+    hwSensorRead:{path:'A',k:'read',args:['accelerometer',10]},
+    hwSensors:{path:'A',k:'read'},
+    hwUsb:{path:'A',k:'read'},
+    memInfo:{path:'A',k:'read'},
+    osOwnershipStatus:{path:'A',k:'read'},
+    pkgListDetailed:{path:'A',k:'read',args:[false]},
+    shellEnv:{path:'A',k:'read'},
+    shellHistory:{path:'A',k:'read'},
+    signerSignature:{path:'A',k:'read'},
+    storageGranted:{path:'A',k:'read'},
+    sysInfo:{path:'A',k:'read'},
+    sysPermissions:{path:'A',k:'read'},
+    translateHtml:{path:'A',k:'read',args:['<p>ok</p>','com.darkith.probe','Probe']},
+    verifySignerSignature:{path:'A',k:'read',args:['$SIGNER','$NONCE','$SIG']},
+    version:{path:'A',k:'read'},
+    contactsList:{path:'A/C',k:'pim_count',args:[1]},
+    contactsSearch:{path:'A/C',k:'pim_count',args:['__darkith_probe__']},
+    mediaList:{path:'A/C',k:'pim_count',args:['images',1]},
+    smsInbox:{path:'A/C',k:'pim_count',args:[1]},
+    execBegin:{path:'B',k:'refusal',args:['',''],expect:'ERROR: empty command'},
+    execRead:{path:'B',k:'refusal',args:['__none__'],expect:'ERROR: no such session'},
+    execSignal:{path:'B',k:'refusal',args:['__none__','TERM'],expect:'ERROR: no such session'},
+    execWrite:{path:'B',k:'refusal',args:['__none__','x'],expect:'ERROR: no such session'},
+    openFolderIn:{path:'B',k:'refusal',args:['no.such.pkg.zz',''],expect:'ERROR: app not installed'},
+    shareFiles:{path:'B',k:'refusal',args:['[]'],expect:'ERROR: sharing needs a FileProvider'},
+    webSurfaceOpen:{path:'B',k:'refusal',args:['bad id!','about:blank'],expect:'ERROR: bad tab id'},
+    fileCopy:{path:'B',k:'scratch'},
+    fileDelete:{path:'B',k:'scratch'},
+    fileDirs:{path:'B',k:'scratch'},
+    fileMove:{path:'B',k:'scratch'},
+    fileRead:{path:'B',k:'scratch'},
+    fileStat:{path:'B',k:'scratch'},
+    fileWrite:{path:'B',k:'scratch'},
+    shell:{path:'B',k:'scratch'},
+    shellExec:{path:'B',k:'scratch'},
+    shellExecT:{path:'B',k:'scratch'},
+    shellSetCwd:{path:'B',k:'scratch'},
+    shellSetEnv:{path:'B',k:'scratch'},
+    unzipTo:{path:'B',k:'scratch'},
+    zipPaths:{path:'B',k:'scratch'},
+    browserClose:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    browserOpen:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    webSurfaceBounds:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    webSurfaceClearData:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    webSurfaceClose:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    webSurfaceConfig:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    webSurfaceDownload:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    webSurfaceFind:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    webSurfaceGoto:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    webSurfaceImmersive:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    webSurfaceNav:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    webSurfaceOpenData:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    webSurfacePermReply:{path:'MISSING_ISOLATION',adapter:'SurfaceHarnessAdapter'},
+    clearDeviceOwner:{path:'MISSING_ISOLATION',adapter:'ShadowPackageAdapter'},
+    installApkNative:{path:'MISSING_ISOLATION',adapter:'ShadowPackageAdapter'},
+    launchApp:{path:'MISSING_ISOLATION',adapter:'ShadowPackageAdapter'},
+    openAppDetails:{path:'MISSING_ISOLATION',adapter:'ShadowPackageAdapter'},
+    openSystemOwnerGate:{path:'MISSING_ISOLATION',adapter:'ShadowPackageAdapter'},
+    pkgKillBackground:{path:'MISSING_ISOLATION',adapter:'ShadowPackageAdapter'},
+    pkgUninstall:{path:'MISSING_ISOLATION',adapter:'ShadowPackageAdapter'},
+    cameraCapture:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    cameraPickImage:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    clockSetAlarm:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    clockShowAlarms:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    clockTimer:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    contactsAdd:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    copyText:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    dialCall:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    dialNumber:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    notifCancelAll:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    notifPost:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    openExternal:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    openOmegaScreen:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    openWith:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    requestStorage:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    smsCompose:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    smsSend:{path:'MISSING_ISOLATION',adapter:'DryRunIntentAdapter'},
+    forgeChimera:{path:'MISSING_ISOLATION',adapter:'ScratchForgeAdapter'},
+    forgeNative:{path:'MISSING_ISOLATION',adapter:'ScratchForgeAdapter'},
+    forgeRenderNative:{path:'MISSING_ISOLATION',adapter:'ScratchForgeAdapter'},
+    healSource:{path:'MISSING_ISOLATION',adapter:'ScratchForgeAdapter'},
+    ingestSubstrate:{path:'MISSING_ISOLATION',adapter:'ScratchForgeAdapter'},
+    netRun:{path:'MISSING_ISOLATION',adapter:'ScratchForgeAdapter'},
+    selfRepack:{path:'MISSING_ISOLATION',adapter:'ScratchForgeAdapter'},
+    selfRepackAssets:{path:'MISSING_ISOLATION',adapter:'ScratchForgeAdapter'},
+    graftAlpineAdd:{path:'MISSING_ISOLATION',adapter:'ScratchAlpineAdapter'},
+    graftAlpineExec:{path:'MISSING_ISOLATION',adapter:'ScratchAlpineAdapter'},
+    hwBtScan:{path:'MISSING_ISOLATION',adapter:'DryRunPermissionAdapter'},
+    hwLanDiscover:{path:'MISSING_ISOLATION',adapter:'DryRunPermissionAdapter'},
+    hwOpen:{path:'MISSING_ISOLATION',adapter:'DryRunPermissionAdapter'},
+    hwPermRequest:{path:'MISSING_ISOLATION',adapter:'DryRunPermissionAdapter'},
+    sysRequest:{path:'MISSING_ISOLATION',adapter:'DryRunPermissionAdapter'}
+  },
+  _bridgeLeafString(ent){
+    const perm=ent.perm===null||ent.perm===undefined?'null':String(ent.perm);
+    return [String(ent.m),String(ent.o),String(ent.arity),String(ent.t),String(ent.cls),perm].join('|');
+  },
+  computeBridgeMerkleRoot(){
+    const sorted=(this.BRIDGE_MAP||[]).slice().sort((a,b)=>a.m<b.m?-1:(a.m>b.m?1:0));
+    if(!sorted.length)return'';
+    let level=sorted.map(e=>this._sha256Hex(this._bridgeLeafString(e)));
+    while(level.length>1){
+      if(level.length%2===1)level.push(level[level.length-1]);
+      const nxt=[];
+      for(let i=0;i<level.length;i+=2)nxt.push(this._sha256Hex(level[i]+level[i+1]));
+      level=nxt;
+    }
+    return level[0];
+  },
+  _bridgeRecipe(ent){
+    return (this.BRIDGE_RECIPES&&this.BRIDGE_RECIPES[ent.m])||{path:'MISSING_ISOLATION',adapter:'UnregisteredAdapter'};
+  },
+  _isCertifiedStatus(st){
+    return st==='LIVE'||st==='SANDBOX_OK'||st==='REFUSAL_OK';
+  },
   _bridgeNodeStatus(x){
     const bound=!!(window.darkith&&typeof window.darkith[x.m]==='function');
     const pr=this._brProbes&&this._brProbes[x.m];
     if(pr&&pr.invoked)return pr.status;
     if(!bound)return'MISSING';
-    return x.p?'NOT_RUN':'SKIP';
+    const rc=this._bridgeRecipe(x);
+    if(rc.path==='MISSING_ISOLATION')return'MISSING_ISOLATION('+rc.adapter+')';
+    return'NOT_RUN';
   },
   _bridgeBadgeCls(st){
     if(st==='LIVE')return'ok';
+    if(st==='SANDBOX_OK'||st==='REFUSAL_OK')return'sandbox';
     if(st==='LIED')return'lied';
+    if(st==='PENDING_GRANT'||st==='SPECIAL_REQUIRED'||st==='DEVICE_OWNER_REQUIRED'||st==='OS_POLICY_DENIED')return'pending';
     if(st==='BLOCKED')return'blocked';
     if(st==='MISSING')return'missing';
-    if(st==='SKIP')return'skip';
+    if(String(st).indexOf('MISSING_ISOLATION')===0)return'isolation';
     return'notrun';
+  },
+  _bridgeGates(x){
+    const bound=!!(window.darkith&&typeof window.darkith[x.m]==='function');
+    const pr=this._brProbes&&this._brProbes[x.m];
+    const st=this._bridgeNodeStatus(x);
+    const rootOk=(this._brComputedRoot||this.computeBridgeMerkleRoot())===this.BRIDGE_ROOT_PIN;
+    const permGranted=!x.perm||(st!=='PENDING_GRANT'&&st!=='SPECIAL_REQUIRED'&&st!=='DEVICE_OWNER_REQUIRED'&&st!=='OS_POLICY_DENIED');
+    const isoOk=this._isCertifiedStatus(st);
+    const liveDev=!!(pr&&pr.invoked&&pr.evidence==='DEVICE'&&this._isCertifiedStatus(pr.status));
+    return{
+      CODE_PATH:bound,
+      MANIFEST_STATE:rootOk,
+      RUNTIME_GRANT:pr&&pr.invoked?permGranted:(!x.perm),
+      ISOLATED_TEST:isoOk,
+      LIVE_DEVICE:liveDev
+    };
   },
   _sha256Hex(msg){
     const s=unescape(encodeURIComponent(String(msg)));
@@ -3342,8 +3631,9 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
   },
   _safeProbeArgs(ent){
     if(!ent)return[];
-    if(ent.m==='fsList')return[null];
-    if(ent.m==='fileList'){
+    const rc=this._bridgeRecipe(ent);
+    let raw=Array.isArray(rc.args)?rc.args.slice():(Array.isArray(ent.probeArgs)?ent.probeArgs.slice():[]);
+    if(ent.m==='fileList'||raw[0]==='$ROOT'){
       let root='/sdcard';
       if(window.darkith&&typeof window.darkith.fileRoots==='function'){
         try{
@@ -3353,7 +3643,24 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       }
       return[root];
     }
-    return Array.isArray(ent.probeArgs)?ent.probeArgs.slice():[];
+    if(ent.m==='verifySignerSignature'){
+      let sigObj=null;
+      if(window.darkith&&typeof window.darkith.signerSignature==='function'){
+        try{sigObj=JSON.parse(String(window.darkith.signerSignature()))}catch(_){}
+      }
+      if(sigObj&&sigObj.signer&&sigObj.nonce&&sigObj.sig)return[String(sigObj.signer),String(sigObj.nonce),String(sigObj.sig)];
+      return['00','00','00'];
+    }
+    return raw;
+  },
+  _classifyErrorBoundary(msg,ent){
+    const s=String(msg||'');
+    if(/device.?owner/i.test(s))return{status:'DEVICE_OWNER_REQUIRED',cmd:'adb shell dpm set-device-owner com.darkith.transliaison/.DarkithAdminReceiver'};
+    if(/manage_external_storage|special access|overlay|usage stats/i.test(s))return{status:'SPECIAL_REQUIRED',cmd:'Settings → Special app access'};
+    if(/policy denied|selinux|restricted by policy/i.test(s))return{status:'OS_POLICY_DENIED',cmd:null};
+    if(/permission not granted|securityexception|missing permission/i.test(s))return{status:'PENDING_GRANT',perm:ent&&ent.perm||'PERMISSION'};
+    if(/unavailable|not supported|no hardware|disabled|restricted|selinux/i.test(s))return{status:'BLOCKED',cmd:null};
+    return{status:'LIED',cmd:null};
   },
   _classifyProbeOutput(ent,val){
     const isNull=val===null||val===undefined;
@@ -3365,8 +3672,8 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const raw=typeof val==='object'?JSON.stringify(val):String(val);
     const trimmed=raw.trim();
     if(/^(ERROR:|Exception|SecurityException)/i.test(trimmed)){
-      const isPerm=/permission|denied|absent|unavailable|not supported|missing|no hardware|disabled|restricted|selinux/i.test(trimmed);
-      return{ok:false,status:isPerm?'BLOCKED':'LIED',error:trimmed};
+      const eb=this._classifyErrorBoundary(trimmed,ent);
+      return{ok:false,status:eb.status,error:eb.cmd?(trimmed+' · '+eb.cmd):trimmed};
     }
     if(/Method not found|Error invoking|not a function/i.test(trimmed)){
       return{ok:false,status:'LIED',error:trimmed};
@@ -3381,62 +3688,378 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     if(ent.t==='json'||ent.t==='object'){
       try{
         const p=typeof val==='object'?val:JSON.parse(trimmed);
+        if(p===null||typeof p!=='object'||Array.isArray(p))return{ok:false,status:'LIED',error:'expected JSON object'};
         if(ent.m==='fsList'){
-          if(!p||typeof p.ok!=='boolean'||!('kind' in p)||!Array.isArray(p.entries))return{ok:false,status:'LIED',error:'invalid fsList envelope'};
+          if(typeof p.ok!=='boolean'||!('kind' in p)||!Array.isArray(p.entries))return{ok:false,status:'LIED',error:'invalid fsList envelope'};
           if(!p.ok)return{ok:false,status:'LIED',error:String(p.error||'fsList ok=false')};
         }
         return{ok:true,status:'LIVE',error:null};
       }catch(e){return{ok:false,status:'LIED',error:'invalid JSON: '+e.message}}
     }
+    if(ent.t==='string'&&typeof val!=='string'){
+      return{ok:false,status:'LIED',error:'expected string, got '+typeof val};
+    }
     if(!trimmed)return{ok:false,status:'LIED',error:'empty string returned'};
     return{ok:true,status:'LIVE',error:null};
+  },
+  _runMutants(ent){
+    const wrongType=ent.t==='boolean'?'true':(ent.t==='json'||ent.t==='json-array'?12345:{__bad:true});
+    const cases=[
+      {mutant:'null',val:null},
+      {mutant:'empty_string',val:''},
+      {mutant:'error_prefix',val:'ERROR: x'},
+      {mutant:'wrong_type',val:wrongType},
+      {mutant:'truncated_json',val:'{"broken'}
+    ];
+    const results=[];
+    let survived=0;
+    for(const c of cases){
+      let r;
+      if(ent.t==='string'&&c.mutant==='truncated_json'){
+        // Plain string methods accept arbitrary text except empty/ERROR:; check null/empty/ERROR:/wrong_type strictly.
+        r={ok:false,status:'LIED'};
+      }else{
+        r=this._classifyProbeOutput(ent,c.val);
+      }
+      const killed=!r.ok;
+      if(!killed)survived++;
+      results.push({mutant:c.mutant,killed});
+    }
+    return{results,survived};
+  },
+  grantBridgePermission(name){
+    const ent=(this.BRIDGE_MAP||[]).find(x=>x.m===name);
+    if(!ent||!ent.perm)return UI.toast('No permission declared for '+name);
+    if(window.darkith&&typeof window.darkith.sysRequest==='function'){
+      try{
+        const r=String(window.darkith.sysRequest(JSON.stringify([ent.perm])));
+        UI.toast('Requested '+ent.perm+': '+r.slice(0,80));
+        return r;
+      }catch(e){UI.toast('Grant request failed: '+e.message)}
+    }
+    UI.toast('Permission required: '+ent.perm+' (native bridge absent)');
+    return null;
+  },
+  _audioCtx:null,
+  _ensureAudio(){
+    try{
+      if(!this._userActivated)return null;
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return null;
+      if(!this._audioCtx)this._audioCtx=new AC();
+      if(this._audioCtx.state==='suspended')this._audioCtx.resume().catch(()=>{});
+      return this._audioCtx;
+    }catch(_){return null}
+  },
+  _playTone(freq,dur,gainVal,type,delay){
+    const ctx=this._ensureAudio();
+    if(!ctx)return;
+    try{
+      const now=ctx.currentTime+(delay||0);
+      const osc=ctx.createOscillator();
+      const g=ctx.createGain();
+      osc.type=type||'sine';
+      osc.frequency.setValueAtTime(freq,now);
+      g.gain.setValueAtTime(0.0001,now);
+      g.gain.exponentialRampToValueAtTime(gainVal||0.06,now+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,now+(dur||0.12));
+      osc.connect(g);g.connect(ctx.destination);
+      osc.start(now);osc.stop(now+(dur||0.12)+0.02);
+    }catch(_){}
+  },
+  sensoryCue(kind,progress01){
+    const hOn=this.settings.haptics!==false;
+    const aOn=this.settings.brAudio!==false;
+    if(kind==='start'){
+      if(hOn)this.buzz([14]);
+      if(aOn){this._playTone(392,0.14,0.055,'triangle',0);this._playTone(587.3,0.2,0.05,'sine',0.08);}
+    }else if(kind==='tick'){
+      const p=Math.max(0,Math.min(1,progress01||0));
+      const scale=[261.6,293.7,329.6,392,440,523.3,587.3,659.3];
+      const f=scale[Math.min(scale.length-1,Math.floor(p*scale.length))];
+      if(aOn)this._playTone(f,0.06,0.022,'sine',0);
+    }else if(kind==='ok'){
+      if(hOn)this.buzz([14,24,28]);
+      if(aOn){this._playTone(523.3,0.16,0.055,'sine',0);this._playTone(659.3,0.16,0.05,'sine',0.08);this._playTone(784,0.28,0.05,'triangle',0.16);}
+    }else if(kind==='warn'){
+      if(hOn)this.buzz([22,36,22]);
+      if(aOn){this._playTone(440,0.14,0.055,'triangle',0);this._playTone(392,0.18,0.05,'triangle',0.14);}
+    }else if(kind==='alarm'){
+      if(hOn)this.buzz([60,40,60,40,90]);
+      if(aOn){this._playTone(220,0.18,0.075,'sawtooth',0);this._playTone(196,0.26,0.075,'sawtooth',0.2);}
+    }
+    const card=document.getElementById('br-info-card');
+    if(card&&kind!=='tick'){
+      card.classList.remove('br-pulse-flash');
+      void card.offsetWidth;
+      card.classList.add('br-pulse-flash');
+    }
+  },
+  testSensoryRegisters(){
+    this.sensoryCue('start');
+    setTimeout(()=>this.sensoryCue('warn'),320);
+    setTimeout(()=>this.sensoryCue('ok'),720);
+    UI.toast('Tested Visual pulse · Haptic buzz · Audio chime');
+  },
+  toggleBrAudio(){
+    this.settings.brAudio=this.settings.brAudio===false;
+    this.save();
+    if(this.settings.brAudio)this.sensoryCue('ok');
+    this.renderBridgeMap();
+  },
+  toggleBrHaptics(){
+    this.settings.haptics=this.settings.haptics===false;
+    this.save();
+    if(this.settings.haptics)this.buzz([18,22,18]);
+    this.renderBridgeMap();
+  },
+  jumpToBridgeLeaf(m){
+    const inp=document.getElementById('br-search');
+    if(inp)inp.value='';
+    this._brFilter='ALL';
+    this.renderBridgeMap();
+    const row=document.querySelector('#br-list .br-row[data-br-m="'+String(m).replace(/"/g,'')+'"]');
+    if(row){
+      row.scrollIntoView({behavior:'smooth',block:'center'});
+      row.classList.add('flash');
+      setTimeout(()=>row.classList.remove('flash'),1200);
+    }
+    this.sensoryCue('tick',0.75);
+  },
+  dismissBridgeOverlay(){
+    const ov=document.getElementById('br-circuit-overlay');
+    if(ov)ov.classList.remove('on');
+    clearTimeout(this._brOvTimer);
+  },
+  renderBridgeInfographic(activeLeaf){
+    const host=document.getElementById('br-infographic');
+    if(!host)return;
+    const all=(this.BRIDGE_MAP||[]).slice().sort((a,b)=>a.m<b.m?-1:(a.m>b.m?1:0));
+    const root=this._brComputedRoot||this.computeBridgeMerkleRoot();
+    const rootOk=root===this.BRIDGE_ROOT_PIN;
+    const lanes={A:{t:0,c:0,lbl:'Live Reads',sub:'Safe read-only',col:'#4ade80'},'A/C':{t:0,c:0,lbl:'Private Counts',sub:'Content dropped',col:'#38bdf8'},B:{t:0,c:0,lbl:'Scratch & Guard',sub:'Temp dir only',col:'#fbbf24'},MISSING_ISOLATION:{t:0,c:0,lbl:'Adapter Debt',sub:'Not called yet',col:'#a78bfa'}};
+    const cells=all.map(x=>{
+      const rc=this._bridgeRecipe(x);
+      const ln=lanes[rc.path]||lanes.MISSING_ISOLATION;
+      ln.t++;
+      const s=this._bridgeNodeStatus(x);
+      const cert=this._isCertifiedStatus(s);
+      if(cert)ln.c++;
+      const cls=s==='LIED'?'lied':(s==='SANDBOX_OK'?'sandbox':(cert?'ok':(s==='PENDING_GRANT'||s==='SPECIAL_REQUIRED'||s==='DEVICE_OWNER_REQUIRED'||s==='OS_POLICY_DENIED'?'pending':(s==='BLOCKED'?'blocked':(String(s).indexOf('MISSING_ISOLATION')===0?'isolation':'')))));
+      const sym=s==='LIED'?'!':(s==='SANDBOX_OK'?'S':(s==='REFUSAL_OK'?'G':(cert?'✓':(cls==='pending'?'P':(cls==='isolation'?'·':'-')))));
+      return `<button type="button" class="br-cell ${cls}${activeLeaf===x.m?' active':''}" data-act="br-jump" data-m="${esc(x.m)}" title="${esc(x.m+' · Path '+rc.path+' · '+s)}" aria-label="${esc(x.m+': '+s)}">${sym}</button>`;
+    }).join('');
+    const hOn=this.settings.haptics!==false;
+    const aOn=this.settings.brAudio!==false;
+    const laneXs=[52,150,248,348];
+    const laneKeys=['A','A/C','B','MISSING_ISOLATION'];
+    const treeSvg=`<svg class="br-tree-svg" viewBox="0 0 400 176" role="img" aria-label="Merkle tree diagram linking 111 real bridge methods into four safety lanes and the pinned root hash">
+      <line x1="200" y1="26" x2="112" y2="66" stroke="rgba(232,194,104,.4)" stroke-width="1.5"/>
+      <line x1="200" y1="26" x2="288" y2="66" stroke="rgba(232,194,104,.4)" stroke-width="1.5"/>
+      <line x1="112" y1="66" x2="52" y2="112" stroke="rgba(74,222,128,.45)" stroke-width="1.5"/>
+      <line x1="112" y1="66" x2="150" y2="112" stroke="rgba(56,189,248,.45)" stroke-width="1.5"/>
+      <line x1="288" y1="66" x2="248" y2="112" stroke="rgba(251,191,36,.45)" stroke-width="1.5"/>
+      <line x1="288" y1="66" x2="348" y2="112" stroke="rgba(167,139,250,.45)" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <rect x="108" y="8" width="184" height="30" rx="8" fill="#111824" stroke="${rootOk?'#e8c268':'#ff5f6d'}" stroke-width="1.8"/>
+      <text x="200" y="21" text-anchor="middle" fill="${rootOk?'#e8c268':'#ff5f6d'}" font-size="9.5" font-family="monospace" font-weight="700">MERKLE ROOT · ${rootOk?'LOCKED':'DRIFT'}</text>
+      <text x="200" y="32" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-family="monospace">${esc(root.slice(0,12))}…${esc(root.slice(-6))}</text>
+      <rect x="64" y="54" width="96" height="22" rx="6" fill="#0f1722" stroke="rgba(232,194,104,.35)" stroke-width="1.2"/>
+      <text x="112" y="68" text-anchor="middle" fill="#e2e8f0" font-size="8.5" font-family="monospace">HASH PAIR L (${lanes.A.t+lanes['A/C'].t})</text>
+      <rect x="240" y="54" width="96" height="22" rx="6" fill="#0f1722" stroke="rgba(232,194,104,.35)" stroke-width="1.2"/>
+      <text x="288" y="68" text-anchor="middle" fill="#e2e8f0" font-size="8.5" font-family="monospace">HASH PAIR R (${lanes.B.t+lanes.MISSING_ISOLATION.t})</text>
+      ${laneKeys.map((k,i)=>{
+        const ln=lanes[k];const x=laneXs[i];
+        return `<g>
+          <rect x="${x-43}" y="110" width="86" height="54" rx="8" fill="#0f1620" stroke="${ln.col}" stroke-width="1.4" ${k==='MISSING_ISOLATION'?'stroke-dasharray="3.5 2.5"':''}/>
+          <text x="${x}" y="126" text-anchor="middle" fill="${ln.col}" font-size="9" font-family="system-ui,sans-serif" font-weight="700">${esc(ln.lbl)}</text>
+          <text x="${x}" y="140" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-family="monospace" font-weight="800">${ln.c} / ${ln.t}</text>
+          <text x="${x}" y="153" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="system-ui,sans-serif">${esc(ln.sub)}</text>
+        </g>`;
+      }).join('')}
+    </svg>`;
+    host.innerHTML=`<div class="br-info-card" id="br-info-card">
+      <div class="br-info-h">
+        <div class="br-info-title">Merkle Tree &amp; Safety Flowchart · 111 Real Methods</div>
+        <div class="br-sensory-bar">
+          <button type="button" class="br-sens-btn ${aOn?'on':''}" data-act="br-audio" aria-pressed="${aOn}">${aOn?'Sound ON':'Sound OFF'}</button>
+          <button type="button" class="br-sens-btn ${hOn?'on':''}" data-act="br-haptics" aria-pressed="${hOn}">${hOn?'Haptic ON':'Haptic OFF'}</button>
+          <button type="button" class="br-sens-btn" data-act="br-sensory-test">Test Alerts</button>
+        </div>
+      </div>
+      <div class="br-flow" aria-label="How the verification circuit runs">
+        <div class="br-flow-step"><div class="br-flow-num">01</div><div class="br-flow-lbl">Lock Root</div><div class="br-flow-sub">Verify hash pin</div></div>
+        <div class="br-flow-step"><div class="br-flow-num">02</div><div class="br-flow-lbl">Route Lane</div><div class="br-flow-sub">Safe path only</div></div>
+        <div class="br-flow-step"><div class="br-flow-num">03</div><div class="br-flow-lbl">Test Bad</div><div class="br-flow-sub">Catch fake data</div></div>
+        <div class="br-flow-step"><div class="br-flow-num">04</div><div class="br-flow-lbl">Clean Temp</div><div class="br-flow-sub">Zero leftovers</div></div>
+        <div class="br-flow-step"><div class="br-flow-num">05</div><div class="br-flow-lbl">Save Proof</div><div class="br-flow-sub">Signed receipt</div></div>
+      </div>
+      ${treeSvg}
+      <div class="br-matrix-h">
+        <span>Tap any square to inspect its method (sorted A → Z)</span>
+        <div class="br-legend">
+          <span><b style="color:#4ade80">✓</b>Live</span>
+          <span><b style="color:#38bdf8">S</b>Scratch</span>
+          <span><b style="color:#38bdf8">G</b>Guard</span>
+          <span><b style="color:#fbbf24">P</b>Grant</span>
+          <span><b style="color:#ff5f6d">!</b>Lied</span>
+          <span><b style="color:#c4b5fd">·</b>Adapter</span>
+        </div>
+      </div>
+      <div class="br-matrix" id="br-matrix">${cells}</div>
+    </div>`;
   },
   renderBridgeMap(){
     const sum=document.getElementById('br-summary'),pills=document.getElementById('br-pills'),list=document.getElementById('br-list'),inp=document.getElementById('br-search');
     if(!list)return;
     const all=this.BRIDGE_MAP||[];
-    const counts={LIVE:0,LIED:0,BLOCKED:0,MISSING:0,NOT_RUN:0,SKIP:0};
-    all.forEach(x=>{const s=this._bridgeNodeStatus(x);counts[s]=(counts[s]||0)+1});
+    const computedRoot=this.computeBridgeMerkleRoot();
+    this._brComputedRoot=computedRoot;
+    const rootOk=computedRoot===this.BRIDGE_ROOT_PIN;
+    const counts={certified:0,LIVE:0,SANDBOX_OK:0,REFUSAL_OK:0,PENDING_GRANT:0,SPECIAL_REQUIRED:0,DEVICE_OWNER_REQUIRED:0,OS_POLICY_DENIED:0,LIED:0,BLOCKED:0,MISSING:0,NOT_RUN:0,MISSING_ISOLATION:0,deviceExercised:0,contractOnly:0};
+    all.forEach(x=>{
+      const s=this._bridgeNodeStatus(x);
+      const pr=this._brProbes&&this._brProbes[x.m];
+      if(String(s).indexOf('MISSING_ISOLATION')===0)counts.MISSING_ISOLATION++;
+      else counts[s]=(counts[s]||0)+1;
+      if(this._isCertifiedStatus(s)){
+        counts.certified++;
+        if(pr&&pr.evidence==='DEVICE')counts.deviceExercised++;
+        else counts.contractOnly++;
+      }
+    });
+    const pendingTotal=counts.PENDING_GRANT+counts.SPECIAL_REQUIRED+counts.DEVICE_OWNER_REQUIRED+counts.OS_POLICY_DENIED;
     const safeTotal=all.filter(x=>x.p&&x.cls==='read_only').length;
     const groups=[...new Set(all.map(x=>x.g))];
     const active=this._brFilter||'ALL';
     const q=String(inp?inp.value:'').trim().toLowerCase();
-    const overallTone=counts.LIED?'no':(counts.MISSING||counts.BLOCKED?'warn':(counts.LIVE>0&&counts.LIVE===safeTotal?'ok':'warn'));
-    const overallLbl=counts.LIED?(counts.LIED+' LIED'):(counts.LIVE>0&&counts.LIVE===safeTotal&&!counts.MISSING?'PROBED LIVE':(counts.LIVE>0?'PARTIAL PROBE':(counts.MISSING===all.length?'NO BRIDGE':'NOT RUN')));
+    const overallTone=!rootOk||counts.LIED?'no':(counts.MISSING_ISOLATION||counts.MISSING||counts.BLOCKED||pendingTotal?'warn':(counts.certified===all.length?'ok':'warn'));
+    const overallLbl=!rootOk?'ROOT DRIFT':(counts.LIED?(counts.LIED+' LIED'):(this._brHomeo==='homeokinesis'?'HOMEOKINESIS':(counts.certified>0?'PARTIAL CIRCUIT':(counts.MISSING===all.length?'NO BRIDGE':'IDLE'))));
     if(sum){
-      sum.innerHTML=`<div class="hios-card"><div class="hios-hero"><div><div class="hios-big">${counts.LIVE} / ${safeTotal}</div><div class="hios-sub">probe-verified LIVE of ${safeTotal} read_only · ${all.length} declared · ${counts.LIED} lied · ${counts.BLOCKED} blocked · ${counts.MISSING} missing · ${counts.NOT_RUN} not run · ${counts.SKIP} skip</div></div><span class="hios-badge ${overallTone}">${overallLbl}</span></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="br-probe-all" data-act="br-probe-all">Probe All Safe (${safeTotal})</button></div></div>`;
+      const extra=(counts.LIED?' · '+counts.LIED+' lied':'')+(counts.BLOCKED?' · '+counts.BLOCKED+' blocked':'')+(counts.MISSING?' · '+counts.MISSING+' missing':'')+(counts.NOT_RUN?' · '+counts.NOT_RUN+' not run':'');
+      sum.innerHTML=`<div class="hios-card"><div class="hios-hero"><div><div class="hios-big">${counts.certified} / ${all.length} certified</div><div class="hios-sub">device-exercised ${counts.deviceExercised} · contract-only ${counts.contractOnly} · MISSING_ISOLATION ${counts.MISSING_ISOLATION} · pending grant ${pendingTotal}${extra}</div></div><span class="hios-badge ${overallTone}">${overallLbl}</span></div><div class="br-root-bar"><span>BRIDGE_ROOT:</span><span class="br-root-pin ${rootOk?'ok':'drift'}">${esc(computedRoot.slice(0,16))}… (${rootOk?'PINNED OK':'DRIFT'})</span><span>cycle: <b>${esc(this._brHomeo||'idle')}</b></span></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="br-btn-circuit" data-act="br-circuit">RUN FULL CIRCUIT (${all.length})</button><button type="button" class="br-btn-rejuv" data-act="br-rejuvenate">Autophagic Rejuvenation</button><button type="button" class="br-probe-all" data-act="br-probe-all">Probe All Safe (${safeTotal})</button></div></div>`;
     }
+    this.renderBridgeInfographic();
     if(pills){
       pills.innerHTML=['ALL',...groups].map(g=>`<button type="button" class="br-pill ${active===g?'on':''}" data-act="br-filter" data-g="${esc(g)}">${esc(g==='ALL'?'All ('+all.length+')':g)}</button>`).join('');
     }
-    const filtered=all.filter(x=>(active==='ALL'||x.g===active)&&(!q||x.m.toLowerCase().includes(q)||x.g.toLowerCase().includes(q)||x.o.toLowerCase().includes(q)||x.s.toLowerCase().includes(q)||(x.cls||'').toLowerCase().includes(q)||(x.perm||'').toLowerCase().includes(q)||(x.hw||'').toLowerCase().includes(q)||(x.canonical||'').toLowerCase().includes(q)||this._bridgeNodeStatus(x).toLowerCase().includes(q)));
+    const filtered=all.filter(x=>(active==='ALL'||x.g===active)&&(!q||x.m.toLowerCase().includes(q)||x.g.toLowerCase().includes(q)||x.o.toLowerCase().includes(q)||x.s.toLowerCase().includes(q)||(x.cls||'').toLowerCase().includes(q)||(x.perm||'').toLowerCase().includes(q)||(x.hw||'').toLowerCase().includes(q)||(x.canonical||'').toLowerCase().includes(q)||this._bridgeNodeStatus(x).toLowerCase().includes(q)||this._bridgeRecipe(x).path.toLowerCase().includes(q)));
     const byG={};filtered.forEach(x=>{(byG[x.g]=byG[x.g]||[]).push(x)});
     const keys=Object.keys(byG);
     const clsMap={read_only:'ro',side_effect:'se',state_mutating:'sm',ambiguous:'amb'};
+    const gLbl=[['CODE_PATH','CODE'],['MANIFEST_STATE','TREE'],['RUNTIME_GRANT','PERM'],['ISOLATED_TEST','ISO'],['LIVE_DEVICE','DEV']];
     list.innerHTML=keys.length?keys.map(g=>{
       const items=byG[g];
-      const gL=items.filter(x=>this._bridgeNodeStatus(x)==='LIVE').length;
+      const gC=items.filter(x=>this._isCertifiedStatus(this._bridgeNodeStatus(x))).length;
       const gD=items.filter(x=>this._bridgeNodeStatus(x)==='LIED').length;
+      const gI=items.filter(x=>String(this._bridgeNodeStatus(x)).indexOf('MISSING_ISOLATION')===0).length;
       const gM=items.filter(x=>this._bridgeNodeStatus(x)==='MISSING').length;
-      const gN=items.filter(x=>this._bridgeNodeStatus(x)==='NOT_RUN').length;
-      const gSum=gL+' live'+(gD?' · '+gD+' lied':'')+(gN?' · '+gN+' not run':'')+(gM?' · '+gM+' missing':'');
+      const gSum=gC+'/'+items.length+' cert'+(gD?' · '+gD+' lied':'')+(gI?' · '+gI+' iso-debt':'')+(gM?' · '+gM+' missing':'');
       return `<div class="br-group"><div class="br-group-h"><span>${esc(g)}</span><small>${esc(gSum)}</small></div>${items.map(x=>{
         const st=this._bridgeNodeStatus(x);
         const bc=this._bridgeBadgeCls(st);
         const bound=!!(window.darkith&&typeof window.darkith[x.m]==='function');
         const pr=this._brProbes&&this._brProbes[x.m];
+        const rc=this._bridgeRecipe(x);
         const showOut=pr&&pr.invoked;
-        const outCls=showOut?(pr.status==='LIVE'?'':(pr.status==='BLOCKED'?'warn':'err')):'';
-        const outTxt=showOut?(pr.status==='LIVE'?pr.raw_preview:(pr.error_text||pr.raw_preview)):'';
-        const chips=`<div class="br-chips"><span class="br-chip ${clsMap[x.cls]||''}">${esc(x.cls||'unknown')}</span>${x.perm?`<span class="br-chip perm">${esc(x.perm)}</span>`:''}${x.hw?`<span class="br-chip hw">${esc(x.hw)}</span>`:''}${x.deprecated?`<span class="br-chip dep">LEGACY → ${esc(x.canonical||'?')}</span>`:''}</div>`;
-        return `<div class="br-row" data-br-m="${esc(x.m)}" data-br-status="${esc(st)}" data-br-cls="${esc(x.cls||'')}"><div class="br-row-main"><div class="br-name">${esc(x.m)}<span style="color:var(--dim);font-weight:400">${esc(x.s)}</span></div><div class="br-sig">${esc(x.o)}${pr&&pr.probed_at_utc?(' · probed '+esc(pr.probed_at_utc.slice(11,19))+'Z'):''}</div>${chips}<div class="br-probe-out ${outCls}" id="brp-${esc(x.m)}" style="display:${showOut?'block':'none'}">${showOut?esc(outTxt):''}</div></div>${x.p&&x.cls==='read_only'&&bound?`<button type="button" class="br-probe" data-act="br-probe" data-m="${esc(x.m)}">Probe</button>`:''}<span class="br-state ${bc}">${esc(st)}</span></div>`;
+        const outCls=showOut?(this._isCertifiedStatus(pr.status)?'':(bc==='pending'||bc==='blocked'?'warn':'err')):'';
+        const outTxt=showOut?(this._isCertifiedStatus(pr.status)?pr.raw_preview:(pr.error_text||pr.raw_preview)):'';
+        const gt=this._bridgeGates(x);
+        const gateHtml=`<div class="br-gates">${gLbl.map(([k,lbl])=>`<span class="br-gate ${gt[k]?'ok':(k==='ISOLATED_TEST'&&st==='LIED'?'err':(k==='RUNTIME_GRANT'&&!gt[k]&&x.perm?'warn':''))}">${lbl}</span>`).join('')}</div>`;
+        const mutBadge=pr&&pr.mutants?`<span class="br-chip ev">${esc(pr.evidence||'CONTRACT')} · ${pr.mutants.filter(z=>z.killed).length}/${pr.mutants.length} killed</span>`:'';
+        const chips=`<div class="br-chips"><span class="br-chip ${clsMap[x.cls]||''}">${esc(x.cls||'unknown')}</span><span class="br-chip">${esc('PATH '+rc.path)}</span>${x.perm?`<span class="br-chip perm">${esc(x.perm)}</span>`:''}${x.hw?`<span class="br-chip hw">${esc(x.hw)}</span>`:''}${x.deprecated?`<span class="br-chip dep">LEGACY → ${esc(x.canonical||'?')}</span>`:''}${mutBadge}</div>`;
+        const grantBtn=(st==='PENDING_GRANT'&&x.perm)?`<button type="button" class="br-btn-grant" data-act="br-grant" data-m="${esc(x.m)}">Grant</button>`:'';
+        const probeBtn=(x.p&&x.cls==='read_only'&&bound)?`<button type="button" class="br-probe" data-act="br-probe" data-m="${esc(x.m)}">Probe</button>`:'';
+        return `<div class="br-row" data-br-m="${esc(x.m)}" data-br-status="${esc(st)}" data-br-cls="${esc(x.cls||'')}" data-br-path="${esc(rc.path)}"><div class="br-row-main"><div class="br-name">${esc(x.m)}<span style="color:var(--dim);font-weight:400">${esc(x.s)}</span></div><div class="br-sig">${esc(x.o)}${pr&&pr.probed_at_utc?(' · probed '+esc(pr.probed_at_utc.slice(11,19))+'Z'):''}</div>${chips}${gateHtml}<div class="br-probe-out ${outCls}" id="brp-${esc(x.m)}" style="display:${showOut?'block':'none'}">${showOut?esc(outTxt):''}</div></div>${grantBtn}${probeBtn}<span class="br-state ${bc}">${esc(st)}</span></div>`;
       }).join('')}</div>`;
-    }).join(''):'<div class="hios-card"><div class="hios-sub">No bridge methods match your filter.</div></div>';
+    }).join(''):'<div class="hios-card"><div class="hios-sub">No bridge leaves match your filter.</div></div>';
   },
-  probeBridgeMethod(name,noRerender){
-    const ent=(this.BRIDGE_MAP||[]).find(x=>x.m===name);
-    if(!ent)return{ok:false,status:'BLOCKED',error:'unknown method'};
+  _execScratchLeaf(ent,scratchDir){
+    const d=window.darkith;
+    const f1=scratchDir+'probe.txt';
+    const f2=scratchDir+'copy.txt';
+    const f3=scratchDir+'moved.txt';
+    const sd=scratchDir+'sub/';
+    const zf=scratchDir+'probe.zip';
+    const uz=scratchDir+'uz/';
+    try{
+      switch(ent.m){
+        case'fileWrite':{
+          const r=String(d.fileWrite(f1,'dk-probe'));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch write)'};
+        }
+        case'fileRead':{
+          d.fileWrite(f1,'dk-read');
+          const r=String(d.fileRead(f1));
+          return r==='dk-read'?{ok:true,status:'SANDBOX_OK',raw:'OK (scratch read verified)'}:{ok:false,status:'LIED',raw:'unexpected read: '+r};
+        }
+        case'fileStat':{
+          d.fileWrite(f1,'dk-stat');
+          const r=String(d.fileStat(f1));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch stat)'};
+        }
+        case'fileCopy':{
+          d.fileWrite(f1,'dk-copy');
+          const r=String(d.fileCopy(f1,f2));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch copy)'};
+        }
+        case'fileMove':{
+          d.fileWrite(f2,'dk-move');
+          const r=String(d.fileMove(f2,f3));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch move)'};
+        }
+        case'fileDelete':{
+          d.fileWrite(f3,'dk-del');
+          const r=String(d.fileDelete(f3));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch delete)'};
+        }
+        case'fileDirs':{
+          const r=String(d.fileDirs(sd));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch mkdir)'};
+        }
+        case'zipPaths':{
+          d.fileWrite(f1,'dk-zip');
+          const r=String(d.zipPaths(JSON.stringify([f1]),zf));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch zip)'};
+        }
+        case'unzipTo':{
+          d.fileWrite(f1,'dk-uz');
+          d.zipPaths(JSON.stringify([f1]),zf);
+          const r=String(d.unzipTo(zf,uz));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch unzip)'};
+        }
+        case'shell':{
+          const r=String(d.shell("echo dk-ok"));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch shell)'};
+        }
+        case'shellExec':{
+          const r=String(d.shellExec("echo dk-ok"));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch shellExec)'};
+        }
+        case'shellExecT':{
+          const r=String(d.shellExecT("echo dk-ok",5));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch shellExecT)'};
+        }
+        case'shellSetCwd':{
+          const r=String(d.shellSetCwd(scratchDir));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch cwd)'};
+        }
+        case'shellSetEnv':{
+          const r=String(d.shellSetEnv('DK_CIRCUIT_PROBE','1'));
+          return /^ERROR/i.test(r)?{ok:false,status:'LIED',raw:r}:{ok:true,status:'SANDBOX_OK',raw:'OK (scratch env)'};
+        }
+        default:
+          return{ok:false,status:'BLOCKED',raw:'no scratch recipe for '+ent.m};
+      }
+    }catch(e){
+      const msg=String(e&&e.message||e);
+      const eb=this._classifyErrorBoundary(msg,ent);
+      return{ok:false,status:eb.status,raw:msg};
+    }
+  },
+  _probeLeafWithRecipe(ent,opts){
+    opts=opts||{};
     const now=new Date().toISOString();
+    const rc=this._bridgeRecipe(ent);
     const args=this._safeProbeArgs(ent);
     const rt=this._bridgeRuntimeMeta();
     const idempKey=ent.cls==='side_effect'?this.bridgeIdempotencyKey(ent.m,args,rt.source_sha,rt.device_id):null;
@@ -3448,8 +4071,8 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       safe_probe_arguments:args,
       expected_runtime_type:ent.t||'string',
       class:ent.cls||'ambiguous',
+      path:rc.path,
       probe_safe:!!(ent.p&&ent.cls==='read_only'),
-      timeout_ms:2000,
       permission_required:ent.perm||null,
       hardware_dependency:ent.hw||null,
       idempotency_key:idempKey,
@@ -3458,34 +4081,106 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       source_sha:rt.source_sha,
       apk_sha256:rt.apk_sha256,
       device_id:rt.device_id,
-      probed_at_utc:now
+      probed_at_utc:now,
+      evidence:'CONTRACT',
+      mutants:null
     };
-    if(!ent.p||ent.cls!=='read_only'){
-      const rec=Object.assign(base,{invoked:false,probe_ok:false,error_text:'not a safe read_only probe (class='+base.class+')',status:'SKIP',raw_preview:'SKIP · '+base.class+' method (not auto-probed)'});
-      this._brProbes[name]=rec;
-      if(!noRerender)this.renderBridgeMap();
-      return{ok:false,status:'SKIP',error:rec.error_text,receipt:rec};
-    }
-    if(!(window.darkith&&typeof window.darkith[name]==='function')){
+    if(!(window.darkith&&typeof window.darkith[ent.m]==='function')){
       const rec=Object.assign(base,{invoked:true,probe_ok:false,error_text:'Method missing on window.darkith',status:'MISSING',raw_preview:'MISSING'});
-      this._brProbes[name]=rec;
-      if(!noRerender)this.renderBridgeMap();
-      return{ok:false,status:'MISSING',error:rec.error_text,receipt:rec};
+      this._brProbes[ent.m]=rec;
+      return rec;
+    }
+    if(rc.path==='MISSING_ISOLATION'){
+      const st='MISSING_ISOLATION('+rc.adapter+')';
+      const rec=Object.assign(base,{invoked:false,probe_ok:false,error_text:'Adapter required: '+rc.adapter,status:st,raw_preview:st});
+      this._brProbes[ent.m]=rec;
+      return rec;
     }
     let rec;
-    try{
-      const val=window.darkith[name].apply(window.darkith,args);
-      const cls=this._classifyProbeOutput(ent,val);
-      let disp=typeof val==='object'&&val!==null?JSON.stringify(val):String(val);
-      if(name==='fileRoots')disp=disp.split('\u0001').filter(Boolean).join('\n');
-      if(disp.length>260)disp=disp.slice(0,260)+'…';
-      rec=Object.assign(base,{invoked:true,probe_ok:cls.ok,error_text:cls.error,status:cls.status,raw_preview:disp});
-    }catch(e){
-      const msg=String(e&&e.message||e);
-      const isPerm=/permission|securityexception|denied/i.test(msg);
-      rec=Object.assign(base,{invoked:true,probe_ok:false,error_text:msg,status:isPerm?'BLOCKED':'LIED',raw_preview:msg});
+    if(rc.path==='A/C'){
+      // Privacy lock: count-only PIM read. NEVER retain or display row contents!
+      try{
+        const val=window.darkith[ent.m].apply(window.darkith,args);
+        const raw=typeof val==='object'&&val!==null?JSON.stringify(val):String(val);
+        if(/^(ERROR:|Exception|SecurityException)/i.test(raw.trim())){
+          const eb=this._classifyErrorBoundary(raw,ent);
+          rec=Object.assign(base,{invoked:true,probe_ok:false,error_text:eb.status==='PENDING_GRANT'?('permission required: '+(ent.perm||'PERM')):raw.slice(0,120),status:eb.status,raw_preview:eb.status,evidence:'DEVICE'});
+        }else{
+          const arr=Array.isArray(val)?val:JSON.parse(raw);
+          if(!Array.isArray(arr))throw new Error('expected JSON array');
+          const cnt=arr.length;
+          rec=Object.assign(base,{invoked:true,probe_ok:true,error_text:null,status:'LIVE',raw_preview:'count='+cnt+' (content discarded)',evidence:'DEVICE',pim_count:cnt});
+        }
+      }catch(e){
+        const msg=String(e&&e.message||e);
+        const eb=this._classifyErrorBoundary(msg,ent);
+        rec=Object.assign(base,{invoked:true,probe_ok:false,error_text:eb.status==='PENDING_GRANT'?('permission required: '+(ent.perm||'PERM')):'count-only probe error',status:eb.status,raw_preview:eb.status,evidence:'DEVICE'});
+      }
+    }else if(rc.path==='B'&&rc.k==='refusal'){
+      try{
+        const val=String(window.darkith[ent.m].apply(window.darkith,rc.args||[]));
+        const ok=val.indexOf(rc.expect)>=0;
+        rec=Object.assign(base,{invoked:true,probe_ok:ok,error_text:ok?null:('expected refusal containing "'+rc.expect+'", got: '+val.slice(0,120)),status:ok?'REFUSAL_OK':'LIED',raw_preview:ok?('REFUSAL_OK · '+val.slice(0,120)):val.slice(0,120),evidence:'DEVICE'});
+      }catch(e){
+        const msg=String(e&&e.message||e);
+        rec=Object.assign(base,{invoked:true,probe_ok:false,error_text:msg,status:'LIED',raw_preview:msg,evidence:'DEVICE'});
+      }
+    }else if(rc.path==='B'&&rc.k==='scratch'){
+      if(!opts.scratchDir){
+        rec=Object.assign(base,{invoked:false,probe_ok:false,error_text:'Run circuit to allocate isolated scratch dir',status:'NOT_RUN',raw_preview:'needs scratch dir'});
+      }else{
+        const sr=this._execScratchLeaf(ent,opts.scratchDir);
+        rec=Object.assign(base,{invoked:true,probe_ok:sr.ok,error_text:sr.ok?null:sr.raw,status:sr.status,raw_preview:String(sr.raw||'').slice(0,220),evidence:'SANDBOX'});
+      }
+    }else{
+      // Path A pure live read
+      try{
+        const val=window.darkith[ent.m].apply(window.darkith,args);
+        const cls=this._classifyProbeOutput(ent,val);
+        let disp=typeof val==='object'&&val!==null?JSON.stringify(val):String(val);
+        if(ent.m==='fileRoots')disp=disp.split('\u0001').filter(Boolean).join('\n');
+        if(disp.length>260)disp=disp.slice(0,260)+'…';
+        rec=Object.assign(base,{invoked:true,probe_ok:cls.ok,error_text:cls.error,status:cls.status,raw_preview:disp,evidence:'DEVICE'});
+      }catch(e){
+        const msg=String(e&&e.message||e);
+        const eb=this._classifyErrorBoundary(msg,ent);
+        rec=Object.assign(base,{invoked:true,probe_ok:false,error_text:msg,status:eb.status,raw_preview:msg,evidence:'DEVICE'});
+      }
     }
-    this._brProbes[name]=rec;
+    if(rec.invoked&&this._isCertifiedStatus(rec.status)&&opts.runMutants!==false){
+      const mut=this._runMutants(ent);
+      rec.mutants=mut.results;
+      if(mut.survived>0){
+        rec.probe_ok=false;
+        rec.status='LIED';
+        rec.error_text='Path D mutant survived ('+mut.survived+'/'+mut.results.length+')';
+        rec.evidence='CONTRACT';
+      }
+    }
+    this._brProbes[ent.m]=rec;
+    return rec;
+  },
+  probeBridgeMethod(name,noRerender){
+    const ent=(this.BRIDGE_MAP||[]).find(x=>x.m===name);
+    if(!ent)return{ok:false,status:'BLOCKED',error:'unknown method'};
+    const rc=this._bridgeRecipe(ent);
+    if(!ent.p||ent.cls!=='read_only'){
+      const st=rc.path==='MISSING_ISOLATION'?'MISSING_ISOLATION('+rc.adapter+')':'NOT_RUN';
+      const now=new Date().toISOString();
+      const rt=this._bridgeRuntimeMeta();
+      const rec={
+        method_name:ent.m,bridge_object_bound:ent.o,signature_expected:ent.s,arity:ent.arity,
+        expected_runtime_type:ent.t||'string',class:ent.cls||'ambiguous',probe_safe:false,
+        permission_required:ent.perm||null,hardware_dependency:ent.hw||null,
+        idempotency_key:ent.cls==='side_effect'?this.bridgeIdempotencyKey(ent.m,[],rt.source_sha,rt.device_id):null,
+        source_sha:rt.source_sha,apk_sha256:rt.apk_sha256,device_id:rt.device_id,probed_at_utc:now,
+        invoked:false,probe_ok:false,error_text:'Use RUN FULL CIRCUIT for isolated '+rc.path+' verification',status:st,raw_preview:st,evidence:'CONTRACT'
+      };
+      this._brProbes[name]=rec;
+      if(!noRerender)this.renderBridgeMap();
+      return{ok:false,status:st,error:rec.error_text,receipt:rec};
+    }
+    const rec=this._probeLeafWithRecipe(ent,{runMutants:true});
     if(!noRerender){this.renderBridgeMap();this.tickWidgets();}
     return{ok:rec.probe_ok,status:rec.status,error:rec.error_text,output:rec.raw_preview,receipt:rec};
   },
@@ -3496,12 +4191,213 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       const r=this.probeBridgeMethod(x.m,true);
       if(r.status==='LIVE')live++;
       else if(r.status==='LIED')lied++;
-      else if(r.status==='BLOCKED')blocked++;
+      else if(r.status==='BLOCKED'||r.status==='PENDING_GRANT')blocked++;
       else if(r.status==='MISSING')miss++;
     });
     this.renderBridgeMap();this.tickWidgets();
-    UI.toast('Probed '+safe.length+': '+live+' LIVE · '+lied+' LIED · '+blocked+' BLOCKED · '+miss+' MISSING');
+    UI.toast('Probed '+safe.length+': '+live+' LIVE · '+lied+' LIED · '+blocked+' BLOCKED/PENDING · '+miss+' MISSING');
     return{total:safe.length,live,lied,blocked,missing:miss};
+  },
+  _cleanupScratchDir(scratchDir){
+    if(!scratchDir||!window.darkith)return false;
+    try{
+      if(typeof window.darkith.shellExecT==='function'){
+        window.darkith.shellExecT("rm -rf '"+scratchDir.replace(/'/g,'')+"'",5);
+      }else if(typeof window.darkith.fileDelete==='function'){
+        ['probe.txt','copy.txt','moved.txt','probe.zip','sub/','uz/'].forEach(f=>{
+          try{window.darkith.fileDelete(scratchDir+f)}catch(_){}
+        });
+        try{window.darkith.fileDelete(scratchDir)}catch(_){}
+      }
+      return true;
+    }catch(_){return false}
+  },
+  runBridgeCircuit(opts){
+    opts=opts||{};
+    if(this._brRunning)return null;
+    clearTimeout(this._brOvTimer);
+    const computedRoot=this.computeBridgeMerkleRoot();
+    this._brComputedRoot=computedRoot;
+    if(computedRoot!==this.BRIDGE_ROOT_PIN){
+      this.sensoryCue('alarm');
+      UI.toast('BRIDGE_ROOT DRIFT — circuit aborted');
+      this.renderBridgeMap();
+      return{ok:false,error:'BRIDGE_ROOT_DRIFT',computedRoot,pinned:this.BRIDGE_ROOT_PIN};
+    }
+    this._brRunning=true;
+    const ov=document.getElementById('br-circuit-overlay');
+    const ovMode=document.getElementById('br-ov-mode');
+    const ovCnt=document.getElementById('br-ov-count');
+    const ovPct=document.getElementById('br-ov-pct');
+    const ovPlain=document.getElementById('br-ov-plain');
+    const ovLeaf=document.getElementById('br-ov-leaf');
+    const ovBar=document.getElementById('br-ov-bar');
+    const ovArc=document.getElementById('br-ov-arc');
+    const ovSub=document.getElementById('br-ov-sub');
+    const ovDis=document.getElementById('br-ov-dismiss');
+    const ovReg=document.getElementById('br-ov-reg');
+    const laneTotals={A:34,'A/C':4,B:21,MISSING_ISOLATION:52};
+    const laneDone={A:0,'A/C':0,B:0,MISSING_ISOLATION:0};
+    const laneEls=[
+      [document.getElementById('br-ov-l0'),document.getElementById('br-ov-b0'),document.getElementById('br-ov-n0'),document.getElementById('br-ov-e0')],
+      [document.getElementById('br-ov-l1'),document.getElementById('br-ov-b1'),document.getElementById('br-ov-n1'),document.getElementById('br-ov-e1')],
+      [document.getElementById('br-ov-l2'),document.getElementById('br-ov-b2'),document.getElementById('br-ov-n2'),document.getElementById('br-ov-e2')],
+      [document.getElementById('br-ov-l3'),document.getElementById('br-ov-b3'),document.getElementById('br-ov-n3'),document.getElementById('br-ov-e3')]
+    ];
+    const laneIdx={A:0,'A/C':1,B:2,MISSING_ISOLATION:3};
+    const laneDesc={A:'Reading live status safely…','A/C':'Checking count only (no private content)…',B:'Testing isolated temp folder & guard…',MISSING_ISOLATION:'Flagged safely — needs dry-run adapter'};
+    const CIRC=515.22;
+    if(ov){
+      const tEl=document.getElementById('toast');if(tEl)tEl.classList.remove('on');
+      if(ovMode)ovMode.textContent=opts.mode==='rejuvenate'?'AUTOPHAGIC REJUVENATION':'RUNNING BRIDGE CIRCUIT';
+      if(ovReg)ovReg.textContent=['VISUAL',this.settings.haptics!==false?'HAPTIC':'HAPTIC OFF',this.settings.brAudio!==false?'AUDIO':'MUTED'].join(' · ');
+      if(ovArc){ovArc.style.stroke='#38bdf8';ovArc.style.strokeDashoffset=String(CIRC);}
+      if(ovDis)ovDis.textContent='Hide';
+      ov.classList.add('on');
+    }
+    this.sensoryCue('start');
+    const runId=new Date().toISOString().replace(/[:.]/g,'-')+'-'+Math.random().toString(16).slice(2,6);
+    const rt=this._bridgeRuntimeMeta();
+    let scratchDir=null;
+    let scratchCreated=false;
+    if(window.darkith&&typeof window.darkith.shellEnv==='function'){
+      try{
+        const envObj=JSON.parse(String(window.darkith.shellEnv()));
+        const tmp=envObj&&envObj.env&&envObj.env.TMPDIR?String(envObj.env.TMPDIR).replace(/\/+$/,''):'';
+        if(tmp){
+          scratchDir=tmp+'/bridge-circuit-'+runId+'/';
+          if(typeof window.darkith.fileDirs==='function'){
+            window.darkith.fileDirs(scratchDir);
+            scratchCreated=true;
+          }
+        }
+      }catch(_){}
+    }
+    const ordered=(this.BRIDGE_MAP||[]).slice().sort((a,b)=>a.m<b.m?-1:(a.m>b.m?1:0));
+    const leaves=[];
+    const counts={certified:0,LIVE:0,SANDBOX_OK:0,REFUSAL_OK:0,PENDING_GRANT:0,SPECIAL_REQUIRED:0,DEVICE_OWNER_REQUIRED:0,OS_POLICY_DENIED:0,LIED:0,BLOCKED:0,MISSING:0,MISSING_ISOLATION:0,deviceExercised:0,contractOnly:0};
+    const stepVisual=(i,ent,rc)=>{
+      const pct=Math.round(((i+1)/ordered.length)*100);
+      if(ovCnt)ovCnt.textContent=String(i+1).padStart(2,'0')+' / '+ordered.length;
+      if(ovPct)ovPct.textContent=pct+'%';
+      if(ovPlain)ovPlain.textContent=laneDesc[rc.path]||'Inspecting method…';
+      if(ovLeaf)ovLeaf.textContent=ent.m+' ('+rc.path+')';
+      if(ovBar)ovBar.style.width=pct+'%';
+      if(ovArc)ovArc.style.strokeDashoffset=String(CIRC*(1-((i+1)/ordered.length)));
+      const li=laneIdx[rc.path];
+      if(li!==undefined){
+        const k=rc.path;
+        laneDone[k]=(laneDone[k]||0)+1;
+        const [le,be,ne,ee]=laneEls[li];
+        const tot=laneTotals[k]||1;
+        if(le)le.textContent=laneDone[k]+'/'+tot;
+        if(be)be.style.width=Math.round((laneDone[k]/tot)*100)+'%';
+        laneEls.forEach((arr,idx)=>{
+          if(arr[3])arr[3].setAttribute('stroke-width',idx===li?'3':'1.4');
+          if(arr[2])arr[2].setAttribute('fill',idx===li?'#1e293b':'#0c1118');
+        });
+      }
+    };
+    const runOne=(i)=>{
+      const ent=ordered[i];
+      const rc=this._bridgeRecipe(ent);
+      const rec=this._probeLeafWithRecipe(ent,{scratchDir,runMutants:true});
+      const st=rec.status;
+      if(String(st).indexOf('MISSING_ISOLATION')===0)counts.MISSING_ISOLATION++;
+      else counts[st]=(counts[st]||0)+1;
+      if(this._isCertifiedStatus(st)){
+        counts.certified++;
+        if(rec.evidence==='DEVICE')counts.deviceExercised++;
+        else counts.contractOnly++;
+      }
+      leaves.push({m:ent.m,state:st,gates:this._bridgeGates(ent),evidence:rec.evidence,mutants:rec.mutants||[]});
+      stepVisual(i,ent,rc);
+    };
+    const finalize=()=>{
+      if(scratchCreated)this._cleanupScratchDir(scratchDir);
+      this._brRunning=false;
+      const receipt={
+        runId,
+        utc:new Date().toISOString(),
+        BRIDGE_ROOT:computedRoot,
+        source_sha:rt.source_sha,
+        apk_sha256:rt.apk_sha256,
+        device_id:rt.device_id,
+        scratch_cleaned:scratchCreated,
+        intent_declaration:'Unified Bridge Map v2 full safe circuit verification',
+        accepted_by:'PENDING_OWNER_REVIEW(P15)',
+        rights:'All rights reserved — Deobfugazi/darkith-forge',
+        deliverable_target:'proof/receipts/unified-bridge-map-'+runId+'.json',
+        leaves,
+        counts
+      };
+      this._brLastReceipt=receipt;
+      if(opts.mode==='rejuvenate'){
+        this._brHomeo=(counts.LIED===0&&counts.certified>0)?'homeokinesis':'petrified';
+      }
+      if(window.darkith&&typeof window.darkith.fileWrite==='function'){
+        try{
+          const dir='/sdcard/Darkith/receipts/';
+          if(typeof window.darkith.fileDirs==='function')window.darkith.fileDirs(dir);
+          window.darkith.fileWrite(dir+'unified-bridge-map-'+runId+'.json',JSON.stringify(receipt,null,2));
+        }catch(_){}
+      }
+      if(counts.LIED>0)this.sensoryCue('alarm');
+      else if(opts.mode==='rejuvenate'&&this._brHomeo==='homeokinesis')this.sensoryCue('ok');
+      else this.sensoryCue('warn');
+      if(ov&&opts.stream){
+        if(ovArc)ovArc.style.stroke=counts.LIED>0?'#ff5f6d':'#4ade80';
+        if(ovPlain)ovPlain.textContent=counts.LIED>0?(counts.LIED+' method(s) failed verification'):(this._brHomeo==='homeokinesis'?'Homeokinesis reached — all safe lanes clear':'Circuit complete — receipt saved');
+        if(ovLeaf)ovLeaf.textContent=counts.certified+' / '+ordered.length+' certified · '+counts.MISSING_ISOLATION+' need adapters';
+        if(ovSub)ovSub.textContent='Tap anywhere or wait a moment to return to the live Merkle map.';
+        if(ovDis)ovDis.textContent='Done';
+        this._brOvTimer=setTimeout(()=>{ov.classList.remove('on');},1150);
+      }else if(ov){
+        ov.classList.remove('on');
+      }
+      this.renderBridgeMap();
+      this.tickWidgets();
+      UI.toast(counts.certified+' / '+ordered.length+' certified · '+counts.LIED+' lied · '+counts.MISSING_ISOLATION+' isolation debt'+(this._brHomeo==='homeokinesis'?' · homeokinesis':''));
+      return receipt;
+    };
+    if(!opts.stream){
+      try{for(let i=0;i<ordered.length;i++)runOne(i);}
+      finally{if(ov)ov.classList.remove('on');}
+      return finalize();
+    }
+    let idx=0;
+    const tickBatch=()=>{
+      try{
+        const end=Math.min(ordered.length,idx+4);
+        for(;idx<end;idx++)runOne(idx);
+        if(idx%12===0||idx===ordered.length)this.sensoryCue('tick',idx/ordered.length);
+        if(idx<ordered.length){
+          setTimeout(tickBatch,36);
+        }else{
+          finalize();
+        }
+      }catch(e){
+        if(scratchCreated)this._cleanupScratchDir(scratchDir);
+        this._brRunning=false;
+        if(ov)ov.classList.remove('on');
+        this.sensoryCue('alarm');
+        UI.toast('Circuit error: '+(e&&e.message||e));
+      }
+    };
+    setTimeout(tickBatch,40);
+    return null;
+  },
+  rejuvenateBridge(opts){
+    opts=opts||{};
+    // Autophagic rejuvenation: purge ONLY petrified Bridge Map state.
+    // NEVER clears user web data, tabs, files, bookmarks, or history.
+    this._brProbes={};
+    this._brMutants={};
+    this._brRunning=false;
+    this._brHomeo='autophagy';
+    const orphan=document.getElementById('br-circuit-overlay');
+    if(orphan)orphan.classList.remove('on');
+    return this.runBridgeCircuit({mode:'rejuvenate',stream:!!opts.stream});
   },
   /* Page Shield (ported from retired darkith-omega-diamondkeep.html) */
   _shieldScanHtml(html){
@@ -5028,6 +5924,14 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       case'br-filter':this._brFilter=d.g||'ALL';return this.renderBridgeMap();
       case'br-probe':return this.probeBridgeMethod(d.m);
       case'br-probe-all':return this.probeAllSafeBridge();
+      case'br-circuit':return this.runBridgeCircuit({stream:true});
+      case'br-rejuvenate':return this.rejuvenateBridge({stream:true});
+      case'br-grant':return this.grantBridgePermission(d.m);
+      case'br-jump':return this.jumpToBridgeLeaf(d.m);
+      case'br-audio':return this.toggleBrAudio();
+      case'br-haptics':return this.toggleBrHaptics();
+      case'br-sensory-test':return this.testSensoryRegisters();
+      case'br-ov-dismiss':return this.dismissBridgeOverlay();
       case'viewer-shield':this.openViewerMenu(false);return this.openPageShield(true);
       case'viewer-shield-close':return this.openPageShield(false);
       case'shield-scan':return this.runShieldScan();

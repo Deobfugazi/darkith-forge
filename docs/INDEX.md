@@ -9,7 +9,7 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**135 readable files across 8 registers.**
+**136 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
@@ -21,7 +21,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `.plugin/skills/bridge-contract-law.md` | 1,977 | `9a68776c0a4a` | --- |
 | `.plugin/skills/comparative-field-report.md` | 34,618 | `3af4db91a8fd` | --- |
 | `.plugin/skills/raw-chain-build-law.md` | 2,178 | `64d5bc043fe4` | --- |
-| `AGENTS.md` | 103,629 | `a4485ee9c786` | AGENTS.md — Darkith |
+| `AGENTS.md` | 105,125 | `fe5fee46f434` | AGENTS.md — Darkith |
 | `Claude limited interrupted.md` | 126,286 | `a2c7882541d1` | I told you to fucking fix the browser!! I had your cut off work contin |
 | `Claude linit.md` | 141,656 | `909e64728826` | Fucking fix everything already!!! Check my live main repo too! |
 | `DARKITH.md` | 172,729 | `86bed640ea83` | DARKITH — THE SINGLE SOURCE OF TRUTH |
@@ -49,6 +49,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/FAILURE-MODE-LEDGER.md` | 15,296 | `393e21b5223b` | DARKITH — FAILURE MODE LEDGER |
 | `docs/FOREMAN-DELEGATION-SPI40-2026-11-23.md` | 5,542 | `6244c12d14d8` | FOREMAN DELEGATION — SPI-40 WORK QUEUE (2026-11-23) |
 | `docs/FOREMAN-DISPATCH-2026-11-23.md` | 2,999 | `fe95975a5dcd` | FOREMAN DISPATCH — 2026-11-23 |
+| `docs/FORMULARY-CONVERGENCE-EVIDENCE.md` | 2,661 | `6c6734d30629` | FORMULARY Convergence Evidence (Cross-Instance Record) |
 | `docs/GITHUB-CICD-AGENTS-KB.md` | 70,065 | `759522f608b4` | GITHUB, CI/CD, AGENTS.md & THE DARKITH REPO — A KNOWLEDGE BASE FROM ZE |
 | `docs/GITHUB-STUDIO-MANUAL.md` | 18,292 | `fbf7d5d0f43a` | GITHUB STUDIO — the uncut operator manual |
 | `docs/HANDOFF-AND-PRONOUNCEMENT-20261210.md` | 5,539 | `0713170fbbb6` | HANDOFF AND PRONOUNCEMENT — 2026-12-10 |
@@ -130,7 +131,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `app/src/main/assets/darkith-omega-termkit.html` | 186,671 | `4d79cca9bea0` | TermKit 3.1 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,603,788 | `432637fa8bf9` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,634,504 | `ada01aed8c9e` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |

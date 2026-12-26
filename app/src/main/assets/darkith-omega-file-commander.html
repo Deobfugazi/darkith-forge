@@ -865,12 +865,27 @@ window.HKB = (function () {
 
       const iconSvg = (item) => {
         const ext = getExt(item);
-        if (item.dir) return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>';
-        if (ext === "sh" || ext === "apk") return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>';
-        if (["svg","png","jpg","webp","ico"].includes(ext)) return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>';
-        if (["mp4","mkv","webm","mp3","wav","flac","ocp1"].includes(ext)) return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
-        if (["zip","gz","tar","7z"].includes(ext)) return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--status-warn)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>';
-        return '<svg width="15" height="15" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+        const s = 'width="16" height="16" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+        // Directory: crisp minimalist tabbed folder
+        if (item.dir) return `<svg ${s} stroke="var(--accent)"><path d="M3 7a2 2 0 0 1 2-2h4.2l1.8 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>`;
+        // Zip / compressed archive: unmistakably a folder with a center zipper seam
+        if (["zip","gz","tar","tgz","7z","rar","xz","bz2"].includes(ext)) return `<svg ${s} stroke="var(--status-warn)"><path d="M3 7a2 2 0 0 1 2-2h4.2l1.8 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M12 7v2m0 2v2m0 2v2m-1.5-9h3m-3 4h3m-1.5 4.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>`;
+        // Android package (.apk): geometric hexagonal package cube with fold seam
+        if (ext === "apk") return `<svg ${s} stroke="var(--status-pass)"><path d="M12 2.5 20.2 7.2v9.6L12 21.5 3.8 16.8V7.2L12 2.5Z"/><path d="M3.8 7.2 12 12l8.2-4.8M12 12v9.5"/></svg>`;
+        // Shell script (.sh): minimalist terminal frame with >_ prompt
+        if (ext === "sh") return `<svg ${s} stroke="var(--accent)"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 9.5 10.5 12l-3 2.5M12.5 14.5h4"/></svg>`;
+        // Source / markup / config code: folded-corner sheet with crisp < > brackets
+        if (["html","htm","js","mjs","ts","css","json","py","kt","java","xml","yaml","yml","sql","c","cpp","rs","go"].includes(ext)) return `<svg ${s} stroke="var(--accent)"><path d="M14 2.5H6.5A2 2 0 0 0 4.5 4.5v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8L14 2.5Z"/><path d="M14 2.5V8h5.5"/><path d="M10.2 12.2 8 14.4l2.2 2.2M13.8 12.2 16 14.4l-2.2 2.2"/></svg>`;
+        // Images / vector assets: rounded frame with sun point and single horizon ridge
+        if (["svg","png","jpg","jpeg","webp","ico","gif","bmp"].includes(ext)) return `<svg ${s} stroke="var(--accent)"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.4"/><path d="m21 16-4.8-4.5L6.5 20"/></svg>`;
+        // Audio / video media: rounded bezel with centered play prism
+        if (["mp4","mkv","webm","mp3","wav","flac","ogg","m4a","ocp1"].includes(ext)) return `<svg ${s} stroke="var(--accent)"><rect x="3" y="4.5" width="18" height="15" rx="3"/><polygon points="10,8.8 16,12 10,15.2"/></svg>`;
+        // Keys / certificates / secrets: minimalist bow-and-bit key
+        if (["jks","keystore","pem","crt","key","env","ini"].includes(ext)) return `<svg ${s} stroke="var(--status-warn)"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M17.5 12v3M20 12v2.2"/></svg>`;
+        // Documents with structured text lines
+        if (["pdf","doc","docx","csv","md"].includes(ext)) return `<svg ${s} stroke="var(--text-primary)"><path d="M14 2.5H6.5A2 2 0 0 0 4.5 4.5v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8L14 2.5Z"/><path d="M14 2.5V8h5.5"/><path d="M8.2 12.5h7.6M8.2 15.8h5.2"/></svg>`;
+        // Default single plain file: clean blank folded-corner sheet of paper
+        return `<svg ${s} stroke="var(--text-muted)"><path d="M14 2.5H6.5A2 2 0 0 0 4.5 4.5v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8L14 2.5Z"/><path d="M14 2.5V8h5.5"/></svg>`;
       };
 
       function sortItems(items) {

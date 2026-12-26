@@ -777,6 +777,14 @@ fi
     run "bridge call gate (no call to a missing method)" python3 tools/bridge_call_gate.py
   fi
 
+  # Unified Bridge Map v2 Merkle circuit gate: exact 111 real Kotlin leaves,
+  # zero phantom names, pinned BRIDGE_ROOT, every leaf assigned a safe recipe or
+  # MISSING_ISOLATION(<adapter>), zero SKIP literals in Bridge Map code/DOM/JSON.
+  if [ -f tools/bridge_map_gate.py ]; then
+    run "bridge map gate selftest (111 leaves, Merkle pin, zero phantoms/SKIP)" python3 tools/bridge_map_gate.py --selftest
+    run "bridge map gate (source-derived Merkle circuit v2)" python3 tools/bridge_map_gate.py
+  fi
+
   # NT XXII: Idempotent Debloat Triage Formulary + App Manager probe instrument gate
   if [ -f tools/debloat_triage_test.py ]; then
     run "debloat triage formulary selftest" python3 tools/debloat_triage_test.py --selftest

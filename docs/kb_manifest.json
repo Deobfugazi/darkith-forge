@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 135,
+  "count": 136,
   "files": [
     {
       "bytes": 1977,
@@ -39,10 +39,10 @@
       "sha256": "64d5bc043fe4db03a3066edfd719f76f66fcfa22759537cc379e3c0942672886"
     },
     {
-      "bytes": 103629,
+      "bytes": 105125,
       "path": "AGENTS.md",
       "register": "A-apparatus",
-      "sha256": "a4485ee9c786b801018a63083a2f646257bfd0ef0982615b814d2d09c46f15b3"
+      "sha256": "fe5fee46f4345b8a94c56d9252356cb153e870bba42b8cbcb43c4dafa74a1801"
     },
     {
       "bytes": 126286,
@@ -175,6 +175,12 @@
       "path": "docs/FOREMAN-DISPATCH-2026-11-23.md",
       "register": "B-knowledge",
       "sha256": "fe95975a5dcd962658b53dd65c366a84facc3e4a5940d0a30123a0e4a331bfda"
+    },
+    {
+      "bytes": 2661,
+      "path": "docs/FORMULARY-CONVERGENCE-EVIDENCE.md",
+      "register": "B-knowledge",
+      "sha256": "6c6734d30629d31b206f2f3e850a3c1a29b0c66ba9ba16e883ef0a62d4fdcc84"
     },
     {
       "bytes": 70065,
@@ -603,10 +609,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1603788,
+      "bytes": 1634504,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "432637fa8bf997b938d225405a95403b800839f2c80afe6c9069a2ce70be523f"
+      "sha256": "ada01aed8c9e0262928c5ce442c9cd08b9089a4b9873f9763f1774d78ec75b20"
     },
     {
       "bytes": 96790,
