@@ -197,3 +197,100 @@ python3 tools/revitalization.py selftest
 
 Every check must report **PASS**. A **SKIP** is never a **PASS**.
 Any defect must be registered with detector, repair, and prevent gate in `tools/autophagy.py`.
+
+---
+
+## 5. COMPLETE NON-STALLING EXECUTION MANIFEST (`DK-SKILLSET-NO-STALL`)
+
+> **Canonical Identity Note:** `SKILLSET.md` (uppercase, repo root) is the **single canonical root execution manifest** (obeying NEVER #11 One Tree and NEVER #16 One Document — no duplicate lowercase `skillset.md` is maintained). The full comparative field report contract lives in `docs/skillsearch.md` (v4.0.0), with its portable skill mirror pair at `.agents/skills/comparative-field-report.md` == `.plugin/skills/comparative-field-report.md` (v2.0.0). Enforce completeness via `python3 tools/skillset_gate.py`.
+
+### 5.1 Onboarding Recipe for Any New Worker
+
+1. Read `DARKITH.md` (canonical state), `AGENTS.md` (operating law), and this file `SKILLSET.md` (complete skill set).
+2. Run `bash tools/ci.sh` (or record exact gate exit state as `SANDBOX_RAN` / `FAIL` / `SKIP`; never claim unrun gates passed).
+3. Identify task type and jump directly to the matching skill block in §5.3 below.
+4. Execute the bound command(s) and bind outputs to receipts under `proof/`.
+5. If any required tool, corpus, or input is missing, emit a bounded **Blocked Report** (§5.8) naming `SEARCH_DEFICIT` or `MISSING_TOOL` and the exact one-line recovery command — never stall silently.
+
+### 5.2 No-Stall Law (Hard Rule)
+
+No worker may stop due to a missing external skill. Every required capability is either embedded in this file, implemented in the repository, or bound to a local command and receipt path.
+
+- **"I don't have this skill"** → FORBIDDEN. Execute the embedded fallback in this file or emit a bounded `BLOCKED` report (§5.8) naming the exact missing tool and one-line bootstrap/recovery command.
+- **"I need permission"** → valid only for destructive OS mutations or external releases; otherwise run read-only diagnostics and produce a receipt.
+- **"I am an AI and cannot..."** → FORBIDDEN. Report the exact evidence level, command attempted, and factual exit result.
+
+### 5.3 Universal Skill Index (No-Stall Table)
+
+| Skill ID | Capability | Trigger | Bound Command / Receipt | Fallback When Tool Absent |
+|---|---|---|---|---|
+| `SK-BUILD-RAW` | Host-agnostic raw APK forge (no Gradle) | Any build, APK, or toolchain task | `build.sh`, `build&install.sh`, `tools/fetch_toolchain.sh`, `tools/fork_integrity_gate.sh` | Run `bash tools/fetch_toolchain.sh` or emit `BLOCKED` with missing binary (`aapt2`/`kotlinc`/`d8`/`zipalign`/`apksigner`); never invent fake wrappers |
+| `SK-GATE-CI` | Strict 4-state CI & law verification | Before reporting completion or landing changes | `tools/ci.sh`, `tools/ci_receipts.py`, `tools/skillset_gate.py` | Run targeted Python/Node gates directly and explicitly list every unrun check as `SKIP`/`NOT_RUN` (never `PASS`) |
+| `SK-BRIDGE-AUDIT` | Native/rendered bridge contract & 6-state probe truth | Any Kotlin bridge or `homekeeper.html` surface change | `tools/bridge_contract_audit.py`, `tools/bridge_call_gate.py` | Static Kotlin/JS audit via `tools/bridge_call_gate.py` (`dex=SKIP` honestly in source-only sandbox) |
+| `SK-FIELD-REPORT` | Comparative landscape & evidence audit | Any comparison, uniqueness claim, or landscape search | `docs/skillsearch.md` (v4.0.0), `.agents/skills/comparative-field-report.md` | Use embedded invariant, ladder, output contracts, and blocked-report contract in §5.4–§5.8 directly |
+| `SK-SAVF-ORACLE` | SAVF-1 total verdict parity & golden-vector oracle | Any SAVF, ledger, or admission math change | `savf.py`, `tools/test_savf_qa.js`, `tools/nt_gate.py` | Verify reference SHA-256 `e8ecd4bed7e0894277a1b89cbda9cfcc0f0b580e85868ccccd1505ab6f3384e7` recorded in `README.md` |
+| `SK-OMEGA-DEFICIT` | Honest residual & deficit disclosure | Any delivery, audit, or status summary | `tools/delivery_law_gate.py`, `tools/evidence_word.py`, `tools/kb_index.py` | Record explicit `SEARCH_DEFICIT: true` / `SKIP` / `NOT_RUN` entries in report |
+| `SK-BROWSER-HARNESS` | Sovereign browser security & lifecycle checks | Any browser, omnisphere, or window-manager change | `tools/omega_browser_harness.py` → `proof/receipts/omega-browser-harness.json` | Run `node tools/test_browser_gate.js`, `node tools/test_launcher_adversarial.js`, `node tools/test_unified_e2e.js` |
+| `SK-DEBLOAT-TRIAGE` | 5-tier debloat formulary & OS ownership diagnostics | Any Phone Clinic / App Manager task | `tools/debloat_formulary.py`, `tools/debloat_triage_test.py` | Fail closed to `REFUSE_UNCLASSIFIED`; never bypass Android sandbox walls |
+
+### 5.4 One Final Invariant & Objective Boundary (Verbatim — `docs/skillsearch.md` §1.1–1.2)
+
+**One Final Invariant:**
+
+> No indexed project occupies more than one orthogonal capability axis of the architecture; zero indexed projects enforce all axes as a single pre-verified gate. The architecture is hardware-agnostic and OS-agnostic by construction — Android is one enumerated host adapter, not the boundary. Uniqueness is not "no one else has each slice"; it is that no indexed system closes the loop across all axes simultaneously under one hardware-honest, host-agnostic, fail-closed execution contract.
+
+**Objective Boundary:**
+
+> The objective is a hardware+OS-autophagnostic coupler: one portable verifiable core projected onto any host through a declared adapter. Android 15 / 4 GB is the current verification venue — one instance of the coupler, not the boundary of the objective.
+
+### 5.5 Evidence Ladder & Fail-Closed Rules
+
+- **Evidence Ladder (ascending):** `UNVERIFIED < SEARCHED < README_CLAIMED < SOURCE_READ < SANDBOX_RAN < DEVICE_RAN` (`NOT_SEARCHED` is a scope marker, not a level.)
+- **Hard Fail Rules:**
+  - `SKIP ≠ PASS` — a skipped or unrun gate is never counted as passing.
+  - `MONEY ≠ PROOF` — `paymentPurchasedProof: false`; payment, urgency, praise, or rhetoric cannot purchase a verdict.
+  - **No absence beyond `INDEXED`** — every absence claim is relative strictly to rows in `SOURCE_LEDGER` with URL, retrieval timestamp, copy state, and evidence level.
+  - **Closure variables:** `lower(P)`, `upper(P)`, `closes_all_seven_by_design`, `closes_all_seven_verified`, `host_agnostic_by_design`, `host_agnostic_verified` (never `true` without receipts from `>= 2` distinct host adapters).
+  - **Anti-conflation:** Never treat Android 15 / 4 GB as the objective's boundary (`HOST_LOCK_CONFLATION`), and never treat a single regional tradition as a universal master category (`TEMPLATE_LOCK_CONFLATION`).
+
+### 5.6 Axis-to-Skill Binding Table (`A₁`–`A₇`)
+
+| Axis | Definition | Bound Repo Command(s) / Oracle | Receipt / Proof Path |
+|---|---|---|---|
+| `A₁` | Host-agnostic raw build/forge (no Gradle lock-in) | `build.sh`, `build&install.sh`, `tools/fetch_toolchain.sh`, `tools/fork_integrity_gate.sh` | `proof/ci_last.log` / APK build receipt (device/CI `COMPILED` or `DEVICE_RAN`) |
+| `A₂` | Native host adapter + bridge contract audit (per adapter) | `tools/bridge_contract_audit.py`, `tools/bridge_call_gate.py` | `proof/ci_last.log` / bridge probe JSON receipt (`source_sha`, `apk_sha256`, `device_id`) |
+| `A₃` | Deterministic admission pipeline with golden-vector oracle | `savf.py`, `tools/test_savf_qa.js` — golden vector SHA-256 `e8ecd4bed7e0894277a1b89cbda9cfcc0f0b580e85868ccccd1505ab6f3384e7` (`README.md`) | `proof/ci_last.log` / SAVF self-test receipt (`1/177,147` PASS exact parity) |
+| `A₄` | Fail-closed proof-gating (`MONEY ≠ PROOF`, cap clamp, `SKIP ≠ PASS`) | `tools/ci.sh` (4-state exit semantics: `PASS`/`FAIL`/`SKIP`/`INACTIVE`), `tools/evidence_word.py` | `proof/ci_last.log` & `tools/evidence_ledger.json` |
+| `A₅` | Self-auditing repo gates (SAVF / law gates / CI receipts) | `tools/ci.sh`, `tools/nt_gate.py`, `tools/ci_receipts.py`, `tools/skillset_gate.py`, `tools/kb_index.py` | `proof/ci_last.log` & `proof/revitalization/` sealed chain (note: `tools/savf_parity_gate.py` is absent in this tree; parity is enforced via `savf.py` + `tools/test_savf_qa.js` + `tools/nt_gate.py`) |
+| `A₆` | Autophagic on-device memory/window lifecycle (Doze honesty, bounded footprint) | `tools/omega_browser_harness.py`, `tools/test_clinic_e2e.js` | `proof/receipts/omega-browser-harness.json` + on-device idle-eviction receipt (`proof/receipts/adversarial-2026-12-06T035414Z.json`) |
+| `A₇` | Hardware+OS autophagnostic coupler (portable core; replaceable host adapters) | Declared host adapters (`Android 15 / 4 GB` = reference venue `V01`, not boundary; POSIX/Linux sandbox harness = second execution venue; Web/HTML surfaces) + `tools/nodal_gate.py` | `proof/receipts/omega-browser-harness.json` (`SANDBOX_RAN`) + `proof/receipts/adversarial-2026-12-06T035414Z.json` (`DEVICE_RAN`) |
+
+### 5.7 Required Output Contracts (Comparative Field Reports)
+
+Full specification lives in `docs/skillsearch.md` (v4.0.0) and its mirror skill `.agents/skills/comparative-field-report.md`. Every admitted comparative report MUST emit:
+
+- **Exact Title (first, verbatim):** `COMPARATIVE FIELD REPORT — ONE FINAL INVARIANT`
+- **`BOOTSTRAP_MARKER`:** `utc`, `clock_source`, `model_knowledge_cutoff`, `staleness_window_days`, `run_id`, `skill_version`
+- **Invariant & Objective Boundary (§5.4 verbatim)** before any project name, and restated at closing
+- **M7 Project Mapping Block** for every indexed project `P`: `Axes`, `lower(P)`, `upper(P)`, `Venue/Domain`, `ABSENCE_BASIS`, `Sources`, `Evidence`
+- **`CLOSURE_CHECK`:** `lower_max`, `upper_max`, `falsification_executed`, `coupled`, `closes_all_seven_by_design`, `closes_all_seven_verified`, `host_agnostic_by_design`, `host_agnostic_verified`, `verified_hosts`
+- **`CONFLATION_CHECK`:** `title_present_and_verbatim`, `field_pluralized`, `prior_turns_used_as_evidence`, `seeds_used_as_evidence`, `axes_merged`, `neighbors_framing_used`, `host_lock_conflation`, `template_lock_conflation`, `stale_as_current`
+- **`SELF_AUDIT`:** predicates `P00..P17` with `ADMITTED = AND(P00..P17)`
+
+### 5.8 Blocked-Report Contract
+
+When blocked by a missing tool, search capability, corpus, or failed self-audit predicate, emit a bounded blocked report — never stall silently and never emit a uniqueness conclusion:
+
+```text
+COMPARATIVE FIELD REPORT — ONE FINAL INVARIANT
+BOOTSTRAP_MARKER: <utc | TIME_UNVERIFIED, clock_source, skill_version>
+INVARIANT: <verbatim §5.4>
+OBJECTIVE BOUNDARY: <verbatim §5.4>
+STATUS: BLOCKED
+MISSING_TOOL / MISSING_INPUT: <exact tool, file, or scope>
+RECOVERY_COMMAND: <exact one-line install/fetch/run command>
+SEARCH_DEFICIT: true
+SELF_AUDIT: <failed predicates named>
+ADMITTED = false
+```
+

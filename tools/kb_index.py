@@ -95,6 +95,7 @@ MIRRORS = [
     # of being silenced by deleting one copy.
     (".agents/skills/bridge-contract-law.md", ".plugin/skills/bridge-contract-law.md"),
     (".agents/skills/raw-chain-build-law.md", ".plugin/skills/raw-chain-build-law.md"),
+    (".agents/skills/comparative-field-report.md", ".plugin/skills/comparative-field-report.md"),
 ]
 
 REGISTERS = [

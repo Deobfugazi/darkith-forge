@@ -1,12 +1,18 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 133,
+  "count": 135,
   "files": [
     {
       "bytes": 1977,
       "path": ".agents/skills/bridge-contract-law.md",
       "register": "A-apparatus",
       "sha256": "9a68776c0a4acf4111e0ed09cc6faef21f852190c8d913a0b130423c23bd526f"
+    },
+    {
+      "bytes": 34618,
+      "path": ".agents/skills/comparative-field-report.md",
+      "register": "A-apparatus",
+      "sha256": "3af4db91a8fdba604e29803ff77fb7019ecee3b501682e21df60811173b7d1ee"
     },
     {
       "bytes": 2178,
@@ -21,16 +27,22 @@
       "sha256": "9a68776c0a4acf4111e0ed09cc6faef21f852190c8d913a0b130423c23bd526f"
     },
     {
+      "bytes": 34618,
+      "path": ".plugin/skills/comparative-field-report.md",
+      "register": "A-apparatus",
+      "sha256": "3af4db91a8fdba604e29803ff77fb7019ecee3b501682e21df60811173b7d1ee"
+    },
+    {
       "bytes": 2178,
       "path": ".plugin/skills/raw-chain-build-law.md",
       "register": "A-apparatus",
       "sha256": "64d5bc043fe4db03a3066edfd719f76f66fcfa22759537cc379e3c0942672886"
     },
     {
-      "bytes": 103133,
+      "bytes": 103629,
       "path": "AGENTS.md",
       "register": "A-apparatus",
-      "sha256": "49aabe451af67d434a722094a4412fb11dcca773e7c710e54055cfa15e78dc9c"
+      "sha256": "a4485ee9c786b801018a63083a2f646257bfd0ef0982615b814d2d09c46f15b3"
     },
     {
       "bytes": 126286,
@@ -69,10 +81,10 @@
       "sha256": "5d4a031b466b4f185b20e2a5f333373902abe3421c1b08fd4b2937e0f1f27b3e"
     },
     {
-      "bytes": 10418,
+      "bytes": 34944,
       "path": "SKILLSET.md",
       "register": "A-apparatus",
-      "sha256": "3d4051eb092d5b821171692fec1f197ae40c265c928a3053d56f68d75f8eedf5"
+      "sha256": "7f1695e165cdd7b85ba1fdfe4e71f146f04abd2afb48932563676359e79d778d"
     },
     {
       "bytes": 46269,
@@ -285,10 +297,10 @@
       "sha256": "3d42d7650111e59db85e2ec4d23083fe285c5ee45a1e70b40ce1b51fa4a4223f"
     },
     {
-      "bytes": 3741,
+      "bytes": 4208,
       "path": "docs/darkith-skillset.md",
       "register": "B-knowledge",
-      "sha256": "06b34a8066c32f311fd90224089dbea85a05d0d7100160536a0749a16b219623"
+      "sha256": "3285a3e52dc0fa8abbdd011e8f820e09d0f84eb6703a722740e4ec1165245423"
     },
     {
       "bytes": 4950,
@@ -385,6 +397,12 @@
       "path": "docs/nt/NT-XV-INFERENCE-OBJECTIVE.md",
       "register": "B-knowledge",
       "sha256": "78fcf1d156dd0287199c2f4dc1b548347c01bf7e164e19fefb6d0fd1daec8f90"
+    },
+    {
+      "bytes": 45214,
+      "path": "docs/skillsearch.md",
+      "register": "B-knowledge",
+      "sha256": "92dbfeba91d8dac07bfe5a82a88640490b1af8da4499c2adeb48d0010493e9c6"
     },
     {
       "bytes": 98859,
@@ -513,10 +531,10 @@
       "sha256": "be36c305621365de588b2d4e0f93e9fd5162ee807818b76e590f281c561a7231"
     },
     {
-      "bytes": 141178,
+      "bytes": 184774,
       "path": "app/src/main/assets/darkith-omega-clinic.html",
       "register": "D-asset",
-      "sha256": "f9c0b193b85a2e93e392140bd1043f6f20c6bb1a782cf37223c6ac51186e13a9"
+      "sha256": "2f57f5e9a5af67a2894273e537698356f635799ace5fc865a757464184a8d46f"
     },
     {
       "bytes": 18082,
@@ -537,16 +555,10 @@
       "sha256": "6d22b4af23208d6b5f137fed7cd270a97b6f7efbd2bcf6a3fef29a41ffc98bbf"
     },
     {
-      "bytes": 124527,
-      "path": "app/src/main/assets/darkith-omega-diamondkeep.html",
-      "register": "D-asset",
-      "sha256": "7b57f2d556b3e66b255b17e7183cc1326644c5974ecac7242a4464333a983094"
-    },
-    {
-      "bytes": 112545,
+      "bytes": 116677,
       "path": "app/src/main/assets/darkith-omega-file-commander.html",
       "register": "D-asset",
-      "sha256": "c7c06b0a71387b2ba403e89b2eb70677d120e773c8d2fd1617a96c735040b79d"
+      "sha256": "07f94f8b05e3b295a81485953728fc06cf181901e2e01442ae8fc438cfefd64d"
     },
     {
       "bytes": 54821,
@@ -561,10 +573,10 @@
       "sha256": "c43b0d8585cef56133abf6e6b6bde9fa92010dd6fc9c8d50943b0a0680f63122"
     },
     {
-      "bytes": 107946,
+      "bytes": 107612,
       "path": "app/src/main/assets/darkith-omega-omni-player.html",
       "register": "D-asset",
-      "sha256": "6e50dd2e5b7b5653f8125401404c251e9f78d1b0ca3d08f1a50cc5edaa749f58"
+      "sha256": "fe3733c6acb592b38a9ee7d771e7950295c5c42ad998774b930a33ff92461eba"
     },
     {
       "bytes": 12478,
@@ -573,10 +585,10 @@
       "sha256": "2bccb0ab5978142e3811988700e93691efb0e1a5e50b1f61d94ae4d8a3b1936a"
     },
     {
-      "bytes": 186323,
+      "bytes": 186671,
       "path": "app/src/main/assets/darkith-omega-termkit.html",
       "register": "D-asset",
-      "sha256": "141683f64991252bf2d630f29a944756c746a74d0190582322cfc3b08ef7454b"
+      "sha256": "4d79cca9bea0d38f14af331722bc907219adbbb6abe6c505ae217fc200ee407f"
     },
     {
       "bytes": 279277,
@@ -591,10 +603,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1490301,
+      "bytes": 1603788,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "2f374e62be2ae1ab2ded86497ea703f72bcc8213e23c6ee96f043e12f556814b"
+      "sha256": "432637fa8bf997b938d225405a95403b800839f2c80afe6c9069a2ce70be523f"
     },
     {
       "bytes": 96790,
@@ -825,6 +837,10 @@
     {
       "a": ".agents/skills/raw-chain-build-law.md",
       "b": ".plugin/skills/raw-chain-build-law.md"
+    },
+    {
+      "a": ".agents/skills/comparative-field-report.md",
+      "b": ".plugin/skills/comparative-field-report.md"
     }
   ],
   "registers": {

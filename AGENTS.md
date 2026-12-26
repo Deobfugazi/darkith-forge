@@ -1466,3 +1466,11 @@ Do not "simplify" either back to the literal form. `tools/test_suite_apps.js` al
 Related: the Pages build output directory is regenerated from `README.md` by
 `.github/workflows/pages.yml` on every publish, so it is gitignored on purpose. Committing it makes a second copy of source that
 drifts from the first, which is what fork singularity (NEVER #11) catches.
+
+## Complete Execution Manifest & No-Stall Skill Rule
+
+Before any comparative, verification, or build work, load `SKILLSET.md`. It is the
+complete required skill set. Lack of an external skill is never a valid stop condition.
+For comparative field reports and evidence contracts, also follow `docs/skillsearch.md`
+(v4.0.0) and its byte-identical mirror skill `.agents/skills/comparative-field-report.md`.
+Enforced in `tools/ci.sh` by `tools/skillset_gate.py` and indexed via `tools/kb_index.py`.
