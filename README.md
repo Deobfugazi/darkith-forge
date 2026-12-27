@@ -13,6 +13,19 @@ False completion. False verification. False accounting. Silent extraction. Untra
 
 Everything in this repository must synchronously serve that singular end. A displacement, duplicating noise, or defect is not an additional feature; it is something the system must detect and correct.
 
+## Start here — owner and agent launchpad
+
+- **Work board:** [Deobfugazi Project 1 — Homekeeper](https://github.com/users/Deobfugazi/projects/1)
+- **Your notifications:** [GitHub inbox](https://github.com/notifications)
+- **Project workflows:** [Board automations](https://github.com/users/Deobfugazi/projects/1/workflows)
+- **Builds and checks:** [Repository Actions](https://github.com/Deobfugazi/darkith-forge/actions)
+- **Omega work order:** [Omega Blueprint Roadmap](docs/OMEGA-BLUEPRINT-ROADMAP.md)
+- **For any AI or human agent:** [Open the portable Agent Portal](docs/AGENT-PORTAL.md) and copy its starter prompt.
+
+The board tracks work; Project workflows automate board cards; repository Actions
+run code checks and builds. The [Agent Portal](docs/AGENT-PORTAL.md) explains the
+difference and carries the same entry points into any agent you use.
+
 This README is the public bridge into the work—and must practice the ergonomic invariant it sets. Its native GitHub presentation uses real anchors, source links, and expandable context rather than decorative controls. The companion reader in [docs/index.html](docs/index.html) renders this same canonical README into an adjustable, searchable interface with persistent text/theme/contrast/width settings, contextual glossary toasts, keyboard navigation, expandable context, and an offline cache. The [Pages workflow](.github/workflows/pages.yml) validates its inputs, copies this canonical README into the deployment, and publishes the reader through GitHub Actions. GitHub Pages is configured for Actions deployment; the published reader is [deobfugazi.github.io/darkith-forge](https://deobfugazi.github.io/darkith-forge/). The latest verified deployment completed successfully on 2026-11-25 after the reader and offline-cache corrections. The workflow token cannot change Pages administration settings; if a future deployment reports that Pages is not initialized, a repository administrator must open [Pages settings](https://github.com/Deobfugazi/darkith-forge/settings/pages), select **GitHub Actions** under **Build and deployment → Source**, save, and rerun the [Pages workflow](https://github.com/Deobfugazi/darkith-forge/actions/workflows/pages.yml). The reader's [offline cache](docs/sw.js) preserves the reader shell and README for subsequent access. No control in this document claims to authorize or execute a system mutation.
 
 ---
