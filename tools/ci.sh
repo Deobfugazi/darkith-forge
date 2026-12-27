@@ -75,7 +75,7 @@ have() { command -v "$1" >/dev/null 2>&1; }
 if have python3; then
   run "agent portal publication + authority gate" python3 tools/agent_portal_gate.py
 else
-  printf -- '--- agent portal publication + authority gate: FAIL (python3 missing)\\n'
+  printf '%s\n' '--- agent portal publication + authority gate: FAIL (python3 missing)'
   FAILED=1
 fi
 # A skip announced by hand must still be COUNTED: an uncounted SKIP line is a false green (v4.41 SK-D04).
