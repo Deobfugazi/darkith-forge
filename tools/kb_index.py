@@ -96,10 +96,15 @@ MIRRORS = [
     (".agents/skills/bridge-contract-law.md", ".plugin/skills/bridge-contract-law.md"),
     (".agents/skills/raw-chain-build-law.md", ".plugin/skills/raw-chain-build-law.md"),
     (".agents/skills/comparative-field-report.md", ".plugin/skills/comparative-field-report.md"),
+    # Preserved owner snapshots remain addressable and are declared as mirrors.
+    (".agents/skills/comparative-field-report.md", ".plugin/skills/comparative-field-report.md", "public/assets/aistudio/SKILL_3af4db91.md"),
+    ("app/src/main/assets/darkith_ui.html", "darkith-inscriber.html", "public/assets/aistudio/darkith-inscriber_76052ecf.html"),
+    ("public/assets/aistudio/savf_e3783791.html", "savf.html"),
 ]
 
 REGISTERS = [
     ("A-apparatus", "Governance — the machine+human laws (read first)"),
+    ("I-source-archive", "Owner source archive — preserved snapshots; provenance/reference, not automatic authority"),
     ("B-knowledge", "Corpus — the human-readable knowledge base"),
     ("C-skillbase", "Skill surfaces — the interactive web apps"),
     ("D-asset", "Shipped runtime assets"),
@@ -135,6 +140,8 @@ def register_of(path: str) -> str | None:
         # what the next agent may do to build.sh and the bridge, not what the app says.
         # .plugin/ carries the same law for the installable bundle.
         return "A-apparatus"
+    if path.startswith("public/assets/aistudio/"):
+        return "I-source-archive"
     if path.startswith("docs/"):
         return "B-knowledge"
     if "/" not in path and pathlib.PurePosixPath(path).suffix == ".html":
@@ -254,10 +261,14 @@ def duplicates(rows: list[dict]) -> list[tuple[str, list[str]]]:
 
 def mirror_drift() -> list[tuple[str, str]]:
     drift = []
-    for a, b in MIRRORS:
-        pa, pb = ROOT / a, ROOT / b
-        if pa.is_file() and pb.is_file() and sha256(pa) != sha256(pb):
-            drift.append((a, b))
+    for group in MIRRORS:
+        present = [path for path in group if (ROOT / path).is_file()]
+        if len(present) < 2:
+            continue
+        base = present[0]
+        for other in present[1:]:
+            if sha256(ROOT / base) != sha256(ROOT / other):
+                drift.append((base, other))
     return drift
 
 
@@ -299,8 +310,8 @@ def render(rows: list[dict]) -> str:
         "## Declared mirrors (one surface, two names — kept byte-identical)",
         "",
     ]
-    for a, b in MIRRORS:
-        lines.append(f"- `{a}` == `{b}`")
+    for group in MIRRORS:
+        lines.append(" == ".join(f"`{path}`" for path in group))
     lines += [
         "",
         "## The laws this index enforces",
