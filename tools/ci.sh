@@ -603,6 +603,11 @@ if have python3 && [ -f tools/blueprint_gate.py ]; then
   run "blueprint gate (no injection)" python3 tools/blueprint_gate.py
 fi
 
+if have python3 && [ -f tools/omega_roadmap_gate.py ]; then
+  run "Omega blueprint roadmap selftest" python3 tools/omega_roadmap_gate.py --selftest
+  run "Omega blueprint roadmap consistency" python3 tools/omega_roadmap_gate.py
+fi
+
 if have python3 && [ -f tools/gameplay_blueprint_gate.py ]; then
   run "gameplay blueprint admission" python3 tools/gameplay_blueprint_gate.py
   run "gameplay blueprint admission selftest" python3 tools/gameplay_blueprint_gate.py --selftest

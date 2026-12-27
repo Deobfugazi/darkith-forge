@@ -9,7 +9,7 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**136 readable files across 8 registers.**
+**151 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
@@ -26,11 +26,11 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `Claude linit.md` | 141,656 | `909e64728826` | Fucking fix everything already!!! Check my live main repo too! |
 | `DARKITH.md` | 172,729 | `86bed640ea83` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
-| `README.md` | 98,362 | `bc85dc4e6753` | DARKITH — The Forge of Verifiable Sovereignty |
+| `README.md` | 99,435 | `4441f88e6a54` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
 | `SKILLSET.md` | 34,944 | `7f1695e165cd` | DIAMOND ARKITH HOMEKEEPER — SOVEREIGN SKILLSET & INVARIANT FORMULARY ( |
 | `Standing Progress Prime Directive.md` | 46,269 | `ba7e40f5f983` | Standing Progress Prime Directive — Omega Adversarial Gate, Diagnostic |
-| `TASKS.md` | 18,748 | `d44d23261756` | TASKS — the durable board |
+| `TASKS.md` | 19,286 | `34eb9b16c78c` | TASKS — the durable board |
 | `termkit alpine fuckery.txt` | 143,709 | `c8dcdb34d7b8` | The Alpine wall is finally closed. Here is the chain, in order. |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
@@ -57,6 +57,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/KEYBOARD-DK-SIC-001.md` | 4,345 | `d96b8ee1ec3a` | Darkith Keyboard — DK-SIC-001 merge record |
 | `docs/MISCOMMUNICATION-AND-WAR.html` | 20,400 | `470be611110b` | Why Wars Start — and the One Thing That Would Stop Them |
 | `docs/NT-XII-IN-THE-OPEN.md` | 11,254 | `dbf7a79f1821` | NT XII IN THE OPEN — a contribution ledger that mints re-runnable clos |
+| `docs/OMEGA-BLUEPRINT-ROADMAP.md` | 6,987 | `514747f938c4` | Omega Blueprint Roadmap |
 | `docs/OMEGA-CONVERGE-APPENDIX.md` | 2,443 | `e5fef6b0b8dd` | Verification Appendix — Omega Converge |
 | `docs/OMEGA-CONVERGE.md` | 3,762 | `7f2c7aa0bb66` | Omega Converge — Terminal Closure Operator (specification as supplied) |
 | `docs/ONLINE-SYNC-DK-OMEGA-009.md` | 6,856 | `a5354a745286` | Online terminal, GitHub sync, download bridge, keyboard layout — DK-OM |
@@ -123,7 +124,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `app/src/main/assets/darkith-omega-clock.html` | 18,082 | `36855cd22a42` | DARKITH Ω — clock |
 | `app/src/main/assets/darkith-omega-contacts.html` | 14,256 | `c6d386c47677` | DARKITH Ω — contacts |
 | `app/src/main/assets/darkith-omega-diamondkeep-ledger.html` | 605,842 | `6d22b4af2320` | Darkith Omega — DiamondKeep-Styled Gate Console |
-| `app/src/main/assets/darkith-omega-file-commander.html` | 116,677 | `07f94f8b05e3` | Files — Total Exec Commander |
+| `app/src/main/assets/darkith-omega-file-commander.html` | 117,852 | `c9bd8a74ef68` | Files — Total Exec Commander |
 | `app/src/main/assets/darkith-omega-homekeeper.html` | 54,821 | `99e0058a3ab2` | Homekeeper — Sovereign Launcher |
 | `app/src/main/assets/darkith-omega-messages.html` | 13,791 | `c43b0d8585ce` | DARKITH Ω — messages |
 | `app/src/main/assets/darkith-omega-omni-player.html` | 107,612 | `fe3733c6acb5` | OCP-1 Omniversal Media Player — Darkith Ω |
@@ -131,7 +132,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `app/src/main/assets/darkith-omega-termkit.html` | 186,671 | `4d79cca9bea0` | TermKit 3.1 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,634,504 | `ada01aed8c9e` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,664,398 | `a6812ff97554` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
@@ -186,6 +187,25 @@ content (B), one retrieval surface (C), one canonical copy (D).
 |---|---|---|---|
 | `darkith-omega-homekeeper/README.md` | 2,479 | `beea5851ef25` | Darkith Omega Homekeeper |
 | `darkith-omega-homekeeper/src/reader-shell.html` | 24,606 | `03d97349bb43` | Repository — A Unit in Four Registers |
+
+## UNFILED — a defect
+
+| file | bytes | sha256 |
+|---|---|---|
+| `public/assets/aistudio/BRIDGE_MAP_BLUEPRINT_v2_e4a367d2.md` | 20,200 | `e4a367d2f651` |
+| `public/assets/aistudio/DARKITH-OMEGA-ENDPOINT-DIAMOND-HOMEKEEPER-v4.41_694946c5.md` | 62,227 | `694946c53f8d` |
+| `public/assets/aistudio/HOMEKEEPER_OMEGA_ZERO_RESIDUAL_ADMISSION_BLUEPRINT_1.2_efd435d6.md` | 34,839 | `efd435d64513` |
+| `public/assets/aistudio/SKILL_3af4db91.md` | 34,618 | `3af4db91a8fd` |
+| `public/assets/aistudio/bridge-fonts-zip-fix-on-5e071cb.patch_a50bc06b.md` | 15,289 | `a50bc06be219` |
+| `public/assets/aistudio/darkith-browser-overhaul.patch_4a06990c.md` | 249,833 | `4a06990c3d4d` |
+| `public/assets/aistudio/darkith-inscriber_76052ecf.html` | 279,277 | `76052ecf48e6` |
+| `public/assets/aistudio/diamond_homekeep_86c2c402.md` | 175,329 | `86c2c4028a5c` |
+| `public/assets/aistudio/gold_standard_74e049aa.md` | 122,595 | `74e049aa0ff8` |
+| `public/assets/aistudio/savf_e3783791.html` | 463,190 | `e37837910ad5` |
+| `public/assets/aistudio/skillsearch_6c7fa905.md` | 45,217 | `6c7fa9056495` |
+| `public/assets/aistudio/the_only_exercise_that_supersedes_all_others_fe7c65b4.md` | 84,906 | `fe7c65b4554f` |
+| `public/assets/aistudio/undue_tip_942c03d7.md` | 129,808 | `942c03d7105d` |
+| `public/assets/aistudio/wtf_8e8c036a.md` | 252,491 | `8e8c036a5d09` |
 
 ## Declared mirrors (one surface, two names — kept byte-identical)
 

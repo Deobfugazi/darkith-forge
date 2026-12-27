@@ -1,12 +1,181 @@
 {
   "_law": "source_inspector: the routine trial of the source for loopholes",
   "autofixable": 0,
-  "bounty": [],
-  "bounty_score": 0,
+  "bounty": [
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 540,
+      "note": "if (procMap.containsKey(\"Cached\")) obj.put(\"cachedKb\", procMap[\"Cached\"]!!)",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 541,
+      "note": "if (procMap.containsKey(\"Buffers\")) obj.put(\"buffersKb\", procMap[\"Buffers\"]!!)",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 542,
+      "note": "if (procMap.containsKey(\"Slab\")) obj.put(\"slabKb\", procMap[\"Slab\"]!!)",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 543,
+      "note": "if (procMap.containsKey(\"SReclaimable\")) obj.put(\"sReclaimableKb\", procMap[\"SReclaimable\"]!!)",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 544,
+      "note": "if (procMap.containsKey(\"KernelStack\")) obj.put(\"kernelStackKb\", procMap[\"KernelStack\"]!!)",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 545,
+      "note": "if (procMap.containsKey(\"MemAvailable\")) obj.put(\"memAvailableKb\", procMap[\"MemAvailable\"]!!)",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 546,
+      "note": "if (procMap.containsKey(\"SwapTotal\")) obj.put(\"swapTotalKb\", procMap[\"SwapTotal\"]!!)",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 547,
+      "note": "if (procMap.containsKey(\"SwapFree\")) obj.put(\"swapFreeKb\", procMap[\"SwapFree\"]!!)",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 548,
+      "note": "if (procMap.containsKey(\"AnonPages\")) obj.put(\"anonPagesKb\", procMap[\"AnonPages\"]!!)",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 969,
+      "note": "host.runOnUiThread { try { host.surfaces.open(id!!, url!!) } catch (e: Throwable) { android.util.Log.w(\"Darkith\", \"webSurfaceOpen\", e) } }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 969,
+      "note": "host.runOnUiThread { try { host.surfaces.open(id!!, url!!) } catch (e: Throwable) { android.util.Log.w(\"Darkith\", \"webSurfaceOpen\", e) } }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 976,
+      "note": "host.runOnUiThread { try { host.surfaces.navigateTo(id!!, url!!) } catch (_: Throwable) {} }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 976,
+      "note": "host.runOnUiThread { try { host.surfaces.navigateTo(id!!, url!!) } catch (_: Throwable) {} }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 983,
+      "note": "else { host.runOnUiThread { try { host.surfaces.bounds(id!!, x, y, w, h, visible) } catch (_: Throwable) {} }; \"OK\" }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 988,
+      "note": "else { host.runOnUiThread { try { host.surfaces.nav(id!!, action!!) } catch (_: Throwable) {} }; \"OK\" }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 988,
+      "note": "else { host.runOnUiThread { try { host.surfaces.nav(id!!, action!!) } catch (_: Throwable) {} }; \"OK\" }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 992,
+      "note": "else { host.runOnUiThread { try { host.surfaces.close(id!!) } catch (_: Throwable) {} }; \"OK\" }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 997,
+      "note": "else { host.runOnUiThread { try { host.surfaces.openData(id!!, dataUri!!, mime) } catch (_: Throwable) {} }; \"OK\" }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 997,
+      "note": "else { host.runOnUiThread { try { host.surfaces.openData(id!!, dataUri!!, mime) } catch (_: Throwable) {} }; \"OK\" }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 1014,
+      "note": "else { host.runOnUiThread { try { host.surfaces.startDownload(id!!, u, name, mime) } catch (_: Throwable) {} }; \"OK\" }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    },
+    {
+      "autofixable": false,
+      "class": "nonnull_assert",
+      "line": 1019,
+      "note": "else { host.runOnUiThread { try { host.surfaces.find(id!!, (query ?: \"\").take(200), dir.coerceIn(-1, 1)) } catch (_: Throwable) {} }; \"OK\" }",
+      "path": "app/src/main/java/com/darkith/transliaison/HomekeeperBridge.kt",
+      "severity": "escrow"
+    }
+  ],
+  "bounty_score": 21.0,
   "by_severity": {
     "blocker": 0,
     "cosmetic": 0,
-    "escrow": 0
+    "escrow": 21
   },
   "charges": [
     "CH-01",
@@ -20,8 +189,10 @@
     "CH-09",
     "CH-10"
   ],
-  "files_examined": 85,
-  "open": {},
+  "files_examined": 88,
+  "open": {
+    "nonnull_assert": 21
+  },
   "root": "app/src/main/java/com/darkith/transliaison",
   "trial": {
     "CH-01": {

@@ -1,67 +1,29 @@
 {
-  "declared_count": 131,
+  "declared_count": 151,
   "drifted": [
     {
-      "bytes_declared": 87969,
-      "bytes_on_disk": 98362,
-      "delta": 10393,
-      "path": "README.md"
-    },
-    {
-      "bytes_declared": 18748,
-      "bytes_on_disk": 24989,
+      "bytes_declared": 19286,
+      "bytes_on_disk": 25527,
       "delta": 6241,
       "path": "TASKS.md"
-    },
-    {
-      "bytes_declared": 121295,
-      "bytes_on_disk": 124527,
-      "delta": 3232,
-      "path": "app/src/main/assets/darkith-omega-diamondkeep.html"
-    },
-    {
-      "bytes_declared": 92913,
-      "bytes_on_disk": 112545,
-      "delta": 19632,
-      "path": "app/src/main/assets/darkith-omega-file-commander.html"
-    },
-    {
-      "bytes_declared": 53777,
-      "bytes_on_disk": 54821,
-      "delta": 1044,
-      "path": "app/src/main/assets/darkith-omega-homekeeper.html"
-    },
-    {
-      "bytes_declared": 107959,
-      "bytes_on_disk": 107946,
-      "delta": -13,
-      "path": "app/src/main/assets/darkith-omega-omni-player.html"
-    },
-    {
-      "bytes_declared": 148996,
-      "bytes_on_disk": 186323,
-      "delta": 37327,
-      "path": "app/src/main/assets/darkith-omega-termkit.html"
-    },
-    {
-      "bytes_declared": 1398996,
-      "bytes_on_disk": 1490301,
-      "delta": 91305,
-      "path": "app/src/main/assets/homekeeper.html"
     }
   ],
-  "entries": 131,
+  "entries": 151,
   "matched": [
     ".agents/skills/bridge-contract-law.md",
+    ".agents/skills/comparative-field-report.md",
     ".agents/skills/raw-chain-build-law.md",
     ".plugin/skills/bridge-contract-law.md",
+    ".plugin/skills/comparative-field-report.md",
     ".plugin/skills/raw-chain-build-law.md",
     "AGENTS.md",
     "Claude limited interrupted.md",
     "Claude linit.md",
     "DARKITH.md",
     "DEFICITS.json",
+    "README.md",
     "RESUME.md",
+    "SKILLSET.md",
     "Standing Progress Prime Directive.md",
     "termkit alpine fuckery.txt",
     "docs/01-PROOF-captured.txt",
@@ -76,6 +38,7 @@
     "docs/FAILURE-MODE-LEDGER.md",
     "docs/FOREMAN-DELEGATION-SPI40-2026-11-23.md",
     "docs/FOREMAN-DISPATCH-2026-11-23.md",
+    "docs/FORMULARY-CONVERGENCE-EVIDENCE.md",
     "docs/GITHUB-CICD-AGENTS-KB.md",
     "docs/GITHUB-STUDIO-MANUAL.md",
     "docs/HANDOFF-AND-PRONOUNCEMENT-20261210.md",
@@ -83,6 +46,7 @@
     "docs/KEYBOARD-DK-SIC-001.md",
     "docs/MISCOMMUNICATION-AND-WAR.html",
     "docs/NT-XII-IN-THE-OPEN.md",
+    "docs/OMEGA-BLUEPRINT-ROADMAP.md",
     "docs/OMEGA-CONVERGE-APPENDIX.md",
     "docs/OMEGA-CONVERGE.md",
     "docs/ONLINE-SYNC-DK-OMEGA-009.md",
@@ -113,6 +77,7 @@
     "docs/nt/NT-XIII-OFIF.txt",
     "docs/nt/NT-XIV-AI-SUBSTRATE.md",
     "docs/nt/NT-XV-INFERENCE-OBJECTIVE.md",
+    "docs/skillsearch.md",
     "clearanceloop.html",
     "d-arkith-omega.html",
     "darkith code studio.html",
@@ -134,13 +99,19 @@
     "savf.html",
     "app/src/main/assets/darkith-omega-camera.html",
     "app/src/main/assets/darkith-omega-clearvest.html",
+    "app/src/main/assets/darkith-omega-clinic.html",
     "app/src/main/assets/darkith-omega-clock.html",
     "app/src/main/assets/darkith-omega-contacts.html",
     "app/src/main/assets/darkith-omega-diamondkeep-ledger.html",
+    "app/src/main/assets/darkith-omega-file-commander.html",
+    "app/src/main/assets/darkith-omega-homekeeper.html",
     "app/src/main/assets/darkith-omega-messages.html",
+    "app/src/main/assets/darkith-omega-omni-player.html",
     "app/src/main/assets/darkith-omega-phone.html",
+    "app/src/main/assets/darkith-omega-termkit.html",
     "app/src/main/assets/darkith_ui.html",
     "app/src/main/assets/games/garden-duel.html",
+    "app/src/main/assets/homekeeper.html",
     "app/src/main/assets/savf_core.html",
     "omega-app/src/main/assets/github_console.html",
     "omega-app/src/main/assets/omega_studio.html",
@@ -174,19 +145,25 @@
     "tools/fractures.txt",
     "kit/COORDINASYNC.md",
     "darkith-omega-homekeeper/README.md",
-    "darkith-omega-homekeeper/src/reader-shell.html"
+    "darkith-omega-homekeeper/src/reader-shell.html",
+    "public/assets/aistudio/BRIDGE_MAP_BLUEPRINT_v2_e4a367d2.md",
+    "public/assets/aistudio/DARKITH-OMEGA-ENDPOINT-DIAMOND-HOMEKEEPER-v4.41_694946c5.md",
+    "public/assets/aistudio/HOMEKEEPER_OMEGA_ZERO_RESIDUAL_ADMISSION_BLUEPRINT_1.2_efd435d6.md",
+    "public/assets/aistudio/SKILL_3af4db91.md",
+    "public/assets/aistudio/bridge-fonts-zip-fix-on-5e071cb.patch_a50bc06b.md",
+    "public/assets/aistudio/darkith-browser-overhaul.patch_4a06990c.md",
+    "public/assets/aistudio/darkith-inscriber_76052ecf.html",
+    "public/assets/aistudio/diamond_homekeep_86c2c402.md",
+    "public/assets/aistudio/gold_standard_74e049aa.md",
+    "public/assets/aistudio/savf_e3783791.html",
+    "public/assets/aistudio/skillsearch_6c7fa905.md",
+    "public/assets/aistudio/the_only_exercise_that_supersedes_all_others_fe7c65b4.md",
+    "public/assets/aistudio/undue_tip_942c03d7.md",
+    "public/assets/aistudio/wtf_8e8c036a.md"
   ],
   "missing": [],
   "registers": 8,
-  "undeclared_drift": [
-    "README.md",
-    "app/src/main/assets/darkith-omega-diamondkeep.html",
-    "app/src/main/assets/darkith-omega-file-commander.html",
-    "app/src/main/assets/darkith-omega-homekeeper.html",
-    "app/src/main/assets/darkith-omega-omni-player.html",
-    "app/src/main/assets/darkith-omega-termkit.html",
-    "app/src/main/assets/homekeeper.html"
-  ],
+  "undeclared_drift": [],
   "undeclared_missing": [],
-  "verdict": "RECONCILIATION_INCOMPLETE"
+  "verdict": "RECONCILED"
 }

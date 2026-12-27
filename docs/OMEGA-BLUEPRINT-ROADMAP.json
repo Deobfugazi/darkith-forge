@@ -1,0 +1,59 @@
+{
+  "schema": "darkith.omega.blueprint-roadmap/v1",
+  "canonical_standard": "DK-SG-4.41 / DK-OMEGA-ENDPOINT-FINAL",
+  "blueprint_revision": "v4.41-FINAL / Rev 1.4",
+  "baseline_source_sha": "d87e25393c07d445c0925886a39507c365d4c523",
+  "candidate_source_sha": null,
+  "candidate_artifact_sha256": null,
+  "target_venue": "V01",
+  "target_device": "TECNO KM4k, Android 15, ARM64, 4 GB RAM",
+  "dimensions": {
+    "ZD": "CLOSED",
+    "ZS": "NOT_CERTIFIED",
+    "ZR": "NOT_CERTIFIED"
+  },
+  "owner_admission": "NOT_RUN",
+  "phases": [
+    {"id":"T00","name":"Freeze authority and candidate revision","accountable":["A01","A04"],"reviewer":["A03"],"venue":["V02"],"status":"BLOCKED","evidence":["DARKITH.md","public/assets/aistudio/HOMEKEEPER_OMEGA_ZERO_RESIDUAL_ADMISSION_BLUEPRINT_1.2_efd435d6.md"]},
+    {"id":"T01","name":"Inventory governing invariants","accountable":["A01","A07"],"reviewer":["A03"],"venue":["V02","V06"],"status":"NOT_RUN","evidence":[]},
+    {"id":"T02","name":"Revalidate live Absolution and Autophagy","accountable":["A02","A05"],"reviewer":["A03"],"venue":["V02","V03","V04"],"status":"FAIL","evidence":["proof/ci_last.log","proof/absolution.json"]},
+    {"id":"T03","name":"Repair registry ownership ordering fixed point and carriage","accountable":["A02"],"reviewer":["A03"],"venue":["V03","V02"],"status":"NOT_RUN","evidence":[]},
+    {"id":"T04","name":"Repair completeness and source-bound receipts","accountable":["A02","A08"],"reviewer":["A03"],"venue":["V03","V07"],"status":"NOT_RUN","evidence":[]},
+    {"id":"T05","name":"Attack Absolution and Autophagy A-ABS-01..14","accountable":["A03","A08"],"reviewer":["A08"],"venue":["V03","V07"],"status":"NOT_RUN","evidence":[]},
+    {"id":"T06","name":"Complete DK-SIC-001 and keyboard deterministic suite","accountable":["A02"],"reviewer":["A03"],"venue":["V03","V02"],"status":"NOT_RUN","evidence":[]},
+    {"id":"T07","name":"Execute exact artifact on the physical TECNO KM4k","accountable":["A06"],"reviewer":["A03","A07"],"venue":["V01","V06"],"status":"NOT_RUN","evidence":[]},
+    {"id":"T08","name":"Build exact candidate and run mandatory CI","accountable":["A04","A05"],"reviewer":["A03"],"venue":["V04","V03"],"status":"FAIL","evidence":["proof/ci_last.log"]},
+    {"id":"T09","name":"Independent replay and evidence reconciliation","accountable":["A03","A07","A08"],"reviewer":["A01"],"venue":["V02","V03","V06","V07"],"status":"NOT_RUN","evidence":[]},
+    {"id":"T10","name":"Owner admission of exact candidate","accountable":["O-00"],"reviewer":[],"venue":["V02","V06"],"status":"NOT_RUN","evidence":[]}
+  ],
+  "predicates": [
+    {"id":"P01","name":"Governing blueprint revision and source revision are explicit","status":"NOT_READY","evidence":["DARKITH.md","docs/OMEGA-BLUEPRINT-ROADMAP.json"]},
+    {"id":"P02","name":"Every applicable invariant has one resolution row","status":"NOT_READY","evidence":[]},
+    {"id":"P03","name":"Every required source correction is implemented","status":"NOT_READY","evidence":[]},
+    {"id":"P04","name":"Producer ownership and dependency edges validate","status":"NOT_READY","evidence":[]},
+    {"id":"P05","name":"Producers reach fixed point and Git-carried equality","status":"NOT_READY","evidence":[]},
+    {"id":"P06","name":"Coordinator records and propagates every failure","status":"NOT_READY","evidence":[]},
+    {"id":"P07","name":"Autophagy coverage is complete with zero residue","status":"FAIL","evidence":["proof/ci_last.log"]},
+    {"id":"P08","name":"All mandatory deterministic gates PASS","status":"FAIL","evidence":["proof/ci_last.log"]},
+    {"id":"P09","name":"All adversarial vectors and negative controls execute","status":"NOT_READY","evidence":[]},
+    {"id":"P10","name":"Independent replay succeeds on exact candidate SHA","status":"NOT_RUN","evidence":[]},
+    {"id":"P11","name":"Artifact digest is bound to source and toolchain","status":"NOT_RUN","evidence":[]},
+    {"id":"P12","name":"Every required device test passes on named physical device","status":"NOT_RUN","evidence":[]},
+    {"id":"P13","name":"Evidence bundle is complete immutable and verifiable","status":"NOT_READY","evidence":[]},
+    {"id":"P14","name":"No secret exposure unauthorized signing or disclosure","status":"NOT_READY","evidence":[]},
+    {"id":"P15","name":"Owner explicitly admits exact candidate","status":"NOT_RUN","evidence":[]}
+  ],
+  "residuals": [
+    {"id":"R-OMEGA-CI","class":"R-SOURCE","coordinate":"proof/ci_last.log","status":"OPEN","phase":"T08","closure":["T08 exact-candidate CI PASS","complete artifact receipt"]},
+    {"id":"R-OMEGA-ABSOLUTION","class":"R-SOURCE","coordinate":"proof/absolution.json","status":"OPEN","phase":"T02","closure":["T02-T05 fixed-point and adversarial closure"]},
+    {"id":"R-OMEGA-DEVICE","class":"R-DEVICE","coordinate":"V01 TECNO KM4k","status":"OPEN","phase":"T07","closure":["exact APK hash","physical-device receipt"]},
+    {"id":"R-OMEGA-SIGNING","class":"R-SECURITY","coordinate":"A04 signing custody","status":"OPEN","phase":"T08","closure":["Owner-controlled signer continuity","no secret in source or APK"]},
+    {"id":"R-OMEGA-WORKTREE","class":"R-KNOWLEDGE","coordinate":"baseline worktree drift","status":"OPEN","phase":"T00","closure":["clean exact-candidate freeze","Git-carriage check"]}
+  ],
+  "workstreams": [
+    "Absolution and verification",
+    "Bridge and runtime certification",
+    "Homekeeper and Omega artifact",
+    "Knowledge and publication"
+  ]
+}
