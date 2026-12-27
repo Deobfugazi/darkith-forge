@@ -18,6 +18,8 @@ on:
       - docs/index.html
       - docs/sw.js
       - docs/set-tolerance-window.svg
+      - docs/AGENT-PORTAL.md
+      - tools/agent_portal_gate.py
       - tools/build_launchpad.py
       - .github/workflows/pages.yml
   workflow_dispatch:
