@@ -26,11 +26,11 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `Claude linit.md` | 141,656 | `909e64728826` | Fucking fix everything already!!! Check my live main repo too! |
 | `DARKITH.md` | 172,729 | `86bed640ea83` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
-| `README.md` | 98,362 | `bc85dc4e6753` | DARKITH — The Forge of Verifiable Sovereignty |
+| `README.md` | 98,574 | `2b51598b950b` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 11,104 | `5d4a031b466b` | RESUME — read this first in any new session |
 | `SKILLSET.md` | 34,944 | `7f1695e165cd` | DIAMOND ARKITH HOMEKEEPER — SOVEREIGN SKILLSET & INVARIANT FORMULARY ( |
 | `Standing Progress Prime Directive.md` | 46,269 | `ba7e40f5f983` | Standing Progress Prime Directive — Omega Adversarial Gate, Diagnostic |
-| `TASKS.md` | 18,748 | `d44d23261756` | TASKS — the durable board |
+| `TASKS.md` | 19,286 | `34eb9b16c78c` | TASKS — the durable board |
 | `termkit alpine fuckery.txt` | 143,709 | `c8dcdb34d7b8` | The Alpine wall is finally closed. Here is the chain, in order. |
 
 ## B-knowledge — Corpus — the human-readable knowledge base

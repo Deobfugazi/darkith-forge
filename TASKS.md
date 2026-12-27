@@ -57,6 +57,15 @@
 **As of:** HEAD `31c2550`. This block replaces the stale handoff that still claimed
 `9fcdd53` and listed finished work as unstarted. If it disagrees with `git log`, the log wins.
 
+**Omega roadmap:** The canonical implementation sequence is
+[`docs/OMEGA-BLUEPRINT-ROADMAP.md`](docs/OMEGA-BLUEPRINT-ROADMAP.md), with the
+machine-readable T00-T10/P01-P15 graph at
+[`docs/OMEGA-BLUEPRINT-ROADMAP.json`](docs/OMEGA-BLUEPRINT-ROADMAP.json).
+The live sequence is fail-closed: T00 candidate freeze, T01 invariant register,
+T02 Absolution/Autophagy revalidation, T03-T05 source and adversarial repair,
+T06 deterministic keyboard, T07 physical-device proof, T08 exact CI/build,
+T09 independent replay, and T10 Owner admission.
+
 ### CLOSED — measured, in the shipped APK
 
 | defect | how it was proven |

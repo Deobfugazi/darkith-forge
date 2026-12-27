@@ -69,10 +69,10 @@
       "sha256": "fbe543b1d22e2afb56342cc048b0a3108481ed49cdc09fab4abbc944185c30a2"
     },
     {
-      "bytes": 98362,
+      "bytes": 98574,
       "path": "README.md",
       "register": "A-apparatus",
-      "sha256": "bc85dc4e675336fc780e4b0d5565eb5b54d8496ef7708c3f069e7d9f1b88e86f"
+      "sha256": "2b51598b950bcb31757419f894c1c4e036d7b666f1bcb20072a70062bfa86ccb"
     },
     {
       "bytes": 11104,
@@ -93,10 +93,10 @@
       "sha256": "ba7e40f5f983ff846eddad682dbd9bca0918e73f93de74a781791a72cfb7e73d"
     },
     {
-      "bytes": 18748,
+      "bytes": 19286,
       "path": "TASKS.md",
       "register": "A-apparatus",
-      "sha256": "d44d2326175692089c4447d276f4847a73598bec2fe58e87847c62eaddb268a8"
+      "sha256": "34eb9b16c78c85d3f8a961ed96ef7ec59ee12aa332e5260348b8c3968eb22bf4"
     },
     {
       "bytes": 143709,
