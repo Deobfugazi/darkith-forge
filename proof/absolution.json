@@ -1,10 +1,10 @@
 {
-  "absolved": 0,
+  "absolved": 1,
   "active": 2,
-  "extraction": 2,
+  "extraction": 1,
   "law": "NT XI: W_in - E = S != 0; absolution as E/W_in -> 0",
   "producers": 3,
-  "ratio": 1.0,
+  "ratio": 0.5,
   "results": [
     {
       "evidence": {
@@ -22,18 +22,18 @@
       "producer": "kb_reconcile",
       "rewritten_unchanged": [],
       "second_tree_sha256": "9624f060f364f0dc81eafeda8c4cc2a2aa3f001f43e3fc6e522be55cc91795b9",
-      "verdict": "CARRIAGE_REQUIRED",
-      "why": "rewrite is a fixed point but has left the system: docs/kb-reconcile.json, proof/kb-reconcile.json",
+      "verdict": "ABSOLVED",
+      "why": "fixed point, and every byte it owns is carried by git",
       "wrote": []
     },
     {
       "evidence": {
-        "docs/INDEX.md": "5d63cf64a7f7c79bd5263f20648ab9df33175908ec9d1847c2c39a2ec03a5dd6",
-        "docs/kb_manifest.json": "d4b6492894cb87c1e5c485d55f764d5bd86c3130cb466c2174eab9f3aaf88068"
+        "docs/INDEX.md": "82afcac8a70e48fef399aa36a9e554799d7b7e6b56df797e7d4fb9cc1b79de1c",
+        "docs/kb_manifest.json": "d4a6da063d4c69c30e5cf808c5b30549f92d86ac38304139a235fdbed9894bf8"
       },
       "exit": 0,
       "exit_again": 0,
-      "first_tree_sha256": "9624f060f364f0dc81eafeda8c4cc2a2aa3f001f43e3fc6e522be55cc91795b9",
+      "first_tree_sha256": "440f3cf8b69373a6de961483dcf05d56aa6b28487aeab126136bd8d5008a2043",
       "fixed_point": true,
       "owns": [
         "docs/INDEX.md",
@@ -41,10 +41,13 @@
       ],
       "producer": "kb_index",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "9624f060f364f0dc81eafeda8c4cc2a2aa3f001f43e3fc6e522be55cc91795b9",
+      "second_tree_sha256": "440f3cf8b69373a6de961483dcf05d56aa6b28487aeab126136bd8d5008a2043",
       "verdict": "CARRIAGE_REQUIRED",
       "why": "rewrite is a fixed point but has left the system: docs/INDEX.md, docs/kb_manifest.json",
-      "wrote": []
+      "wrote": [
+        "docs/INDEX.md",
+        "docs/kb_manifest.json"
+      ]
     },
     {
       "evidence": {
@@ -55,7 +58,7 @@
       },
       "exit": 3,
       "exit_again": 3,
-      "first_tree_sha256": "9624f060f364f0dc81eafeda8c4cc2a2aa3f001f43e3fc6e522be55cc91795b9",
+      "first_tree_sha256": "440f3cf8b69373a6de961483dcf05d56aa6b28487aeab126136bd8d5008a2043",
       "fixed_point": true,
       "owns": [
         "TASKS.md",
@@ -65,7 +68,7 @@
       ],
       "producer": "chat_gatekeeper",
       "rewritten_unchanged": [],
-      "second_tree_sha256": "9624f060f364f0dc81eafeda8c4cc2a2aa3f001f43e3fc6e522be55cc91795b9",
+      "second_tree_sha256": "440f3cf8b69373a6de961483dcf05d56aa6b28487aeab126136bd8d5008a2043",
       "verdict": "SKIPPED",
       "why": "producer not applicable (exit 3): chat_gatekeeper: SKIP \u2014 no session event log readable; nothing ingested",
       "wrote": []

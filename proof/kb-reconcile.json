@@ -1,5 +1,5 @@
 {
-  "declared_count": 150,
+  "declared_count": 151,
   "drifted": [
     {
       "bytes_declared": 19286,
@@ -8,7 +8,7 @@
       "path": "TASKS.md"
     }
   ],
-  "entries": 150,
+  "entries": 151,
   "matched": [
     ".agents/skills/bridge-contract-law.md",
     ".agents/skills/comparative-field-report.md",
@@ -46,6 +46,7 @@
     "docs/KEYBOARD-DK-SIC-001.md",
     "docs/MISCOMMUNICATION-AND-WAR.html",
     "docs/NT-XII-IN-THE-OPEN.md",
+    "docs/OMEGA-BLUEPRINT-ROADMAP.md",
     "docs/OMEGA-CONVERGE-APPENDIX.md",
     "docs/OMEGA-CONVERGE.md",
     "docs/ONLINE-SYNC-DK-OMEGA-009.md",

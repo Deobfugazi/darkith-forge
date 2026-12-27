@@ -9,7 +9,7 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**150 readable files across 8 registers.**
+**151 readable files across 8 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
@@ -57,6 +57,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/KEYBOARD-DK-SIC-001.md` | 4,345 | `d96b8ee1ec3a` | Darkith Keyboard — DK-SIC-001 merge record |
 | `docs/MISCOMMUNICATION-AND-WAR.html` | 20,400 | `470be611110b` | Why Wars Start — and the One Thing That Would Stop Them |
 | `docs/NT-XII-IN-THE-OPEN.md` | 11,254 | `dbf7a79f1821` | NT XII IN THE OPEN — a contribution ledger that mints re-runnable clos |
+| `docs/OMEGA-BLUEPRINT-ROADMAP.md` | 6,987 | `514747f938c4` | Omega Blueprint Roadmap |
 | `docs/OMEGA-CONVERGE-APPENDIX.md` | 2,443 | `e5fef6b0b8dd` | Verification Appendix — Omega Converge |
 | `docs/OMEGA-CONVERGE.md` | 3,762 | `7f2c7aa0bb66` | Omega Converge — Terminal Closure Operator (specification as supplied) |
 | `docs/ONLINE-SYNC-DK-OMEGA-009.md` | 6,856 | `a5354a745286` | Online terminal, GitHub sync, download bridge, keyboard layout — DK-OM |

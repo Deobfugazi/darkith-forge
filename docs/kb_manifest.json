@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 150,
+  "count": 151,
   "files": [
     {
       "bytes": 1977,
@@ -223,6 +223,12 @@
       "path": "docs/NT-XII-IN-THE-OPEN.md",
       "register": "B-knowledge",
       "sha256": "dbf7a79f1821b98096945b0f79ad7c2fd7070b0e2455f040d54d721035d01733"
+    },
+    {
+      "bytes": 6987,
+      "path": "docs/OMEGA-BLUEPRINT-ROADMAP.md",
+      "register": "B-knowledge",
+      "sha256": "514747f938c43ae87200953a81181667532803d3e312cb2b0403ec37ba4b2d67"
     },
     {
       "bytes": 2443,
