@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 136,
+  "count": 150,
   "files": [
     {
       "bytes": 1977,
@@ -561,10 +561,10 @@
       "sha256": "6d22b4af23208d6b5f137fed7cd270a97b6f7efbd2bcf6a3fef29a41ffc98bbf"
     },
     {
-      "bytes": 116677,
+      "bytes": 117852,
       "path": "app/src/main/assets/darkith-omega-file-commander.html",
       "register": "D-asset",
-      "sha256": "07f94f8b05e3b295a81485953728fc06cf181901e2e01442ae8fc438cfefd64d"
+      "sha256": "c9bd8a74ef688d1393061bc5cce9ca7f7e4c12d6910feb713a263206b5c04fd1"
     },
     {
       "bytes": 54821,
@@ -609,10 +609,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1634504,
+      "bytes": 1664398,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "ada01aed8c9e0262928c5ce442c9cd08b9089a4b9873f9763f1774d78ec75b20"
+      "sha256": "a6812ff975546dc8ea216c511807d70fa204e52657998669e38617ea8b7ab272"
     },
     {
       "bytes": 96790,
@@ -817,6 +817,90 @@
       "path": "darkith-omega-homekeeper/src/reader-shell.html",
       "register": "H-homekeeper-app",
       "sha256": "03d97349bb43d516623e93d703ad5eedf8e0516c40e7de2b5e35e20f407bbd06"
+    },
+    {
+      "bytes": 20200,
+      "path": "public/assets/aistudio/BRIDGE_MAP_BLUEPRINT_v2_e4a367d2.md",
+      "register": "UNFILED",
+      "sha256": "e4a367d2f651a46719327fd77cdbe41bf568d7e6a4585b58e333208e9d714282"
+    },
+    {
+      "bytes": 62227,
+      "path": "public/assets/aistudio/DARKITH-OMEGA-ENDPOINT-DIAMOND-HOMEKEEPER-v4.41_694946c5.md",
+      "register": "UNFILED",
+      "sha256": "694946c53f8db3f1d87b35593140818ff2921996d5a1585e36be41f2e3e72f09"
+    },
+    {
+      "bytes": 34839,
+      "path": "public/assets/aistudio/HOMEKEEPER_OMEGA_ZERO_RESIDUAL_ADMISSION_BLUEPRINT_1.2_efd435d6.md",
+      "register": "UNFILED",
+      "sha256": "efd435d64513c2d5d1d2e10e4c5c7c1798ef87f6053b84214f2ccfa47d16fbd0"
+    },
+    {
+      "bytes": 34618,
+      "path": "public/assets/aistudio/SKILL_3af4db91.md",
+      "register": "UNFILED",
+      "sha256": "3af4db91a8fdba604e29803ff77fb7019ecee3b501682e21df60811173b7d1ee"
+    },
+    {
+      "bytes": 15289,
+      "path": "public/assets/aistudio/bridge-fonts-zip-fix-on-5e071cb.patch_a50bc06b.md",
+      "register": "UNFILED",
+      "sha256": "a50bc06be219853c9118d3fbba76bbe90860156c2a81675845353ba7bfb37922"
+    },
+    {
+      "bytes": 249833,
+      "path": "public/assets/aistudio/darkith-browser-overhaul.patch_4a06990c.md",
+      "register": "UNFILED",
+      "sha256": "4a06990c3d4d04c58cd38617bc0a3eb72c5f0569e208e519691812979e40a848"
+    },
+    {
+      "bytes": 279277,
+      "path": "public/assets/aistudio/darkith-inscriber_76052ecf.html",
+      "register": "UNFILED",
+      "sha256": "76052ecf48e69857eddecf6aab2df686c7408b437053feee590024db097ffa1f"
+    },
+    {
+      "bytes": 175329,
+      "path": "public/assets/aistudio/diamond_homekeep_86c2c402.md",
+      "register": "UNFILED",
+      "sha256": "86c2c4028a5c4f58380ad29004dae1b1b205bc66d8636e7fa8c54f34e045288a"
+    },
+    {
+      "bytes": 122595,
+      "path": "public/assets/aistudio/gold_standard_74e049aa.md",
+      "register": "UNFILED",
+      "sha256": "74e049aa0ff8221cb49320bdaace0c64e26c11c53173f3fd2bc1ca9220205f4a"
+    },
+    {
+      "bytes": 463190,
+      "path": "public/assets/aistudio/savf_e3783791.html",
+      "register": "UNFILED",
+      "sha256": "e37837910ad5dbd0e1e472cb7ced1777758929a569139e61a4e6ed86b6787f1e"
+    },
+    {
+      "bytes": 45217,
+      "path": "public/assets/aistudio/skillsearch_6c7fa905.md",
+      "register": "UNFILED",
+      "sha256": "6c7fa9056495fab87de6ad0fa3c5e6e00a4f9683acdab04ba21e9dc97ed1febe"
+    },
+    {
+      "bytes": 84906,
+      "path": "public/assets/aistudio/the_only_exercise_that_supersedes_all_others_fe7c65b4.md",
+      "register": "UNFILED",
+      "sha256": "fe7c65b4554f1a873e555d0fe62a41d3d934f2cb4f43abd79cf4496e99e797ee"
+    },
+    {
+      "bytes": 129808,
+      "path": "public/assets/aistudio/undue_tip_942c03d7.md",
+      "register": "UNFILED",
+      "sha256": "942c03d7105d36c514e1174f3519eac9c58fda0b28e53b7c072b76dfdb771ec2"
+    },
+    {
+      "bytes": 252491,
+      "path": "public/assets/aistudio/wtf_8e8c036a.md",
+      "register": "UNFILED",
+      "sha256": "8e8c036a5d095e081869b1cd0810528be82bf6a43b14551ed7dd12720936d4ad"
     }
   ],
   "mirrors": [
