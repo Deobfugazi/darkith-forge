@@ -138,7 +138,7 @@ class DeviceBridge(private val host: HomekeeperActivity) {
 
     @JavascriptInterface fun sysRequest(permissions: String): String = try {
         val list = permissions.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toTypedArray()
-        host.runOnUiThread { host.requestPermissions(list, 0x0D10) }
+        DryRun.ui(host, "sysRequest", "count=${list.size}") { host.requestPermissions(list, 0x0D10) }
         "OK"
     } catch (e: Throwable) { err(e) }
 
@@ -148,7 +148,7 @@ class DeviceBridge(private val host: HomekeeperActivity) {
         if (number.isNullOrBlank()) "ERROR: empty number" else {
             val i = Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number)))
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            host.startActivity(i)
+            DryRun.start(host, i, "dialNumber")
             "OK"
         }
     } catch (e: Throwable) { err(e) }
@@ -164,7 +164,7 @@ class DeviceBridge(private val host: HomekeeperActivity) {
             else -> {
                 val i = Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(number)))
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                host.startActivity(i)
+                DryRun.start(host, i, "dialCall")
                 "OK"
             }
         }
@@ -183,25 +183,30 @@ class DeviceBridge(private val host: HomekeeperActivity) {
 
     /* ------------------------------------------------------------------ sms* */
 
-    @JavascriptInterface fun smsSend(number: String?, text: String?): String = try {
-        when {
-            number.isNullOrBlank() -> "ERROR: empty number"
-            text == null -> "ERROR: empty text"
-            !granted(Manifest.permission.SEND_SMS) -> need(Manifest.permission.SEND_SMS)
-            else -> {
-                val mgr = if (Build.VERSION.SDK_INT >= 31) {
-                    host.getSystemService(SmsManager::class.java)
-                } else {
-                    @Suppress("DEPRECATION")
-                    SmsManager.getDefault()
+    @JavascriptInterface fun smsSend(number: String?, text: String?): String {
+        return try {
+            when {
+                number.isNullOrBlank() -> "ERROR: empty number"
+                text == null -> "ERROR: empty text"
+                !granted(Manifest.permission.SEND_SMS) -> need(Manifest.permission.SEND_SMS)
+                else -> {
+                    val mgr = if (Build.VERSION.SDK_INT >= 31) {
+                        host.getSystemService(SmsManager::class.java)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        SmsManager.getDefault()
+                    }
+                    val parts = mgr.divideMessage(text)
+                    if (DryRun.hit("smsSend", "parts=${parts.size} len=${text.length}")) {
+                        return ok("sent" to true, "parts" to parts.size, "dryRun" to true)
+                    }
+                    if (parts.size > 1) mgr.sendMultipartTextMessage(number, null, parts, null, null)
+                    else mgr.sendTextMessage(number, null, text, null, null)
+                    ok("sent" to true, "parts" to parts.size)
                 }
-                val parts = mgr.divideMessage(text)
-                if (parts.size > 1) mgr.sendMultipartTextMessage(number, null, parts, null, null)
-                else mgr.sendTextMessage(number, null, text, null, null)
-                ok("sent" to true, "parts" to parts.size)
             }
-        }
-    } catch (e: Throwable) { err(e) }
+        } catch (e: Throwable) { err(e) }
+    }
 
     /** Open the system composer instead of sending directly — no SEND_SMS needed. */
     @JavascriptInterface fun smsCompose(number: String?, text: String?): String = try {
@@ -210,7 +215,7 @@ class DeviceBridge(private val host: HomekeeperActivity) {
             if (!text.isNullOrEmpty()) putExtra("sms_body", text)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        host.startActivity(i)
+        DryRun.start(host, i, "smsCompose")
         "OK"
     } catch (e: Throwable) { err(e) }
 
@@ -297,38 +302,43 @@ class DeviceBridge(private val host: HomekeeperActivity) {
         }
     } catch (e: Throwable) { err(e) }
 
-    @JavascriptInterface fun contactsAdd(name: String?, number: String?, email: String?): String = try {
-        if (!granted(Manifest.permission.WRITE_CONTACTS)) need(Manifest.permission.WRITE_CONTACTS) else {
-            val raw = ContentValues().apply {
-                put(ContactsContract.RawContacts.ACCOUNT_TYPE, null as String?)
-                put(ContactsContract.RawContacts.ACCOUNT_NAME, null as String?)
-            }
-            val rawUri = host.contentResolver.insert(ContactsContract.RawContacts.CONTENT_URI, raw)
-            if (rawUri == null) "ERROR: insert failed" else {
-            val rawId = android.content.ContentUris.parseId(rawUri)
-            host.contentResolver.insert(ContactsContract.Data.CONTENT_URI, ContentValues().apply {
-                put(ContactsContract.Data.RAW_CONTACT_ID, rawId)
-                put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
-                put(ContactsContract.CommonDataKinds.StructuredName.DISPLAY_NAME, name ?: "")
-            })
-            if (!number.isNullOrBlank()) {
+    @JavascriptInterface fun contactsAdd(name: String?, number: String?, email: String?): String {
+        return try {
+            if (!granted(Manifest.permission.WRITE_CONTACTS)) need(Manifest.permission.WRITE_CONTACTS) else {
+                if (DryRun.hit("contactsAdd", "hasName=${!name.isNullOrBlank()} hasNumber=${!number.isNullOrBlank()} hasEmail=${!email.isNullOrBlank()}")) {
+                    return ok("added" to true, "rawId" to 0L, "dryRun" to true)
+                }
+                val raw = ContentValues().apply {
+                    put(ContactsContract.RawContacts.ACCOUNT_TYPE, null as String?)
+                    put(ContactsContract.RawContacts.ACCOUNT_NAME, null as String?)
+                }
+                val rawUri = host.contentResolver.insert(ContactsContract.RawContacts.CONTENT_URI, raw)
+                if (rawUri == null) "ERROR: insert failed" else {
+                val rawId = android.content.ContentUris.parseId(rawUri)
                 host.contentResolver.insert(ContactsContract.Data.CONTENT_URI, ContentValues().apply {
                     put(ContactsContract.Data.RAW_CONTACT_ID, rawId)
-                    put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
-                    put(ContactsContract.CommonDataKinds.Phone.NUMBER, number)
+                    put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
+                    put(ContactsContract.CommonDataKinds.StructuredName.DISPLAY_NAME, name ?: "")
                 })
+                if (!number.isNullOrBlank()) {
+                    host.contentResolver.insert(ContactsContract.Data.CONTENT_URI, ContentValues().apply {
+                        put(ContactsContract.Data.RAW_CONTACT_ID, rawId)
+                        put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
+                        put(ContactsContract.CommonDataKinds.Phone.NUMBER, number)
+                    })
+                }
+                if (!email.isNullOrBlank()) {
+                    host.contentResolver.insert(ContactsContract.Data.CONTENT_URI, ContentValues().apply {
+                        put(ContactsContract.Data.RAW_CONTACT_ID, rawId)
+                        put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE)
+                        put(ContactsContract.CommonDataKinds.Email.ADDRESS, email)
+                    })
+                }
+                ok("added" to true, "rawId" to rawId)
+                }
             }
-            if (!email.isNullOrBlank()) {
-                host.contentResolver.insert(ContactsContract.Data.CONTENT_URI, ContentValues().apply {
-                    put(ContactsContract.Data.RAW_CONTACT_ID, rawId)
-                    put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE)
-                    put(ContactsContract.CommonDataKinds.Email.ADDRESS, email)
-                })
-            }
-            ok("added" to true, "rawId" to rawId)
-            }
-        }
-    } catch (e: Throwable) { err(e) }
+        } catch (e: Throwable) { err(e) }
+    }
 
     /* --------------------------------------------------------------- camera* */
 
@@ -364,8 +374,9 @@ class DeviceBridge(private val host: HomekeeperActivity) {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         val id = nextId("camera")
-        host.pendingDeviceIntent = Pair(id, out.absolutePath)
-        host.startActivityForResult(intent, REQ_CAMERA)
+        if (!DryRun.startForResult(host, intent, REQ_CAMERA, "cameraCapture")) {
+            host.pendingDeviceIntent = Pair(id, out.absolutePath)
+        }
         "PENDING:$id"
     } catch (e: Throwable) { err(e) }
 
@@ -376,8 +387,10 @@ class DeviceBridge(private val host: HomekeeperActivity) {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         val id = nextId("image")
-        host.pendingDeviceIntent = Pair(id, "")
-        host.startActivityForResult(Intent.createChooser(intent, "Pick an image"), REQ_PICK_IMAGE)
+        val chooser = Intent.createChooser(intent, "Pick an image")
+        if (!DryRun.startForResult(host, chooser, REQ_PICK_IMAGE, "cameraPickImage")) {
+            host.pendingDeviceIntent = Pair(id, "")
+        }
         "PENDING:$id"
     } catch (e: Throwable) { err(e) }
 
@@ -393,7 +406,7 @@ class DeviceBridge(private val host: HomekeeperActivity) {
             }
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        host.startActivity(intent)
+        DryRun.start(host, intent, "clockSetAlarm")
         "OK"
     } catch (e: Throwable) { err(e) }
 
@@ -404,12 +417,12 @@ class DeviceBridge(private val host: HomekeeperActivity) {
             if (!label.isNullOrBlank()) putExtra(AlarmClock.EXTRA_MESSAGE, label)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        host.startActivity(intent)
+        DryRun.start(host, intent, "clockTimer")
         "OK"
     } catch (e: Throwable) { err(e) }
 
     @JavascriptInterface fun clockShowAlarms(): String = try {
-        host.startActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        DryRun.start(host, Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "clockShowAlarms")
         "OK"
     } catch (e: Throwable) { err(e) }
 
@@ -476,37 +489,45 @@ class DeviceBridge(private val host: HomekeeperActivity) {
         return id
     }
 
-    @JavascriptInterface fun notifPost(title: String?, body: String?): String = try {
-        if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) {
-            need(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            val nm = host.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val n: Notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                Notification.Builder(host, channel())
-                    .setSmallIcon(android.R.drawable.ic_dialog_info)
-                    .setContentTitle(title ?: "Darkith")
-                    .setContentText(body ?: "")
-                    .setAutoCancel(true)
-                    .build()
+    @JavascriptInterface fun notifPost(title: String?, body: String?): String {
+        return try {
+            if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) {
+                need(Manifest.permission.POST_NOTIFICATIONS)
             } else {
-                @Suppress("DEPRECATION")
-                Notification.Builder(host)
-                    .setSmallIcon(android.R.drawable.ic_dialog_info)
-                    .setContentTitle(title ?: "Darkith")
-                    .setContentText(body ?: "")
-                    .setAutoCancel(true)
-                    .build()
+                if (DryRun.hit("notifPost", "titleLen=${(title ?: "").length} bodyLen=${(body ?: "").length}")) {
+                    return "OK"
+                }
+                val nm = host.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val n: Notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Notification.Builder(host, channel())
+                        .setSmallIcon(android.R.drawable.ic_dialog_info)
+                        .setContentTitle(title ?: "Darkith")
+                        .setContentText(body ?: "")
+                        .setAutoCancel(true)
+                        .build()
+                } else {
+                    @Suppress("DEPRECATION")
+                    Notification.Builder(host)
+                        .setSmallIcon(android.R.drawable.ic_dialog_info)
+                        .setContentTitle(title ?: "Darkith")
+                        .setContentText(body ?: "")
+                        .setAutoCancel(true)
+                        .build()
+                }
+                nm.notify(System.currentTimeMillis().toInt(), n)
+                "OK"
             }
-            nm.notify(System.currentTimeMillis().toInt(), n)
-            "OK"
-        }
-    } catch (e: Throwable) { err(e) }
+        } catch (e: Throwable) { err(e) }
+    }
 
-    @JavascriptInterface fun notifCancelAll(): String = try {
-        val nm = host.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.cancelAll()
-        "OK"
-    } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun notifCancelAll(): String {
+        return try {
+            if (DryRun.hit("notifCancelAll", "cancelAll")) return "OK"
+            val nm = host.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.cancelAll()
+            "OK"
+        } catch (e: Throwable) { err(e) }
+    }
 
     /* --------------------------------------------------------------- results */
 

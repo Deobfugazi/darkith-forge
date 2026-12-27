@@ -234,20 +234,22 @@ function ok(cond, msg, detail) {
     ok(boosted, "Vault Boost RAM invokes native pkgKillBackground");
     await pg.evaluate(() => App.toggleVault(false));
 
-    // Settings root + Forge UI icon + Version Info + Memory heading not clipped
+    // Settings root + unified Rendering page (Appearance, Layout, Forge UI) + Version Info + Memory heading
     await pg.evaluate(() => App.resolve("aegis://settings"));
     await pg.waitForTimeout(350);
     const setRoot = await pg.evaluate(() => {
       const rows = Array.from(document.querySelectorAll("#settings-stack .srow"));
-      const forgeRow = rows.find(r => /Forge UI/.test(r.textContent));
+      const renRow = rows.find(r => /^RenderingAppearance/.test(r.textContent.trim()) || r.querySelector(".slbl")?.textContent.trim() === "Rendering");
+      const hasDupSplit = rows.some(r => /^(Appearance & wallpaper|Layout & transitions|Forge UI)\b/.test(r.textContent.trim()));
       return {
         rowCount: rows.length,
-        hasForgeSvg: !!(forgeRow && forgeRow.querySelector(".sico svg")),
+        hasRenSvg: !!(renRow && renRow.querySelector(".sico svg")),
+        hasDupSplit,
         hasVersion: rows.some(r => /Version info/.test(r.textContent)),
         hasMem: rows.some(r => /Memory & autophagy/.test(r.textContent))
       };
     });
-    ok(setRoot.hasForgeSvg && setRoot.hasVersion && setRoot.hasMem, "Settings root renders Forge UI icon + Version info + Memory", JSON.stringify(setRoot));
+    ok(setRoot.hasRenSvg && !setRoot.hasDupSplit && setRoot.hasVersion && setRoot.hasMem, "Settings root unifies Appearance/Layout/Forge UI under Rendering", JSON.stringify(setRoot));
     await pg.screenshot({ path: path.join(SHOT_DIR, "04_settings_root.png") });
 
     await pg.evaluate(() => App.settingsGo("memory"));

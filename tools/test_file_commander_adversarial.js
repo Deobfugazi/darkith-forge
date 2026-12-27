@@ -315,9 +315,18 @@ function ok(cond, name, extra) {
     await pg.waitForTimeout(250);
     ok((await rowNames(pg, "l")).includes("fresh_doc.txt"), "modals: New File modal created fresh_doc.txt");
 
+    // Verify snap-in tools drawer starts collapsed for max workspace viewport
+    const snapInit = await pg.evaluate(() => document.getElementById("tc-snap-drawer")?.dataset.open);
+    ok(snapInit === "false", "snap-drawer: collapsed by default for maximum workspace");
+    const openSnap = async () => {
+      const open = await pg.evaluate(() => document.getElementById("tc-snap-drawer")?.dataset.open === "true");
+      if (!open) { await pg.locator("#btn-snap-drawer").click(); await pg.waitForTimeout(260); }
+    };
+
     // SEND_TO dialog with XSS folder + same-folder refusal + absent suite apps disabled
     await pg.locator('#list-l .tc-row[data-file="fresh_doc.txt"]').click();
     await pg.waitForTimeout(80);
+    await openSnap();
     await pg.locator('[data-cmd="SEND_TO"]').click();
     await pg.waitForTimeout(150);
     const sendInfo = await pg.evaluate(() => {
@@ -338,6 +347,7 @@ function ok(cond, name, extra) {
     await pg.waitForTimeout(100);
 
     // OPEN_WITH dialog: check absent suite apps disabled
+    await openSnap();
     await pg.locator('[data-cmd="OPEN_WITH"]').click();
     await pg.waitForTimeout(150);
     const owInfo = await pg.evaluate(() => {
@@ -356,6 +366,7 @@ function ok(cond, name, extra) {
     await pg.waitForTimeout(80);
 
     // Same-folder COPY refused cleanly (sync R to L first)
+    await openSnap();
     await pg.locator("#btn-sync").click();
     await pg.waitForTimeout(250);
     ok((await pathText(pg, "r")).includes("/sdcard/Darkith"), "sync: = reloads R to match L");
@@ -364,12 +375,14 @@ function ok(cond, name, extra) {
       document.querySelector('#list-l .tc-row[data-file="fresh_doc.txt"]')?.classList.contains("is-selected")
     );
     if (!isSel) await pg.locator('#list-l .tc-row[data-file="fresh_doc.txt"]').click();
+    await openSnap();
     await pg.locator('[data-cmd="COPY"]').click();
     await pg.waitForTimeout(250);
     ok(/same|already exists|BLOCKED|FAILED/i.test(await logText(pg)),
       "copy: same-folder copy refused cleanly", await logText(pg));
 
     // Delete arm key disarms when switching pane or changing selection!
+    await openSnap();
     await pg.locator('[data-cmd="DELETE"]').click();
     await pg.waitForTimeout(150);
     ok(/armed/i.test(await logText(pg)), "delete: armed on fresh_doc.txt");
@@ -377,12 +390,14 @@ function ok(cond, name, extra) {
     await pg.locator('#list-l .tc-row[data-file="fresh_doc.txt"]').click();
     await pg.locator('#list-l .tc-row[data-file="pad_00.txt"]').click();
     await pg.waitForTimeout(80);
+    await openSnap();
     await pg.locator('[data-cmd="DELETE"]').click();
     await pg.waitForTimeout(200);
     ok((await rowNames(pg, "l")).includes("pad_00.txt") && /armed/i.test(await logText(pg)),
       "delete: changing selection disarms prior DELETE arm", await logText(pg));
 
     // Filter + Ctrl+A selects ONLY visible filtered items!
+    await openSnap();
     await pg.fill("#tc-filter", "pad_0");
     await pg.waitForTimeout(120);
     const visCount = await pg.$$eval("#list-l .tc-row", (els) => els.length);
@@ -420,6 +435,7 @@ function ok(cond, name, extra) {
     await pg.locator('#list-r .tc-row[data-file="apps"]').dblclick();
     await pg.waitForTimeout(200);
     const beforeSwapL = await pathText(pg, "l"), beforeSwapR = await pathText(pg, "r");
+    await openSnap();
     await pg.locator("#btn-swap").click();
     await pg.waitForTimeout(250);
     const afterSwapL = await pathText(pg, "l"), afterSwapR = await pathText(pg, "r");

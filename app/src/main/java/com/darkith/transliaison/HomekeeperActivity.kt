@@ -194,7 +194,9 @@ class HomekeeperActivity : Activity() {
                 }
             }
 
-            addJavascriptInterface(HomekeeperBridge(this@HomekeeperActivity), "darkith")
+            val hkBridge = HomekeeperBridge(this@HomekeeperActivity)
+            addJavascriptInterface(hkBridge, "darkith")
+            addJavascriptInterface(DryRunBridge(hkBridge), "darkithDry")
             addJavascriptInterface(AlertBridge(this@HomekeeperActivity), "alert")
             loadUrl("file:///android_asset/homekeeper.html")
         }

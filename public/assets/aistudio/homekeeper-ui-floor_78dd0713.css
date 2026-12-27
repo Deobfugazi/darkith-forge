@@ -1,0 +1,288 @@
+/* DARKITH HOMEKEEPER UI FLOOR — touch geometry, native overlay presentation, and focus visibility. */
+:root {
+  --ergo-dock: 52px;
+  --hk-vvh: 100dvh;
+  --hk-target-size: 32px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent, Highlight) !important;
+  outline-offset: 3px !important;
+  scroll-margin-block: 12px;
+}
+.task-item { display: flex; flex: 0 0 auto; align-items: center; gap: 2px; min-height: 32px; }
+.task-item .task-close {
+  flex: 0 0 auto; width: 32px; min-width: 32px; height: 32px; min-height: 32px;
+  padding: 0; border: 1px solid var(--line-bright); border-radius: 10px;
+  background: var(--line); color: var(--dim); cursor: pointer;
+}
+
+/* The ergonomic compression layer previously forced many controls to 26–36px.
+   Reassert the frozen modality contract after that layer. */
+:is(button, a[href], [role="button"], [role="tab"], select, textarea,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    .task-tab, .app-icon, .dock-icon, .vcv-item, .widget, .fm-item,
+    .chip[data-act], .x[data-act], #ergo-back, #sphere-wrap) {
+  min-block-size: var(--hk-target-size) !important;
+}
+
+@media (pointer: coarse) and (hover: none) {
+  :root { --hk-target-size: 48px; }
+  #task-strip {
+    height: calc(var(--ergo-dock) + var(--sab)) !important;
+    min-height: calc(52px + var(--sab)) !important;
+    padding: 2px 0 calc(2px + var(--sab)) 8px !important;
+  }
+  #task-strip .task-item { min-height: 48px !important; }
+  #task-strip .task-tab {
+    height: 48px !important;
+    min-height: 48px !important;
+    padding-inline: 10px !important;
+    gap: 6px !important;
+    max-width: 132px;
+    font-size: 12px !important;
+  }
+  #task-strip button,
+  #task-strip .task-close {
+    width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    min-width: 48px !important;
+    padding-block: 0 !important;
+    font-size: 13px !important;
+  }
+  #task-strip .task-spacer {
+    flex-basis: calc(58px + var(--sphere-size) * .75) !important;
+  }
+  #ergo-back {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    right: 4px !important;
+    bottom: 2px !important;
+  }
+  #sphere-wrap {
+    transform: scale(.75) !important;
+    transform-origin: 100% 100% !important;
+    right: 50px !important;
+    bottom: 4px !important;
+  }
+  .fm-header button,
+  .fm-actions button,
+  #tc-bar .tc-b,
+  #cb-actions .chip,
+  #cb-chrome .chip,
+  .cb-studio-bar .chip,
+  .cb-pane-tabs button,
+  .vtab,
+  .vas-row,
+  .tk-key,
+  .hist-del,
+  .cb-trash,
+  .omni-mini-btn,
+  .round-x,
+  .win-b,
+  .win-go {
+    min-height: 48px !important;
+    height: auto !important;
+  }
+  .omni-mini-btn, .round-x, .hist-del, .cb-trash, .win-b, .win-go,
+  .vcv-item, #ergo-back, #sphere-wrap, .x[data-act] {
+    min-width: 48px !important;
+  }
+  .fm-header button, .fm-actions button, #tc-bar .tc-b,
+  #cb-actions .chip, #cb-chrome .chip, .cb-studio-bar .chip {
+    padding-block: 8px !important;
+  }
+}
+
+@media (pointer: fine) and (hover: hover) {
+  :root { --hk-target-size: 32px; }
+  #task-strip .task-tab { min-height: 32px !important; height: 32px !important; }
+  #task-strip .task-close { min-width: 32px !important; width: 32px !important; min-height: 32px !important; height: 32px !important; }
+}
+
+/* Native top-layer dialog. The original #dialog is now a real <dialog>. */
+dialog#dialog,
+dialog.hk-native-dialog {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000 !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 16px !important;
+  overflow: auto !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ink, CanvasText) !important;
+}
+
+dialog#dialog[open],
+dialog.hk-native-dialog[open] { display: flex !important; }
+
+dialog#dialog::backdrop,
+dialog.hk-native-dialog::backdrop {
+  background: rgba(0, 0, 0, .68);
+  backdrop-filter: blur(2px);
+}
+
+.hk-overlay-surface {
+  position: relative;
+  width: min(100%, 480px);
+  max-height: min(82vh, var(--hk-vvh, 100dvh));
+  max-height: min(82dvh, var(--hk-vvh, 100dvh));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 26px;
+  padding: 22px;
+  transform: translateZ(0);
+  outline: 1px solid transparent;
+}
+
+.hk-overlay-surface h3 { margin: 0 0 8px; }
+.hk-overlay-surface p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.hk-overlay-grip { display: none; }
+.hk-overlay-surface :is(button, input, textarea) { min-height: 44px; }
+.hk-overlay-surface input,
+.hk-overlay-surface textarea {
+  width: 100%;
+  margin-block: 8px 14px;
+  padding: 12px;
+  border: 1px solid var(--line-bright);
+  border-radius: 12px;
+  background: var(--panel-solid);
+  color: var(--ink);
+  font: inherit;
+}
+.hk-overlay-actions { display: flex; gap: 10px; margin-top: 14px; }
+.hk-overlay-actions > button { flex: 1 1 0; min-width: 0; }
+
+@media (pointer: coarse) and (hover: none) {
+  dialog#dialog:not(.hk-alert),
+  dialog.hk-native-dialog:not(.hk-alert) {
+    align-items: flex-end !important;
+    padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
+  }
+  .hk-overlay-surface {
+    width: min(100%, 640px);
+    max-height: min(62dvh, calc(var(--hk-vvh, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px));
+    border-radius: 26px 26px 14px 14px;
+    padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  .hk-overlay-grip {
+    display: block;
+    width: 44px;
+    height: 5px;
+    margin: 0 auto 14px;
+    border-radius: 999px;
+    background: var(--line-bright);
+    touch-action: none;
+  }
+  dialog#dialog.hk-alert,
+  dialog.hk-native-dialog.hk-alert {
+    align-items: center !important;
+    padding: 16px !important;
+  }
+  dialog.hk-alert .hk-overlay-surface { max-height: min(82dvh, var(--hk-vvh, 100dvh)); border-radius: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog#dialog::backdrop,
+  dialog.hk-native-dialog::backdrop,
+  .hk-overlay-surface,
+  .hk-toast { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight !important; outline-offset: 3px !important; }
+  dialog#dialog::backdrop,
+  dialog.hk-native-dialog::backdrop { background: Canvas; opacity: .8; }
+  .hk-overlay-surface { border: 1px solid CanvasText !important; }
+  .hk-overlay-surface button,
+  .hk-overlay-surface input,
+  .hk-overlay-surface textarea { border: 1px solid CanvasText !important; }
+}
+
+#hk-toast-region {
+  position: fixed;
+  z-index: 1100;
+  inset-inline: 12px;
+  top: calc(env(safe-area-inset-top, 0px) + 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.hk-toast {
+  width: min(100%, 480px);
+  padding: 12px 16px;
+  border: 1px solid var(--line-bright);
+  border-radius: 14px;
+  background: var(--panel-solid);
+  color: var(--ink);
+  box-shadow: 0 8px 28px rgba(0,0,0,.28);
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+@media (pointer: fine) and (hover: hover) {
+  #hk-toast-region { inset-inline: auto 18px; top: auto; bottom: 18px; align-items: flex-end; }
+}
+
+/* Persistent browser surfaces are native modal dialogs, not div overlays. */
+dialog.v-ov {
+  position: fixed; inset: 0; z-index: 85; width: 100%; height: 100%;
+  max-width: none; max-height: none; margin: 0; border: 0;
+  background: transparent; color: inherit; overflow: auto;
+  align-items: flex-end; justify-content: center; padding: 10px;
+}
+dialog.v-ov:not([open]) { display: none; }
+dialog.v-ov[open] { display: flex; }
+dialog.v-ov::backdrop { background: rgba(0,0,0,.62); }
+dialog.v-ov.hk-overlay-mouse { align-items: center; }
+dialog.v-ov.hk-overlay-touch { align-items: flex-end; }
+
+/* Vault, version manager and logs retain their sheet geometry as native modals. */
+dialog.hk-sheet-dialog {
+  position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+  width: 100%; max-width: 100%; max-height: var(--hk-vvh, 100dvh);
+  margin: 0; border: 1px solid var(--line); border-bottom: 0;
+  border-radius: 28px 28px 0 0; display: none; flex-direction: column;
+  background: var(--panel-solid); color: var(--ink); overflow: hidden;
+}
+dialog.hk-sheet-dialog[open] { display: flex; transform: none; }
+dialog.hk-sheet-dialog::backdrop { background: rgba(0,0,0,.56); }
+dialog.hk-sheet-dialog.hk-overlay-mouse { left: 50%; right: auto; top: 50%; bottom: auto; width: min(560px, calc(100vw - 32px)); max-height: min(84vh, 760px); transform: translate(-50%, -50%); border: 1px solid var(--line-bright); border-radius: 24px; }
+dialog.hk-sheet-dialog.hk-overlay-touch { left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-height: var(--hk-vvh, 100dvh); transform: none; border-radius: 28px 28px 0 0; }
+
+/* App action sheet is a coordinated native modal surface. */
+dialog.hk-app-menu-dialog {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: rgba(0,0,0,.55); color: inherit;
+  align-items: flex-end; justify-content: center; overflow: auto;
+}
+dialog.hk-app-menu-dialog:not([open]) { display: none; }
+dialog.hk-app-menu-dialog[open] { display: flex; }
+dialog.hk-app-menu-dialog::backdrop { background: transparent; }
+dialog.hk-app-menu-dialog.hk-overlay-mouse { align-items: center; }
+dialog.hk-app-menu-dialog.hk-overlay-touch { align-items: flex-end; }
+
+/* Browser command palette is a non-modal menu; it does not inert the page. */
+dialog.v-ov.hk-overlay-nonmodal { background: rgba(0,0,0,.62); }
+dialog.v-ov.hk-overlay-nonmodal::backdrop { background: transparent; }
+/* Desktop command menu anchors below the browser toolbar instead of centering. */
+dialog.v-ov.hk-overlay-nonmodal.hk-overlay-mouse {
+  align-items: flex-start; justify-content: flex-end;
+  padding: calc(var(--sat, 20px) + 62px) 12px 12px;
+}
+dialog.v-ov.hk-overlay-nonmodal.hk-overlay-mouse .v-card {
+  width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 104px);
+}

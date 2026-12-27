@@ -7,8 +7,8 @@ Enforces BRIDGE_MAP_BLUEPRINT_v2 invariants:
   3. Zero phantom names from the 50-item quarantine list appear in BRIDGE_MAP or bridge_tree.json.
   4. Merkle BRIDGE_ROOT computed from (name|owner|arity|returnType|cls|perm, sorted ASCII by name)
      matches the pinned BRIDGE_ROOT in bridge/bridge_tree.json and in homekeeper.html.
-  5. Every leaf has either an explicit safe recipe (path A, A/C, or B) or
-     MISSING_ISOLATION(<adapter>) from the 6 named Kotlin dry-run adapters.
+  5. Every leaf has either an explicit safe recipe (path A, A/C, B, or D with a named
+     Kotlin dry-run adapter) or MISSING_ISOLATION(<adapter>) from the 6 named adapters.
   6. Zero literal "SKIP" (case-insensitive word boundary) anywhere in the Bridge Map CSS/HTML/JS
      or bridge/bridge_tree.json (parameter name skipUi is allowed).
 
@@ -31,7 +31,7 @@ HK_PATH = ROOT / "app" / "src" / "main" / "assets" / "homekeeper.html"
 KT_PATH = ROOT / "app" / "src" / "main" / "java" / "com" / "darkith" / "transliaison" / "HomekeeperBridge.kt"
 TREE_PATH = ROOT / "bridge" / "bridge_tree.json"
 
-PINNED_ROOT = "26476941beb33616f3f057b6caa3dcb5eb72a071e11fc82e8dd1a9429d361c86"
+PINNED_ROOT = "440482d35dcd8569fe0406bb92d082eb9e1372ae8f332d43fcf0dce8e84b2fa5"
 
 PHANTOM_QUARANTINE = {
     "forgeRenderAsset", "bridgeTreeVersion", "bridgeRootHash", "bridgeAuditSummary",
@@ -58,7 +58,7 @@ ADAPTERS = [
 ]
 
 # Source-derived per-method recipe classification from BRIDGE_MAP_BLUEPRINT_v2 §7.
-# Counts: A=34, A/C=4, B=21, MISSING_ISOLATION=52 (total=111).
+# Counts: A=34, A/C=4, B=21, D=52 (dry-run intercepted via DryRunBridge / darkithDry; total=111).
 PATH_A = {
     "apkVersion": ("read", None),
     "cameraList": ("read", None),
@@ -127,7 +127,7 @@ PATH_B = {
     "zipPaths": ("scratch", "zip inside TMPDIR/bridge-circuit-<runId>/"),
 }
 
-MISSING_ISO = {
+PATH_D = {
     "browserClose": "SurfaceHarnessAdapter",
     "browserOpen": "SurfaceHarnessAdapter",
     "webSurfaceBounds": "SurfaceHarnessAdapter",
@@ -251,7 +251,7 @@ def compute_merkle(entries: list[dict]) -> tuple[str, dict[str, str]]:
 def build_tree_doc(entries: list[dict]) -> dict:
     root, lhashes = compute_merkle(entries)
     leaves = []
-    counts = {"A": 0, "A/C": 0, "B": 0, "MISSING_ISOLATION": 0}
+    counts = {"A": 0, "A/C": 0, "B": 0, "D": 0, "MISSING_ISOLATION": 0}
     for e in sorted(entries, key=lambda x: x["m"]):
         m = e["m"]
         row = {
@@ -285,12 +285,12 @@ def build_tree_doc(entries: list[dict]) -> dict:
             row["spec"] = spec
             row["adapter"] = None
             counts["B"] += 1
-        elif m in MISSING_ISO:
-            row["path"] = "MISSING_ISOLATION"
-            row["recipe_kind"] = "missing_isolation"
-            row["adapter"] = MISSING_ISO[m]
-            row["state"] = "MISSING_ISOLATION(" + MISSING_ISO[m] + ")"
-            counts["MISSING_ISOLATION"] += 1
+        elif m in PATH_D:
+            row["path"] = "D"
+            row["recipe_kind"] = "dry_run"
+            row["adapter"] = PATH_D[m]
+            row["state"] = "DRY_RUN(" + PATH_D[m] + ")"
+            counts["D"] += 1
         else:
             row["path"] = "UNCLASSIFIED"
             row["recipe_kind"] = "unclassified"
@@ -385,6 +385,8 @@ def audit_all(hk_src: str, kt_src: str, tree_doc: dict | None) -> list[str]:
             p = row.get("path")
             if p in ("A", "A/C", "B"):
                 continue
+            if p == "D" and row.get("adapter") in ADAPTERS:
+                continue
             if p == "MISSING_ISOLATION" and row.get("adapter") in ADAPTERS:
                 continue
             errs.append("leaf %s lacks valid recipe or MISSING_ISOLATION(<adapter>): %r" % (row.get("m"), p))
@@ -425,6 +427,16 @@ def selftest() -> int:
             dict(
                 tree_doc or {},
                 leaves=[dict(r, path="UNCLASSIFIED", adapter=None) if r["m"] == "version" else r for r in (tree_doc or {}).get("leaves", [])],
+            ),
+            "lacks valid recipe or MISSING_ISOLATION",
+        ),
+        (
+            "Path D missing adapter",
+            hk_src,
+            kt_src,
+            dict(
+                tree_doc or {},
+                leaves=[dict(r, path="D", adapter=None) if r["m"] == "dialNumber" else r for r in (tree_doc or {}).get("leaves", [])],
             ),
             "lacks valid recipe or MISSING_ISOLATION",
         ),

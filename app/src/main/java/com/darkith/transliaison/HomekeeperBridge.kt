@@ -43,7 +43,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         "bridge=$VERSION pkg=${pi.versionName} ($code)"
     } catch (e: Exception) { "bridge=$VERSION pkg=UNKNOWN (${e.message})" }
     @JavascriptInterface fun storageGranted(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager() else true
-    @JavascriptInterface fun requestStorage(): String { host.runOnUiThread { host.askAllFiles() }; return "OK" }
+    @JavascriptInterface fun requestStorage(): String { DryRun.ui(host, "requestStorage", "askAllFiles") { host.askAllFiles() }; return "OK" }
 
     /** NT XXI-A canonical typed file listing router: fsList(null) returns roots; fsList(path) lists dir or describes file. */
     @JavascriptInterface fun fsList(path: String?): String {
@@ -237,65 +237,67 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
 
     /** One entry for every online command. Argument and result are JSON; the token is never in either. */
     @JavascriptInterface
-    fun netRun(argsJson: String?): String = try {
-        val a = MiniJson.obj(MiniJson.parse(argsJson ?: "{}"))
-        when (a["op"] as? String) {
-            "token" -> when (a["action"]) {
-                "set" -> {
-                    val v = (a["value"] as? String ?: "").trim()
-                    if (!Regex("[A-Za-z0-9_.=-]{10,300}").matches(v)) netFail("that does not look like a GitHub token")
-                    else { vault.put(v); netOk("out" to "saved") }
-                }
-                "clear" -> { vault.clear(); netOk("out" to "cleared") }
-                else -> netOk("out" to (netToken()?.let { "token: set (" + it.length + " chars, not shown)" } ?: "token: not set — public repos can be cloned without one; push needs one"))
+    fun netRun(argsJson: String?): String {
+        return try {
+            val a = MiniJson.obj(MiniJson.parse(argsJson ?: "{}"))
+            val op = a["op"] as? String
+            if (DryRun.hit("netRun", "op=${op ?: "none"}")) {
+                return if (op == "token" || op == "curl" || op == "git") netOk("out" to "dry-run intercepted") else netFail("unknown op")
             }
-            "curl" -> {
-                val hdr = HashMap<String, String>()
-                (a["headers"] as? Map<*, *>)?.forEach { (k, v) -> if (k is String && v is String) hdr[k] = v }
-                val save = a["saveTo"] as? String
-                val saveFile = save?.let { java.io.File(it) }
-                if (saveFile != null && !underStorage(saveFile)) netFail("refusing to write outside shared storage")
-                else if (saveFile != null) {
-                    /* Stream straight to disk. Buffering the body first is what killed
-                       `curl -L -o Homekeeper_OMEGA.apk`: the whole file had to fit in the
-                       ~192 MB heap alongside everything else, so an APK-sized download
-                       died with OutOfMemoryError. download() never holds the body. */
-                    val sv = NetCore.download(a["url"] as String, saveFile, hdr, NetCore.Config(token = netToken()))
-                    val hj = "{" + sv.headers.entries.joinToString(",") { MiniJson.quote(it.key) + ":" + MiniJson.quote(it.value) } + "}"
-                    netOk("status" to "\u0000raw:" + sv.status, "headers" to "\u0000raw:" + hj, "saved" to sv.path, "bytes" to "\u0000raw:" + sv.bytes)
-                } else {
-                    val r = NetCore.request((a["method"] as? String ?: "GET").uppercase(), a["url"] as String, hdr, (a["data"] as? String)?.toByteArray(),
-                        NetCore.Config(token = netToken()))
-                    val hj = "{" + r.headers.entries.joinToString(",") { MiniJson.quote(it.key) + ":" + MiniJson.quote(it.value) } + "}"
-                    val head = r.body.copyOf(minOf(4096, r.body.size))
-                    if (head.any { it.toInt() == 0 }) netFail("binary response (${r.body.size} bytes) — use curl -o FILE")
-                    else netOk("status" to "\u0000raw:" + r.status, "headers" to "\u0000raw:" + hj, "text" to String(r.body.copyOf(minOf(1_048_576, r.body.size)), Charsets.UTF_8))
-                }
-            }
-            "git" -> {
-                val g = GitSync(netToken())
-                val dir = java.io.File(a["dir"] as? String ?: "")
-                if (!underStorage(dir)) netFail("repos must live under shared storage (/sdcard)")
-                else {
-                    fun root(): java.io.File { var d: java.io.File? = dir; var n = 0; while (d != null && n < 10) { if (java.io.File(d, GitSync.META).isFile) return d; d = d.parentFile; n++ }; throw GitSync.GitError("not inside a synced repo — git clone owner/repo first") }
-                    val out = when (a["sub"]) {
-                        "clone" -> g.clone(a["repo"] as String, a["branch"] as? String, dir)
-                        "status" -> g.status(root())
-                        "pull" -> g.pull(root())
-                        "push" -> g.push(root(), a["message"] as? String)
-                        "sync" -> g.sync(root(), a["message"] as? String)
-                        "log" -> g.log(root(), ((a["n"] as? Long) ?: 5L).toInt())
-                        "doctor" -> g.doctor(try { root() } catch (e: GitSync.GitError) { null })
-                        else -> throw GitSync.GitError("unsupported git command")
+            when (op) {
+                "token" -> when (a["action"]) {
+                    "set" -> {
+                        val v = (a["value"] as? String ?: "").trim()
+                        if (!Regex("[A-Za-z0-9_.=-]{10,300}").matches(v)) netFail("that does not look like a GitHub token")
+                        else { vault.put(v); netOk("out" to "saved") }
                     }
-                    netOk("out" to out)
+                    "clear" -> { vault.clear(); netOk("out" to "cleared") }
+                    else -> netOk("out" to (netToken()?.let { "token: set (" + it.length + " chars, not shown)" } ?: "token: not set — public repos can be cloned without one; push needs one"))
                 }
+                "curl" -> {
+                    val hdr = HashMap<String, String>()
+                    (a["headers"] as? Map<*, *>)?.forEach { (k, v) -> if (k is String && v is String) hdr[k] = v }
+                    val save = a["saveTo"] as? String
+                    val saveFile = save?.let { java.io.File(it) }
+                    if (saveFile != null && !underStorage(saveFile)) netFail("refusing to write outside shared storage")
+                    else if (saveFile != null) {
+                        val sv = NetCore.download(a["url"] as String, saveFile, hdr, NetCore.Config(token = netToken()))
+                        val hj = "{" + sv.headers.entries.joinToString(",") { MiniJson.quote(it.key) + ":" + MiniJson.quote(it.value) } + "}"
+                        netOk("status" to "\u0000raw:" + sv.status, "headers" to "\u0000raw:" + hj, "saved" to sv.path, "bytes" to "\u0000raw:" + sv.bytes)
+                    } else {
+                        val r = NetCore.request((a["method"] as? String ?: "GET").uppercase(), a["url"] as String, hdr, (a["data"] as? String)?.toByteArray(),
+                            NetCore.Config(token = netToken()))
+                        val hj = "{" + r.headers.entries.joinToString(",") { MiniJson.quote(it.key) + ":" + MiniJson.quote(it.value) } + "}"
+                        val head = r.body.copyOf(minOf(4096, r.body.size))
+                        if (head.any { it.toInt() == 0 }) netFail("binary response (${r.body.size} bytes) — use curl -o FILE")
+                        else netOk("status" to "\u0000raw:" + r.status, "headers" to "\u0000raw:" + hj, "text" to String(r.body.copyOf(minOf(1_048_576, r.body.size)), Charsets.UTF_8))
+                    }
+                }
+                "git" -> {
+                    val g = GitSync(netToken())
+                    val dir = java.io.File(a["dir"] as? String ?: "")
+                    if (!underStorage(dir)) netFail("repos must live under shared storage (/sdcard)")
+                    else {
+                        fun root(): java.io.File { var d: java.io.File? = dir; var n = 0; while (d != null && n < 10) { if (java.io.File(d, GitSync.META).isFile) return d; d = d.parentFile; n++ }; throw GitSync.GitError("not inside a synced repo — git clone owner/repo first") }
+                        val out = when (a["sub"]) {
+                            "clone" -> g.clone(a["repo"] as String, a["branch"] as? String, dir)
+                            "status" -> g.status(root())
+                            "pull" -> g.pull(root())
+                            "push" -> g.push(root(), a["message"] as? String)
+                            "sync" -> g.sync(root(), a["message"] as? String)
+                            "log" -> g.log(root(), ((a["n"] as? Long) ?: 5L).toInt())
+                            "doctor" -> g.doctor(try { root() } catch (e: GitSync.GitError) { null })
+                            else -> throw GitSync.GitError("unsupported git command")
+                        }
+                        netOk("out" to out)
+                    }
+                }
+                else -> netFail("unknown op")
             }
-            else -> netFail("unknown op")
-        }
-    } catch (e: GitSync.GitError) { netFail(e.message ?: "git error") }
-    catch (e: NetCore.NetError) { netFail(e.message ?: "network error") }
-    catch (e: Throwable) { netFail((e.javaClass.simpleName) + ": " + (e.message ?: "")) }
+        } catch (e: GitSync.GitError) { netFail(e.message ?: "git error") }
+        catch (e: NetCore.NetError) { netFail(e.message ?: "network error") }
+        catch (e: Throwable) { netFail((e.javaClass.simpleName) + ": " + (e.message ?: "")) }
+    }
 
     /** Capability probe: what is really on disk now, per tier, never a hoped-for one. */
     @JavascriptInterface
@@ -418,7 +420,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
                 "ERROR: no launch intent for " + pkg
             } else {
                 i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                host.runOnUiThread { host.startActivity(i) }
+                DryRun.ui(host, "launchApp", DryRun.intentDetail(i)) { host.startActivity(i) }
                 "OK"
             }
         } catch (e: Exception) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
@@ -476,7 +478,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         return try {
             val i = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$p"))
             i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            host.runOnUiThread { host.startActivity(i) }
+            DryRun.ui(host, "openAppDetails", DryRun.intentDetail(i)) { host.startActivity(i) }
             "OK"
         } catch (e: Throwable) { err(e) }
     }
@@ -488,7 +490,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         return try {
             val i = android.content.Intent(android.content.Intent.ACTION_DELETE, android.net.Uri.parse("package:$p"))
             i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            host.runOnUiThread { host.startActivity(i) }
+            DryRun.ui(host, "pkgUninstall", DryRun.intentDetail(i)) { host.startActivity(i) }
             "OK"
         } catch (e: Throwable) { err(e) }
     }
@@ -498,6 +500,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         val p = validPkg(pkg) ?: return "ERROR: invalid package name"
         if (p == host.packageName) return "ERROR: refused to kill self"
         return try {
+            if (DryRun.hit("pkgKillBackground", "pkg=$p")) return "OK"
             val am = host.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
             am.killBackgroundProcesses(p)
             "OK"
@@ -617,7 +620,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             i.setDataAndType(uri, if (mime.isEmpty()) "*/*" else mime)
             i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
             if (pkg.isNotEmpty()) i.setPackage(pkg)
-            host.runOnUiThread { try { host.startActivity(i) } catch (ex: Exception) { android.util.Log.w("Darkith", "open-with launch failed", ex) } }
+            DryRun.ui(host, "openWith", DryRun.intentDetail(i)) { try { host.startActivity(i) } catch (ex: Exception) { android.util.Log.w("Darkith", "open-with launch failed", ex) } }
             "OK"
         } catch (e: Exception) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
     }
@@ -661,7 +664,11 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     }
 
     @JavascriptInterface fun installApkNative(path: String?): String {
-        return try { if (path.isNullOrBlank()) "ERROR: empty path" else ApkInstaller(host).install(java.io.File(path)) } catch (e: Throwable) { "ERROR: installApkNative: ${e.message}" }
+        return try {
+            if (path.isNullOrBlank()) "ERROR: empty path"
+            else if (DryRun.hit("installApkNative", "pathLen=${path.length}")) "OK: dry-run intercepted"
+            else ApkInstaller(host).install(java.io.File(path))
+        } catch (e: Throwable) { "ERROR: installApkNative: ${e.message}" }
     }
 
     // OMEGA-SELFREPACK:BEGIN
@@ -680,6 +687,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             if (bytes.size < 1024) return "ERROR: too small to be a Homekeeper page"
             val head = String(bytes, 0, minOf(bytes.size, 4096), Charsets.UTF_8).lowercase()
             if (!head.contains("<html") && !head.contains("<!doctype html")) return "ERROR: not an HTML page"
+            if (DryRun.hit("selfRepack", "bytes=${bytes.size}")) return "OK:dry-run"
             val base = java.io.File(host.applicationInfo.sourceDir)
             val work = java.io.File(host.cacheDir, "selfrepack")
             work.deleteRecursively(); work.mkdirs()
@@ -739,6 +747,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             }
             val hk = reps["assets/homekeeper.html"]
             if (hk != null && hk.size < 1024) return "ERROR: assets/homekeeper.html is too small to be the launcher page"
+            if (DryRun.hit("selfRepackAssets", "files=${reps.size} total=$total")) return "OK:dry-run"
             val base = java.io.File(host.applicationInfo.sourceDir)
             val work = java.io.File(host.cacheDir, "selfrepack-assets")
             work.deleteRecursively(); work.mkdirs()
@@ -827,6 +836,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             val origBytes = f.readBytes()
             val orig = String(origBytes, Charsets.UTF_8)
             if (!java.util.Arrays.equals(orig.toByteArray(Charsets.UTF_8), origBytes)) return "DEFICITS: {(M1, \"source is not valid UTF-8 text; refusing to rewrite it\")}"
+            if (DryRun.hit("healSource", "bytes=${origBytes.size} logLen=${log.length}")) return "HEALED"
             var dict: Map<String, String> = com.darkith.transliaison.core.HealerDictionary.imports
             var out = com.darkith.transliaison.core.AutofillCorrector(dict).heal(orig, log)
             // M6: names the fixed dictionary lacks are looked up in remembered substrate artifacts (.taskbin)
@@ -882,13 +892,17 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     @JavascriptInterface
     fun ingestSubstrate(query: String?, language: String?): String {
         return try {
-            com.darkith.transliaison.core.SubstrateIngestor(omegaTaskbin()).ingest(query ?: "", language ?: "").toBridgeString()
+            val q = query ?: ""
+            val lang = language ?: ""
+            if (DryRun.hit("ingestSubstrate", "lang=$lang queryLen=${q.length}")) return "OK: dry-run intercepted"
+            com.darkith.transliaison.core.SubstrateIngestor(omegaTaskbin()).ingest(q, lang).toBridgeString()
         } catch (e: Throwable) {
             "DEFICITS: {(M1, \"" + omegaEsc(e.message ?: e.javaClass.simpleName) + "\")}"
         }
     }
 
     @JavascriptInterface fun forgeChimera(donorsJson: String, html: String, appName: String, pkgName: String): String {
+        if (DryRun.hit("forgeChimera", "pkg=$pkgName htmlLen=${html.length} donorsLen=${donorsJson.length}")) return "OK:dry-run"
         return ChimeraBuilder(host).forgeChimera(donorsJson, html, appName, pkgName)
     }
 
@@ -904,6 +918,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             if (html.isNullOrBlank()) return "ERROR: HTML intent is empty."
             val name = appName?.takeIf { it.isNotBlank() } ?: "App"
             val pkg = pkgName?.takeIf { it.isNotBlank() } ?: "com.darkith.app"
+            if (DryRun.hit("forgeNative", "pkg=$pkg htmlLen=${html.length}")) return "OK:dry-run"
             ChimeraBuilder(host).forgeChimera("[]", html, name, pkg)
         } catch (e: Throwable) {
             "ERROR: " + e.javaClass.simpleName + ": " + e.message
@@ -917,6 +932,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     @JavascriptInterface
     fun forgeRenderNative(html: String?, appName: String?, pkgName: String?): String {
         return try {
+            if (DryRun.hit("forgeRenderNative", "pkg=${pkgName ?: ""} htmlLen=${(html ?: "").length}")) return "OK: dry-run intercepted"
             NativeForgeBuilder(host).execute(html, appName, pkgName)
         } catch (e: Throwable) {
             "DEFICIT: " + e.javaClass.simpleName + ": " + e.message
@@ -926,14 +942,15 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     /** Opens the live Omega surface. C7 needs it attached before any IR forge can land. */
     @JavascriptInterface
     fun openOmegaScreen(): String = try {
-        host.startActivity(Intent(host, com.darkith.transliaison.core.OmegaActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val i = Intent(host, com.darkith.transliaison.core.OmegaActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        DryRun.start(host, i, "openOmegaScreen")
         "OK: Omega screen opening — attach the live renderer, then press Forge."
     } catch (e: Throwable) { err(e) }
 
 
-    @JavascriptInterface fun openExternal(url: String?): String = try { host.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); "OK" } catch (e: Throwable) { err(e) }
-    @JavascriptInterface fun copyText(text: String?): String = try { host.runOnUiThread { (host.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("d", text)) }; "OK" } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun openExternal(url: String?): String = try { val i = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); DryRun.start(host, i, "openExternal"); "OK" } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun copyText(text: String?): String = try { DryRun.ui(host, "copyText", "len=${(text ?: "").length}") { (host.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("d", text)) }; "OK" } catch (e: Throwable) { err(e) }
     /* ── ALPINE GUEST ─────────────────────────────────────────────────────────────
      * TermKit's git/apk/real-busybox path runs inside the Alpine guest. Those two
      * methods live on DarkithBridge, which HomekeeperActivity does NOT register - it
@@ -945,10 +962,10 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     private val alpineGuest by lazy { DarkithAlpineGuest(host) }
 
     @JavascriptInterface fun graftAlpineAdd(pkg: String?): String =
-        try { alpineGuest.apkAdd(pkg ?: "") } catch (e: Throwable) { err(e) }
+        try { if (DryRun.hit("graftAlpineAdd", "pkg=${(pkg ?: "").take(48)}")) "OK: dry-run intercepted" else alpineGuest.apkAdd(pkg ?: "") } catch (e: Throwable) { err(e) }
 
     @JavascriptInterface fun graftAlpineExec(cmd: String?, timeoutSecs: Int): String =
-        try { alpineGuest.exec(cmd ?: "", timeoutSecs) } catch (e: Throwable) { err(e) }
+        try { if (DryRun.hit("graftAlpineExec", "timeout=$timeoutSecs cmdLen=${(cmd ?: "").length}")) "OK: dry-run intercepted" else alpineGuest.exec(cmd ?: "", timeoutSecs) } catch (e: Throwable) { err(e) }
 
     @JavascriptInterface fun graftAlpineStatus(): String =
         try { alpineGuest.status() } catch (e: Throwable) { err(e) }
@@ -957,7 +974,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     @JavascriptInterface fun graftAlpineDiagnose(): String =
         try { alpineGuest.diagnose() } catch (e: Throwable) { err(e) }
 
-    @JavascriptInterface fun browserOpen(url: String?): String = try { host.runOnUiThread { host.showBrowser(url) }; "OK" } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun browserOpen(url: String?): String = try { DryRun.ui(host, "browserOpen", "len=${(url ?: "").length}") { host.showBrowser(url) }; "OK" } catch (e: Throwable) { err(e) }
     /* ── WEB SURFACES: the rendering half of the one browser (see WebSurfaces.kt) ──────────────
      * The page owns tabs, chrome and dedupe; these only draw and steer one WebView per web tab.
      * This object is injected into EVERY frame of the shell, so each method validates for itself:
@@ -966,44 +983,44 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     @JavascriptInterface fun webSurfaceOpen(id: String?, url: String?): String = try {
         if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
         else SurfaceGuard.refusal(url)?.let { "ERROR: $it" } ?: run {
-            host.runOnUiThread { try { host.surfaces.open(id!!, url!!) } catch (e: Throwable) { android.util.Log.w("Darkith", "webSurfaceOpen", e) } }
+            DryRun.ui(host, "webSurfaceOpen", "id=$id") { try { host.surfaces.open(id!!, url!!) } catch (e: Throwable) { android.util.Log.w("Darkith", "webSurfaceOpen", e) } }
             "OK"
         }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceGoto(id: String?, url: String?): String = try {
         if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
         else SurfaceGuard.refusal(url)?.let { "ERROR: $it" } ?: run {
-            host.runOnUiThread { try { host.surfaces.navigateTo(id!!, url!!) } catch (_: Throwable) {} }
+            DryRun.ui(host, "webSurfaceGoto", "id=$id") { try { host.surfaces.navigateTo(id!!, url!!) } catch (_: Throwable) {} }
             "OK"
         }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceBounds(id: String?, x: Double, y: Double, w: Double, h: Double, visible: Boolean): String = try {
         if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
         else if (x.isNaN() || y.isNaN() || w.isNaN() || h.isNaN() || w > 10000 || h > 10000 || x < -10000 || y < -10000) "ERROR: bad rectangle"
-        else { host.runOnUiThread { try { host.surfaces.bounds(id!!, x, y, w, h, visible) } catch (_: Throwable) {} }; "OK" }
+        else { DryRun.ui(host, "webSurfaceBounds", "id=$id vis=$visible") { try { host.surfaces.bounds(id!!, x, y, w, h, visible) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceNav(id: String?, action: String?): String = try {
         if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
         else if (action != "back" && action != "forward" && action != "reload" && action != "stop") "ERROR: unknown action"
-        else { host.runOnUiThread { try { host.surfaces.nav(id!!, action!!) } catch (_: Throwable) {} }; "OK" }
+        else { DryRun.ui(host, "webSurfaceNav", "id=$id action=$action") { try { host.surfaces.nav(id!!, action!!) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceClose(id: String?): String = try {
         if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
-        else { host.runOnUiThread { try { host.surfaces.close(id!!) } catch (_: Throwable) {} }; "OK" }
+        else { DryRun.ui(host, "webSurfaceClose", "id=$id") { try { host.surfaces.close(id!!) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceOpenData(id: String?, dataUri: String?, mime: String?): String = try {
         if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
         else if (!SurfaceGuard.isSafeDataUri(dataUri)) "ERROR: unsupported data URI"
-        else { host.runOnUiThread { try { host.surfaces.openData(id!!, dataUri!!, mime) } catch (_: Throwable) {} }; "OK" }
+        else { DryRun.ui(host, "webSurfaceOpenData", "id=$id mime=${mime ?: ""}") { try { host.surfaces.openData(id!!, dataUri!!, mime) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceConfig(json: String?): String = try {
         val s = (json ?: "{}").take(16384)
-        host.runOnUiThread { try { host.surfaces.configure(s) } catch (_: Throwable) {} }
+        DryRun.ui(host, "webSurfaceConfig", "len=${s.length}") { try { host.surfaces.configure(s) } catch (_: Throwable) {} }
         "OK"
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfacePermReply(reqId: String?, allow: Boolean, remember: Boolean): String = try {
         if (reqId.isNullOrBlank() || !Regex("^perm_[0-9]+$").matches(reqId)) "ERROR: bad perm id"
-        else { host.runOnUiThread { try { host.surfaces.replyPermission(reqId, allow, remember) } catch (_: Throwable) {} }; "OK" }
+        else { DryRun.ui(host, "webSurfacePermReply", "id=$reqId allow=$allow") { try { host.surfaces.replyPermission(reqId, allow, remember) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceDownload(id: String?, url: String?, name: String?, mime: String?): String = try {
         if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
@@ -1011,20 +1028,20 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             val u = (url ?: "").trim()
             if (u.startsWith("data:", ignoreCase = true) && !SurfaceGuard.isSafeDataUri(u)) "ERROR: unsafe data download"
             else if (!u.startsWith("data:", ignoreCase = true) && SurfaceGuard.refusal(u) != null) "ERROR: ${SurfaceGuard.refusal(u)}"
-            else { host.runOnUiThread { try { host.surfaces.startDownload(id!!, u, name, mime) } catch (_: Throwable) {} }; "OK" }
+            else { DryRun.ui(host, "webSurfaceDownload", "id=$id mime=${mime ?: ""}") { try { host.surfaces.startDownload(id!!, u, name, mime) } catch (_: Throwable) {} }; "OK" }
         }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceFind(id: String?, query: String?, dir: Int): String = try {
         if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
-        else { host.runOnUiThread { try { host.surfaces.find(id!!, (query ?: "").take(200), dir.coerceIn(-1, 1)) } catch (_: Throwable) {} }; "OK" }
+        else { DryRun.ui(host, "webSurfaceFind", "id=$id qLen=${(query ?: "").length} dir=$dir") { try { host.surfaces.find(id!!, (query ?: "").take(200), dir.coerceIn(-1, 1)) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceClearData(scope: String?): String = try {
         val sc = (scope ?: "").trim()
         if (sc != "cache" && sc != "cookies" && sc != "history" && sc != "all") "ERROR: unknown scope"
-        else { host.runOnUiThread { try { host.surfaces.clearData(sc) } catch (_: Throwable) {} }; "OK" }
+        else { DryRun.ui(host, "webSurfaceClearData", "scope=$sc") { try { host.surfaces.clearData(sc) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceImmersive(on: Boolean): String = try {
-        host.runOnUiThread {
+        DryRun.ui(host, "webSurfaceImmersive", "on=$on") {
             try {
                 host.setSystemBars(!on)
                 host.surfaces.setImmersivePill(on)
@@ -1032,7 +1049,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         }
         "OK"
     } catch (e: Throwable) { err(e) }
-    @JavascriptInterface fun browserClose(): String = try { host.runOnUiThread { host.hideBrowser() }; "OK" } catch (e: Throwable) { err(e) }
+    @JavascriptInterface fun browserClose(): String = try { DryRun.ui(host, "browserClose", "hideBrowser") { host.hideBrowser() }; "OK" } catch (e: Throwable) { err(e) }
 
     // ---- signer identity ----
     // The signature is keyed by the APK's signing certificate and the device identity, and
@@ -1172,20 +1189,25 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
 
     /** Device Owner escape hatch (OwnerLauncherController pattern): requires exact "CLEAR_DEVICE_OWNER". */
     @JavascriptInterface
-    fun clearDeviceOwner(confirm: String?): String = try {
-        if (confirm != "CLEAR_DEVICE_OWNER") {
-            "ERROR: confirmation token required (pass 'CLEAR_DEVICE_OWNER')"
-        } else {
-            val dpm = host.getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
-            if (!dpm.isDeviceOwnerApp(host.packageName)) {
-                "ERROR: ${host.packageName} is not active Device Owner (uid=${android.os.Process.myUid()})"
+    fun clearDeviceOwner(confirm: String?): String {
+        return try {
+            if (confirm != "CLEAR_DEVICE_OWNER") {
+                "ERROR: confirmation token required (pass 'CLEAR_DEVICE_OWNER')"
             } else {
-                @Suppress("DEPRECATION")
-                dpm.clearDeviceOwnerApp(host.packageName)
-                "OK: Device Owner cleared for ${host.packageName}"
+                val dpm = host.getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
+                if (!dpm.isDeviceOwnerApp(host.packageName)) {
+                    "ERROR: ${host.packageName} is not active Device Owner (uid=${android.os.Process.myUid()})"
+                } else {
+                    if (DryRun.hit("clearDeviceOwner", "pkg=${host.packageName}")) {
+                        return "OK: dry-run intercepted"
+                    }
+                    @Suppress("DEPRECATION")
+                    dpm.clearDeviceOwnerApp(host.packageName)
+                    "OK: Device Owner cleared for ${host.packageName}"
+                }
             }
-        }
-    } catch (e: Throwable) { err(e) }
+        } catch (e: Throwable) { err(e) }
+    }
 
     /** Open the exact native Android gate or probe instrument requested by the owner. */
     @JavascriptInterface
@@ -1216,7 +1238,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             else "ERROR: unknown owner gate '$t'"
         } else {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            host.runOnUiThread { host.startActivity(intent) }
+            DryRun.ui(host, "openSystemOwnerGate", DryRun.intentDetail(intent)) { host.startActivity(intent) }
             "OK: opened $t"
         }
     } catch (e: Throwable) { err(e) }
@@ -1283,4 +1305,81 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     @JavascriptInterface fun notifPost(title: String?, body: String?): String = dev.notifPost(title, body)
     @JavascriptInterface fun notifCancelAll(): String = dev.notifCancelAll()
 
+    /* ------------------------------------------------------------ dry-run dispatch (Path D)
+       Called ONLY by DryRunBridge ("darkithDry"), intentionally NOT @JavascriptInterface here
+       so HomekeeperBridge keeps its exact pinned 111-leaf Merkle root. */
+    private fun dryS(a: JSONArray, i: Int): String = if (i < a.length() && !a.isNull(i)) a.optString(i, "") else ""
+    private fun dryN(a: JSONArray, i: Int): String? = if (i < a.length() && !a.isNull(i)) a.optString(i) else null
+
+    internal fun dryRunDispatch(method: String?, argsJson: String?): String {
+        val m = (method ?: "").trim()
+        val a = try {
+            if (argsJson.isNullOrBlank()) JSONArray() else JSONArray(argsJson)
+        } catch (e: Throwable) {
+            return JSONObject()
+                .put("dryRun", true)
+                .put("method", m)
+                .put("result", "ERROR: bad argsJson")
+                .put("intercepted", false)
+                .put("hits", JSONArray())
+                .toString()
+        }
+        return DryRun.run(m) {
+            when (m) {
+                "browserClose" -> browserClose()
+                "browserOpen" -> browserOpen(dryN(a, 0))
+                "cameraCapture" -> cameraCapture()
+                "cameraPickImage" -> cameraPickImage()
+                "clearDeviceOwner" -> clearDeviceOwner(dryN(a, 0))
+                "clockSetAlarm" -> clockSetAlarm(a.optInt(0), a.optInt(1), dryN(a, 2), a.optBoolean(3))
+                "clockShowAlarms" -> clockShowAlarms()
+                "clockTimer" -> clockTimer(a.optInt(0), dryN(a, 1))
+                "contactsAdd" -> contactsAdd(dryN(a, 0), dryN(a, 1), dryN(a, 2))
+                "copyText" -> copyText(dryN(a, 0))
+                "dialCall" -> dialCall(dryN(a, 0))
+                "dialNumber" -> dialNumber(dryN(a, 0))
+                "forgeChimera" -> forgeChimera(dryS(a, 0), dryS(a, 1), dryS(a, 2), dryS(a, 3))
+                "forgeNative" -> forgeNative(dryN(a, 0), dryN(a, 1), dryN(a, 2))
+                "forgeRenderNative" -> forgeRenderNative(dryN(a, 0), dryN(a, 1), dryN(a, 2))
+                "graftAlpineAdd" -> graftAlpineAdd(dryN(a, 0))
+                "graftAlpineExec" -> graftAlpineExec(dryN(a, 0), a.optInt(1))
+                "healSource" -> healSource(dryN(a, 0), dryN(a, 1))
+                "hwBtScan" -> hwBtScan(a.optInt(0))
+                "hwLanDiscover" -> hwLanDiscover(dryN(a, 0), a.optInt(1))
+                "hwOpen" -> hwOpen(dryN(a, 0))
+                "hwPermRequest" -> hwPermRequest(dryN(a, 0))
+                "ingestSubstrate" -> ingestSubstrate(dryN(a, 0), dryN(a, 1))
+                "installApkNative" -> installApkNative(dryN(a, 0))
+                "launchApp" -> launchApp(dryS(a, 0))
+                "netRun" -> netRun(dryN(a, 0))
+                "notifCancelAll" -> notifCancelAll()
+                "notifPost" -> notifPost(dryN(a, 0), dryN(a, 1))
+                "openAppDetails" -> openAppDetails(dryN(a, 0))
+                "openExternal" -> openExternal(dryN(a, 0))
+                "openOmegaScreen" -> openOmegaScreen()
+                "openSystemOwnerGate" -> openSystemOwnerGate(dryN(a, 0))
+                "openWith" -> openWith(dryS(a, 0), dryS(a, 1), dryS(a, 2))
+                "pkgKillBackground" -> pkgKillBackground(dryN(a, 0))
+                "pkgUninstall" -> pkgUninstall(dryN(a, 0))
+                "requestStorage" -> requestStorage()
+                "selfRepack" -> selfRepack(dryN(a, 0))
+                "selfRepackAssets" -> selfRepackAssets(dryN(a, 0))
+                "smsCompose" -> smsCompose(dryN(a, 0), dryN(a, 1))
+                "smsSend" -> smsSend(dryN(a, 0), dryN(a, 1))
+                "sysRequest" -> sysRequest(dryN(a, 0))
+                "webSurfaceBounds" -> webSurfaceBounds(dryN(a, 0), a.optDouble(1), a.optDouble(2), a.optDouble(3), a.optDouble(4), a.optBoolean(5))
+                "webSurfaceClearData" -> webSurfaceClearData(dryN(a, 0))
+                "webSurfaceClose" -> webSurfaceClose(dryN(a, 0))
+                "webSurfaceConfig" -> webSurfaceConfig(dryN(a, 0))
+                "webSurfaceDownload" -> webSurfaceDownload(dryN(a, 0), dryN(a, 1), dryN(a, 2), dryN(a, 3))
+                "webSurfaceFind" -> webSurfaceFind(dryN(a, 0), dryN(a, 1), a.optInt(2))
+                "webSurfaceGoto" -> webSurfaceGoto(dryN(a, 0), dryN(a, 1))
+                "webSurfaceImmersive" -> webSurfaceImmersive(a.optBoolean(0))
+                "webSurfaceNav" -> webSurfaceNav(dryN(a, 0), dryN(a, 1))
+                "webSurfaceOpenData" -> webSurfaceOpenData(dryN(a, 0), dryN(a, 1), dryN(a, 2))
+                "webSurfacePermReply" -> webSurfacePermReply(dryN(a, 0), a.optBoolean(1), a.optBoolean(2))
+                else -> "ERROR: method not registered for dry-run: $m"
+            }
+        }.toString()
+    }
 }

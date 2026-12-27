@@ -74,37 +74,65 @@
     .tabular { font-variant-numeric: tabular-nums; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Header */
-    .tc-header { position: sticky; top: 0; z-index: 20; padding: 8px 10px 6px; display: flex; flex-direction: column; gap: 6px; flex: none; }
-    .tc-bar { border-radius: 14px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .tc-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .tc-badge { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-color: var(--accent); color: var(--accent); }
-    .tc-title { margin: 0; font-family: var(--font-head); font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
-    .tc-sub { margin: 1px 0 0; font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); }
-    .tc-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .tc-pill { padding: 5px 8px; border-radius: 999px; font-family: var(--font-mono); font-size: 10px; border-color: var(--accent); color: var(--accent); white-space: nowrap; }
-    .tc-icon-btn { width: 36px; height: 36px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    /* Header: ultra-slim single bar + collapsible snap-in drawer */
+    .tc-header { position: sticky; top: 0; z-index: 25; padding: 6px 8px 4px; display: flex; flex-direction: column; gap: 0; flex: none; }
+    .tc-bar { border-radius: 12px; padding: 5px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 40px; }
+    .tc-brand { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto; }
+    .tc-badge { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-color: var(--accent); color: var(--accent); }
+    .tc-title { margin: 0; font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--text-primary); letter-spacing: 0.01em; }
+    .tc-sub { margin: 1px 0 0; font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); }
+    .tc-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .tc-pill { padding: 3px 7px; border-radius: 8px; font-family: var(--font-mono); font-size: 9.5px; border-color: var(--accent); color: var(--accent); white-space: nowrap; }
+    .tc-icon-btn { width: 32px; height: 32px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .tc-snap-btn {
+      height: 32px; padding: 0 9px; border-radius: 9px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; color: var(--accent); border-color: rgba(232,194,104,0.45);
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .tc-snap-btn[aria-expanded="true"] { background: var(--accent); color: var(--accent-on); border-color: var(--accent); }
+    .tc-snap-btn .tc-snap-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-pass); display: none; }
+    .tc-snap-btn.has-filter .tc-snap-dot { display: inline-block; }
 
-    /* Utility Ribbon */
+    /* Collapsible Snap-In Control Drawer (collapsed by default for max workspace) */
+    .tc-snap-drawer {
+      display: grid; grid-template-rows: 0fr; opacity: 0; pointer-events: none;
+      transition: grid-template-rows 210ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, margin-top 210ms ease;
+      margin-top: 0;
+    }
+    .tc-snap-drawer[data-open="true"] { grid-template-rows: 1fr; opacity: 1; pointer-events: auto; margin-top: 6px; }
+    .tc-snap-inner { overflow: hidden; min-height: 0; }
+    .tc-snap-card {
+      border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px;
+      border-color: rgba(232, 194, 104, 0.38);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+    .tc-snap-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 2px; }
+    .tc-snap-close {
+      padding: 3px 9px; border-radius: 7px; font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+      color: var(--text-muted); border: 1px solid var(--border-subtle); flex-shrink: 0;
+    }
+    .tc-snap-close:active, .tc-snap-close:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* Utility Ribbon inside Snap-In */
     .tc-util-row { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; }
     .tc-util-row::-webkit-scrollbar { display: none; }
     .tc-filter {
-      flex: 1 1 110px; min-width: 84px; height: 36px; border-radius: 9px; padding: 0 10px;
+      flex: 1 1 110px; min-width: 84px; height: 34px; border-radius: 8px; padding: 0 9px;
       font-family: var(--font-mono); font-size: 11px; outline: none; color: var(--text-primary);
     }
     .tc-filter::placeholder { color: var(--text-muted); }
     .tc-sort-sel {
-      height: 36px; border-radius: 9px; padding: 0 7px; font-family: var(--font-mono); font-size: 11px;
+      height: 34px; border-radius: 8px; padding: 0 6px; font-family: var(--font-mono); font-size: 10.5px;
       color: var(--accent); border-color: var(--accent); background: var(--surface-card); outline: none; flex-shrink: 0;
     }
     .tc-mini-btn {
-      height: 36px; padding: 0 9px; border-radius: 9px; font-family: var(--font-mono); font-size: 11px;
+      height: 34px; padding: 0 8px; border-radius: 8px; font-family: var(--font-mono); font-size: 10.5px;
       font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .tc-mini-btn:active, .tc-fbtn:active, .tc-nav-mini:active { transform: scale(0.96); }
 
-    /* Dual-Pane Workspace */
-    .tc-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 0 10px 6px; }
+    /* Dual-Pane Workspace (owns ~82%+ of viewport height) */
+    .tc-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; padding: 0 8px 4px; }
     .tc-panes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
     @media (min-width: 860px) {
       .tc-panes { flex-direction: row; }
@@ -190,9 +218,9 @@
     .tc-pane-switch button.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     @media (max-width: 640px) {
       .tc-sub { display: none; }
-      .tc-header { padding: 6px 8px 4px; gap: 4px; }
-      .tc-bar { padding: 5px 8px; }
-      .tc-main { padding: 0 8px 4px; gap: 4px; }
+      .tc-header { padding: 5px 6px 3px; }
+      .tc-bar { padding: 4px 6px; min-height: 36px; }
+      .tc-main { padding: 0 6px 3px; gap: 3px; }
       .tc-fbar, .tc-fbar-omni { gap: 4px; }
       .tc-fbtn { min-height: 32px; font-size: 10px; padding: 0 4px; }
       .tc-pane-switch { display: grid; }
@@ -202,35 +230,39 @@
     @media (max-width: 420px) {
       .tc-row-perm { display: none; }
       .tc-pane-stats { display: none; }
-      .tc-row { padding: 8px 6px 8px 8px; gap: 6px; }
+      .tc-row { padding: 7px 6px 7px 8px; gap: 6px; }
       .tc-row-menu { width: 28px; height: 34px; }
+      .tc-pill { display: none; }
     }
-    body.embedded-shell .tc-footer .tc-nav { padding: 3px 6px; gap: 4px; }
-    body.embedded-shell .tc-footer .tc-nav-item { min-height: 30px; font-size: 10px; border-radius: 7px; }
+    body.embedded-shell .tc-footer .tc-nav { padding: 2px 5px; gap: 3px; }
+    body.embedded-shell .tc-footer .tc-nav-item { min-height: 28px; font-size: 9px; border-radius: 7px; flex-direction: row; gap: 3px; padding: 2px 4px; }
+    body.embedded-shell .tc-footer .tc-nav-item svg { width: 12px; height: 12px; }
+    body.embedded-shell #omega-clock { display: none !important; }
+    body:not(.embedded-shell) #omega-clock { bottom: 58px !important; right: 8px !important; font-size: 9px !important; padding: 1px 5px !important; opacity: 0.65 !important; pointer-events: none !important; }
 
     .dk-collapsible { overflow: hidden; max-height: 800px; opacity: 1; transition: max-height 260ms ease, opacity 180ms ease; }
     .dk-collapsible.dk-collapsed { max-height: 0 !important; max-width: 0 !important; opacity: 0 !important; flex: 0 0 0 !important; pointer-events: none; border-width: 0 !important; }
     #btn-collapse-r svg { transition: transform 240ms ease; }
     #btn-collapse-r[aria-expanded="false"] svg { transform: rotate(180deg); }
 
-    .tc-log { border-radius: 9px; padding: 5px 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); flex: none; }
+    .tc-log { flex: 1 1 auto; min-width: 0; border-radius: 8px; padding: 4px 8px; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
 
     /* Total Commander F-Key Strip */
-    .tc-fbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; }
+    .tc-fbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; flex: none; }
     .tc-fbtn {
-      min-height: 36px; padding: 0 5px; border-radius: 8px;
+      min-height: 34px; padding: 0 5px; border-radius: 8px;
       font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
       display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 0;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .tc-fbtn.primary { background: var(--accent); color: var(--accent-on); border: 0; }
     .tc-fbtn.danger { border-color: var(--status-block); color: var(--status-block); }
-    .tc-fbar-omni { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: none; }
+    .tc-fbar-omni { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; flex: none; }
 
-    /* Unified 6-App Bottom Task Strip */
+    /* Slim Unified 6-App Bottom Task Strip */
     .tc-footer { position: sticky; bottom: 0; z-index: 20; flex: none; border-left: 0; border-right: 0; border-bottom: 0; }
-    .tc-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 5px 6px; }
-    .tc-nav-item { min-height: 40px; padding: 3px 2px; border-radius: 9px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; font-size: 9.5px; font-weight: 600; color: var(--text-muted); }
+    .tc-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; padding: 3px 5px; }
+    .tc-nav-item { min-height: 34px; padding: 2px 2px; border-radius: 8px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; font-size: 9px; font-weight: 600; color: var(--text-muted); }
     .tc-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
 
     /* Native Modal */
@@ -488,37 +520,68 @@ window.HKB = (function () {
       <div class="glass-hud tc-bar">
         <div class="tc-brand">
           <div class="tc-badge dk-card">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
           </div>
           <div style="min-width:0;">
-            <h1 class="tc-title truncate">TOTAL EXEC COMMANDER</h1>
-            <p class="tc-sub truncate">Circuit Tree Omni-Router · Timestamp ↓ (min)</p>
+            <h1 class="tc-title truncate">Files</h1>
+            <p class="tc-sub truncate">Total Exec Commander · Timestamp ↓</p>
           </div>
         </div>
         <div class="tc-actions">
           <span id="sel-count" class="tc-pill dk-card tabular">1 SEL</span>
+          <button id="btn-snap-drawer" type="button" aria-expanded="false" aria-controls="tc-snap-drawer" aria-label="Toggle tools and actions panel" class="tc-snap-btn dk-card">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
+            <span>Tools</span>
+            <span class="tc-snap-dot" aria-hidden="true"></span>
+          </button>
           <button id="btn-theme-toggle" type="button" aria-label="Toggle dark and light theme" class="tc-icon-btn dk-card" style="color: var(--accent);"></button>
           <button id="btn-collapse-r" type="button" aria-expanded="true" aria-label="Collapse bottom pane" class="tc-icon-btn dk-card" style="color: var(--text-primary);">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
           </button>
+          <button id="btn-menu-active" type="button" title="Context menu for active pane (Shift+F10)" aria-label="Open context menu" class="tc-icon-btn dk-card" style="color: var(--accent); font-size:16px; font-weight:700;">⋮</button>
         </div>
       </div>
 
-      <!-- Total Commander Controls: Filter, Auto-Sort, Swap, Sync, Select All/Invert -->
-      <div class="tc-util-row">
-        <input id="tc-filter" type="search" aria-label="Filter active pane" placeholder="Filter..." class="tc-filter dk-inset">
-        <select id="tc-sort" aria-label="Sort order" class="tc-sort-sel dk-card">
-          <option value="date_desc" selected>Date ↓ (min)</option>
-          <option value="date_asc">Date ↑ (min)</option>
-          <option value="name_asc">Name A–Z</option>
-          <option value="size_desc">Size ↓</option>
-          <option value="ext_asc">Ext</option>
-        </select>
-        <button id="btn-swap" type="button" title="Swap Panes" class="tc-mini-btn dk-card" style="color: var(--accent);">L⇄R</button>
-        <button id="btn-cmp" type="button" title="Compare Panes (Diff)" class="tc-mini-btn dk-card" style="color: var(--text-primary);">Cmp</button>
-        <button id="btn-sync" type="button" title="Sync Opposite Pane Path" class="tc-mini-btn dk-card" style="color: var(--text-primary);">=</button>
-        <button id="btn-sel-all" type="button" title="Select All / Invert (Ctrl+A)" class="tc-mini-btn dk-card" style="color: var(--text-primary);">*</button>
-        <button id="btn-menu-active" type="button" title="Context menu for active pane (Shift+F10)" aria-label="Open context menu" class="tc-mini-btn dk-card" style="color: var(--accent);">⋮</button>
+      <!-- Collapsible Snap-In Drawer (collapsed by default for maximum workspace viewport) -->
+      <div id="tc-snap-drawer" class="tc-snap-drawer" data-open="false" role="region" aria-label="File Commander tools panel">
+        <div class="tc-snap-inner">
+          <div class="glass-hud tc-snap-card">
+            <div class="tc-util-row">
+              <input id="tc-filter" type="search" aria-label="Filter active pane" placeholder="Filter..." class="tc-filter dk-inset">
+              <select id="tc-sort" aria-label="Sort order" class="tc-sort-sel dk-card">
+                <option value="date_desc" selected>Date ↓ (min)</option>
+                <option value="date_asc">Date ↑ (min)</option>
+                <option value="name_asc">Name A–Z</option>
+                <option value="size_desc">Size ↓</option>
+                <option value="ext_asc">Ext</option>
+              </select>
+              <button id="btn-swap" type="button" title="Swap Panes" class="tc-mini-btn dk-card" style="color: var(--accent);">L⇄R</button>
+              <button id="btn-cmp" type="button" title="Compare Panes (Diff)" class="tc-mini-btn dk-card" style="color: var(--text-primary);">Cmp</button>
+              <button id="btn-sync" type="button" title="Sync Opposite Pane Path" class="tc-mini-btn dk-card" style="color: var(--text-primary);">=</button>
+              <button id="btn-sel-all" type="button" title="Select All / Invert (Ctrl+A)" class="tc-mini-btn dk-card" style="color: var(--text-primary);">*</button>
+            </div>
+            <div role="toolbar" aria-label="Total Commander operations" class="tc-fbar">
+              <button type="button" data-cmd="EXEC" class="tc-fbtn primary">Exec</button>
+              <button type="button" data-cmd="VIEW" class="tc-fbtn dk-card">F3 View</button>
+              <button type="button" data-cmd="COPY" class="tc-fbtn dk-card">F5 Copy</button>
+              <button type="button" data-cmd="MOVE" class="tc-fbtn dk-card">F6 Move</button>
+              <button type="button" data-cmd="MKDIR" class="tc-fbtn dk-card">F7 Mkdir</button>
+              <button type="button" data-cmd="ZIP" class="tc-fbtn dk-card">Zip</button>
+              <button type="button" data-cmd="CHMOD" class="tc-fbtn dk-card">Props</button>
+              <button type="button" data-cmd="DELETE" class="tc-fbtn dk-card danger">F8 Del</button>
+            </div>
+            <div role="toolbar" aria-label="Circuit Tree Omni-Router" class="tc-fbar-omni">
+              <button type="button" data-cmd="OPEN_WITH" class="tc-fbtn dk-card" style="color: var(--accent); border-color: var(--accent);">Open With</button>
+              <button type="button" data-cmd="SEND_TO" class="tc-fbtn dk-card">Send To</button>
+              <button type="button" data-cmd="EDIT_SRC" class="tc-fbtn dk-card">Edit Src</button>
+              <button type="button" data-cmd="OMNI_DEDUPE" class="tc-fbtn dk-card" style="color: var(--status-pass); border-color: var(--status-pass);">Omni-Fix</button>
+            </div>
+            <div class="tc-snap-foot">
+              <div id="exec-log" class="tc-log dk-inset truncate">SORTED BY TIMESTAMP (YYYY-MM-DD HH:MM ↓) · Tap pane to focus</div>
+              <button id="btn-snap-close" type="button" class="tc-snap-close" aria-label="Collapse tools panel">Close ▴</button>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -560,28 +623,6 @@ window.HKB = (function () {
           </header>
           <div id="list-r" class="tc-list" role="listbox" aria-multiselectable="true"></div>
         </section>
-      </div>
-
-      <!-- Live Exec / Operation Log -->
-      <div id="exec-log" class="tc-log dk-inset truncate">SORTED BY TIMESTAMP (YYYY-MM-DD HH:MM ↓) · Tap pane to focus</div>
-
-      <!-- Total Commander F-Key Action Grid -->
-      <div role="toolbar" aria-label="Total Commander operations" class="tc-fbar">
-        <button type="button" data-cmd="EXEC" class="tc-fbtn primary">Exec</button>
-        <button type="button" data-cmd="VIEW" class="tc-fbtn dk-card">F3 View</button>
-        <button type="button" data-cmd="COPY" class="tc-fbtn dk-card">F5 Copy</button>
-        <button type="button" data-cmd="MOVE" class="tc-fbtn dk-card">F6 Move</button>
-        <button type="button" data-cmd="MKDIR" class="tc-fbtn dk-card">F7 Mkdir</button>
-        <button type="button" data-cmd="ZIP" class="tc-fbtn dk-card">Zip</button>
-        <button type="button" data-cmd="CHMOD" class="tc-fbtn dk-card">Props</button>
-        <button type="button" data-cmd="DELETE" class="tc-fbtn dk-card danger">F8 Del</button>
-      </div>
-      <!-- Circuit Tree Omni-Routing & Praxical Corrective Strip -->
-      <div role="toolbar" aria-label="Circuit Tree Omni-Router" class="tc-fbar-omni">
-        <button type="button" data-cmd="OPEN_WITH" class="tc-fbtn dk-card" style="color: var(--accent); border-color: var(--accent);">Open With</button>
-        <button type="button" data-cmd="SEND_TO" class="tc-fbtn dk-card">Send To</button>
-        <button type="button" data-cmd="EDIT_SRC" class="tc-fbtn dk-card">Edit Src</button>
-        <button type="button" data-cmd="OMNI_DEDUPE" class="tc-fbtn dk-card" style="color: var(--status-pass); border-color: var(--status-pass);">Omni-Fix</button>
       </div>
     </main>
 
@@ -1992,12 +2033,43 @@ window.HKB = (function () {
         });
       });
 
+      // Collapsible snap-in control panel wiring
+      const snapDrawer = document.getElementById("tc-snap-drawer");
+      const snapBtn = document.getElementById("btn-snap-drawer");
+      const snapClose = document.getElementById("btn-snap-close");
+      const setSnapOpen = (open) => {
+        if (!snapDrawer || !snapBtn) return;
+        snapDrawer.dataset.open = open ? "true" : "false";
+        snapBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+      if (snapBtn && snapDrawer) {
+        snapBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setSnapOpen(snapDrawer.dataset.open !== "true");
+        });
+      }
+      if (snapClose) snapClose.addEventListener("click", () => setSnapOpen(false));
+      const filterEl = document.getElementById("tc-filter");
+      if (filterEl && snapBtn) {
+        filterEl.addEventListener("input", () => {
+          snapBtn.classList.toggle("has-filter", !!filterEl.value.trim());
+        });
+      }
+      if (snapDrawer) {
+        snapDrawer.querySelectorAll("[data-cmd]").forEach((btn) => {
+          btn.addEventListener("click", () => { setSnapOpen(false); });
+        });
+      }
+
       document.addEventListener("click", (e) => {
         if (suppressNextClick) {
           clearSuppress();
           e.preventDefault();
           e.stopPropagation();
           return;
+        }
+        if (snapDrawer && snapDrawer.dataset.open === "true" && !e.target.closest("#tc-snap-drawer, #btn-snap-drawer, #tc-ctx-menu, dialog")) {
+          setSnapOpen(false);
         }
         if (!ctxMenu.classList.contains("hidden") && !e.target.closest("#tc-ctx-menu, .tc-row-menu, #btn-menu-active, [data-pane-menu]")) {
           closeCtxMenu();
@@ -2008,7 +2080,7 @@ window.HKB = (function () {
       document.addEventListener("scroll", (e) => {
         if (ctxMenu.classList.contains("hidden")) return;
         const t = e.target;
-        if (t && t.closest && t.closest("#tc-ctx-menu, .tc-util-row")) return;
+        if (t && t.closest && t.closest("#tc-ctx-menu, .tc-util-row, #tc-snap-drawer")) return;
         if (t && (t.id === "list-l" || t.id === "list-r" || (t.classList && t.classList.contains("tc-list")))) {
           closeCtxMenu();
           return;
@@ -2020,7 +2092,8 @@ window.HKB = (function () {
       // Full Windows / Total Commander keyboard navigation.
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
-          if (!ctxMenu.classList.contains("hidden")) { e.preventDefault(); closeCtxMenu(); }
+          if (!ctxMenu.classList.contains("hidden")) { e.preventDefault(); closeCtxMenu(); return; }
+          if (snapDrawer && snapDrawer.dataset.open === "true") { e.preventDefault(); setSnapOpen(false); }
           return;
         }
         if (!ctxMenu.classList.contains("hidden")) {

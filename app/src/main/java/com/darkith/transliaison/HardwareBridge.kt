@@ -69,6 +69,7 @@ class HardwareBridge(private val host: HomekeeperActivity) {
     /** Launch an intent on the UI thread and report whether it really started. */
     private fun launch(i: Intent): String {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (DryRun.hit("hwOpen", DryRun.intentDetail(i))) return "OK: dry-run intercepted"
         val failure = AtomicReference<Throwable?>(null)
         val done = CountDownLatch(1)
         host.runOnUiThread {
@@ -121,6 +122,9 @@ class HardwareBridge(private val host: HomekeeperActivity) {
             if (!a.isEnabled) return "ERROR: Bluetooth is off (hw open bluetooth)"
             if (!granted(btScanPerm())) return "ERROR: permission not granted: " + btScanPerm()
             val scanner = a.bluetoothLeScanner ?: return "ERROR: Bluetooth LE scanner unavailable"
+            if (DryRun.hit("hwBtScan", "seconds=${clampS(seconds, 5)}")) {
+                return JSONObject().put("count", 0).put("devices", JSONArray()).put("dryRun", true).toString()
+            }
             val found = ConcurrentHashMap<String, JSONObject>()
             var failed = 0
             val cb = object : ScanCallback() {
@@ -192,6 +196,9 @@ class HardwareBridge(private val host: HomekeeperActivity) {
             if (t.isEmpty()) t = "_http._tcp."
             if (!t.endsWith(".")) t += "."
             val nsd = host.getSystemService(Context.NSD_SERVICE) as NsdManager
+            if (DryRun.hit("hwLanDiscover", "type=$t seconds=${clampS(seconds, 4)}")) {
+                return JSONObject().put("type", t).put("count", 0).put("services", JSONArray()).put("dryRun", true).toString()
+            }
             val found = java.util.Collections.synchronizedList(ArrayList<NsdServiceInfo>())
             var failed = 0
             val dl = object : NsdManager.DiscoveryListener {
@@ -392,7 +399,7 @@ class HardwareBridge(private val host: HomekeeperActivity) {
             if (todo.isEmpty()) {
                 JSONObject().put("requested", JSONArray()).put("note", "nothing left to ask for in this group").toString()
             } else {
-                host.runOnUiThread { host.requestPermissions(todo.toTypedArray(), REQ_PERMS) }
+                DryRun.ui(host, "hwPermRequest", "mode=$m count=${todo.size}") { host.requestPermissions(todo.toTypedArray(), REQ_PERMS) }
                 JSONObject().put("requested", JSONArray(todo.map { it.removePrefix("android.permission.") }))
                     .put("note", "Android is showing its permission dialogs now; run `perms` again afterwards").toString()
             }

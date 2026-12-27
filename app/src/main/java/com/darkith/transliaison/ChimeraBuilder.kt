@@ -54,7 +54,11 @@ class ChimeraBuilder(private val context: Context) {
         )
         if (!manifestText.contains("targetSdkVersion")) link += listOf("--min-sdk-version", "24", "--target-sdk-version", "34")
         val versionCode = (System.currentTimeMillis() / 1000L).toInt()
-        link += listOf("--version-code", versionCode.toString(), "--version-name", "1.0.$versionCode", "--replace-version")
+        val versionName = try {
+            val vn = org.json.JSONObject(options).optString("versionName", "").trim()
+            if (vn.isNotEmpty() && Regex("^[A-Za-z0-9._-]+$").matches(vn)) vn else "1.0.0"
+        } catch (_: Throwable) { "1.0.0" }
+        link += listOf("--version-code", versionCode.toString(), "--version-name", versionName, "--replace-version")
         run("aapt2", link, nativeDir, work)
         if (!unaligned.isFile) throw ToolFailure("aapt2 produced no output")
 

@@ -184,8 +184,14 @@ function startStatic() {
   await pg.evaluate(() => App.openSuiteApp("files"));
   await pg.waitForTimeout(300);
 
+  const openSnap = async () => {
+    const isOpen = await fcFrame.evaluate(() => document.getElementById("tc-snap-drawer")?.dataset.open === "true");
+    if (!isOpen) { await fcFrame.locator("#btn-snap-drawer").click(); await pg.waitForTimeout(180); }
+  };
+
   // 3. Open With dialog on demo_app.html: zero disabled ghost rows, working Browser (Source View) & Android System App…
   await selectRow("demo_app.html");
+  await openSnap();
   await fcFrame.locator('[data-cmd="OPEN_WITH"]').click();
   await pg.waitForTimeout(150);
   const owInfo = await fcFrame.evaluate(() => {
@@ -211,6 +217,7 @@ function startStatic() {
   // 4. Open With -> Android System App… sends empty pkg="" (real Android chooser!)
   await pg.evaluate(() => { window.__calls.length = 0; });
   await selectRow("demo_app.html");
+  await openSnap();
   await fcFrame.locator('[data-cmd="OPEN_WITH"]').click();
   await pg.waitForTimeout(120);
   await fcFrame.locator("#dlg-handlers button", { hasText: "Android System App" }).click();
@@ -221,6 +228,7 @@ function startStatic() {
 
   // 5. Edit Source on demo_app.html -> modify -> Save -> Open in Sovereign Browser shows NEW content!
   await selectRow("demo_app.html");
+  await openSnap();
   await fcFrame.locator('[data-cmd="EDIT_SRC"]').click();
   await pg.waitForTimeout(150);
   const launchLbl = await fcFrame.$eval("#dlg-launch-link", (e) => e.textContent);
@@ -229,6 +237,7 @@ function startStatic() {
   await fcFrame.locator("#btn-save-src").click();
   await pg.waitForTimeout(300);
   await selectRow("demo_app.html");
+  await openSnap();
   await fcFrame.locator('[data-cmd="EXEC"]').click();
   await pg.waitForTimeout(450);
   const editedDoc = await pg.evaluate(() => {
@@ -244,6 +253,7 @@ function startStatic() {
 
   // 6. APK opens native installApkNative directly
   await selectRow("test_update.apk");
+  await openSnap();
   await fcFrame.locator('[data-cmd="OPEN_WITH"]').click();
   await pg.waitForTimeout(120);
   await fcFrame.locator("#dlg-handlers button", { hasText: "Install APK" }).click();
@@ -254,6 +264,7 @@ function startStatic() {
 
   // 7. Markdown opens cleanly in Sovereign Browser
   await selectRow("guide.md");
+  await openSnap();
   await fcFrame.locator('[data-cmd="EXEC"]').click();
   await pg.waitForTimeout(400);
   const mdCheck = await pg.evaluate(() => ({
@@ -270,6 +281,7 @@ function startStatic() {
 
   // 8. Code file (.kt) opens directly in built-in Edit Source (never 'not installed')
   await selectRow("Main.kt");
+  await openSnap();
   await fcFrame.locator('[data-cmd="EXEC"]').click();
   await pg.waitForTimeout(200);
   const ktDlg = await fcFrame.evaluate(() => ({

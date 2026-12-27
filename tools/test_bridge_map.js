@@ -23,14 +23,16 @@ const HK_PAGE = path.join(ROOT, "app", "src", "main", "assets", "homekeeper.html
 const TREE_PATH = path.join(ROOT, "bridge", "bridge_tree.json");
 const TREE = JSON.parse(fs.readFileSync(TREE_PATH, "utf8"));
 const EXPECTED_ROOT = TREE.BRIDGE_ROOT;
-const MISSING_ISO_METHODS = TREE.leaves
-  .filter(l => l.path === "MISSING_ISOLATION")
+const PATH_D_METHODS = TREE.leaves
+  .filter(l => l.path === "D")
   .map(l => l.m);
 
-function makeFakeBridgeScript() {
+function makeFakeBridgeScript(opts = {}) {
+  const withDryRun = opts.withDryRun !== false;
   return `
   (function(){
     const calls = [];
+    const dryCalls = [];
     const fsMap = Object.create(null);
     const dirs = new Set();
     const receipts = Object.create(null);
@@ -41,16 +43,44 @@ function makeFakeBridgeScript() {
 
     const log = (m, args) => calls.push({ m, args: Array.from(args || []) });
     const B = window.darkith = {};
-    window.__bmTest = { calls, fsMap, dirs, receipts, envVars, PREEXISTING_PATH, breakVersion: false, breakMemInfo: false };
+    window.__bmTest = {
+      calls, dryCalls, fsMap, dirs, receipts, envVars, PREEXISTING_PATH,
+      breakVersion: false, breakMemInfo: false, breakDryMethod: null
+    };
 
     // Register all 111 leaves from bridge_tree.json so every leaf is bound.
-    const isoSet = new Set(${JSON.stringify(MISSING_ISO_METHODS)});
+    const drySet = new Set(${JSON.stringify(PATH_D_METHODS)});
     const allNames = ${JSON.stringify(TREE.leaves.map(l => l.m))};
     for (const m of allNames) {
       B[m] = function() {
         log(m, arguments);
-        if (isoSet.has(m)) return "SHOULD_NEVER_BE_CALLED";
+        if (drySet.has(m)) return "SHOULD_NEVER_BE_CALLED_DIRECTLY";
         return "OK";
+      };
+    }
+
+    // Separate darkithDry adapter mirroring DryRunBridge.kt / DryRun.kt
+    if (${JSON.stringify(withDryRun)}) {
+      window.darkithDry = {
+        run: function(method, argsJson) {
+          dryCalls.push({ method, argsJson });
+          if (window.__bmTest.breakDryMethod === method) {
+            return JSON.stringify({ dryRun: false, method, result: "OK", intercepted: false, hits: [] });
+          }
+          if (!drySet.has(method)) {
+            return JSON.stringify({ dryRun: true, method, result: "ERROR: method not registered for dry-run: " + method, intercepted: false, hits: [] });
+          }
+          if (method === "clearDeviceOwner") {
+            return JSON.stringify({ dryRun: true, method, result: "ERROR: com.darkith.transliaison is not active Device Owner (uid=10000)", intercepted: false, hits: [] });
+          }
+          return JSON.stringify({
+            dryRun: true,
+            method,
+            result: "OK",
+            intercepted: true,
+            hits: [{ site: method, detail: "dry-run intercepted" }]
+          });
+        }
       };
     }
 
@@ -58,7 +88,7 @@ function makeFakeBridgeScript() {
     B.version = function(){ log("version", arguments); return window.__bmTest.breakVersion ? "" : "hk-bridge-53"; };
     B.apkVersion = function(){ log("apkVersion", arguments); return "bridge=hk-bridge-53\\npkg=2.1.0-omega (4)"; };
     B.deviceVersion = function(){ log("deviceVersion", arguments); return "dev-2"; };
-    B.deviceResult = function(id){ log("deviceResult", arguments); return "{}"; };
+    B.deviceResult = function(id){ log("deviceResult", arguments); return ""; };
     B.cameraList = function(){ log("cameraList", arguments); return "[]"; };
     B.dialTelephony = function(){ log("dialTelephony", arguments); return JSON.stringify({ hasTelephony: true, carrier: "Test" }); };
     B.execCaps = function(){ log("execCaps", arguments); return JSON.stringify({ pty: false, proot: true }); };
@@ -70,14 +100,14 @@ function makeFakeBridgeScript() {
     B.getInstalledApps = function(){ log("getInstalledApps", arguments); return JSON.stringify([{ name: "Homekeeper", pkg: "com.darkith.transliaison" }]); };
     B.graftAlpineDiagnose = function(){ log("graftAlpineDiagnose", arguments); return "guest diagnostics\\nproot binary OK"; };
     B.graftAlpineStatus = function(){ log("graftAlpineStatus", arguments); return "alpine ready"; };
-    B.hwBtBonded = function(){ log("hwBtBonded", arguments); return "[]"; };
+    B.hwBtBonded = function(){ log("hwBtBonded", arguments); return JSON.stringify({ count: 0, devices: [] }); };
     B.hwCaps = function(){ log("hwCaps", arguments); return JSON.stringify({ bt: true, nfc: false }); };
     B.hwLanInfo = function(){ log("hwLanInfo", arguments); return JSON.stringify({ up: true }); };
     B.hwNfc = function(){ log("hwNfc", arguments); return JSON.stringify({ present: false }); };
     B.hwPermCensus = function(){ log("hwPermCensus", arguments); return JSON.stringify({ granted: 4, denied: 0 }); };
     B.hwSensorRead = function(name, ms){ log("hwSensorRead", arguments); return JSON.stringify({ sensor: name || "accelerometer", samples: 1 }); };
-    B.hwSensors = function(){ log("hwSensors", arguments); return JSON.stringify([{ name: "accelerometer" }]); };
-    B.hwUsb = function(){ log("hwUsb", arguments); return "[]"; };
+    B.hwSensors = function(){ log("hwSensors", arguments); return JSON.stringify({ count: 1, sensors: [{ name: "accelerometer" }] }); };
+    B.hwUsb = function(){ log("hwUsb", arguments); return JSON.stringify({ count: 0, devices: [] }); };
     B.memInfo = function(){ log("memInfo", arguments); return window.__bmTest.breakMemInfo ? "NOT_JSON{{{" : JSON.stringify({ total: 4000000000, avail: 1200000000 }); };
     B.osOwnershipStatus = function(){ log("osOwnershipStatus", arguments); return JSON.stringify({ pkg: "com.darkith.transliaison", isDeviceOwner: false }); };
     B.pkgListDetailed = function(inc){ log("pkgListDetailed", arguments); return JSON.stringify([{ name: "Homekeeper", pkg: "com.darkith.transliaison", system: false }]); };
@@ -86,7 +116,7 @@ function makeFakeBridgeScript() {
     B.signerSignature = function(){ log("signerSignature", arguments); return JSON.stringify({ signer: "abc123", device: "dev1", nonce: "999", sig: "deadbeef", algo: "HmacSHA256" }); };
     B.storageGranted = function(){ log("storageGranted", arguments); return true; };
     B.sysInfo = function(){ log("sysInfo", arguments); return JSON.stringify({ model: "TECNO-KJ5", sdk: 35 }); };
-    B.sysPermissions = function(){ log("sysPermissions", arguments); return JSON.stringify({ READ_CONTACTS: "granted", READ_SMS: "denied" }); };
+    B.sysPermissions = function(){ log("sysPermissions", arguments); return JSON.stringify([{ name: "android.permission.READ_CONTACTS", granted: true }, { name: "android.permission.READ_SMS", granted: false }]); };
     B.translateHtml = function(html, pkg, name){ log("translateHtml", arguments); return JSON.stringify({ ok: true, pkg }); };
     B.verifySignerSignature = function(s, n, sig){ log("verifySignerSignature", arguments); return (s === "abc123" && n === "999" && sig === "deadbeef"); };
 
@@ -105,7 +135,7 @@ function makeFakeBridgeScript() {
     B.shareFiles = function(j){ log("shareFiles", arguments); return "ERROR: sharing needs a FileProvider; not in this raw-chain build"; };
     B.webSurfaceOpen = function(id, url){ log("webSurfaceOpen", arguments); return /[^a-zA-Z0-9_-]/.test(String(id)) ? "ERROR: bad tab id" : "OK"; };
 
-    // Path B scratch dir operations
+    // Path B scratch dir operations (zipPaths enforces real Kotlin "destination already exists" contract!)
     B.fileDirs = function(p){ log("fileDirs", arguments); dirs.add(p); return "OK"; };
     B.fileWrite = function(p, c){
       log("fileWrite", arguments);
@@ -118,8 +148,13 @@ function makeFakeBridgeScript() {
     B.fileCopy = function(a, b){ log("fileCopy", arguments); fsMap[b] = fsMap[a] || ""; return "OK"; };
     B.fileMove = function(a, b){ log("fileMove", arguments); fsMap[b] = fsMap[a] || ""; delete fsMap[a]; return "OK"; };
     B.fileDelete = function(p){ log("fileDelete", arguments); delete fsMap[p]; dirs.delete(p); return "OK"; };
-    B.zipPaths = function(json, dest){ log("zipPaths", arguments); fsMap[dest] = "PK_ZIP"; return "OK"; };
-    B.unzipTo = function(src, dest){ log("unzipTo", arguments); dirs.add(dest); fsMap[dest + "probe.txt"] = "dk-uz"; return "OK"; };
+    B.zipPaths = function(json, dest){
+      log("zipPaths", arguments);
+      if (Object.prototype.hasOwnProperty.call(fsMap, dest)) return "ERROR: destination already exists";
+      fsMap[dest] = "PK_ZIP";
+      return "Created probe.zip (1 files)";
+    };
+    B.unzipTo = function(src, dest){ log("unzipTo", arguments); dirs.add(dest); fsMap[dest + "probe.txt"] = "dk-uz"; return "Extracted 1 files into " + dest; };
     B.shell = function(cmd){ log("shell", arguments); return "dk-ok"; };
     B.shellExec = function(cmd){ log("shellExec", arguments); return "dk-ok"; };
     B.shellExecT = function(cmd, secs){
@@ -149,11 +184,12 @@ function assert(cond, msg, detail) {
 (async () => {
   const br = await chromium.launch({ executablePath: EXEC });
   try {
+    // --- Main suite WITH darkithDry (new APK with DryRunBridge) ---
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
     const pg = await ctx.newPage();
     const errs = [];
     pg.on("pageerror", e => errs.push("pageerror: " + e.message));
-    await pg.addInitScript(makeFakeBridgeScript());
+    await pg.addInitScript(makeFakeBridgeScript({ withDryRun: true }));
     await pg.goto("file://" + HK_PAGE);
     await pg.waitForTimeout(800);
 
@@ -176,16 +212,18 @@ function assert(cond, msg, detail) {
       localStorage.setItem("dk_keep_sentinel", "USER_STATE_OK");
     });
 
-    // Test 1: Run full circuit against fakebridge
-    const res1 = await pg.evaluate(() => {
+    // Test 1: Run full circuit against fakebridge + darkithDry
+    const res1 = await pg.evaluate((dryNames) => {
       const callStart = window.__bmTest.calls.length;
+      const dryStart = window.__bmTest.dryCalls.length;
       const r = App.runBridgeCircuit();
       const circuitCalls = window.__bmTest.calls.slice(callStart);
+      const circuitDryCalls = window.__bmTest.dryCalls.slice(dryStart);
       const view = document.getElementById("view-bridge");
       const summary = document.getElementById("br-summary");
       const rows = Array.from(document.querySelectorAll("#br-list .br-row"));
-      const isoSet = new Set(rows.filter(el => (el.dataset.brStatus || "").startsWith("MISSING_ISOLATION(")).map(el => el.dataset.brM));
-      const isoCalled = circuitCalls.filter(c => isoSet.has(c.m));
+      const drySet = new Set(dryNames);
+      const directDryCalled = circuitCalls.filter(c => drySet.has(c.m));
       const gateChips = rows.length ? rows[0].querySelectorAll(".br-gates .br-gate").length : 0;
       const receiptKeys = Object.keys(window.__bmTest.receipts);
       const writtenReceipt = receiptKeys.length ? window.__bmTest.receipts[receiptKeys[receiptKeys.length - 1]] : "";
@@ -200,8 +238,8 @@ function assert(cond, msg, detail) {
         big: summary ? (summary.querySelector(".hios-big")?.textContent || "") : "",
         sub: summary ? (summary.querySelector(".hios-sub")?.textContent || "") : "",
         viewText: view ? view.innerText : "",
-        isoCount: isoSet.size,
-        isoCalled: isoCalled.map(c => c.m),
+        dryCount: circuitDryCalls.length,
+        directDryCalled: directDryCalled.map(c => c.m),
         writtenReceipt,
         scratchLeft,
         scratchDirsLeft,
@@ -212,35 +250,40 @@ function assert(cond, msg, detail) {
           LIVE: r.counts.LIVE,
           SANDBOX_OK: r.counts.SANDBOX_OK,
           REFUSAL_OK: r.counts.REFUSAL_OK,
+          DRY_RUN_OK: r.counts.DRY_RUN_OK,
           MISSING_ISOLATION: r.counts.MISSING_ISOLATION,
           LIED: r.counts.LIED,
           certified: r.counts.certified,
+          deviceExercised: r.counts.deviceExercised,
+          dryRun: r.counts.dryRun,
         },
         provenanceOk: !!(r.intent_declaration && r.accepted_by && r.rights && r.deliverable_target),
       };
-    });
+    }, PATH_D_METHODS);
 
     assert(res1.rowCount === 111, "Test 1a: exact 111 Bridge Map rows rendered", "got " + res1.rowCount);
-    assert(/59 \/ 111 certified/.test(res1.big), "Test 1b: headline reports '59 / 111 certified'", res1.big);
+    assert(/111 \/ 111 certified/.test(res1.big), "Test 1b: headline reports '111 / 111 certified' with darkithDry", res1.big);
     assert(
       res1.sub.includes("device-exercised") &&
+      res1.sub.includes("dry-run 52") &&
       res1.sub.includes("contract-only") &&
-      res1.sub.includes("MISSING_ISOLATION 52") &&
+      res1.sub.includes("MISSING_ISOLATION 0") &&
       res1.sub.includes("pending grant"),
-      "Test 1c: subtitle shows device-exercised, contract-only, MISSING_ISOLATION 52, pending grant",
+      "Test 1c: subtitle honestly separates device-exercised, dry-run 52, contract-only, MISSING_ISOLATION 0, pending grant",
       res1.sub
     );
     assert(
       res1.statesPresent.LIVE === 38 &&
       res1.statesPresent.REFUSAL_OK === 7 &&
       res1.statesPresent.SANDBOX_OK === 14 &&
-      res1.statesPresent.MISSING_ISOLATION === 52 &&
+      res1.statesPresent.DRY_RUN_OK === 52 &&
+      res1.statesPresent.MISSING_ISOLATION === 0 &&
       res1.statesPresent.LIED === 0,
-      "Test 1d: exact state counts (LIVE=38, REFUSAL_OK=7, SANDBOX_OK=14, MISSING_ISOLATION=52, LIED=0)",
+      "Test 1d: exact state counts (LIVE=38, REFUSAL_OK=7, SANDBOX_OK=14, DRY_RUN_OK=52, LIED=0)",
       JSON.stringify(res1.statesPresent)
     );
     assert(res1.gateChips === 5, "Test 1e: 5 gate chips rendered per row", "got " + res1.gateChips);
-    assert(res1.isoCount === 52 && res1.isoCalled.length === 0, "Test 1f: zero MISSING_ISOLATION methods invoked", JSON.stringify(res1.isoCalled));
+    assert(res1.dryCount === 52 && res1.directDryCalled.length === 0, "Test 1f: all 52 Path D methods routed through darkithDry with zero direct calls", JSON.stringify({ dryCount: res1.dryCount, directDryCalled: res1.directDryCalled }));
     assert(res1.provenanceOk, "Test 1g: receipt carries FORMULARY provenance fields");
 
     // Test 3: Zero SKIP text anywhere in #view-bridge DOM
@@ -259,24 +302,30 @@ function assert(cond, msg, detail) {
       JSON.stringify({ scratchUsed: res1.scratchUsed, rmUsed: res1.rmUsed, scratchLeft: res1.scratchLeft, scratchDirsLeft: res1.scratchDirsLeft, preexisting: res1.preexisting })
     );
 
-    // Test 2: Mutant / broken return -> LIED
+    // Test 2: Mutant / broken return -> LIED (including malformed darkithDry envelope)
     const res2 = await pg.evaluate(() => {
       window.__bmTest.breakVersion = true;
       window.__bmTest.breakMemInfo = true;
+      window.__bmTest.breakDryMethod = "dialNumber";
       const rV = App.probeBridgeMethod("version");
       const rM = App.probeBridgeMethod("memInfo");
+      const dryEnt = App.BRIDGE_MAP.find(x => x.m === "dialNumber");
+      const rD = App._probeLeafWithRecipe(dryEnt, {});
       window.__bmTest.breakVersion = false;
       window.__bmTest.breakMemInfo = false;
+      window.__bmTest.breakDryMethod = null;
       return {
         vStatus: rV.status,
         mStatus: rM.status,
+        dStatus: rD.status,
         vOk: rV.ok,
         mOk: rM.ok,
+        dOk: rD.probe_ok,
       };
     });
     assert(
-      res2.vStatus === "LIED" && res2.mStatus === "LIED" && !res2.vOk && !res2.mOk,
-      "Test 2: broken version/memInfo returns classified as LIED",
+      res2.vStatus === "LIED" && res2.mStatus === "LIED" && res2.dStatus === "LIED" && !res2.vOk && !res2.mOk && !res2.dOk,
+      "Test 2: broken version/memInfo/darkithDry envelope classified as LIED",
       JSON.stringify(res2)
     );
 
@@ -298,7 +347,7 @@ function assert(cond, msg, detail) {
       };
     });
     assert(
-      res7.homeo === "homeokinesis" && res7.staleGone && res7.lied === 0 && res7.certified === 59 && res7.bmOk && res7.histOk && res7.sentOk,
+      res7.homeo === "homeokinesis" && res7.staleGone && res7.lied === 0 && res7.certified === 111 && res7.bmOk && res7.histOk && res7.sentOk,
       "Test 7: rejuvenateBridge clears stale probes, preserves user bookmarks/history/storage, reaches homeokinesis",
       JSON.stringify(res7)
     );
@@ -344,7 +393,46 @@ function assert(cond, msg, detail) {
     const hasHexApk = fcHtml.includes('if (ext === "apk")');
     assert(hasZipSeam && hasBlankPaper && hasHexApk, "Test 10: File Commander renders unique zipper-folder, blank folded paper, and hex APK glyphs");
 
+    // Test 11: Font unification + Settings top-guard clearance
+    const uiCheck = await pg.evaluate(() => {
+      App.resolve("aegis://settings");
+      const bodyFont = getComputedStyle(document.body).fontFamily;
+      const paneH2 = document.querySelector("#settings-stack .pane h2");
+      const h2Font = paneH2 ? getComputedStyle(paneH2).fontFamily : "";
+      const h2Top = paneH2 ? Math.round(paneH2.getBoundingClientRect().top) : -1;
+      const guard = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--top-guard"), 10) || 0;
+      const hasLux = document.documentElement.innerHTML.includes("--lux-");
+      const dkuPe = (() => {
+        const el = document.getElementById("dku-watch");
+        return el ? getComputedStyle(el).pointerEvents : "absent";
+      })();
+      return { bodyFont, h2Font, h2Top, guard, hasLux, dkuPe };
+    });
+    assert(
+      !uiCheck.hasLux && uiCheck.bodyFont === uiCheck.h2Font && uiCheck.h2Top >= uiCheck.guard && uiCheck.guard >= 22 && uiCheck.dkuPe !== "none",
+      "Test 11: unified --font stack (zero --lux-*), Settings h2 below >=22px top-guard, #dku-watch clickable",
+      JSON.stringify(uiCheck)
+    );
+
     assert(errs.length === 0, "Zero runtime page errors", JSON.stringify(errs));
+
+    // --- Fallback honesty test WITHOUT darkithDry (simulates older installed APK) ---
+    const ctxOld = await br.newContext({ viewport: { width: 390, height: 844 } });
+    const pgOld = await ctxOld.newPage();
+    await pgOld.addInitScript(makeFakeBridgeScript({ withDryRun: false }));
+    await pgOld.goto("file://" + HK_PAGE);
+    await pgOld.waitForTimeout(500);
+    const oldRes = await pgOld.evaluate(() => {
+      App.resolve("aegis://bridge");
+      const r = App.runBridgeCircuit();
+      return { certified: r.counts.certified, dryRunOk: r.counts.DRY_RUN_OK, missIso: r.counts.MISSING_ISOLATION, lied: r.counts.LIED };
+    });
+    assert(
+      oldRes.certified === 59 && oldRes.dryRunOk === 0 && oldRes.missIso === 52 && oldRes.lied === 0,
+      "Test 12: without darkithDry (old APK), Path D leaves honestly report MISSING_ISOLATION (59/111, zero faking)",
+      JSON.stringify(oldRes)
+    );
+    await ctxOld.close();
   } finally {
     await br.close();
   }
