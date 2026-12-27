@@ -8,6 +8,8 @@ on:
       - docs/index.html
       - docs/sw.js
       - docs/set-tolerance-window.svg
+      - docs/AGENT-PORTAL.md
+      - tools/agent_portal_gate.py
       - tools/build_launchpad.py
       - .github/workflows/pages.yml
   pull_request:
@@ -16,6 +18,8 @@ on:
       - docs/index.html
       - docs/sw.js
       - docs/set-tolerance-window.svg
+      - docs/AGENT-PORTAL.md
+      - tools/agent_portal_gate.py
       - tools/build_launchpad.py
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -46,6 +50,9 @@ jobs:
 
       - name: Install pinned publication renderer
         run: python -m pip install --disable-pip-version-check 'mistune==3.2.1'
+
+      - name: Enforce Agent Portal publication and authority contract
+        run: python tools/agent_portal_gate.py
 
       - name: Build complete launchpad from canonical README
         run: python tools/build_launchpad.py

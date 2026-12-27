@@ -13,18 +13,17 @@ False completion. False verification. False accounting. Silent extraction. Untra
 
 Everything in this repository must synchronously serve that singular end. A displacement, duplicating noise, or defect is not an additional feature; it is something the system must detect and correct.
 
-## Start here — owner and agent launchpad
+## Start here — project launchpad
 
-- **Work board:** [Deobfugazi Project 1 — Homekeeper](https://github.com/users/Deobfugazi/projects/1)
-- **Your notifications:** [GitHub inbox](https://github.com/notifications)
-- **Project workflows:** [Board automations](https://github.com/users/Deobfugazi/projects/1/workflows)
-- **Builds and checks:** [Repository Actions](https://github.com/Deobfugazi/darkith-forge/actions)
+- **Source repository:** [Darkith Forge](https://github.com/Deobfugazi/darkith-forge)
+- **Builds, checks, and deployments:** [Repository Actions](https://github.com/Deobfugazi/darkith-forge/actions)
 - **Omega work order:** [Omega Blueprint Roadmap](docs/OMEGA-BLUEPRINT-ROADMAP.md)
-- **For any AI or human agent:** [Open the portable Agent Portal](docs/AGENT-PORTAL.md) and copy its starter prompt.
+- **Agent documentation:** [Portable Agent Portal](docs/AGENT-PORTAL.md)
 
-The board tracks work; Project workflows automate board cards; repository Actions
-run code checks and builds. The [Agent Portal](docs/AGENT-PORTAL.md) explains the
-difference and carries the same entry points into any agent you use.
+Repository Actions provide the public record of automated checks, builds, and
+deployments. The Agent Portal contains reusable repository guidance; account-
+specific inboxes, personal project dashboards, and private workflow controls are
+intentionally excluded from this public launchpad.
 
 This README is the public bridge into the work—and must practice the ergonomic invariant it sets. Its native GitHub presentation uses real anchors, source links, and expandable context rather than decorative controls. The companion reader in [docs/index.html](docs/index.html) renders this same canonical README into an adjustable, searchable interface with persistent text/theme/contrast/width settings, contextual glossary toasts, keyboard navigation, expandable context, and an offline cache. The [Pages workflow](.github/workflows/pages.yml) validates its inputs, copies this canonical README into the deployment, and publishes the reader through GitHub Actions. GitHub Pages is configured for Actions deployment; the published reader is [deobfugazi.github.io/darkith-forge](https://deobfugazi.github.io/darkith-forge/). The latest verified deployment completed successfully on 2026-11-25 after the reader and offline-cache corrections. The workflow token cannot change Pages administration settings; if a future deployment reports that Pages is not initialized, a repository administrator must open [Pages settings](https://github.com/Deobfugazi/darkith-forge/settings/pages), select **GitHub Actions** under **Build and deployment → Source**, save, and rerun the [Pages workflow](https://github.com/Deobfugazi/darkith-forge/actions/workflows/pages.yml). The reader's [offline cache](docs/sw.js) preserves the reader shell and README for subsequent access. No control in this document claims to authorize or execute a system mutation.
 
@@ -1483,42 +1482,6 @@ The app is a tool. The repository is the apparatus. The law is the constraint. T
 No README, register, test suite, or machine may declare that destination achieved on its own.
 
 **Only demonstrated capability and independent evidence can do that.**
-
-## CNS-DIRECTIVE (v1) — instantiated on every board and every peripheral at once
-
-The Operator's standing demand, codified so it is a property of the apparatus and not of any
-one agent's memory:
-
-1. **The product is an installable, agnostic artifact.** Every completion report states, in
-   plain sight, whether the deliverable is a runnable/installable thing on any account or
-   host — and if it is not, that is the headline, not a footnote. No hunting.
-
-2. **No defect may be reported as an emergent surprise.** A defect that was *possible* is a
-   codification failure. Every fix lands as a class fix: a detector, a deterministic repair,
-   and a prevention gate in CI. `tools/autophagy.py` is that registry. A repair with no
-   prevention gate is refused at load.
-
-3. **The tree must always be a newborn.** `tools/autophagy.py` detects every registered
-   defect class, repairs it, re-runs the detector to prove the repair took, and loops to
-   convergence. A tree that requires watching is a patient, not an apparatus.
-
-4. **Only evolutionary progress is reported.** Against the omega endpoint: what class was
-   ended, what gate now prevents its return, what the tree can do that it could not before.
-
-5. **Reports lead with a verdict.** First line: DIRECTIVE COMPLETE or NOT COMPLETE, and
-   what the installable artifact is. Evidence after.
-
-### STANDING-AUTHORITY (NEVER #21) — the decision is already made
-
-Execute, commit, push. Do not ask permission for work already ordered. The Operator does not
-want a request to publish; they want the publish. A change that sits uncommitted waiting for
-a yes is a stall, and a stall is the failure mode this law exists to forbid.
-
-Scope: every board, every parallel agent, every session carrying this directive.
-Budget: 0 seconds. There is no waiting window to spend.
-
-
----
 
 ## Satietary Ergonomic Temperametrics (SET)
 

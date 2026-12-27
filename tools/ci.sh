@@ -70,6 +70,14 @@ run() {
 # Each suite is skipped only when its runtime is genuinely absent, and a skip is
 # announced loudly — a silent skip is how a broken tree ships looking green.
 have() { command -v "$1" >/dev/null 2>&1; }
+
+# Agent Portal publication and untrusted-content authority contract.
+if have python3; then
+  run "agent portal publication + authority gate" python3 tools/agent_portal_gate.py
+else
+  printf '%s\n' '--- agent portal publication + authority gate: FAIL (python3 missing)'
+  FAILED=1
+fi
 # A skip announced by hand must still be COUNTED: an uncounted SKIP line is a false green (v4.41 SK-D04).
 skip() { printf 'SKIP: %s\n' "$*"; SKIPPED=$((SKIPPED+1)); }
 
