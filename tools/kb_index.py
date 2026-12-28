@@ -33,7 +33,7 @@ It is also the gate (SPI-15: a law with no executable check is a note). `--check
   - docs/INDEX.md or the manifest is stale (differs from a fresh generation);
   - a tracked readable file is not in the index (coverage);
   - two readable files share a hash and are not a declared mirror (an undeclared duplicate);
-  - a declared mirror pair has drifted (NEVER #11);
+  - a declared mirror group has drifted (NEVER #11);
   - a readable file is filed outside every register (misfiled).
 
 Usage:
@@ -244,8 +244,13 @@ def collect() -> list[dict]:
     return rows
 
 
+def mirror_pairs(group: tuple[str, ...]) -> list[tuple[str, str]]:
+    """Expand a declared mirror group into its pairwise equality obligations."""
+    return [(group[i], group[j]) for i in range(len(group)) for j in range(i + 1, len(group))]
+
+
 def duplicates(rows: list[dict]) -> list[tuple[str, list[str]]]:
-    declared = {tuple(sorted(pair)) for pair in MIRRORS}
+    declared = {tuple(sorted(pair)) for group in MIRRORS for pair in mirror_pairs(group)}
     by_hash: dict[str, list[str]] = {}
     for r in rows:
         by_hash.setdefault(r["sha256"], []).append(r["path"])
@@ -253,7 +258,7 @@ def duplicates(rows: list[dict]) -> list[tuple[str, list[str]]]:
     for h, paths in by_hash.items():
         if len(paths) < 2:
             continue
-        if tuple(sorted(paths)) in declared:
+        if all(tuple(sorted(pair)) in declared for pair in mirror_pairs(tuple(paths))):
             continue
         dups.append((h, sorted(paths)))
     return sorted(dups)
@@ -307,7 +312,7 @@ def render(rows: list[dict]) -> str:
             lines.append(f"| `{r['path']}` | {r['bytes']:,} | `{r['sha256'][:12]}` |")
         lines.append("")
     lines += [
-        "## Declared mirrors (one surface, two names — kept byte-identical)",
+        "## Declared mirrors (one surface, grouped names — kept byte-identical)",
         "",
     ]
     for group in MIRRORS:
@@ -331,7 +336,10 @@ def build_manifest(rows: list[dict]) -> str:
         "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; "
                 "registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
         "registers": {r: b for r, b in REGISTERS},
-        "mirrors": [{"a": a, "b": b} for a, b in MIRRORS],
+        # Keep the manifest schema pair-based while preserving groups of any size.
+        # Every pair in a declared group is an equality obligation.
+        "mirrors": [{"a": a, "b": b}
+                    for group in MIRRORS for a, b in mirror_pairs(group)],
         "count": len(rows),
         "files": [{"path": r["path"], "register": r["register"],
                    "bytes": r["bytes"], "sha256": r["sha256"]} for r in rows],
@@ -339,10 +347,41 @@ def build_manifest(rows: list[dict]) -> str:
     return json.dumps(m, indent=2, sort_keys=True) + "\n"
 
 
+def selftest() -> int:
+    """Exercise variable-size mirror expansion and fail-closed duplicate classification."""
+    global MIRRORS
+    original = MIRRORS
+    try:
+        group = ("a", "b", "c")
+        expected = [("a", "b"), ("a", "c"), ("b", "c")]
+        if mirror_pairs(group) != expected:
+            raise AssertionError(f"pair expansion mismatch: {mirror_pairs(group)!r}")
+        MIRRORS = [group]
+        rows = [{"path": p, "sha256": "same"} for p in group]
+        if duplicates(rows):
+            raise AssertionError("a fully declared three-member mirror was rejected")
+        MIRRORS = [("a", "b")]
+        if not duplicates(rows):
+            raise AssertionError("an undeclared third duplicate was silently accepted")
+        manifest = json.loads(build_manifest([]))
+        if len(manifest["mirrors"]) != sum(len(mirror_pairs(g)) for g in MIRRORS):
+            raise AssertionError("manifest did not preserve pairwise mirror obligations")
+    except Exception as exc:
+        print(f"kb_index selftest: FAIL — {exc}")
+        return 1
+    finally:
+        MIRRORS = original
+    print("kb_index selftest: PASS — pair expansion, declared group, undeclared duplicate")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true", help="regenerate INDEX.md + kb_manifest.json")
+    ap.add_argument("--selftest", action="store_true", help="test mirror group invariants")
     a = ap.parse_args()
+    if a.selftest:
+        return selftest()
 
     rows = collect()
     index_text = render(rows)

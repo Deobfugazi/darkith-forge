@@ -652,6 +652,7 @@ if have python3 && [ -f tools/kb_index.py ]; then
   # Universal index of the readable knowledge-skill base (SPI-15). Fails if the index is
   # stale, if a readable file is unfiled, if two files share a hash without a declared
   # mirror, or if a declared mirror has drifted (NEVER #11 / #15 / #16, §22).
+  run "knowledge-base mirror selftest" python3 tools/kb_index.py --selftest
   run "knowledge-base index + dedup" python3 tools/kb_index.py
 fi
 

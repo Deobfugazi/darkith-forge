@@ -11,8 +11,8 @@
 ```yaml
 schema: darkith-policy
 schema_version: 1
-source_sha256: b3f72a5501f20329299e41a1b5075749d5a3197381d654d4f5a733dd6deeb33d
-law_count: 101
+source_sha256: 30b529c18a43a5546f86ca79ff118c1a260982449ee5812721370c63f8201016
+law_count: 105
 laws:
   - id: "SPI-1"
     title: "NO GRADLE"
@@ -820,6 +820,38 @@ laws:
     precedence: 101
     gate: "tools/boot_integrity_gate.py"
     failure: "gate tools/boot_integrity_gate.py exits non-zero"
+    acceptance: "gate exits zero"
+    status: active
+  - id: "NEVER #33"
+    title: "NO HARDCODED VIEWPORT, OPAQUE HARDWARE, OR INVALID PROBE JSON \u2014 THE BLIND-DISPLAY LAW"
+    scope: "document-order-102"
+    precedence: 102
+    gate: "tools/display_coupling_gate.py"
+    failure: "gate tools/display_coupling_gate.py exits non-zero"
+    acceptance: "gate exits zero"
+    status: active
+  - id: "MUST #52"
+    title: "AUTO-COUPLE EVERY STAGE TO REAL DEVICE HARDWARE \u2014 THE DISPLAY-TRUTH LAW"
+    scope: "document-order-103"
+    precedence: 103
+    gate: "tools/display_coupling_gate.py"
+    failure: "gate tools/display_coupling_gate.py exits non-zero"
+    acceptance: "gate exits zero"
+    status: active
+  - id: "NEVER #34"
+    title: "NO COMPOSITOR-HOSTILE CHROME, UNDIFFED POLLS, OR BLUR BOMBS \u2014 THE ANTI-THRASH LAW"
+    scope: "document-order-104"
+    precedence: 104
+    gate: "tools/ui_stability_gate.py"
+    failure: "gate tools/ui_stability_gate.py exits non-zero"
+    acceptance: "gate exits zero"
+    status: active
+  - id: "MUST #53"
+    title: "SHIELD COMPOSITOR LAYERS, DIFF EVERY TICK, QUANTIZE EVERY SENSOR \u2014 THE STILLNESS LAW"
+    scope: "document-order-105"
+    precedence: 105
+    gate: "tools/ui_stability_gate.py"
+    failure: "gate tools/ui_stability_gate.py exits non-zero"
     acceptance: "gate exits zero"
     status: active
 ```

@@ -1,5 +1,5 @@
 {
-  "count": 101,
+  "count": 105,
   "criteria": [
     {
       "acceptance": "absent build.gradle",
@@ -505,8 +505,28 @@
       "acceptance": "gate exits zero",
       "gate": "tools/boot_integrity_gate.py",
       "id": "MUST #51"
+    },
+    {
+      "acceptance": "gate exits zero",
+      "gate": "tools/display_coupling_gate.py",
+      "id": "NEVER #33"
+    },
+    {
+      "acceptance": "gate exits zero",
+      "gate": "tools/display_coupling_gate.py",
+      "id": "MUST #52"
+    },
+    {
+      "acceptance": "gate exits zero",
+      "gate": "tools/ui_stability_gate.py",
+      "id": "NEVER #34"
+    },
+    {
+      "acceptance": "gate exits zero",
+      "gate": "tools/ui_stability_gate.py",
+      "id": "MUST #53"
     }
   ],
   "schema": "darkith-acceptance-set",
-  "sha256": "a313ab7e683701042c50a87b55e65c9c65865ce8d2b0242243bd1159982b454e"
+  "sha256": "1132aacd6bdbed50eaf953a71e3ab3b4fe65d9ce9452ff5ea8abda5546b93f47"
 }

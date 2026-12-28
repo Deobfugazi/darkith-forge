@@ -209,13 +209,16 @@ content (B), one retrieval surface (C), one canonical copy (D).
 
 ## Declared mirrors (one surface, two names — kept byte-identical)
 
-- `app/src/main/assets/darkith_ui.html` == `darkith-inscriber.html`
-- `omega-reader.html` == `darkith-omega-homekeeper/src/reader-shell.html`
-- `docs/03-RESOLUTION-captured.txt` == `proof/invariant-resolution/CAPTURED.txt`
-- `docs/06_expected_root.txt` == `proof/burden-uplift/E2E-REHEARSAL-2026-11-24/06_expected_root.txt`
-- `.agents/skills/bridge-contract-law.md` == `.plugin/skills/bridge-contract-law.md`
-- `.agents/skills/raw-chain-build-law.md` == `.plugin/skills/raw-chain-build-law.md`
-- `.agents/skills/comparative-field-report.md` == `.plugin/skills/comparative-field-report.md`
+`app/src/main/assets/darkith_ui.html` == `darkith-inscriber.html`
+`omega-reader.html` == `darkith-omega-homekeeper/src/reader-shell.html`
+`docs/03-RESOLUTION-captured.txt` == `proof/invariant-resolution/CAPTURED.txt`
+`docs/06_expected_root.txt` == `proof/burden-uplift/E2E-REHEARSAL-2026-11-24/06_expected_root.txt`
+`.agents/skills/bridge-contract-law.md` == `.plugin/skills/bridge-contract-law.md`
+`.agents/skills/raw-chain-build-law.md` == `.plugin/skills/raw-chain-build-law.md`
+`.agents/skills/comparative-field-report.md` == `.plugin/skills/comparative-field-report.md`
+`.agents/skills/comparative-field-report.md` == `.plugin/skills/comparative-field-report.md` == `public/assets/aistudio/SKILL_3af4db91.md`
+`app/src/main/assets/darkith_ui.html` == `darkith-inscriber.html` == `public/assets/aistudio/darkith-inscriber_76052ecf.html`
+`public/assets/aistudio/savf_e3783791.html` == `savf.html`
 
 ## The laws this index enforces
 
