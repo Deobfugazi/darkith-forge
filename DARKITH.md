@@ -11,7 +11,7 @@
 ```yaml
 schema: darkith-policy
 schema_version: 1
-source_sha256: 3bf9f8b4384b24f0884288f741d6dc1303ec6c76b0aba9d106431f9d187df6be
+source_sha256: 30b529c18a43a5546f86ca79ff118c1a260982449ee5812721370c63f8201016
 law_count: 105
 laws:
   - id: "SPI-1"
@@ -367,7 +367,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #24"
-    title: "DIACHRONIC SORT — SAVES ARE STAMPED"
+    title: "DIACHRONIC SORT \u2014 SAVES ARE STAMPED"
     scope: "document-order-45"
     precedence: 45
     gate: "tools/synchrony_gate.py"
@@ -431,7 +431,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #30"
-    title: "THE FRACTURE SCOUT — NOVELTY FROM REAL WORLD FRACTURES"
+    title: "THE FRACTURE SCOUT \u2014 NOVELTY FROM REAL WORLD FRACTURES"
     scope: "document-order-53"
     precedence: 53
     gate: "tools/fracture_scout.py"
@@ -439,7 +439,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #31"
-    title: "NO COMMITTED CREDENTIALS — THE LEAK CLASS IS CLOSED AND PUSHED"
+    title: "NO COMMITTED CREDENTIALS \u2014 THE LEAK CLASS IS CLOSED AND PUSHED"
     scope: "document-order-54"
     precedence: 54
     gate: "tools/secret_gate.py"
@@ -503,7 +503,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #35"
-    title: "STANDING AUTHORITY TO PUBLISH — NEVER ASK TO PUSH"
+    title: "STANDING AUTHORITY TO PUBLISH \u2014 NEVER ASK TO PUSH"
     scope: "document-order-62"
     precedence: 62
     gate: "tools/board_pulse.sh"
@@ -511,7 +511,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #36"
-    title: "NO OFF-SCHEDULE DWELL — STALL IS MEASURED AS TIME"
+    title: "NO OFF-SCHEDULE DWELL \u2014 STALL IS MEASURED AS TIME"
     scope: "document-order-63"
     precedence: 63
     gate: "tools/stall_clock.py"
@@ -527,7 +527,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #21"
-    title: "NO WAITING FOR APPROVAL THAT ALREADY EXISTS — THE ANTI-STALL LAW"
+    title: "NO WAITING FOR APPROVAL THAT ALREADY EXISTS \u2014 THE ANTI-STALL LAW"
     scope: "document-order-65"
     precedence: 65
     gate: "tools/authority_gate.py"
@@ -551,7 +551,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #22"
-    title: "NO VERIFIED-BUT-UNLANDED CLOSURE — THE MISSING-CALLER LAW"
+    title: "NO VERIFIED-BUT-UNLANDED CLOSURE \u2014 THE MISSING-CALLER LAW"
     scope: "document-order-68"
     precedence: 68
     gate: "tools/tree_invariant.py"
@@ -559,7 +559,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #23"
-    title: "NO GATE ON THE FAR SIDE OF THE PUSH — ADMISSION BEFORE LANDING"
+    title: "NO GATE ON THE FAR SIDE OF THE PUSH \u2014 ADMISSION BEFORE LANDING"
     scope: "document-order-69"
     precedence: 69
     gate: "tools/admission.py"
@@ -639,7 +639,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #38"
-    title: "THE CHAT IS THE BOARD — NO HUMAN IN THE LOOP"
+    title: "THE CHAT IS THE BOARD \u2014 NO HUMAN IN THE LOOP"
     scope: "document-order-79"
     precedence: 79
     gate: "tools/chat_gatekeeper.py"
@@ -647,7 +647,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #40"
-    title: "THE APPARATUS TRAVELS — ONE FILE, NO INSTALL"
+    title: "THE APPARATUS TRAVELS \u2014 ONE FILE, NO INSTALL"
     scope: "document-order-80"
     precedence: 80
     gate: "tools/ci.sh"
@@ -663,7 +663,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #42"
-    title: "DRIFT IS AUTO-REPAIRED — DETECTOR, REPAIR, GATE, TEST"
+    title: "DRIFT IS AUTO-REPAIRED \u2014 DETECTOR, REPAIR, GATE, TEST"
     scope: "document-order-82"
     precedence: 82
     gate: "tools/drift_gate.py"
@@ -671,7 +671,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "SPI-40"
-    title: "NO UNREHEARSED PROMOTION — THE PRIME DIRECTIVE"
+    title: "NO UNREHEARSED PROMOTION \u2014 THE PRIME DIRECTIVE"
     scope: "document-order-83"
     precedence: 83
     gate: "tools/admission.py"
@@ -679,7 +679,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #24"
-    title: "NO DELIVERY WITHOUT LOGGING ITS FAILURES AS LAWS — THE UNLOGGED-FAILURE LAW"
+    title: "NO DELIVERY WITHOUT LOGGING ITS FAILURES AS LAWS \u2014 THE UNLOGGED-FAILURE LAW"
     scope: "document-order-84"
     precedence: 84
     gate: "tools/delivery_law_gate.py"
@@ -687,7 +687,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #43"
-    title: "EVERY NEVER SHIPS ITS COUPLED MUST AND ITS LIVE GATE — THE PAIRING LAW"
+    title: "EVERY NEVER SHIPS ITS COUPLED MUST AND ITS LIVE GATE \u2014 THE PAIRING LAW"
     scope: "document-order-85"
     precedence: 85
     gate: "tools/delivery_law_gate.py"
@@ -695,7 +695,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #25"
-    title: "NO SELF-AUDIT PRESENTED AS THE PRODUCT — THE META-DELIVERY LAW"
+    title: "NO SELF-AUDIT PRESENTED AS THE PRODUCT \u2014 THE META-DELIVERY LAW"
     scope: "document-order-86"
     precedence: 86
     gate: "tools/audience_gate.py"
@@ -703,7 +703,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #44"
-    title: "THE GENERAL REGISTER IS BURDEN-FIRST AND APPARATUS-FREE — THE READER-FIRST LAW"
+    title: "THE GENERAL REGISTER IS BURDEN-FIRST AND APPARATUS-FREE \u2014 THE READER-FIRST LAW"
     scope: "document-order-87"
     precedence: 87
     gate: "tools/audience_gate.py"
@@ -711,7 +711,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #26"
-    title: "NO LINK PRESENTED AS A DELIVERY — THE PROCESS-IS-NOT-AN-ARTIFACT LAW"
+    title: "NO LINK PRESENTED AS A DELIVERY \u2014 THE PROCESS-IS-NOT-AN-ARTIFACT LAW"
     scope: "document-order-88"
     precedence: 88
     gate: "tools/delivery_surface_gate.py"
@@ -719,7 +719,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #45"
-    title: "EVERY DELIVERED LINK IS SHA-PINNED AND SIZE-VERIFIED — THE BYTE-CLOSURE LAW"
+    title: "EVERY DELIVERED LINK IS SHA-PINNED AND SIZE-VERIFIED \u2014 THE BYTE-CLOSURE LAW"
     scope: "document-order-89"
     precedence: 89
     gate: "tools/delivery_surface_gate.py"
@@ -743,7 +743,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #28"
-    title: "NO FLOAT IN A VERDICT — THE EXACT-ZERO LAW"
+    title: "NO FLOAT IN A VERDICT \u2014 THE EXACT-ZERO LAW"
     scope: "document-order-92"
     precedence: 92
     gate: "tools/exactness_gate.py"
@@ -751,7 +751,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #47"
-    title: "VERDICT PATHS ARE EXACT AND DIMENSIONED — THE CLOSURE-TYPE LAW"
+    title: "VERDICT PATHS ARE EXACT AND DIMENSIONED \u2014 THE CLOSURE-TYPE LAW"
     scope: "document-order-93"
     precedence: 93
     gate: "tools/exactness_gate.py"
@@ -767,7 +767,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #48"
-    title: "COVERAGE CLAIMS ARE RECONCILED BEFORE THEY ARE DELIVERED — THE COUNTED-CLAIM LAW"
+    title: "COVERAGE CLAIMS ARE RECONCILED BEFORE THEY ARE DELIVERED \u2014 THE COUNTED-CLAIM LAW"
     scope: "document-order-95"
     precedence: 95
     gate: "tools/burden/kb_reconcile.py"
@@ -775,7 +775,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #30"
-    title: "NO CROSS-DOMAIN TRANSPLANT WITHOUT A DERIVED BRIDGE — THE DOMAIN LAW"
+    title: "NO CROSS-DOMAIN TRANSPLANT WITHOUT A DERIVED BRIDGE \u2014 THE DOMAIN LAW"
     scope: "document-order-96"
     precedence: 96
     gate: "tools/domain_bridge_gate.py"
@@ -783,7 +783,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #49"
-    title: "PER-CARRIER BRIDGES, DIMENSIONALLY DERIVED, VERIFIED ONE TERM AT A TIME — THE BRIDGE LAW"
+    title: "PER-CARRIER BRIDGES, DIMENSIONALLY DERIVED, VERIFIED ONE TERM AT A TIME \u2014 THE BRIDGE LAW"
     scope: "document-order-97"
     precedence: 97
     gate: "tools/domain_bridge_gate.py"
@@ -791,7 +791,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #31"
-    title: "NO APPARATUS IN PLACE OF THE THESIS — THE DISPLACEMENT LAW"
+    title: "NO APPARATUS IN PLACE OF THE THESIS \u2014 THE DISPLACEMENT LAW"
     scope: "document-order-98"
     precedence: 98
     gate: "tools/thesis_gate.py"
@@ -799,7 +799,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #50"
-    title: "EVERY DELIVERY CARRIES A THESIS STATEMENT AND A CLAIM MAP — THE THESIS-FIRST LAW"
+    title: "EVERY DELIVERY CARRIES A THESIS STATEMENT AND A CLAIM MAP \u2014 THE THESIS-FIRST LAW"
     scope: "document-order-99"
     precedence: 99
     gate: "tools/thesis_gate.py"
@@ -807,7 +807,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #32"
-    title: "NO SURFACE SHIPPED UNBOOTED — THE BLIND-SURFACE LAW"
+    title: "NO SURFACE SHIPPED UNBOOTED \u2014 THE BLIND-SURFACE LAW"
     scope: "document-order-100"
     precedence: 100
     gate: "tools/boot_integrity_gate.py"
@@ -815,7 +815,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #51"
-    title: "EVERY SURFACE IS BOOTED AND EVERY APP OPENS BY EVERY KEY — THE BOOT-AND-OPEN LAW"
+    title: "EVERY SURFACE IS BOOTED AND EVERY APP OPENS BY EVERY KEY \u2014 THE BOOT-AND-OPEN LAW"
     scope: "document-order-101"
     precedence: 101
     gate: "tools/boot_integrity_gate.py"
@@ -823,7 +823,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #33"
-    title: "NO HARDCODED VIEWPORT, OPAQUE HARDWARE, OR INVALID PROBE JSON — THE BLIND-DISPLAY LAW"
+    title: "NO HARDCODED VIEWPORT, OPAQUE HARDWARE, OR INVALID PROBE JSON \u2014 THE BLIND-DISPLAY LAW"
     scope: "document-order-102"
     precedence: 102
     gate: "tools/display_coupling_gate.py"
@@ -831,7 +831,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #52"
-    title: "AUTO-COUPLE EVERY STAGE TO REAL DEVICE HARDWARE — THE DISPLAY-TRUTH LAW"
+    title: "AUTO-COUPLE EVERY STAGE TO REAL DEVICE HARDWARE \u2014 THE DISPLAY-TRUTH LAW"
     scope: "document-order-103"
     precedence: 103
     gate: "tools/display_coupling_gate.py"
@@ -839,7 +839,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "NEVER #34"
-    title: "NO COMPOSITOR-HOSTILE CHROME, UNDIFFED POLLS, OR BLUR BOMBS — THE ANTI-THRASH LAW"
+    title: "NO COMPOSITOR-HOSTILE CHROME, UNDIFFED POLLS, OR BLUR BOMBS \u2014 THE ANTI-THRASH LAW"
     scope: "document-order-104"
     precedence: 104
     gate: "tools/ui_stability_gate.py"
@@ -847,7 +847,7 @@ laws:
     acceptance: "gate exits zero"
     status: active
   - id: "MUST #53"
-    title: "SHIELD COMPOSITOR LAYERS, DIFF EVERY TICK, QUANTIZE EVERY SENSOR — THE STILLNESS LAW"
+    title: "SHIELD COMPOSITOR LAYERS, DIFF EVERY TICK, QUANTIZE EVERY SENSOR \u2014 THE STILLNESS LAW"
     scope: "document-order-105"
     precedence: 105
     gate: "tools/ui_stability_gate.py"
