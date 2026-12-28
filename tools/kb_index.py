@@ -244,8 +244,13 @@ def collect() -> list[dict]:
     return rows
 
 
+def mirror_pairs(group: tuple[str, ...]) -> list[tuple[str, str]]:
+    """Expand a declared mirror group into its pairwise equality obligations."""
+    return [(group[i], group[j]) for i in range(len(group)) for j in range(i + 1, len(group))]
+
+
 def duplicates(rows: list[dict]) -> list[tuple[str, list[str]]]:
-    declared = {tuple(sorted(pair)) for pair in MIRRORS}
+    declared = {tuple(sorted(pair)) for group in MIRRORS for pair in mirror_pairs(group)}
     by_hash: dict[str, list[str]] = {}
     for r in rows:
         by_hash.setdefault(r["sha256"], []).append(r["path"])
@@ -253,7 +258,7 @@ def duplicates(rows: list[dict]) -> list[tuple[str, list[str]]]:
     for h, paths in by_hash.items():
         if len(paths) < 2:
             continue
-        if tuple(sorted(paths)) in declared:
+        if all(tuple(sorted(pair)) in declared for pair in mirror_pairs(tuple(paths))):
             continue
         dups.append((h, sorted(paths)))
     return sorted(dups)
@@ -331,7 +336,10 @@ def build_manifest(rows: list[dict]) -> str:
         "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; "
                 "registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
         "registers": {r: b for r, b in REGISTERS},
-        "mirrors": [{"a": a, "b": b} for a, b in MIRRORS],
+        # Keep the manifest schema pair-based while preserving groups of any size.
+        # Every pair in a declared group is an equality obligation.
+        "mirrors": [{"a": a, "b": b}
+                    for group in MIRRORS for a, b in mirror_pairs(group)],
         "count": len(rows),
         "files": [{"path": r["path"], "register": r["register"],
                    "bytes": r["bytes"], "sha256": r["sha256"]} for r in rows],
