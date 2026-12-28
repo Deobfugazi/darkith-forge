@@ -3273,6 +3273,46 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
   exits 0 (`PAIRED_AND_LIVE`), and Chromium portrait (`360×800`) + landscape (`800×360`) checks
   show zero clipping, zero footer overlap, and dynamic canvas coupling.
 
+─── NEVER #34 (NO COMPOSITOR-HOSTILE CHROME, UNDIFFED POLLS, OR BLUR BOMBS — THE ANTI-THRASH LAW) ───
+  GATE: tools/ui_stability_gate.py
+
+  Never relapse into blinking, flickering, or thrashing persistent UI on mobile GPUs:
+  - Never place `mask-image` / `-webkit-mask-image` on persistent scrolling bars (`#task-scroll`,
+    `#term-quick`, `#conveyor-nav`). On ARM Mali-G52 MC2 + Android WebView, a masked child inside
+    a `position:fixed; overflow:hidden` parent drops its tile backing to solid black on
+    partial-damage-rect commits (such as a 500ms blinking caret).
+  - Never leave `.glass` (`backdrop-filter`, `--tilt`, `--lx/--ly` pseudo-layers) on `#task-strip`,
+    and never ship `backdrop-filter: blur(>=16px)` on suite surfaces.
+  - Never replace `#task-strip` `innerHTML`, call `scrollIntoView()`, or overwrite widget
+    `textContent`/`innerHTML` on periodic timers when nothing changed.
+  - Never write unquantized `deviceorientation` values to `:root` CSS variables (`--tilt`) or
+    unthrottled `pointermove` coords without `rAF` coalescing.
+  - Never render `#viewer-addr-suggest` below `#viewer-nav` in `#viewer.chrome-bottom` mode.
+
+  Self-test: `python3 tools/ui_stability_gate.py --selftest` exits 0 only when the gate
+  accepts the live tree and refuses all 7 negative relapse controls.
+
+─── MUST #53 (SHIELD COMPOSITOR LAYERS, DIFF EVERY TICK, QUANTIZE EVERY SENSOR — THE STILLNESS LAW) ───
+  GATE: tools/ui_stability_gate.py
+
+  The structural half of NEVER #34:
+    1. OPAQUE ISOLATED DOCK. `#task-strip` sits on its own opaque GPU-backed layer
+       (`isolation: isolate; contain: layout style paint; transform: translateZ(0);
+       backface-visibility: hidden; backdrop-filter: none;`), stripped of `.glass`, and
+       `HomekeeperActivity.kt` pins an opaque `#050505` WebView background.
+    2. DIFF-GUARDED TICKS. `renderTasks()`, `TaskKit.refresh()`, `tickWidgets()`, `battery()`,
+       and `syncEdgeLayer()` skip DOM mutation and `scrollIntoView()` whenever the rendered
+       signature/value is unchanged.
+    3. QUANTIZED & COALESCED INPUT. `--tilt` updates only on `>=1deg` change, `#bubble` on
+       `>=1px`, `pointermove` `--lx/--ly` coalesces in `requestAnimationFrame`, and hidden/reduced
+       motion states stay silent.
+    4. BOTTOM-CHROME ORDER. In `#viewer.chrome-bottom`, `#viewer-addr-suggest` (`order: 0`)
+       always rises above `#viewer-nav` (`order: 3`).
+
+  Convergence bar: `python3 tools/ui_stability_gate.py --selftest` and plain run exit 0,
+  `python3 tools/delivery_law_gate.py` exits 0 (`PAIRED_AND_LIVE`), and Chromium 5s idle test
+  shows `taskScrollNodeReplacements == 0`, zero idle `--tilt` jitter storms, and zero DOM churn.
+
 ---
 
 ## THE PAIRING TABLE
@@ -3290,6 +3330,7 @@ of the three columns is an orphan and `tools/delivery_law_gate.py` fails on it.
 | #29 | an unreconciled coverage claim | #48 | reconcile runs in CI and fails on undeclared drift | `tools/burden/kb_reconcile.py` |
 | #32 | shipping a surface that throws on load | #51 | every page is booted in a real DOM and every app opened by every key form | `tools/boot_integrity_gate.py` |
 | #33 | hardcoded viewport, opaque hardware, invalid probe JSON | #52 | live `hwCaps` telemetry, `ResizeObserver` DPR-bounded coupling, embedded clock suppression, RFC 8259 probe JSON | `tools/display_coupling_gate.py` |
+| #34 | compositor-hostile masked/blurred chrome, undiffed ticks, unquantized `--tilt` storms, inverted bottom suggestions | #53 | opaque isolated `#task-strip` layer, zero bar `mask-image`, diff-guarded ticks/renderTasks, quantized sensors, bottom-chrome order | `tools/ui_stability_gate.py` |
 | #30 | a cross-domain transplant | #49 | every carrier closes independently before any sum | `tools/domain_bridge_gate.py` |
 | #31 | apparatus in place of the thesis | #50 | every delivery names its thesis and the gate counts thesis advance | `tools/thesis_gate.py` |
 

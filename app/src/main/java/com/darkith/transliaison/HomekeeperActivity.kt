@@ -145,6 +145,7 @@ class HomekeeperActivity : Activity() {
         } catch (e: Exception) { android.util.Log.w("Darkith", "AegisReaper service start failed", e) }
 
         webView = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#050505"))
             settings.javaScriptEnabled = true
             settings.allowFileAccess = true
             settings.domStorageEnabled = true

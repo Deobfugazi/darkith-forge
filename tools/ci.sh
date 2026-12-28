@@ -711,6 +711,14 @@ fi
     run "display coupling gate (real surfaces)" python3 tools/display_coupling_gate.py
   fi
 
+  # NEVER #34 / MUST #53: anti-thrash & Mali-G52 compositor shield (no mask-image on bars,
+  # isolated GPU layer on #task-strip, diff-guarded renderTasks/tickWidgets/TaskKit,
+  # quantized --tilt, chrome-bottom suggest above nav, no extreme blur, opaque WebView bg).
+  if [ -f tools/ui_stability_gate.py ]; then
+    run "ui stability gate (selftest)" python3 tools/ui_stability_gate.py --selftest
+    run "ui stability gate (real surfaces)" python3 tools/ui_stability_gate.py
+  fi
+
   # App windows are apps, not web pages. Refreshing a suite window used to push its own
   # file:///android_asset/<app>.html into a search engine (and spawn https://file:///...).
   # Driven in real Chromium; fails on the unpatched shell.

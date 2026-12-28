@@ -350,3 +350,50 @@ on malformed input.
 **The lesson, stated plainly.** Never hardcode a screen that already knows its own dimensions,
 never force the Operator to install another app to read their own silicon, and never blame a
 bridge method for a caller that handed it invalid JSON.
+
+
+---
+
+## FM-12 — Relapsing blinking dock (`#task-strip`), idle DOM thrash, `--tilt` storm, and inverted floating toolbar
+
+**What happened.** In `Screen_Recording_20261228_205459_a8ac956e.mp4` (`480×1068`, `4.92s`),
+the entire bottom `#task-strip` dock (`⌂ Home`, `☰ Drawer`, `◫ Browser`) blinked completely
+to solid black (`rgb(0,0,0)`) at `0.50s`, `1.19s`, `1.50s`, and `4.7s` (measured via ffmpeg
+`tblend=all_mode=difference` + `signalstats` `YAVG` spikes of `1.53–2.64` flanked by `0.000`
+frames), in exact lockstep with the 500ms blinking text caret inside `#viewer-addr`. In the
+same recording, focusing the address bar inside the floating `Home` browser window pushed
+`#viewer-nav` straight into the middle of the window above `#viewer-addr-suggest`.
+
+**Root cause.** Five compounding substrate faults (all reproduced live in Chromium over 5.2s):
+1. `#task-scroll` used `mask-image` / `-webkit-mask-image` inside a `position:fixed;
+   overflow:hidden` `#task-strip.glass` bar with no GPU backing layer (`transform: none`,
+   `isolation: auto`, `contain: none`) — a classic ARM Mali-G52 MC2 tile-eviction blackout on
+   partial-damage-rect commits (500ms caret blink).
+2. `TaskKit.tick()` called `App.renderTasks()` unconditionally every 4s, destroying and
+   recreating `#task-scroll` via `s.innerHTML` and calling `scrollIntoView()` (`2` full node
+   replacements in `5.2s` while completely idle).
+3. `tickWidgets()` and `battery()` overwrote `textContent`/`innerHTML` every 1s (and `TaskKit`
+   wrapped `tickWidgets()` to double-write `#w-live`, `#w-proc`, `#w-bin`, `#ring-t` — `14`
+   idle mutations in `5.2s`).
+4. `bindOrientation()` wrote `:root --tilt` on every raw gyro event (`104` writes in `5.2s`
+   from `0.4°` desk jitter), invalidating every `.glass::before` surface across the DOM, while
+   `pointermove` wrote `--lx/--ly` synchronously without `rAF` coalescing.
+5. `#viewer.chrome-bottom` left `#viewer-addr-suggest` at default `order: 0` below
+   `#viewer-nav`, and `darkith-omega-homekeeper.html` shipped `backdrop-filter: blur(28px)`
+   (`darkith-omega-clearvest.html`: `blur(20px)`), stalling Mali-G52 compositing.
+   `HomekeeperActivity.kt` also omitted `setBackgroundColor(Color.parseColor("#050505"))`.
+
+**The guard.** Coupled under **NEVER #34 / MUST #53** and enforced by
+`tools/ui_stability_gate.py` (`--selftest`: 1 positive + 7 negative relapse controls, wired
+into `tools/ci.sh`). `#task-strip` is stripped of `.glass` and pinned onto an opaque isolated
+GPU layer (`isolation: isolate; contain: layout style paint; transform: translateZ(0);
+backface-visibility: hidden; backdrop-filter: none;`), all bar `mask-image` rules are removed,
+`renderTasks()` / `TaskKit.refresh()` / `tickWidgets()` / `battery()` / `syncEdgeLayer()` are
+diff-guarded, `--tilt` is deadband-quantized (`>=1deg`), `pointermove` is `rAF`-coalesced,
+`#viewer.chrome-bottom` orders `#viewer-addr-suggest` (`order: 0`) above `#viewer-nav`
+(`order: 3`), extreme suite blur (`>=16px`) is eliminated, and `HomekeeperActivity.kt` pins an
+opaque `#050505` WebView background.
+
+**The lesson, stated plainly.** A persistent dock is load-bearing substrate: never mask it,
+never blur it on a low-RAM tile GPU, never rebuild it when nothing changed, and never let
+idle sensor noise invalidate the entire scene graph.
