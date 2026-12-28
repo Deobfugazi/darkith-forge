@@ -2,10 +2,58 @@
   "declared_count": 151,
   "drifted": [
     {
+      "bytes_declared": 172729,
+      "bytes_on_disk": 179166,
+      "delta": 6437,
+      "path": "DARKITH.md"
+    },
+    {
+      "bytes_declared": 99435,
+      "bytes_on_disk": 99250,
+      "delta": -185,
+      "path": "README.md"
+    },
+    {
       "bytes_declared": 19286,
       "bytes_on_disk": 25527,
       "delta": 6241,
       "path": "TASKS.md"
+    },
+    {
+      "bytes_declared": 15296,
+      "bytes_on_disk": 20998,
+      "delta": 5702,
+      "path": "docs/FAILURE-MODE-LEDGER.md"
+    },
+    {
+      "bytes_declared": 424984,
+      "bytes_on_disk": 424913,
+      "delta": -71,
+      "path": "app/src/main/assets/darkith-omega-clearvest.html"
+    },
+    {
+      "bytes_declared": 117852,
+      "bytes_on_disk": 123031,
+      "delta": 5179,
+      "path": "app/src/main/assets/darkith-omega-file-commander.html"
+    },
+    {
+      "bytes_declared": 54821,
+      "bytes_on_disk": 54748,
+      "delta": -73,
+      "path": "app/src/main/assets/darkith-omega-homekeeper.html"
+    },
+    {
+      "bytes_declared": 107612,
+      "bytes_on_disk": 107288,
+      "delta": -324,
+      "path": "app/src/main/assets/darkith-omega-omni-player.html"
+    },
+    {
+      "bytes_declared": 1664398,
+      "bytes_on_disk": 1672794,
+      "delta": 8396,
+      "path": "app/src/main/assets/homekeeper.html"
     }
   ],
   "entries": 151,
@@ -19,9 +67,7 @@
     "AGENTS.md",
     "Claude limited interrupted.md",
     "Claude linit.md",
-    "DARKITH.md",
     "DEFICITS.json",
-    "README.md",
     "RESUME.md",
     "SKILLSET.md",
     "Standing Progress Prime Directive.md",
@@ -35,7 +81,6 @@
     "docs/BLACK-AND-WHITEPAPER-2026-11-23.md",
     "docs/DARKITH-OMEGA-README.html",
     "docs/DARKITH-OMEGA-repo.txt",
-    "docs/FAILURE-MODE-LEDGER.md",
     "docs/FOREMAN-DELEGATION-SPI40-2026-11-23.md",
     "docs/FOREMAN-DISPATCH-2026-11-23.md",
     "docs/FORMULARY-CONVERGENCE-EVIDENCE.md",
@@ -98,20 +143,15 @@
     "omega.html",
     "savf.html",
     "app/src/main/assets/darkith-omega-camera.html",
-    "app/src/main/assets/darkith-omega-clearvest.html",
     "app/src/main/assets/darkith-omega-clinic.html",
     "app/src/main/assets/darkith-omega-clock.html",
     "app/src/main/assets/darkith-omega-contacts.html",
     "app/src/main/assets/darkith-omega-diamondkeep-ledger.html",
-    "app/src/main/assets/darkith-omega-file-commander.html",
-    "app/src/main/assets/darkith-omega-homekeeper.html",
     "app/src/main/assets/darkith-omega-messages.html",
-    "app/src/main/assets/darkith-omega-omni-player.html",
     "app/src/main/assets/darkith-omega-phone.html",
     "app/src/main/assets/darkith-omega-termkit.html",
     "app/src/main/assets/darkith_ui.html",
     "app/src/main/assets/games/garden-duel.html",
-    "app/src/main/assets/homekeeper.html",
     "app/src/main/assets/savf_core.html",
     "omega-app/src/main/assets/github_console.html",
     "omega-app/src/main/assets/omega_studio.html",
@@ -163,7 +203,16 @@
   ],
   "missing": [],
   "registers": 8,
-  "undeclared_drift": [],
+  "undeclared_drift": [
+    "DARKITH.md",
+    "README.md",
+    "docs/FAILURE-MODE-LEDGER.md",
+    "app/src/main/assets/darkith-omega-clearvest.html",
+    "app/src/main/assets/darkith-omega-file-commander.html",
+    "app/src/main/assets/darkith-omega-homekeeper.html",
+    "app/src/main/assets/darkith-omega-omni-player.html",
+    "app/src/main/assets/homekeeper.html"
+  ],
   "undeclared_missing": [],
-  "verdict": "RECONCILED"
+  "verdict": "RECONCILIATION_INCOMPLETE"
 }
