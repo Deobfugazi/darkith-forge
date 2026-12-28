@@ -1,532 +1,532 @@
 {
-  "schema": "darkith-acceptance-set",
   "count": 105,
-  "sha256": "1132aacd6bdbed50eaf953a71e3ab3b4fe65d9ce9452ff5ea8abda5546b93f47",
   "criteria": [
     {
-      "id": "SPI-1",
       "acceptance": "absent build.gradle",
-      "gate": "tools/directive_core.py"
+      "gate": "tools/directive_core.py",
+      "id": "SPI-1"
     },
     {
-      "id": "SPI-2",
       "acceptance": "gate exits zero",
-      "gate": "tools/source_inspector.py"
+      "gate": "tools/source_inspector.py",
+      "id": "SPI-2"
     },
     {
-      "id": "SPI-3",
       "acceptance": "gate exits zero",
-      "gate": "tools/convergence_gate.py"
+      "gate": "tools/convergence_gate.py",
+      "id": "SPI-3"
     },
     {
-      "id": "SPI-4",
       "acceptance": "gate exits zero",
-      "gate": "tools/stall_gate.py"
+      "gate": "tools/stall_gate.py",
+      "id": "SPI-4"
     },
     {
-      "id": "SPI-5",
       "acceptance": "forbids app/src/**/*.kt :: ^\\s*import\\s+androidx",
-      "gate": "tools/directive_core.py"
+      "gate": "tools/directive_core.py",
+      "id": "SPI-5"
     },
     {
-      "id": "SPI-6",
       "acceptance": "gate exits zero",
-      "gate": "tools/source_inspector.py"
+      "gate": "tools/source_inspector.py",
+      "id": "SPI-6"
     },
     {
-      "id": "SPI-7",
       "acceptance": "gate exits zero",
-      "gate": "tools/stall_gate.py"
+      "gate": "tools/stall_gate.py",
+      "id": "SPI-7"
     },
     {
-      "id": "SPI-8",
       "acceptance": "implies app/src/**/*Bridge.kt :: fun fileRoots :: getExternalStorageDirectory",
-      "gate": "tools/directive_core.py"
+      "gate": "tools/directive_core.py",
+      "id": "SPI-8"
     },
     {
-      "id": "SPI-9",
       "acceptance": "gate exits zero",
-      "gate": "tools/stall_clock.py"
+      "gate": "tools/stall_clock.py",
+      "id": "SPI-9"
     },
     {
-      "id": "SPI-10",
       "acceptance": "gate exits zero",
-      "gate": "tools/kt_comment_scan.py"
+      "gate": "tools/kt_comment_scan.py",
+      "id": "SPI-10"
     },
     {
-      "id": "SPI-11",
       "acceptance": "forbids tools/*.py :: /data/data/com\\.termux/files/home/\\.gradle",
-      "gate": "tools/directive_core.py"
+      "gate": "tools/directive_core.py",
+      "id": "SPI-11"
     },
     {
-      "id": "SPI-21",
       "acceptance": "gate exits zero",
-      "gate": "tools/apk_gate.py"
+      "gate": "tools/apk_gate.py",
+      "id": "SPI-21"
     },
     {
-      "id": "NEVER #11",
       "acceptance": "gate exits zero",
-      "gate": "tools/fork_integrity_gate.sh"
+      "gate": "tools/fork_integrity_gate.sh",
+      "id": "NEVER #11"
     },
     {
-      "id": "NEVER #12",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_gate.sh"
+      "gate": "tools/delivery_gate.sh",
+      "id": "NEVER #12"
     },
     {
-      "id": "NEVER #13",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_gate.sh"
+      "gate": "tools/delivery_gate.sh",
+      "id": "NEVER #13"
     },
     {
-      "id": "MUST #10",
       "acceptance": "gate exits zero",
-      "gate": "tools/fork_integrity_gate.sh"
+      "gate": "tools/fork_integrity_gate.sh",
+      "id": "MUST #10"
     },
     {
-      "id": "MUST #11",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_gate.sh"
+      "gate": "tools/delivery_gate.sh",
+      "id": "MUST #11"
     },
     {
-      "id": "MUST #12",
       "acceptance": "gate exits zero",
-      "gate": "tools/blueprint_gate.py"
+      "gate": "tools/blueprint_gate.py",
+      "id": "MUST #12"
     },
     {
-      "id": "MUST #13",
       "acceptance": "gate exits zero",
-      "gate": "tools/law_gate.py"
+      "gate": "tools/law_gate.py",
+      "id": "MUST #13"
     },
     {
-      "id": "SPI-12",
       "acceptance": "gate exits zero",
-      "gate": "tools/fork_integrity_gate.sh"
+      "gate": "tools/fork_integrity_gate.sh",
+      "id": "SPI-12"
     },
     {
-      "id": "SPI-13",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_gate.sh"
+      "gate": "tools/delivery_gate.sh",
+      "id": "SPI-13"
     },
     {
-      "id": "SPI-14",
       "acceptance": "gate exits zero",
-      "gate": "tools/blueprint_gate.py"
+      "gate": "tools/blueprint_gate.py",
+      "id": "SPI-14"
     },
     {
-      "id": "SPI-15",
       "acceptance": "gate exits zero",
-      "gate": "tools/law_gate.py"
+      "gate": "tools/law_gate.py",
+      "id": "SPI-15"
     },
     {
-      "id": "NEVER #14",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_gate.sh"
+      "gate": "tools/delivery_gate.sh",
+      "id": "NEVER #14"
     },
     {
-      "id": "MUST #14",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_gate.sh"
+      "gate": "tools/delivery_gate.sh",
+      "id": "MUST #14"
     },
     {
-      "id": "SPI-16",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_gate.sh"
+      "gate": "tools/delivery_gate.sh",
+      "id": "SPI-16"
     },
     {
-      "id": "NEVER #15",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_gate.sh"
+      "gate": "tools/delivery_gate.sh",
+      "id": "NEVER #15"
     },
     {
-      "id": "MUST #15",
       "acceptance": "gate exits zero",
-      "gate": "tools/circadian_gate.py"
+      "gate": "tools/circadian_gate.py",
+      "id": "MUST #15"
     },
     {
-      "id": "MUST #16",
       "acceptance": "gate exits zero",
-      "gate": "tools/download_gate.py"
+      "gate": "tools/download_gate.py",
+      "id": "MUST #16"
     },
     {
-      "id": "SPI-17",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_gate.sh"
+      "gate": "tools/delivery_gate.sh",
+      "id": "SPI-17"
     },
     {
-      "id": "NEVER #16",
       "acceptance": "gate exits zero",
-      "gate": "tools/consolidate_docs.sh"
+      "gate": "tools/consolidate_docs.sh",
+      "id": "NEVER #16"
     },
     {
-      "id": "MUST #17",
       "acceptance": "runs python3 tools/pack_delivery.py --check",
-      "gate": "tools/pack_delivery.py"
+      "gate": "tools/pack_delivery.py",
+      "id": "MUST #17"
     },
     {
-      "id": "MUST #18",
       "acceptance": "runs python3 tools/pack_delivery.py --check",
-      "gate": "tools/pack_delivery.py"
+      "gate": "tools/pack_delivery.py",
+      "id": "MUST #18"
     },
     {
-      "id": "SPI-18",
       "acceptance": "runs bash tools/consolidate_docs.sh --check",
-      "gate": "tools/consolidate_docs.sh"
+      "gate": "tools/consolidate_docs.sh",
+      "id": "SPI-18"
     },
     {
-      "id": "NEVER #17",
       "acceptance": "gate exits zero",
-      "gate": "tools/stall_gate.py"
+      "gate": "tools/stall_gate.py",
+      "id": "NEVER #17"
     },
     {
-      "id": "MUST #19",
       "acceptance": "gate exits zero",
-      "gate": "tools/board_gate.py"
+      "gate": "tools/board_gate.py",
+      "id": "MUST #19"
     },
     {
-      "id": "MUST #20",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_gate.sh"
+      "gate": "tools/delivery_gate.sh",
+      "id": "MUST #20"
     },
     {
-      "id": "SPI-19",
       "acceptance": "gate exits zero",
-      "gate": "tools/bridge_contract_audit.py"
+      "gate": "tools/bridge_contract_audit.py",
+      "id": "SPI-19"
     },
     {
-      "id": "NEVER #18",
       "acceptance": "gate exits zero",
-      "gate": "tools/law_gate.py"
+      "gate": "tools/law_gate.py",
+      "id": "NEVER #18"
     },
     {
-      "id": "MUST #21",
       "acceptance": "gate exits zero",
-      "gate": "tools/law_gate.py"
+      "gate": "tools/law_gate.py",
+      "id": "MUST #21"
     },
     {
-      "id": "MUST #22",
       "acceptance": "gate exits zero",
-      "gate": "tools/law_gate.py"
+      "gate": "tools/law_gate.py",
+      "id": "MUST #22"
     },
     {
-      "id": "SPI-23",
       "acceptance": "gate exits zero",
-      "gate": "tools/law_gate.py"
+      "gate": "tools/law_gate.py",
+      "id": "SPI-23"
     },
     {
-      "id": "SPI-24",
       "acceptance": "gate exits zero",
-      "gate": "tools/law_gate.py"
+      "gate": "tools/law_gate.py",
+      "id": "SPI-24"
     },
     {
-      "id": "MUST #23",
       "acceptance": "gate exits zero",
-      "gate": "tools/synchrony_gate.py"
+      "gate": "tools/synchrony_gate.py",
+      "id": "MUST #23"
     },
     {
-      "id": "MUST #24",
       "acceptance": "gate exits zero",
-      "gate": "tools/synchrony_gate.py"
+      "gate": "tools/synchrony_gate.py",
+      "id": "MUST #24"
     },
     {
-      "id": "MUST #25",
       "acceptance": "gate exits zero",
-      "gate": "tools/synchrony_gate.py"
+      "gate": "tools/synchrony_gate.py",
+      "id": "MUST #25"
     },
     {
-      "id": "SPI-25",
       "acceptance": "gate exits zero",
-      "gate": "tools/synchrony_gate.py"
+      "gate": "tools/synchrony_gate.py",
+      "id": "SPI-25"
     },
     {
-      "id": "MUST #26",
       "acceptance": "gate exits zero",
-      "gate": "tools/board_pulse.sh"
+      "gate": "tools/board_pulse.sh",
+      "id": "MUST #26"
     },
     {
-      "id": "MUST #27",
       "acceptance": "gate exits zero",
-      "gate": "tools/convergence_gate.py"
+      "gate": "tools/convergence_gate.py",
+      "id": "MUST #27"
     },
     {
-      "id": "MUST #28",
       "acceptance": "gate exits zero",
-      "gate": "tools/synchrony_pulse.py"
+      "gate": "tools/synchrony_pulse.py",
+      "id": "MUST #28"
     },
     {
-      "id": "SPI-26",
       "acceptance": "gate exits zero",
-      "gate": "tools/synchrony_gate.py"
+      "gate": "tools/synchrony_gate.py",
+      "id": "SPI-26"
     },
     {
-      "id": "MUST #29",
       "acceptance": "gate exits zero",
-      "gate": "tools/kb_index.py"
+      "gate": "tools/kb_index.py",
+      "id": "MUST #29"
     },
     {
-      "id": "MUST #30",
       "acceptance": "gate exits zero",
-      "gate": "tools/fracture_scout.py"
+      "gate": "tools/fracture_scout.py",
+      "id": "MUST #30"
     },
     {
-      "id": "MUST #31",
       "acceptance": "gate exits zero",
-      "gate": "tools/secret_gate.py"
+      "gate": "tools/secret_gate.py",
+      "id": "MUST #31"
     },
     {
-      "id": "NEVER #19",
       "acceptance": "gate exits zero",
-      "gate": "tools/source_inspector.py"
+      "gate": "tools/source_inspector.py",
+      "id": "NEVER #19"
     },
     {
-      "id": "MUST #32",
       "acceptance": "gate exits zero",
-      "gate": "tools/source_inspector.py"
+      "gate": "tools/source_inspector.py",
+      "id": "MUST #32"
     },
     {
-      "id": "SPI-27",
       "acceptance": "gate exits zero",
-      "gate": "tools/source_inspector.py"
+      "gate": "tools/source_inspector.py",
+      "id": "SPI-27"
     },
     {
-      "id": "MUST #33",
       "acceptance": "gate exits zero",
-      "gate": "tools/source_inspector.py"
+      "gate": "tools/source_inspector.py",
+      "id": "MUST #33"
     },
     {
-      "id": "NEVER #20",
       "acceptance": "gate exits zero",
-      "gate": "tools/test_icon_forge.js"
+      "gate": "tools/test_icon_forge.js",
+      "id": "NEVER #20"
     },
     {
-      "id": "MUST #34",
       "acceptance": "gate exits zero",
-      "gate": "tools/test_icon_forge.js"
+      "gate": "tools/test_icon_forge.js",
+      "id": "MUST #34"
     },
     {
-      "id": "SPI-28",
       "acceptance": "gate exits zero",
-      "gate": "tools/test_icon_forge.js"
+      "gate": "tools/test_icon_forge.js",
+      "id": "SPI-28"
     },
     {
-      "id": "MUST #35",
       "acceptance": "gate exits zero",
-      "gate": "tools/board_pulse.sh"
+      "gate": "tools/board_pulse.sh",
+      "id": "MUST #35"
     },
     {
-      "id": "MUST #36",
       "acceptance": "gate exits zero",
-      "gate": "tools/stall_clock.py"
+      "gate": "tools/stall_clock.py",
+      "id": "MUST #36"
     },
     {
-      "id": "MUST #37",
       "acceptance": "gate exits zero",
-      "gate": "tools/nodal_gate.py"
+      "gate": "tools/nodal_gate.py",
+      "id": "MUST #37"
     },
     {
-      "id": "NEVER #21",
       "acceptance": "gate exits zero",
-      "gate": "tools/authority_gate.py"
+      "gate": "tools/authority_gate.py",
+      "id": "NEVER #21"
     },
     {
-      "id": "SPI-29",
       "acceptance": "gate exits zero",
-      "gate": "tools/praxis_propagate.py"
+      "gate": "tools/praxis_propagate.py",
+      "id": "SPI-29"
     },
     {
-      "id": "SPI-30",
       "acceptance": "gate exits zero",
-      "gate": "tools/law_gate.py"
+      "gate": "tools/law_gate.py",
+      "id": "SPI-30"
     },
     {
-      "id": "NEVER #22",
       "acceptance": "gate exits zero",
-      "gate": "tools/tree_invariant.py"
+      "gate": "tools/tree_invariant.py",
+      "id": "NEVER #22"
     },
     {
-      "id": "NEVER #23",
       "acceptance": "gate exits zero",
-      "gate": "tools/admission.py"
+      "gate": "tools/admission.py",
+      "id": "NEVER #23"
     },
     {
-      "id": "SPI-31",
       "acceptance": "gate exits zero",
-      "gate": "tools/ci.sh"
+      "gate": "tools/ci.sh",
+      "id": "SPI-31"
     },
     {
-      "id": "SPI-32",
       "acceptance": "gate exits zero",
-      "gate": "tools/ci.sh"
+      "gate": "tools/ci.sh",
+      "id": "SPI-32"
     },
     {
-      "id": "SPI-33",
       "acceptance": "gate exits zero",
-      "gate": "tools/loophole_gate.py"
+      "gate": "tools/loophole_gate.py",
+      "id": "SPI-33"
     },
     {
-      "id": "SPI-34",
       "acceptance": "gate exits zero",
-      "gate": "tools/loophole_gate.py"
+      "gate": "tools/loophole_gate.py",
+      "id": "SPI-34"
     },
     {
-      "id": "SPI-35",
       "acceptance": "runs python3 tools/directive_core.py --check",
-      "gate": "tools/directive_core.py"
+      "gate": "tools/directive_core.py",
+      "id": "SPI-35"
     },
     {
-      "id": "SPI-36",
       "acceptance": "runs python3 tools/directive_core.py --check",
-      "gate": "tools/directive_core.py"
+      "gate": "tools/directive_core.py",
+      "id": "SPI-36"
     },
     {
-      "id": "SPI-37",
       "acceptance": "gate exits zero",
-      "gate": "tools/unit_ledger_gate.py"
+      "gate": "tools/unit_ledger_gate.py",
+      "id": "SPI-37"
     },
     {
-      "id": "SPI-38",
       "acceptance": "gate exits zero",
-      "gate": "tools/controller_gate.py"
+      "gate": "tools/controller_gate.py",
+      "id": "SPI-38"
     },
     {
-      "id": "SPI-39",
       "acceptance": "gate exits zero",
-      "gate": "tools/ofif_gate.py"
+      "gate": "tools/ofif_gate.py",
+      "id": "SPI-39"
     },
     {
-      "id": "MUST #38",
       "acceptance": "gate exits zero",
-      "gate": "tools/chat_gatekeeper.py"
+      "gate": "tools/chat_gatekeeper.py",
+      "id": "MUST #38"
     },
     {
-      "id": "MUST #40",
       "acceptance": "gate exits zero",
-      "gate": "tools/ci.sh"
+      "gate": "tools/ci.sh",
+      "id": "MUST #40"
     },
     {
-      "id": "MUST #41",
       "acceptance": "gate exits zero",
-      "gate": "tools/admission.py"
+      "gate": "tools/admission.py",
+      "id": "MUST #41"
     },
     {
-      "id": "MUST #42",
       "acceptance": "gate exits zero",
-      "gate": "tools/drift_gate.py"
+      "gate": "tools/drift_gate.py",
+      "id": "MUST #42"
     },
     {
-      "id": "SPI-40",
       "acceptance": "gate exits zero",
-      "gate": "tools/admission.py"
+      "gate": "tools/admission.py",
+      "id": "SPI-40"
     },
     {
-      "id": "NEVER #24",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_law_gate.py"
+      "gate": "tools/delivery_law_gate.py",
+      "id": "NEVER #24"
     },
     {
-      "id": "MUST #43",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_law_gate.py"
+      "gate": "tools/delivery_law_gate.py",
+      "id": "MUST #43"
     },
     {
-      "id": "NEVER #25",
       "acceptance": "gate exits zero",
-      "gate": "tools/audience_gate.py"
+      "gate": "tools/audience_gate.py",
+      "id": "NEVER #25"
     },
     {
-      "id": "MUST #44",
       "acceptance": "gate exits zero",
-      "gate": "tools/audience_gate.py"
+      "gate": "tools/audience_gate.py",
+      "id": "MUST #44"
     },
     {
-      "id": "NEVER #26",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_surface_gate.py"
+      "gate": "tools/delivery_surface_gate.py",
+      "id": "NEVER #26"
     },
     {
-      "id": "MUST #45",
       "acceptance": "gate exits zero",
-      "gate": "tools/delivery_surface_gate.py"
+      "gate": "tools/delivery_surface_gate.py",
+      "id": "MUST #45"
     },
     {
-      "id": "NEVER #27",
       "acceptance": "gate exits zero",
-      "gate": "tools/citation_gate.py"
+      "gate": "tools/citation_gate.py",
+      "id": "NEVER #27"
     },
     {
-      "id": "MUST #46",
       "acceptance": "gate exits zero",
-      "gate": "tools/citation_gate.py"
+      "gate": "tools/citation_gate.py",
+      "id": "MUST #46"
     },
     {
-      "id": "NEVER #28",
       "acceptance": "gate exits zero",
-      "gate": "tools/exactness_gate.py"
+      "gate": "tools/exactness_gate.py",
+      "id": "NEVER #28"
     },
     {
-      "id": "MUST #47",
       "acceptance": "gate exits zero",
-      "gate": "tools/exactness_gate.py"
+      "gate": "tools/exactness_gate.py",
+      "id": "MUST #47"
     },
     {
-      "id": "NEVER #29",
       "acceptance": "gate exits zero",
-      "gate": "tools/burden/kb_reconcile.py"
+      "gate": "tools/burden/kb_reconcile.py",
+      "id": "NEVER #29"
     },
     {
-      "id": "MUST #48",
       "acceptance": "gate exits zero",
-      "gate": "tools/burden/kb_reconcile.py"
+      "gate": "tools/burden/kb_reconcile.py",
+      "id": "MUST #48"
     },
     {
-      "id": "NEVER #30",
       "acceptance": "gate exits zero",
-      "gate": "tools/domain_bridge_gate.py"
+      "gate": "tools/domain_bridge_gate.py",
+      "id": "NEVER #30"
     },
     {
-      "id": "MUST #49",
       "acceptance": "gate exits zero",
-      "gate": "tools/domain_bridge_gate.py"
+      "gate": "tools/domain_bridge_gate.py",
+      "id": "MUST #49"
     },
     {
-      "id": "NEVER #31",
       "acceptance": "gate exits zero",
-      "gate": "tools/thesis_gate.py"
+      "gate": "tools/thesis_gate.py",
+      "id": "NEVER #31"
     },
     {
-      "id": "MUST #50",
       "acceptance": "gate exits zero",
-      "gate": "tools/thesis_gate.py"
+      "gate": "tools/thesis_gate.py",
+      "id": "MUST #50"
     },
     {
-      "id": "NEVER #32",
       "acceptance": "gate exits zero",
-      "gate": "tools/boot_integrity_gate.py"
+      "gate": "tools/boot_integrity_gate.py",
+      "id": "NEVER #32"
     },
     {
-      "id": "MUST #51",
       "acceptance": "gate exits zero",
-      "gate": "tools/boot_integrity_gate.py"
+      "gate": "tools/boot_integrity_gate.py",
+      "id": "MUST #51"
     },
     {
-      "id": "NEVER #33",
       "acceptance": "gate exits zero",
-      "gate": "tools/display_coupling_gate.py"
+      "gate": "tools/display_coupling_gate.py",
+      "id": "NEVER #33"
     },
     {
-      "id": "MUST #52",
       "acceptance": "gate exits zero",
-      "gate": "tools/display_coupling_gate.py"
+      "gate": "tools/display_coupling_gate.py",
+      "id": "MUST #52"
     },
     {
-      "id": "NEVER #34",
       "acceptance": "gate exits zero",
-      "gate": "tools/ui_stability_gate.py"
+      "gate": "tools/ui_stability_gate.py",
+      "id": "NEVER #34"
     },
     {
-      "id": "MUST #53",
       "acceptance": "gate exits zero",
-      "gate": "tools/ui_stability_gate.py"
+      "gate": "tools/ui_stability_gate.py",
+      "id": "MUST #53"
     }
-  ]
+  ],
+  "schema": "darkith-acceptance-set",
+  "sha256": "1132aacd6bdbed50eaf953a71e3ab3b4fe65d9ce9452ff5ea8abda5546b93f47"
 }
