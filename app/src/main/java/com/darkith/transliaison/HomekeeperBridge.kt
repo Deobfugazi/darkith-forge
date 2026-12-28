@@ -239,7 +239,12 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     @JavascriptInterface
     fun netRun(argsJson: String?): String {
         return try {
-            val a = MiniJson.obj(MiniJson.parse(argsJson ?: "{}"))
+            val a = try {
+                MiniJson.obj(MiniJson.parse(argsJson ?: "{}"))
+            } catch (pe: Throwable) {
+                if (DryRun.hit("netRun", "op=invalid_json")) return netFail("dry-run intercepted invalid json")
+                throw pe
+            }
             val op = a["op"] as? String
             if (DryRun.hit("netRun", "op=${op ?: "none"}")) {
                 return if (op == "token" || op == "curl" || op == "git") netOk("out" to "dry-run intercepted") else netFail("unknown op")

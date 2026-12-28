@@ -704,6 +704,13 @@ fi
     run "boot integrity (real surfaces)" python3 tools/boot_integrity_gate.py
   fi
 
+  # NEVER #33 / MUST #52: media stage couples to real container/device hardware (no hardcoded
+  # px heights, live ResizeObserver + hwCaps, embedded clock suppressed, valid netRun JSON).
+  if [ -f tools/display_coupling_gate.py ]; then
+    run "display coupling gate (selftest)" python3 tools/display_coupling_gate.py --selftest
+    run "display coupling gate (real surfaces)" python3 tools/display_coupling_gate.py
+  fi
+
   # App windows are apps, not web pages. Refreshing a suite window used to push its own
   # file:///android_asset/<app>.html into a search engine (and spawn https://file:///...).
   # Driven in real Chromium; fails on the unpatched shell.

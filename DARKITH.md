@@ -3223,6 +3223,58 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 
 ---
 
+─── NEVER #33 (NO HARDCODED VIEWPORT, OPAQUE HARDWARE, OR INVALID PROBE JSON — THE BLIND-DISPLAY LAW) ───
+  GATE: tools/display_coupling_gate.py
+
+  A surface built for one guessed pixel height (`884px`) breaks silently on the real device
+  (`720×1600 @ 320dpi` = `360×800dp` portrait / `800×360dp` landscape) and collapses inside
+  embedded floating windows. A user who must install a third-party app (DevCheck) to read their
+  own display, refresh rate, audio sample rate/buffer, and hardware video codecs does not own
+  their runtime. And a dry-run probe passing single-quoted non-JSON fails before DryRun.hit
+  even runs, reporting a lie (`110/111`, `LIED`) on a healthy bridge method.
+
+  Forbidden:
+
+  1. Hardcoding fixed pixel heights on app roots (`#app { height: 884px }`) or leaving dead
+     export attribute blobs (`data-stitch-css-vh=`) above a live stylesheet.
+  2. Stamping a second `#omega-clock` overlay inside an embedded suite app where the shell
+     already owns the top-guard clock.
+  3. Guessing display/codec/audio capabilities instead of reading live Android APIs
+     (`DisplayMetrics`, `supportedModes`, `AudioManager`, `MediaCodecList`, `MemoryInfo`,
+     `StatFs`) with honest `native-bridge` vs `web-fallback` source labelling.
+  4. Shipping dry-run probe arguments that fail strict RFC 8259 JSON parsing.
+
+  Self-test: `python3 tools/display_coupling_gate.py --selftest` exits 0 only when the gate
+  refuses all 5 negative controls (hardcoded `884px`, dead stitch blob, embedded clock leak,
+  missing `HWCouple`, single-quoted `netRun` JSON).
+
+---
+
+─── MUST #52 (AUTO-COUPLE EVERY STAGE TO REAL DEVICE HARDWARE — THE DISPLAY-TRUTH LAW) ───
+  GATE: tools/display_coupling_gate.py
+
+  The structural half of NEVER #33:
+
+    1. LIVE TELEMETRY IN-HOUSE. `HardwareBridge.caps()` (`hwCaps()`) exposes real Android
+       display, refresh, audio, codec, RAM, and storage metrics directly over the existing
+       bridge method (zero `@JavascriptInterface` count drift, SPI-13 raw `android.*` only).
+    2. CONTAINER-RELATIVE, DPR-BOUNDED STAGES. Media surfaces observe `#app` via
+       `ResizeObserver` + `visualViewport` + `orientationchange`, size canvas backing buffers
+       to rendered box × hardware-capped DPR (`<= 2.0` on <= 4GB RAM / <= 4-core GPUs such as
+       Mali-G52), measure `#hk-footer` live into `--footer-h`, and auto-compact in landscape
+       (`max-height: 500px`) and ultra-short floating windows (`< 290px`).
+    3. IN-APP HARDWARE INSPECTOR. Omni Player ships a read-only `HW` drawer naming its source
+       (`native-bridge` vs `web-fallback`), exact display/dp/Hz, audio rate/buffer, HW vs SW
+       video codecs, and live stage/canvas backing dimensions.
+    4. STRICT PROBE ENCODING & FAIL-CLOSED DRY-RUN. Every bridge dry-run probe carries valid
+       RFC 8259 JSON, and `netRun` invokes `DryRun.hit` even on malformed input.
+
+  Convergence bar: `python3 tools/display_coupling_gate.py` exits 0, `python3 tools/delivery_law_gate.py`
+  exits 0 (`PAIRED_AND_LIVE`), and Chromium portrait (`360×800`) + landscape (`800×360`) checks
+  show zero clipping, zero footer overlap, and dynamic canvas coupling.
+
+---
+
 ## THE PAIRING TABLE
 
 Every NEVER in this part, its coupled MUST, and the gate that binds both. A row missing any
@@ -3237,6 +3289,7 @@ of the three columns is an orphan and `tools/delivery_law_gate.py` fails on it.
 | #28 | a float in a verdict | #47 | verdict paths are rational; zero requires empty dimension vector | `tools/exactness_gate.py` |
 | #29 | an unreconciled coverage claim | #48 | reconcile runs in CI and fails on undeclared drift | `tools/burden/kb_reconcile.py` |
 | #32 | shipping a surface that throws on load | #51 | every page is booted in a real DOM and every app opened by every key form | `tools/boot_integrity_gate.py` |
+| #33 | hardcoded viewport, opaque hardware, invalid probe JSON | #52 | live `hwCaps` telemetry, `ResizeObserver` DPR-bounded coupling, embedded clock suppression, RFC 8259 probe JSON | `tools/display_coupling_gate.py` |
 | #30 | a cross-domain transplant | #49 | every carrier closes independently before any sum | `tools/domain_bridge_gate.py` |
 | #31 | apparatus in place of the thesis | #50 | every delivery names its thesis and the gate counts thesis advance | `tools/thesis_gate.py` |
 

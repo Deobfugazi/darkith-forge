@@ -2,6 +2,7 @@ package com.darkith.transliaison
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.bluetooth.BluetoothAdapter
@@ -17,6 +18,8 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.hardware.usb.UsbManager
+import android.media.AudioManager
+import android.media.MediaCodecList
 import android.net.Uri
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
@@ -27,7 +30,11 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.StatFs
 import android.provider.Settings
+import android.util.DisplayMetrics
+import android.view.Surface
+import android.view.WindowManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.NetworkInterface
@@ -82,6 +89,165 @@ class HardwareBridge(private val host: HomekeeperActivity) {
 
     /* ------------------------------------------------------------------ caps */
 
+    private fun gcd(a: Int, b: Int): Int {
+        var x = if (a < 0) -a else a
+        var y = if (b < 0) -b else b
+        while (y != 0) { val t = x % y; x = y; y = t }
+        return if (x == 0) 1 else x
+    }
+
+    @Suppress("DEPRECATION")
+    private fun displayTelemetry(): JSONObject {
+        val out = JSONObject()
+        val wm = host.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return out
+        val dm = DisplayMetrics()
+        val disp = wm.defaultDisplay
+        var widthPx = 0
+        var heightPx = 0
+        try {
+            disp?.getRealMetrics(dm)
+            if (Build.VERSION.SDK_INT >= 30) {
+                val bounds = wm.maximumWindowMetrics.bounds
+                widthPx = bounds.width()
+                heightPx = bounds.height()
+            } else {
+                widthPx = dm.widthPixels
+                heightPx = dm.heightPixels
+            }
+        } catch (_: Throwable) {
+            widthPx = host.resources.displayMetrics.widthPixels
+            heightPx = host.resources.displayMetrics.heightPixels
+            dm.setTo(host.resources.displayMetrics)
+        }
+        val density = if (dm.density > 0f) dm.density else 1f
+        val xdpi = if (dm.xdpi > 0f) dm.xdpi else dm.densityDpi.toFloat()
+        val ydpi = if (dm.ydpi > 0f) dm.ydpi else dm.densityDpi.toFloat()
+        val wIn = if (xdpi > 0f) widthPx / xdpi else 0f
+        val hIn = if (ydpi > 0f) heightPx / ydpi else 0f
+        val diagIn = kotlin.math.sqrt((wIn * wIn + hIn * hIn).toDouble())
+        val ppi = if (diagIn > 0.0) kotlin.math.round(kotlin.math.sqrt((widthPx.toDouble() * widthPx + heightPx.toDouble() * heightPx)) / diagIn).toInt() else dm.densityDpi
+        val g = gcd(widthPx, heightPx)
+        val rot = when (disp?.rotation) {
+            Surface.ROTATION_90 -> 90
+            Surface.ROTATION_180 -> 180
+            Surface.ROTATION_270 -> 270
+            else -> 0
+        }
+        val modes = JSONArray()
+        val seenHz = LinkedHashSet<Int>()
+        try {
+            if (Build.VERSION.SDK_INT >= 23 && disp != null) {
+                disp.supportedModes.forEach { seenHz.add(kotlin.math.round(it.refreshRate).toInt()) }
+            } else if (disp != null) {
+                seenHz.add(kotlin.math.round(disp.refreshRate).toInt())
+            }
+        } catch (_: Throwable) {}
+        seenHz.sorted().forEach { modes.put(it) }
+        out.put("widthPx", widthPx)
+        out.put("heightPx", heightPx)
+        out.put("widthDp", kotlin.math.round(widthPx / density).toInt())
+        out.put("heightDp", kotlin.math.round(heightPx / density).toInt())
+        out.put("density", Math.round(density * 100.0) / 100.0)
+        out.put("densityDpi", dm.densityDpi)
+        out.put("xdpi", Math.round(xdpi * 10.0) / 10.0)
+        out.put("ydpi", Math.round(ydpi * 10.0) / 10.0)
+        out.put("physicalInches", Math.round(diagIn * 100.0) / 100.0)
+        out.put("ppi", ppi)
+        out.put("aspectRatio", if (widthPx > 0 && heightPx > 0) "${widthPx / g}:${heightPx / g}" else "")
+        out.put("rotationDeg", rot)
+        out.put("orientation", if (widthPx > heightPx) "landscape" else "portrait")
+        out.put("refreshHz", kotlin.math.round(disp?.refreshRate ?: 60f).toInt())
+        out.put("supportedHz", modes)
+        if (Build.VERSION.SDK_INT >= 24) out.put("hdr", disp?.isHdr ?: false)
+        if (Build.VERSION.SDK_INT >= 26) out.put("wideColorGamut", disp?.isWideColorGamut ?: false)
+        return out
+    }
+
+    private fun audioTelemetry(): JSONObject {
+        val out = JSONObject()
+        val pm = host.packageManager
+        val am = host.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        if (Build.VERSION.SDK_INT >= 17 && am != null) {
+            am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull()?.let { out.put("sampleRateHz", it) }
+            am.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)?.toIntOrNull()?.let { out.put("framesPerBuffer", it) }
+        }
+        out.put("lowLatency", pm.hasSystemFeature(PackageManager.FEATURE_AUDIO_LOW_LATENCY))
+        out.put("proAudio", if (Build.VERSION.SDK_INT >= 23) pm.hasSystemFeature(PackageManager.FEATURE_AUDIO_PRO) else false)
+        out.put("midi", if (Build.VERSION.SDK_INT >= 23) pm.hasSystemFeature(PackageManager.FEATURE_MIDI) else false)
+        return out
+    }
+
+    private fun codecTelemetry(): JSONObject {
+        val video = JSONObject()
+        val audio = JSONArray()
+        val audioSeen = LinkedHashSet<String>()
+        val vMap = linkedMapOf(
+            "video/av01" to "av1",
+            "video/x-vnd.on2.vp9" to "vp9",
+            "video/x-vnd.on2.vp8" to "vp8",
+            "video/hevc" to "hevc",
+            "video/avc" to "avc",
+            "video/mp4v-es" to "mp4v",
+            "video/3gpp" to "h263"
+        )
+        val aMap = linkedMapOf(
+            "audio/mp4a-latm" to "aac",
+            "audio/flac" to "flac",
+            "audio/mpeg" to "mp3",
+            "audio/opus" to "opus",
+            "audio/vorbis" to "vorbis",
+            "audio/amr-wb" to "amr-wb",
+            "audio/raw" to "pcm"
+        )
+        try {
+            val list = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
+            val states = HashMap<String, BooleanArray>()
+            list.forEach { info ->
+                val isHw = if (Build.VERSION.SDK_INT >= 29) info.isHardwareAccelerated else {
+                    val n = info.name.lowercase()
+                    !n.startsWith("omx.google.") && !n.startsWith("c2.android.") && !n.contains("sw")
+                }
+                val isEnc = info.isEncoder
+                info.supportedTypes.forEach { mimeRaw ->
+                    val mime = mimeRaw.lowercase()
+                    vMap[mime]?.let { key ->
+                        val arr = states.getOrPut(key) { BooleanArray(4) } // [hwDec, swDec, hwEnc, swEnc]
+                        val idx = (if (isEnc) 2 else 0) + (if (isHw) 0 else 1)
+                        arr[idx] = true
+                    }
+                    if (!isEnc) aMap[mime]?.let { audioSeen.add(it) }
+                }
+            }
+            states.forEach { (k, arr) ->
+                video.put(k, JSONObject().apply {
+                    put("hwDec", arr[0]); put("swDec", arr[1]); put("hwEnc", arr[2]); put("swEnc", arr[3])
+                })
+            }
+            audioSeen.sorted().forEach { audio.put(it) }
+        } catch (_: Throwable) {}
+        return JSONObject().apply { put("video", video); put("audio", audio) }
+    }
+
+    private fun memoryStorageTelemetry(): JSONObject {
+        val out = JSONObject()
+        try {
+            val am = host.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            if (am != null) {
+                val mi = ActivityManager.MemoryInfo()
+                am.getMemoryInfo(mi)
+                out.put("ramTotalBytes", mi.totalMem)
+                out.put("ramAvailBytes", mi.availMem)
+                out.put("lowMemory", mi.lowMemory)
+            }
+        } catch (_: Throwable) {}
+        try {
+            val sf = StatFs(Environment.getDataDirectory().path)
+            out.put("dataTotalBytes", sf.totalBytes)
+            out.put("dataFreeBytes", sf.availableBytes)
+        } catch (_: Throwable) {}
+        return out
+    }
+
     fun caps(): String = try {
         val pm = host.packageManager
         val feats = JSONObject()
@@ -94,15 +260,27 @@ class HardwareBridge(private val host: HomekeeperActivity) {
             "wifiDirect" to PackageManager.FEATURE_WIFI_DIRECT,
             "wifiAware" to PackageManager.FEATURE_WIFI_AWARE,
             "camera" to PackageManager.FEATURE_CAMERA_ANY,
-            "gps" to PackageManager.FEATURE_LOCATION_GPS
+            "gps" to PackageManager.FEATURE_LOCATION_GPS,
+            "fingerprint" to PackageManager.FEATURE_FINGERPRINT,
+            "ir" to PackageManager.FEATURE_CONSUMER_IR
         ).forEach { (k, f) -> feats.put(k, pm.hasSystemFeature(f)) }
         val sm = host.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val wm = host.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val nfcA = NfcAdapter.getDefaultAdapter(host)
+        val disp = try { displayTelemetry() } catch (_: Throwable) { JSONObject() }
+        val aud = try { audioTelemetry() } catch (_: Throwable) { JSONObject() }
+        val codecs = try { codecTelemetry() } catch (_: Throwable) { JSONObject() }
+        val memStore = try { memoryStorageTelemetry() } catch (_: Throwable) { JSONObject() }
         JSONObject().apply {
             put("bridge", VERSION)
             put("sdk", Build.VERSION.SDK_INT)
+            put("abi", Build.SUPPORTED_ABIS.firstOrNull() ?: "")
+            put("cores", Runtime.getRuntime().availableProcessors())
             put("features", feats)
+            put("display", disp)
+            put("audio", aud)
+            put("codecs", codecs)
+            put("memory", memStore)
             put("bluetoothEnabled", adapter()?.isEnabled ?: false)
             put("wifiEnabled", wm.isWifiEnabled)
             put("nfcPresent", nfcA != null)

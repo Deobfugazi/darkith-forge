@@ -291,6 +291,7 @@ one defect into N red lines and a hunt for a culprit.
 | FM-08 | the stall | NEVER #21 | **closed** |
 | FM-09 | verified on disk, never landed | NEVER #22 + tree_invariant + autophagy class | **closed** |
 | FM-10 | surface shipped that throws on load; app "not installed" because one lookup key was strict | NEVER #32 + MUST #51 (`tools/boot_integrity_gate.py`, `tools/test_suite_apps.js`) | **closed** |
+| FM-11 | Omni Player hardcoded `height: 884px`, leaked `#omega-clock`, lacked live hardware/display coupling; `netRun` dry-run probe sent single-quoted non-JSON | NEVER #33 + MUST #52 (`tools/display_coupling_gate.py`, `HardwareBridge.caps()`, `HWCouple`) | **closed** |
 
 A failure not in this file is a defect in this file. Add it.
 
@@ -316,3 +317,36 @@ one lands in-frame rather than in the bridge-less native WebView.
 
 **The lesson, stated plainly.** Reading a surface is not running it. A page is delivered when it
 boots, and an app is installed when it opens from every name a caller can use.
+
+---
+
+## FM-11 — the player locked to a guessed rectangle and the probe that spoke bad JSON
+
+**What was reported.** Omni Player crushed its stage to a thin slit in landscape inside a
+Homekeeper floating window, stamped `#omega-clock` over its bottom nav, gave no direct readout of
+the phone's real hardware (`720×1600 @ 320dpi`, `60/90/120 Hz`, Mali-G52 MC2, 4 GB RAM, 48 kHz /
+256-frame audio, HW VP9/HEVC/AVC vs SW AV1), and the Unified Bridge Map stopped at `110 / 111`
+with `netRun` marked `LIED: IllegalArgumentException: expected " at 1`.
+
+**What was measured.**
+1. `darkith-omega-omni-player.html` carried a dead broken `<style data-stitch-css-vh="...">`
+   export attribute and hardcoded `#app { height: 884px }` + `#float-menu { max-height: 601px }`.
+   On an `800×360dp` landscape viewport or a floating window, it overflowed by >500px.
+2. `#demo-stage` and `#viz` stayed at fixed `640×360` / `640×180` backing buffers with no
+   `ResizeObserver` or DPR cap coupled to GPU/RAM limits.
+3. `HardwareBridge.caps()` omitted display, audio, codec, RAM, and storage telemetry, forcing the
+   Operator onto third-party inspection apps.
+4. `homekeeper.html` passed single-quoted `{'op':'token','action':'status'}` to `netRun`, which
+   threw inside `MiniJson.parse` before `DryRun.hit` ever fired.
+
+**The guard.** Coupled under **NEVER #33 / MUST #52** and enforced by
+`tools/display_coupling_gate.py` (self-tested against 1 positive + 5 negative controls, wired into
+`tools/ci.sh`). `HardwareBridge.caps()` reads live raw `android.*` APIs (SPI-13, zero method
+count drift), `HWCouple` observes `#app` + `visualViewport` + `orientationchange` with
+hardware-capped DPR and live `--footer-h` clearance, `#omega-clock` is hidden inside
+`body.embedded-shell`, and `netRun` receives valid RFC 8259 JSON while also firing `DryRun.hit`
+on malformed input.
+
+**The lesson, stated plainly.** Never hardcode a screen that already knows its own dimensions,
+never force the Operator to install another app to read their own silicon, and never blame a
+bridge method for a caller that handed it invalid JSON.

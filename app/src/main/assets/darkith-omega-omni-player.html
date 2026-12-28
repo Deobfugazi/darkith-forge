@@ -2,288 +2,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>OCP-1 Omniversal Media Player — Darkith Ω</title>
-  <style data-stitch-css-vh="2521293e6c09db65===
-    :root, [data-theme=&#34;dark&#34;] {
-      color-scheme: dark;
-      --bg-base: #050508;
-      --surface-card: #11141B;
-      --surface-inset: #0B0D12;
-      --glass-bg: rgba(14, 17, 24, 0.82);
-      --border-subtle: rgba(255, 255, 255, 0.14);
-      --text-primary: #F0F2F5;
-      --text-muted: #8B93A1;
-      --accent: #E8C268;
-      --accent-on: #1B1300;
-      --accent-glow: rgba(232, 194, 104, 0.25);
-      --status-pass: #7EE787;
-      --status-warn: #FFB454;
-      --status-block: #FF4757;
-      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --font-sans: &#34;Geist&#34;, system-ui, -apple-system, sans-serif;
-      --font-head: &#34;Space Grotesk&#34;, &#34;Geist&#34;, system-ui, sans-serif;
-      --font-mono: &#34;Geist Mono&#34;, ui-monospace, SFMono-Regular, Menlo, monospace;
-      --touch-min: 44px;
-    }
-    [data-theme=&#34;light&#34;] {
-      color-scheme: light;
-      --bg-base: #EEF2F8;
-      --surface-card: #FFFFFF;
-      --surface-inset: #F1F5F9;
-      --glass-bg: rgba(255, 255, 255, 0.88);
-      --border-subtle: rgba(15, 23, 42, 0.14);
-      --text-primary: #0F172A;
-      --text-muted: #475569;
-      --accent: #B47D12;
-      --accent-on: #FFFFFF;
-      --accent-glow: rgba(180, 125, 18, 0.18);
-      --status-pass: #15803D;
-      --status-warn: #B45309;
-      --status-block: #B91C1C;
-    }
-    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
-    body {
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      user-select: none;
-      overscroll-behavior: none;
-    }
-    button, input, select, a { font: inherit; color: inherit; }
-    button { background: none; border: 0; padding: 0; cursor: pointer; }
-    a { text-decoration: none; }
-    h1, h2, h3, p { margin: 0; }
-    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hidden { display: none !important; }
-
-    .glass-hud {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)), rgba(13, 16, 23, 0.94);
-      border: 1px solid var(--border-subtle);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-    [data-theme=&#34;light&#34;] .glass-hud {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(244, 247, 251, 0.86)), var(--glass-bg);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 26px rgba(15, 23, 42, 0.10);
-    }
-
-    /* Full-Bleed Edge-to-Edge Media Stage */
-    #app { position: relative; width: 100%; height: 100dvh; overflow: hidden; background: #000; }
-    #stage-wrap {
-      position: absolute; inset: 0; z-index: 1;
-      display: grid; place-items: center; overflow: hidden;
-      background: radial-gradient(circle at 50% 42%, rgba(232, 194, 104, 0.08), transparent 65%), #040508;
-      touch-action: none;
-    }
-    #stage-wrap.audio {
-      background: radial-gradient(600px 320px at 50% 42%, rgba(232, 194, 104, 0.12), transparent 70%), #040508;
-    }
-    #media-transform {
-      width: 100%; height: 100%;
-      display: grid; place-items: center;
-      transform-origin: center center;
-    }
-    video#media, img#photo, canvas#demo-stage {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-    }
-    #stage-wrap.audio video#media { opacity: 0; pointer-events: none; position: absolute; inset: 0; }
-    #stage-wrap.fit-cover video#media, #stage-wrap.fit-cover img#photo { object-fit: cover; }
-    #stage-wrap.fit-fill video#media, #stage-wrap.fit-fill img#photo { object-fit: fill; }
-
-    #art {
-      display: none; width: min(52vw, 210px); height: min(52vw, 210px); border-radius: 24px;
-      background: linear-gradient(145deg, #161922, #0A0C10);
-      border: 1px solid rgba(232, 194, 104, 0.38);
-      color: var(--accent); place-items: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-    }
-    #stage-wrap.audio #art { display: grid; }
-
-    #viz {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 34%; width: 100%;
-      pointer-events: none; z-index: 2; opacity: 0.9;
-    }
-    #cc-box {
-      position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%);
-      max-width: 90%; z-index: 5; pointer-events: none;
-      padding: 5px 12px; border-radius: 10px;
-      background: rgba(5, 5, 8, 0.78); color: #F8FAFC;
-      font-size: 14px; font-weight: 600; text-align: center; white-space: pre-line;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
-      display: none;
-    }
-    #cc-box.on { display: block; }
-
-    /* Drag-and-Drop Overlay */
-    #drop {
-      position: absolute; inset: 0; z-index: 25;
-      display: none; place-items: center; text-align: center; padding: 24px;
-      background: rgba(5, 5, 8, 0.88);
-      border: 2px dashed var(--accent); color: #F0F2F5; font-size: 14px; font-weight: 600;
-    }
-    #drop.on { display: grid; }
-    #drop b { color: var(--accent); }
-
-    /* Empty State Overlay (Thumb-friendly lower-center actions) */
-    #stage-empty {
-      position: absolute; inset: 0; z-index: 4;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 12px; padding: 24px 20px 110px; text-align: center;
-      background: radial-gradient(circle at 50% 40%, rgba(232, 194, 104, 0.10), rgba(5, 5, 8, 0.85) 70%);
-    }
-    #stage-wrap.has-media #stage-empty { display: none; }
-    .empty-badge {
-      width: 56px; height: 56px; border-radius: 18px;
-      border: 1px solid var(--accent); color: var(--accent);
-      display: flex; align-items: center; justify-content: center;
-      background: rgba(232, 194, 104, 0.08);
-    }
-    .empty-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: #F0F2F5; }
-    .empty-sub { font-family: var(--font-mono); font-size: 11px; color: #9BA4B5; max-width: 320px; line-height: 1.5; }
-    .empty-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
-    .btn-gold {
-      min-height: var(--touch-min); padding: 0 16px; border-radius: 999px;
-      background: var(--accent); color: var(--accent-on); font-size: 12px; font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn-ghost {
-      min-height: var(--touch-min); padding: 0 14px; border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.22); color: #F0F2F5;
-      background: rgba(17, 20, 27, 0.72); font-size: 12px; font-weight: 600;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-
-    /* Live Gesture HUD Flash */
-    #gesture-hud {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.92);
-      z-index: 15; pointer-events: none; opacity: 0;
-      padding: 8px 16px; border-radius: 999px;
-      border: 1px solid var(--accent); color: var(--accent);
-      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
-      transition: opacity 150ms ease, transform 220ms var(--spring);
-    }
-    #gesture-hud.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
-    /* Purely Passive Top Status Pill (ZERO interactive buttons at the top) */
-    #status-pill {
-      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10;
-      pointer-events: none;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 10px; border-radius: 12px;
-      opacity: 0.92; transition: opacity 240ms ease;
-    }
-    #status-pill.is-hidden { opacity: 0; }
-    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .brand-title { font-family: var(--font-head); font-size: 12px; font-weight: 700; }
-    .brand-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0; }
-    .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--text-muted); display: inline-block; flex-shrink: 0; }
-    .dot.on { background: var(--status-pass); box-shadow: 0 0 6px var(--status-pass); }
-    .dot.off { background: var(--status-block); }
-    .chip-row { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
-    .chip-mini { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--surface-inset); }
-
-    /* Bottom Thumb-Zone Floating Menu Handle + Expandable Controls Overlay */
-    #fab-menu {
-      position: fixed; right: 12px; bottom: 72px; z-index: 35;
-      width: 48px; height: 48px; border-radius: 999px;
-      background: var(--accent); color: var(--accent-on);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-      display: flex; align-items: center; justify-content: center;
-      transition: transform 240ms var(--spring);
-    }
-    #fab-menu:active { transform: scale(0.92); }
-
-    #float-menu {
-      position: fixed; left: 10px; right: 10px; bottom: 68px; z-index: 34;
-      border-radius: 18px; padding: 12px;
-      display: flex; flex-direction: column; gap: 9px;
-      max-height: 68dvh; overflow-y: auto;
-      transform: translateY(18px) scale(0.96); opacity: 0; pointer-events: none;
-      transition: transform 280ms var(--spring), opacity 180ms ease;
-    }
-    #float-menu.is-open { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
-
-    .menu-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding-bottom: 4px; border-bottom: 1px solid var(--border-subtle);
-    }
-    .menu-head-actions { display: flex; align-items: center; gap: 6px; }
-    .scrub-row { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
-    input[type=&#34;range&#34;].dk-range {
-      -webkit-appearance: none; appearance: none; flex: 1; height: 24px; background: transparent; margin: 0; cursor: pointer;
-    }
-    input[type=&#34;range&#34;].dk-range::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: var(--border-subtle); }
-    input[type=&#34;range&#34;].dk-range::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 14px; height: 14px; border-radius: 999px;
-      background: var(--accent); margin-top: -5px;
-    }
-    .transport-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-    .vol-row { display: flex; align-items: center; gap: 8px; }
-    .ic-btn {
-      min-width: 36px; height: 36px; padding: 0 8px; border-radius: 10px;
-      border: 1px solid var(--border-subtle); background: var(--surface-inset);
-      color: var(--text-primary); display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
-    }
-    .ic-btn.is-on, .ic-btn[aria-pressed=&#34;true&#34;] { border-color: var(--accent); color: var(--accent); }
-    .tool-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-    .tool-btn {
-      min-height: 36px; padding: 0 6px; border-radius: 10px;
-      border: 1px solid var(--border-subtle); background: var(--surface-inset);
-      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    }
-    .tool-btn[aria-pressed=&#34;true&#34;], .tool-btn.is-on { border-color: var(--accent); color: var(--accent); }
-    select.dk-sel {
-      min-height: 34px; padding: 0 8px; border-radius: 9px;
-      border: 1px solid var(--border-subtle); background: var(--surface-inset);
-      font-family: var(--font-mono); font-size: 10px; color: var(--text-primary);
-    }
-
-    .drawer-box {
-      border-radius: 12px; padding: 10px;
-      background: var(--surface-inset); border: 1px solid var(--border-subtle);
-      display: none; flex-direction: column; gap: 8px;
-    }
-    .drawer-box.is-open { display: flex; }
-    .q-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 8px; border-radius: 8px; border: 1px solid var(--border-subtle);
-      font-size: 11px; cursor: pointer;
-    }
-    .q-row[aria-current=&#34;true&#34;] { border-color: var(--accent); color: var(--accent); }
-    .eq-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; text-align: center; font-family: var(--font-mono); font-size: 10px; }
-    .eq-band { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .eq-band input[type=&#34;range&#34;] { width: 100%; height: 76px; writing-mode: vertical-lr; direction: rtl; }
-    .meta-dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-family: var(--font-mono); font-size: 10px; }
-    .meta-dl dt { color: var(--text-muted); }
-    .meta-dl dd { margin: 0; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    /* Toast */
-    #toast {
-      position: fixed; left: 50%; bottom: 128px; transform: translateX(-50%) translateY(10px);
-      z-index: 45; pointer-events: none; opacity: 0;
-      padding: 7px 14px; border-radius: 10px; font-family: var(--font-mono); font-size: 11px;
-      transition: opacity 180ms ease, transform 180ms ease;
-    }
-    #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    /* Unified 5-Tab Homekeeper Bottom Strip */
-    #hk-footer {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      border-left: 0; border-right: 0; border-bottom: 0;
-      transition: transform 280ms var(--spring), opacity 180ms ease;
-    }
-    #hk-footer.is-hidden { transform: translateY(110%); opacity: 0; pointer-events: none; }
-    .hk-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px 10px; }
-    .hk-nav-item {
-      min-height: var(--touch-min); padding: 0 6px; border-radius: 10px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      min-width: 0; font-size: 11px; font-weight: 600; color: var(--text-muted);
-      background: var(--surface-card); border: 1px solid var(--border-subtle);
-    }
-    .hk-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
-  ">
+  <style>
     :root, [data-theme="dark"] {
       color-scheme: dark;
       --bg-base: #050508;
@@ -348,8 +67,8 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 26px rgba(15, 23, 42, 0.10);
     }
 
-    /* Full-Bleed Edge-to-Edge Media Stage */
-    #app { position: relative; width: 100%; height: 884px; overflow: hidden; background: #000; }
+    /* Full-Bleed Edge-to-Edge Media Stage — NEVER hardcode px height */
+    #app { position: relative; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #000; }
     #stage-wrap {
       position: absolute; inset: 0; z-index: 1;
       display: grid; place-items: center; overflow: hidden;
@@ -465,20 +184,20 @@
 
     /* Bottom Thumb-Zone Floating Menu Handle + Expandable Controls Overlay */
     #fab-menu {
-      position: fixed; right: 12px; bottom: 72px; z-index: 35;
-      width: 48px; height: 48px; border-radius: 999px;
+      position: fixed; right: 12px; bottom: calc(var(--footer-h, 60px) + 10px); z-index: 35;
+      width: 46px; height: 46px; border-radius: 999px;
       background: var(--accent); color: var(--accent-on);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
       display: flex; align-items: center; justify-content: center;
-      transition: transform 240ms var(--spring);
+      transition: transform 240ms var(--spring), bottom 180ms ease;
     }
     #fab-menu:active { transform: scale(0.92); }
 
     #float-menu {
-      position: fixed; left: 10px; right: 10px; bottom: 68px; z-index: 34;
+      position: fixed; left: 10px; right: 10px; bottom: calc(var(--footer-h, 60px) + 8px); z-index: 34;
       border-radius: 18px; padding: 12px;
       display: flex; flex-direction: column; gap: 9px;
-      max-height: 601px; overflow-y: auto;
+      max-height: calc(100% - var(--footer-h, 60px) - 24px); overflow-y: auto;
       transform: translateY(18px) scale(0.96); opacity: 0; pointer-events: none;
       transition: transform 280ms var(--spring), opacity 180ms ease;
     }
@@ -542,7 +261,7 @@
 
     /* Toast */
     #toast {
-      position: fixed; left: 50%; bottom: 128px; transform: translateX(-50%) translateY(10px);
+      position: fixed; left: 50%; bottom: calc(var(--footer-h, 60px) + 64px); transform: translateX(-50%) translateY(10px);
       z-index: 45; pointer-events: none; opacity: 0;
       padding: 7px 14px; border-radius: 10px; font-family: var(--font-mono); font-size: 11px;
       transition: opacity 180ms ease, transform 180ms ease;
@@ -564,6 +283,67 @@
       background: var(--surface-card); border: 1px solid var(--border-subtle);
     }
     .hk-nav-item.is-active { background: var(--accent); color: var(--accent-on); border: 0; }
+
+    /* Hardware-Coupling Inspector & Codec Badges */
+    .hw-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+    .hw-badge {
+      padding: 2px 6px; border-radius: 6px; font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+      border: 1px solid var(--border-subtle); background: var(--surface-card); color: var(--text-muted);
+    }
+    .hw-badge.hw { border-color: rgba(126,231,135,0.45); color: var(--status-pass); }
+    .hw-badge.sw { border-color: rgba(255,180,84,0.45); color: var(--status-warn); }
+    .hw-badge.src { border-color: rgba(232,194,104,0.45); color: var(--accent); }
+
+    /* Embedded Shell & Synchrony Clock Discipline */
+    body.embedded-shell #omega-clock { display: none !important; }
+    body.menu-open #omega-clock { display: none !important; }
+    body:not(.embedded-shell) #omega-clock {
+      bottom: calc(var(--footer-h, 60px) + 8px) !important;
+      left: 10px !important;
+      right: auto !important;
+      font-size: 9px !important;
+      padding: 1px 5px !important;
+      opacity: 0.65 !important;
+      pointer-events: none !important;
+    }
+    body.embedded-shell .hk-nav { padding: 4px 6px; gap: 4px; }
+    body.embedded-shell .hk-nav-item { min-height: 32px; font-size: 10px; border-radius: 8px; padding: 0 4px; }
+    body.embedded-shell #status-pill { top: 6px; left: 8px; right: 8px; padding: 4px 8px; border-radius: 10px; }
+    body.embedded-shell #fab-menu { width: 40px; height: 40px; right: 10px; }
+    body.embedded-shell #cc-box { bottom: calc(var(--footer-h, 42px) + 14px); }
+
+    /* Landscape & Short-Viewport Stage Preservation Invariants */
+    @media (max-height: 500px) {
+      #status-pill { top: 5px; left: 8px; right: 8px; padding: 3px 8px; border-radius: 9px; }
+      .brand-title { font-size: 11px; }
+      .chip-mini { padding: 2px 5px; font-size: 9px; }
+      .hk-nav { padding: 3px 6px; gap: 4px; }
+      .hk-nav-item { min-height: 30px; font-size: 10px; border-radius: 7px; padding: 0 4px; }
+      #stage-empty { padding: 32px 16px calc(var(--footer-h, 40px) + 10px); gap: 6px; }
+      .empty-badge { width: 38px; height: 38px; border-radius: 12px; }
+      .empty-badge svg { width: 18px; height: 18px; }
+      .empty-title { font-size: 15px; }
+      .empty-sub { font-size: 10px; max-width: 520px; line-height: 1.35; }
+      .empty-actions .btn-gold, .empty-actions .btn-ghost { min-height: 34px; padding: 0 12px; font-size: 11px; }
+      #fab-menu { width: 38px; height: 38px; right: 10px; }
+      #float-menu { left: auto; right: 8px; width: min(560px, calc(100% - 16px)); padding: 8px 10px; gap: 6px; border-radius: 14px; }
+      .ic-btn, .tool-btn { min-height: 30px; height: 30px; font-size: 9.5px; }
+      #cc-box { bottom: calc(var(--footer-h, 40px) + 10px); font-size: 12px; }
+      #art { width: min(44vh, 140px); height: min(44vh, 140px); border-radius: 18px; }
+    }
+    @media (max-height: 320px) {
+      #status-pill .chip-row .chip-mini:nth-child(n+2) { display: none; }
+      #stage-empty .empty-sub { display: none; }
+      .empty-badge { display: none; }
+    }
+    body.is-ultra-short #hk-footer:not(.force-show) { transform: translateY(110%); opacity: 0; pointer-events: none; }
+    body.is-ultra-short #fab-menu { bottom: 10px; }
+    body.is-ultra-short #float-menu { bottom: 10px; max-height: calc(100% - 20px); }
+    body.is-landscape #float-menu { left: auto; right: 10px; width: min(560px, calc(100% - 20px)); }
+    @media (max-width: 440px) {
+      .chip-mini { padding: 2px 5px; font-size: 9px; }
+      .chip-row { gap: 4px; }
+    }
   </style>
 <script>
 /* HKNav:START — in-app navigation for the four suite apps.
@@ -806,6 +586,7 @@ window.HKB = (function () {
         <div class="menu-head-actions">
           <button id="btn-menu-file" type="button" class="ic-btn" title="Open Files">Files</button>
           <button id="btn-menu-dir" type="button" class="ic-btn" title="Open Folder">Dir</button>
+          <button id="btn-hw" type="button" class="ic-btn" aria-pressed="false" title="Display & Hardware Coupling">HW</button>
           <button id="btn-theme-toggle" type="button" aria-label="Toggle theme" class="ic-btn"></button>
           <button id="btn-close-menu" type="button" aria-label="Close menu" class="ic-btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -908,6 +689,23 @@ window.HKB = (function () {
           <button id="btn-eq-reset" type="button" class="tool-btn" style="padding:0 12px;">Reset Flat</button>
         </div>
         <div id="eq-bands" class="eq-grid"></div>
+      </div>
+
+      <!-- Drawer: Display & Hardware Coupling Inspector -->
+      <div id="drawer-hw" class="drawer-box">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span class="mono" style="font-size:10px; font-weight:700; color:var(--accent);">HARDWARE &amp; DISPLAY COUPLING</span>
+          <span id="hw-source" class="hw-badge src">web-fallback</span>
+        </div>
+        <dl class="meta-dl">
+          <dt>display</dt><dd id="hw-disp">—</dd>
+          <dt>refresh</dt><dd id="hw-hz">—</dd>
+          <dt>viewport</dt><dd id="hw-vp">—</dd>
+          <dt>canvas</dt><dd id="hw-canvas">—</dd>
+          <dt>audio</dt><dd id="hw-audio">—</dd>
+          <dt>ram/cpu</dt><dd id="hw-mem">—</dd>
+        </dl>
+        <div id="hw-codecs" class="hw-badges"></div>
       </div>
     </section>
 
@@ -1288,21 +1086,27 @@ window.HKB = (function () {
         $id("btn-play").textContent = "Pause";
         const ctx = demoCanvas.getContext("2d");
         clearInterval(S.demoTimer);
-        S.demoTimer = setInterval(() => {
-          if (!S.demoPlaying) return;
+        const drawDemoFrame = () => {
           S.demoTick += 1;
-          const w = demoCanvas.width, h = demoCanvas.height;
+          const dpr = (W.DarkithMedia && W.DarkithMedia.hw && W.DarkithMedia.hw.state && W.DarkithMedia.hw.state.dprEff) || 1;
+          const w = demoCanvas.width / dpr, h = demoCanvas.height / dpr;
+          if (!w || !h) return;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.fillStyle = "#050508"; ctx.fillRect(0, 0, w, h);
-          ctx.strokeStyle = "#E8C268"; ctx.lineWidth = 2.5; ctx.beginPath();
-          for (let x = 0; x < w; x += 8) {
-            const y = h / 2 + Math.sin(x * 0.03 + S.demoTick * 0.14) * 44 * Math.cos(S.demoTick * 0.04);
+          const amp = Math.min(h * 0.34, 96);
+          const step = Math.max(4, Math.round(w / 120));
+          ctx.strokeStyle = "#E8C268"; ctx.lineWidth = 2.4; ctx.beginPath();
+          for (let x = 0; x <= w; x += step) {
+            const y = h / 2 + Math.sin(x * 0.025 + S.demoTick * 0.14) * amp * Math.cos(S.demoTick * 0.04);
             if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           ctx.stroke();
           $id("t-cur").textContent = fmtTime(S.demoTick / 15);
           $id("t-dur").textContent = "1:00";
           $id("seek").value = String((S.demoTick * 10) % 1000);
-        }, 66);
+        };
+        drawDemoFrame();
+        S.demoTimer = setInterval(() => { if (S.demoPlaying) drawDemoFrame(); }, 66);
         flashHud("OCP-1 DEMO");
       }
 
@@ -1377,8 +1181,11 @@ window.HKB = (function () {
         function frame() {
           if (!S.vizOn || !A.analyser) { g.clearRect(0, 0, cv.width, cv.height); return; }
           A.analyser.getByteFrequencyData(A.data);
-          g.clearRect(0, 0, cv.width, cv.height);
-          const w = cv.width, h = cv.height, n = 48, bw = w / n;
+          const dpr = (W.DarkithMedia && W.DarkithMedia.hw && W.DarkithMedia.hw.state && W.DarkithMedia.hw.state.dprEff) || 1;
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const w = cv.width / dpr, h = cv.height / dpr;
+          g.clearRect(0, 0, w, h);
+          const n = w < 420 ? 32 : 48, bw = w / n;
           for (let i = 0; i < n; i++) {
             const v = A.data[Math.floor(i * A.data.length / n)] / 255;
             const bh = Math.max(2, v * h);
@@ -1386,7 +1193,7 @@ window.HKB = (function () {
             grd.addColorStop(0, "rgba(232,194,104,0.92)");
             grd.addColorStop(1, "rgba(232,194,104,0.18)");
             g.fillStyle = grd;
-            g.fillRect(i * bw + 1, h - bh, bw - 2, bh);
+            g.fillRect(i * bw + 1, h - bh, Math.max(1, bw - 2), bh);
           }
           A.raf = requestAnimationFrame(frame);
         }
@@ -1672,16 +1479,18 @@ window.HKB = (function () {
       function toggleFloatMenu(force) {
         const nextOpen = force !== undefined ? force : !floatMenu.classList.contains("is-open");
         floatMenu.classList.toggle("is-open", nextOpen);
+        D.body.classList.toggle("menu-open", nextOpen);
         fabMenu.setAttribute("aria-expanded", String(nextOpen));
       }
       function toggleDrawer(id, btnId) {
         const target = $id(id), wasOpen = target.classList.contains("is-open");
         D.querySelectorAll(".drawer-box").forEach((d) => d.classList.remove("is-open"));
-        ["btn-queue", "btn-marks", "btn-eq"].forEach((b) => $id(b).setAttribute("aria-pressed", "false"));
+        ["btn-queue", "btn-marks", "btn-eq", "btn-hw"].forEach((b) => { const el = $id(b); if (el) el.setAttribute("aria-pressed", "false"); });
         if (!wasOpen) {
           target.classList.add("is-open");
-          $id(btnId).setAttribute("aria-pressed", "true");
+          const btn = $id(btnId); if (btn) btn.setAttribute("aria-pressed", "true");
           if (id === "drawer-eq" && !audioGraph()) toast("Web Audio EQ inert until playback");
+          if (id === "drawer-hw") HWCouple.render();
         }
       }
 
@@ -1940,11 +1749,168 @@ window.HKB = (function () {
         if (pointers.size === 0) dragMode = null;
       });
 
+      /* ---------------------------------- Hardware & Display Auto-Coupling (Invariant Engine) */
+      const HWCouple = (() => {
+        const appEl = $id("app");
+        const state = {
+          source: "web-fallback",
+          native: null,
+          vw: 0, vh: 0, orient: "portrait", ultraShort: false, embedded: false,
+          dprRaw: 1, dprEff: 1, footerH: 0, stageW: 0, stageH: 0,
+          demoBuf: [640, 360], vizBuf: [640, 180], codecs: {}
+        };
+        const gcd = (a, b) => { a = Math.abs(a | 0); b = Math.abs(b | 0); while (b) { const t = a % b; a = b; b = t; } return a || 1; };
+        function probeWebCodecs() {
+          const out = {};
+          const v = D.createElement("video");
+          const map = {
+            avc: 'video/mp4; codecs="avc1.42E01E"',
+            hevc: 'video/mp4; codecs="hev1.1.6.L93.B0"',
+            vp9: 'video/webm; codecs="vp9"',
+            vp8: 'video/webm; codecs="vp8"',
+            av1: 'video/mp4; codecs="av01.0.05M.08"'
+          };
+          Object.keys(map).forEach((k) => {
+            const can = v && v.canPlayType ? v.canPlayType(map[k]) : "";
+            out[k] = { hwDec: false, swDec: can === "probably" || can === "maybe", web: can || "no" };
+          });
+          return out;
+        }
+        function readNative() {
+          try {
+            if (W.HKB && W.HKB.has("hwCaps")) {
+              const r = W.HKB.call("hwCaps");
+              if (r && r.ok && r.out) {
+                const j = JSON.parse(r.out);
+                if (j && typeof j === "object") return j;
+              }
+            }
+          } catch (_) {}
+          return null;
+        }
+        function computeDprEff(raw, memBytes, cores) {
+          const ramGB = memBytes ? memBytes / (1024 * 1024 * 1024) : (navigator.deviceMemory || 0);
+          const cpu = cores || navigator.hardwareConcurrency || 0;
+          const cap = (ramGB > 0 && ramGB <= 4) || (cpu > 0 && cpu <= 4) ? 2.0 : 2.5;
+          return Math.max(1, Math.min(raw || 1, cap));
+        }
+        function render() {
+          const set = (id, v) => { const n = $id(id); if (n) n.textContent = v; };
+          const d = state.native && state.native.display;
+          const a = state.native && state.native.audio;
+          const m = state.native && state.native.memory;
+          set("hw-source", state.source + (state.embedded ? " · embedded" : ""));
+          if (d && d.widthPx && d.heightPx) {
+            set("hw-disp", `${d.widthPx}×${d.heightPx}px · ${d.widthDp}×${d.heightDp}dp · ${d.aspectRatio || "?"}${d.ppi ? " · " + d.ppi + "ppi" : ""}`);
+            const hzList = Array.isArray(d.supportedHz) && d.supportedHz.length ? ` [${d.supportedHz.join("/")}]` : "";
+            set("hw-hz", `${d.refreshHz || 60} Hz${hzList}${d.physicalInches ? " · " + d.physicalInches + '"' : ""}`);
+          } else {
+            const sw = W.screen ? W.screen.width : state.vw;
+            const sh = W.screen ? W.screen.height : state.vh;
+            const g = gcd(sw, sh);
+            set("hw-disp", `${sw}×${sh} CSS (${Math.round(sw * state.dprRaw)}×${Math.round(sh * state.dprRaw)} est) · ${sw / g}:${sh / g}`);
+            set("hw-hz", `DPR ${state.dprRaw.toFixed(2)} (cap ${state.dprEff.toFixed(2)}×)`);
+          }
+          set("hw-vp", `${state.vw}×${state.vh} · ${state.orient}${state.ultraShort ? " · ultra-short" : ""} · ftr ${state.footerH}px`);
+          set("hw-canvas", `stage ${state.demoBuf[0]}×${state.demoBuf[1]} · viz ${state.vizBuf[0]}×${state.vizBuf[1]} @${state.dprEff.toFixed(2)}×`);
+          if (a && a.sampleRateHz) {
+            set("hw-audio", `${Math.round(a.sampleRateHz / 100) / 10} kHz · ${a.framesPerBuffer || "?"} frames${a.lowLatency ? " · low-latency" : ""}`);
+          } else {
+            set("hw-audio", A.ctx ? `${A.ctx.sampleRate} Hz (Web Audio)` : "pending Web Audio init");
+          }
+          const ramStr = m && m.ramTotalBytes ? (m.ramTotalBytes / (1024 * 1024 * 1024)).toFixed(1) + " GB RAM" : (navigator.deviceMemory ? navigator.deviceMemory + " GB (est)" : "—");
+          const cpuStr = (state.native && state.native.cores ? state.native.cores : (navigator.hardwareConcurrency || "?")) + " cores";
+          set("hw-mem", `${ramStr} · ${cpuStr}`);
+          const cBox = $id("hw-codecs");
+          if (cBox) {
+            const vc = (state.native && state.native.codecs && state.native.codecs.video) ? state.native.codecs.video : state.codecs;
+            cBox.innerHTML = Object.keys(vc).map((k) => {
+              const c = vc[k] || {};
+              const cls = c.hwDec ? "hw" : (c.swDec ? "sw" : "");
+              const lbl = c.hwDec ? "HW" : (c.swDec ? "SW" : "NO");
+              return `<span class="hw-badge ${cls}">${esc(k.toUpperCase())} ${lbl}</span>`;
+            }).join("");
+          }
+        }
+        function sync(refreshNative) {
+          if (refreshNative || !state.native) {
+            const n = readNative();
+            if (n) { state.native = n; state.source = "native-bridge"; }
+            else state.source = "web-fallback";
+          }
+          if (!Object.keys(state.codecs).length) state.codecs = probeWebCodecs();
+          try { state.embedded = W.self !== W.top; } catch (_) { state.embedded = true; }
+          if (state.embedded) D.body.classList.add("embedded-shell");
+
+          const rect = appEl ? appEl.getBoundingClientRect() : null;
+          const vv = W.visualViewport;
+          const vw = Math.round((rect && rect.width) || (vv && vv.width) || W.innerWidth || 360);
+          const vh = Math.round((rect && rect.height) || (vv && vv.height) || W.innerHeight || 800);
+          state.vw = vw; state.vh = vh;
+          state.orient = vw > vh ? "landscape" : "portrait";
+          state.ultraShort = vh < 290;
+          state.dprRaw = W.devicePixelRatio || 1;
+          const memB = state.native && state.native.memory && state.native.memory.ramTotalBytes;
+          const cores = state.native && state.native.cores;
+          state.dprEff = computeDprEff(state.dprRaw, memB, cores);
+
+          D.body.classList.toggle("is-landscape", state.orient === "landscape");
+          D.body.classList.toggle("is-short", vh <= 500);
+          D.body.classList.toggle("is-ultra-short", state.ultraShort);
+
+          const ftrHidden = state.ultraShort && !hkFooter.classList.contains("force-show");
+          const ftrRect = hkFooter && !ftrHidden && !hkFooter.classList.contains("is-hidden") ? hkFooter.getBoundingClientRect() : null;
+          state.footerH = ftrRect ? Math.round(ftrRect.height) : 0;
+          state.stageW = vw;
+          state.stageH = Math.max(0, vh - state.footerH);
+
+          const rootStyle = D.documentElement.style;
+          rootStyle.setProperty("--hw-vw", vw + "px");
+          rootStyle.setProperty("--hw-vh", vh + "px");
+          rootStyle.setProperty("--hw-dpr", String(state.dprRaw));
+          rootStyle.setProperty("--hw-dpr-eff", String(state.dprEff));
+          rootStyle.setProperty("--footer-h", (state.footerH || 0) + "px");
+          rootStyle.setProperty("--hw-stage-h", state.stageH + "px");
+          if (state.native && state.native.display && state.native.display.refreshHz) {
+            rootStyle.setProperty("--hw-refresh-hz", String(state.native.display.refreshHz));
+          }
+
+          const dbW = Math.max(1, Math.round(vw * state.dprEff));
+          const dbH = Math.max(1, Math.round(vh * state.dprEff));
+          if (demoCanvas.width !== dbW || demoCanvas.height !== dbH) { demoCanvas.width = dbW; demoCanvas.height = dbH; }
+          state.demoBuf = [dbW, dbH];
+
+          const vizEl = $id("viz");
+          if (vizEl) {
+            const vr = vizEl.getBoundingClientRect();
+            const vw2 = Math.max(1, Math.round((vr.width || vw) * state.dprEff));
+            const vh2 = Math.max(1, Math.round((vr.height || vh * 0.34) * state.dprEff));
+            if (vizEl.width !== vw2 || vizEl.height !== vh2) { vizEl.width = vw2; vizEl.height = vh2; }
+            state.vizBuf = [vw2, vh2];
+          }
+          render();
+          return state;
+        }
+        function bind() {
+          if (typeof ResizeObserver === "function" && appEl) {
+            new ResizeObserver(() => sync(false)).observe(appEl);
+          }
+          W.addEventListener("resize", () => sync(false));
+          W.addEventListener("orientationchange", () => setTimeout(() => sync(true), 80));
+          if (W.visualViewport) W.visualViewport.addEventListener("resize", () => sync(false));
+        }
+        return { state, sync, render, bind };
+      })();
+      const hwBtn = $id("btn-hw");
+      if (hwBtn) hwBtn.addEventListener("click", () => toggleDrawer("drawer-hw", "btn-hw"));
+
       /* --------------------------------------------------- Boot + Circuit Handoff */
       loadPrefs();
       buildEq();
       bindSession();
       chanInit();
+      HWCouple.sync(true);
+      HWCouple.bind();
       setVolume(S.prefs.volume);
       setRate(S.prefs.rate, true);
       renderQueue();
@@ -1960,7 +1926,8 @@ window.HKB = (function () {
       } catch (_) {}
 
       W.DarkithMedia = {
-        version: "2.0",
+        version: "2.1",
+        hw: HWCouple,
         fmtTime, fmtBytes, parseTimeStamp, parseVTT, parseSRT, parseM3U, cueAt,
         kindOf, mimeFor, extOf, isPlayable, isDevicePath, fileUrlFor, stepSpeed, shuffleOrder,
         EQ_BANDS, EQ_PRESETS, state: S, addEntries, playAt, next, prev, seekBy, setRate,
