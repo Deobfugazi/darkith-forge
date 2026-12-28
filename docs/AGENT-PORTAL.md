@@ -5,8 +5,10 @@ Darkith. It assumes no particular vendor, model, IDE, shell, or GitHub integrati
 Tools and permissions vary by agent; the repository's checked-in instructions
 remain authoritative.
 
-**Publication:** This portal and its README entry point are currently in the local
-worktree only. They are not yet visible from GitHub or Pages.
+**Publication:** This portal is on `main` through [PR #48](https://github.com/Deobfugazi/darkith-forge/pull/48),
+merged as commit `1b1a65b` on 2026-12-27, and linked from the public field guide.
+An earlier draft said it existed only in a local worktree; that statement is no
+longer true.
 
 ## One-tap destinations
 
@@ -24,10 +26,10 @@ worktree only. They are not yet visible from GitHub or Pages.
 | Repository operating rules | [`AGENTS.md`](../AGENTS.md) |
 | Governing source of truth | [`DARKITH.md`](../DARKITH.md) |
 
-Project 1 already has standard fields including `Assignees` and `Status`; its
-Status options are `Todo`, `In Progress`, and `Done`. The proposed `Agent Role`,
-`Omega Phase`, and `Priority` fields have **not** been added because this session
-could read the project but was not granted project-write access.
+Project 1 currently has standard fields including `Assignees` and `Status`; its
+Status options are `Todo`, `In Progress`, and `Done`. `Agent Role`, `Omega Phase`,
+and `Priority` are not configured. The current GitHub integration can read the
+project but its write was denied (`403 Resource not accessible by integration`).
 
 ## Copy into any agent
 
@@ -73,8 +75,7 @@ blockers, and whether anything was committed or published.
 
 ## Current access boundary
 
-Project 1 was readable in the current session, but attempting to create project
-fields returned `Resource not accessible by integration`. The separate browser
-session was not authenticated. No project fields, views, or automations were
-changed. A project administrator can add the proposed fields or grant a
-project-write-capable integration before that portion is configured.
+Project 1 is readable, but attempts to add fields or add an existing issue to the
+project returned `Resource not accessible by integration`. No project fields,
+views, automations, or cards were changed in this session. A project administrator
+must grant project-write access before those board updates can be applied.
