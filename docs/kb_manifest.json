@@ -937,16 +937,44 @@
     {
       "a": ".agents/skills/comparative-field-report.md",
       "b": ".plugin/skills/comparative-field-report.md"
+    },
+    {
+      "a": ".agents/skills/comparative-field-report.md",
+      "b": ".plugin/skills/comparative-field-report.md"
+    },
+    {
+      "a": ".agents/skills/comparative-field-report.md",
+      "b": "public/assets/aistudio/SKILL_3af4db91.md"
+    },
+    {
+      "a": ".plugin/skills/comparative-field-report.md",
+      "b": "public/assets/aistudio/SKILL_3af4db91.md"
+    },
+    {
+      "a": "app/src/main/assets/darkith_ui.html",
+      "b": "darkith-inscriber.html"
+    },
+    {
+      "a": "app/src/main/assets/darkith_ui.html",
+      "b": "public/assets/aistudio/darkith-inscriber_76052ecf.html"
+    },
+    {
+      "a": "darkith-inscriber.html",
+      "b": "public/assets/aistudio/darkith-inscriber_76052ecf.html"
+    },
+    {
+      "a": "public/assets/aistudio/savf_e3783791.html",
+      "b": "savf.html"
     }
   ],
   "registers": {
-    "A-apparatus": "Governance \u2014 the machine+human laws (read first)",
-    "B-knowledge": "Corpus \u2014 the human-readable knowledge base",
-    "C-skillbase": "Skill surfaces \u2014 the interactive web apps",
+    "A-apparatus": "Governance — the machine+human laws (read first)",
+    "B-knowledge": "Corpus — the human-readable knowledge base",
+    "C-skillbase": "Skill surfaces — the interactive web apps",
     "D-asset": "Shipped runtime assets",
     "E-evidence": "Machine-generated proof",
-    "F-config": "Build configuration \u2014 dependency manifests",
-    "G-apparatus-portable": "Portable apparatus \u2014 the one-file toolkit that travels",
-    "H-homekeeper-app": "Homekeeper Node app \u2014 the invariant blueprint, executable"
+    "F-config": "Build configuration — dependency manifests",
+    "G-apparatus-portable": "Portable apparatus — the one-file toolkit that travels",
+    "H-homekeeper-app": "Homekeeper Node app — the invariant blueprint, executable"
   }
 }
