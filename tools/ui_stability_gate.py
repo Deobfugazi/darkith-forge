@@ -7,7 +7,7 @@ backdrop-filter blur bombs across Homekeeper and its suite surfaces.
 
 Usage:
   python3 tools/ui_stability_gate.py            # check live repo files
-  python3 tools/ui_stability_gate.py --selftest # prove 1 positive + 7 negative controls
+  python3 tools/ui_stability_gate.py --selftest # prove 1 positive + 8 negative controls
 """
 import os
 import re

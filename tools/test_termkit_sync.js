@@ -39,6 +39,7 @@ function makeBridgeScript(opts = {}) {
     window.__shaSidecar = ${JSON.stringify(opts.shaSidecar !== undefined ? opts.shaSidecar : GOOD_SHA)};
     window.__hasNetRun = ${opts.hasNetRun !== false};
     window.__hasAlert = ${opts.hasAlert !== false};
+    window.__release404 = ${Boolean(opts.release404)};
     const B = {
       fileRead: function (p) {
         if (Object.prototype.hasOwnProperty.call(window.__written, p)) return window.__written[p];
@@ -95,9 +96,17 @@ function makeBridgeScript(opts = {}) {
             })});
           }
           if (o.url.indexOf("/releases/tags/apk-latest") >= 0) {
+            if (window.__release404) return JSON.stringify({ ok: false, err: "HTTP 404 from github.com: <head><meta charset=\\"utf-8\\"><link rel=\\"dns-prefetch\\" href=\\"//x\\"></head>" });
             return JSON.stringify({ ok: true, status: 200, text: JSON.stringify({
-              assets: [{ name: "Homekeeper_OMEGA.apk", size: 36258068, updated_at: "2026-12-23T17:21:06Z" }]
+              assets: [
+                { name: "Homekeeper_OMEGA.apk", url: "https://api.github.com/repos/Deobfugazi/darkith-forge/releases/assets/101", size: 36258068, updated_at: "2026-12-23T17:21:06Z" },
+                { name: "Homekeeper_OMEGA.apk.sha256", url: "https://api.github.com/repos/Deobfugazi/darkith-forge/releases/assets/102", size: 86, updated_at: "2026-12-23T17:21:06Z" }
+              ]
             })});
+          }
+          if (o.url.indexOf("/releases/assets/102") >= 0 || o.url.endsWith(".sha256")) {
+            if (!window.__shaSidecar) return JSON.stringify({ ok: false, status: 404, err: "not found" });
+            return JSON.stringify({ ok: true, status: 200, text: window.__shaSidecar + "  Homekeeper_OMEGA.apk\\n" });
           }
           if (o.url.indexOf("/actions/runs") >= 0) {
             return JSON.stringify({ ok: true, status: 200, text: JSON.stringify({
@@ -470,6 +479,36 @@ function makeBridgeScript(opts = {}) {
     ok(errs.length === 0, "iframe fallback: zero page errors", JSON.stringify(errs));
     await ctx.close();
     await new Promise((r) => srv.close(r));
+  }
+
+  /* 19. Authenticated API asset URL (works on BOTH private and public GitHub repos) */
+  {
+    const { ctx, pg, errs } = await openTerm();
+    await pg.waitForTimeout(500);
+    await run(pg, "sync --no-install");
+    const reqs = await pg.evaluate(() => window.__net.slice());
+    const apkDl = reqs.find((x) => x.saveTo);
+    const shaReq = reqs.find((x) => (x.url || "").indexOf("/releases/assets/102") >= 0);
+    ok(apkDl && apkDl.url === "https://api.github.com/repos/Deobfugazi/darkith-forge/releases/assets/101" && apkDl.headers && apkDl.headers.Accept === "application/octet-stream",
+      "api asset: downloads APK via REST API asset endpoint with Accept: application/octet-stream", JSON.stringify(apkDl));
+    ok(shaReq && shaReq.headers && shaReq.headers.Accept === "application/octet-stream",
+      "api asset: fetches sha256 sidecar via REST API asset endpoint", JSON.stringify(shaReq));
+    ok(errs.length === 0, "api asset: zero page errors", JSON.stringify(errs));
+    await ctx.close();
+  }
+
+  /* 20. HTML 404 scrubbing: NEVER dumps raw <head>/<meta> HTML into terminal */
+  {
+    const { ctx, pg, errs } = await openTerm({ release404: true, shaSidecar: "" });
+    await pg.waitForTimeout(500);
+    await run(pg, "sync --watch");
+    const out = await lines(pg);
+    ok(!/<head|<meta\s+charset|<link\s+rel=/i.test(out),
+      "html 404: scrubs raw HTML tags from terminal output", out.slice(-300));
+    ok(/HTML error page|private without token|sync --check/i.test(out),
+      "html 404: explains private repo/missing release clearly", out.slice(-300));
+    ok(errs.length === 0, "html 404: zero page errors", JSON.stringify(errs));
+    await ctx.close();
   }
 
   console.log(`\nRESULT: ${pass}/${pass + fail}` + (fail ? ` FAIL (${fail})` : " PASS"));

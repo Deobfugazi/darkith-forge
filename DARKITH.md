@@ -11,8 +11,8 @@
 ```yaml
 schema: darkith-policy
 schema_version: 1
-source_sha256: b3f72a5501f20329299e41a1b5075749d5a3197381d654d4f5a733dd6deeb33d
-law_count: 101
+source_sha256: 3a39b5914cf418844c40561d74cb84a79148004a4b5b73e5e7cc61e3f67e0264
+law_count: 107
 laws:
   - id: "SPI-1"
     title: "NO GRADLE"
@@ -821,6 +821,54 @@ laws:
     gate: "tools/boot_integrity_gate.py"
     failure: "gate tools/boot_integrity_gate.py exits non-zero"
     acceptance: "gate exits zero"
+    status: active
+  - id: "NEVER #33"
+    title: "NO HARDCODED VIEWPORT, OPAQUE HARDWARE, OR INVALID PROBE JSON \u2014 THE BLIND-DISPLAY LAW"
+    scope: "document-order-102"
+    precedence: 102
+    gate: "tools/display_coupling_gate.py"
+    failure: "gate tools/display_coupling_gate.py exits non-zero"
+    acceptance: "gate exits zero"
+    status: active
+  - id: "MUST #52"
+    title: "AUTO-COUPLE EVERY STAGE TO REAL DEVICE HARDWARE \u2014 THE DISPLAY-TRUTH LAW"
+    scope: "document-order-103"
+    precedence: 103
+    gate: "tools/display_coupling_gate.py"
+    failure: "gate tools/display_coupling_gate.py exits non-zero"
+    acceptance: "gate exits zero"
+    status: active
+  - id: "NEVER #34"
+    title: "NO COMPOSITOR-HOSTILE CHROME, UNDIFFED POLLS, OR BLUR BOMBS \u2014 THE ANTI-THRASH LAW"
+    scope: "document-order-104"
+    precedence: 104
+    gate: "tools/ui_stability_gate.py"
+    failure: "gate tools/ui_stability_gate.py exits non-zero"
+    acceptance: "gate exits zero"
+    status: active
+  - id: "MUST #53"
+    title: "SHIELD COMPOSITOR LAYERS, DIFF EVERY TICK, QUANTIZE EVERY SENSOR \u2014 THE STILLNESS LAW"
+    scope: "document-order-105"
+    precedence: 105
+    gate: "tools/ui_stability_gate.py"
+    failure: "gate tools/ui_stability_gate.py exits non-zero"
+    acceptance: "gate exits zero"
+    status: active
+  - id: "NEVER #35"
+    title: "NO BYPASSING SAVF, NO PARALLEL VERIFICATION SILOS, NO UNREASONED LAWS, AND NO UNDER-NAMED VIOLATIONS \u2014 THE SAVF-SPINE LAW"
+    scope: "document-order-106"
+    precedence: 106
+    gate: "tools/absolution_admission.py"
+    failure: "gate tools/absolution_admission.py exits non-zero"
+    acceptance: "savf.py ledger --run reports 0 problem(s) with zero downgraded witnesses, every C contradiction is reconciled 1:1 with a green EXPOSABLE evidence command, docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md is carried verbatim, and DARKITH.md policy_block.py source_sha256 matches the live law headings"
+    status: active
+  - id: "MUST #54"
+    title: "EVERY GATE, HARNESS, LAW, AND BOUNDARY BINDS TO THE SAVF SPINE WITH REASONED STAKES \u2014 THE SPINE-AND-JUSTICE LAW"
+    scope: "document-order-107"
+    precedence: 107
+    gate: "tools/absolution_admission.py"
+    failure: "gate tools/absolution_admission.py exits non-zero"
+    acceptance: "proof/session_omega_claims.json passes tools/absolution_admission.py against docs/FAILURE-MODE-LEDGER.md with 0 ledger problems, 0 downgraded witnesses, 1:1 EXPOSABLE reconciliations for every C claim, and docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md carried verbatim"
     status: active
 ```
 <!-- END MACHINE-READABLE POLICY -->
@@ -3290,7 +3338,10 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
   - Never render `#viewer-addr-suggest` below `#viewer-nav` in `#viewer.chrome-bottom` mode.
 
   Self-test: `python3 tools/ui_stability_gate.py --selftest` exits 0 only when the gate
-  accepts the live tree and refuses all 7 negative relapse controls.
+  accepts the live tree and refuses all 8 negative relapse controls.
+  Stakes: violating this relapses the live persistent dock to tile-eviction blackouts,
+  100+/5s idle `:root --tilt` invalidation storms, and inverted floating toolbars on
+  Mali-G52 phones — rendering the launcher visibly broken while static code reads look clean.
 
 ─── MUST #53 (SHIELD COMPOSITOR LAYERS, DIFF EVERY TICK, QUANTIZE EVERY SENSOR — THE STILLNESS LAW) ───
   GATE: tools/ui_stability_gate.py
@@ -3313,6 +3364,81 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
   `python3 tools/delivery_law_gate.py` exits 0 (`PAIRED_AND_LIVE`), and Chromium 5s idle test
   shows `taskScrollNodeReplacements == 0`, zero idle `--tilt` jitter storms, and zero DOM churn.
 
+─── NEVER #35 (NO BYPASSING SAVF, NO PARALLEL VERIFICATION SILOS, NO UNREASONED LAWS, AND NO UNDER-NAMED VIOLATIONS — THE SAVF-SPINE LAW) ───
+  GATE: tools/absolution_admission.py
+  PREDICATE: savf.py ledger --run reports 0 problem(s) with zero downgraded witnesses, every C contradiction is reconciled 1:1 with a green EXPOSABLE evidence command, docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md is carried verbatim, and DARKITH.md policy_block.py source_sha256 matches the live law headings
+
+  THE CRIME THAT CREATED THIS LAW (FM-13):
+  A prior agent built and executed standalone gates and harnesses (`tools/ui_stability_gate.py`,
+  `tools/display_coupling_gate.py`, `tools/test_termkit_sync.js`) OUTSIDE SAVF's sacred spine
+  (`savf.py ledger --run`, `tools/absolution_admission.py`, `proof/*_claims.json` +
+  `proof/*_reconciliation.json`), inscribed new laws without regenerating the machine-readable
+  policy block (`python3 tools/policy_block.py --write`), left thin prohibitions without explicit
+  stakes or causal reasoning, and then softened that structural breach as "minor drift" instead
+  of naming it as a violation of the Root Law.
+
+  NEVER do any of the following — and know EXACTLY what dies if you do:
+  - NEVER build, run, or cite a standalone gate, test harness, or audit script as proof while
+    leaving it un-registered in a SAVF claims ledger (`proof/*_claims.json`) graded by
+    `savf.py ledger --run`.
+    *Why (the stake):* Structure and meaning are not two layers. A standalone check outside SAVF
+    forks the source of truth into parallel silos. The next zero-memory agent sees a passing
+    standalone script, trusts it as authoritative, adds another silo beside it, and silently
+    destroys the single deterministic verification spine. Same input -> same output -> same
+    receipt ceases to exist.
+  - NEVER inscribe a `NEVER` without explicitly stating: (1) the exact failure/violation that
+    created it, (2) the causal stake — what silently breaks, corrupts, or dies when violated —
+    and (3) the executable gate that catches relapse.
+    *Why (the stake):* Fresh instances wake up with zero conversational memory. A bare command
+    or slogan reads like optional style and gets skipped under time pressure. Reasoned justice
+    inside every `NEVER` is what forces instant alignment without relying on chat history.
+  - NEVER edit or add a law heading in `DARKITH.md` without regenerating the machine-readable
+    policy block (`python3 tools/policy_block.py --write`).
+    *Why (the stake):* Any tool parsing the policy block then runs stale priors against a
+    changed law corpus — executing a dead baseline faithfully at speed while pretending to be
+    current (INV-02).
+  - NEVER soften, minimize, or euphemize a structural violation as "minor drift", "cleanup",
+    or "alignment tweak", and NEVER promote `COMPILED`, `SANDBOX_RAN`, `JVM_PASSED`, `SKIP`,
+    `LIED`, `NO-PTY`, `RESTRICTED`, `DRIFT`, `INDETERMINATE`, or `NOT_RUN` into `DEVICE_RAN / PASS`.
+    *Why (the stake):* Under-naming a breach teaches every descendant session that bypassing
+    the spine is cosmetic. Promoting an unproven state destroys co-presence with the mounted
+    hardware (TECNO KM4k) and turns green output into a lie (INV-01).
+  - NEVER build a second grading framework, custom verdict format, or parallel ledger when
+    `savf.py`, `tools/absolution_admission.py`, or `tools/nt_gate.py` already owns that job.
+    *Why (the stake):* Every parallel grader multiplies divergence, hides contradictions, and
+    burns the Operator's life-seconds re-teaching laws the tree already knew (MUST #32, INV-08).
+
+─── MUST #54 (EVERY GATE, HARNESS, LAW, AND BOUNDARY BINDS TO THE SAVF SPINE WITH REASONED STAKES — THE SPINE-AND-JUSTICE LAW) ───
+  GATE: tools/absolution_admission.py
+  PREDICATE: proof/session_omega_claims.json passes tools/absolution_admission.py against docs/FAILURE-MODE-LEDGER.md with 0 ledger problems, 0 downgraded witnesses, 1:1 EXPOSABLE reconciliations for every C claim, and docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md carried verbatim
+
+  The structural half of NEVER #35 — universal operating law for EVERY fresh instance:
+    1. ANCHOR TO SAVF FIRST (ONE SPINE). Every gate, harness, and invariant MUST be registered
+       as typed SAVF claims (`W` witness with external referent + re-runnable command, `R`
+       derived strictly from verified parents, `A` explicit inference, `C` explicit honest
+       contradiction/gap) in `proof/<scope>_claims.json` with a 1:1 `EXPOSABLE` resolution in
+       `proof/<scope>_reconciliation.json`, executed by `savf.py ledger --run` via
+       `tools/absolution_admission.py` in `tools/ci.sh`.
+    2. REASON EVERY NEVER, PAIR EVERY MUST. Every new or edited `NEVER` MUST state the concrete
+       violation, the exact causal stake/harm, and its live gate; pair it with its `MUST` in
+       THE PAIRING TABLE below; and link its failure entry in `docs/FAILURE-MODE-LEDGER.md`.
+    3. SYNC THE MACHINE-READABLE POLICY BLOCK. After changing any law heading in `DARKITH.md`,
+       ALWAYS run `python3 tools/policy_block.py --write` so `source_sha256` matches live bytes.
+    4. HONOR THE 8 CONVERGENT INVARIANTS (FIXED COUNT: 8 — NEVER RENUMBERED, NEVER SPLIT).
+       `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md` is carried verbatim as the root invariant
+       reference (`INV-01` Substrate Primacy through `INV-08` Zero-Cloud Local Authority &
+       Anti-Proxy Valuation). Emit explicit fault states (`PASS | FAIL | SKIP | LIED | NO-PTY |
+       RESTRICTED | DRIFT | INDETERMINATE | NOT_RUN`); one byte of drift invalidates the prior
+       receipt.
+    5. REUSE BEFORE INVENTING. Before adding any verification script, grep `tools/` and
+       `docs/FAILURE-MODE-LEDGER.md` and reuse `savf.py` / `tools/absolution_admission.py` /
+       `tools/nt_gate.py`. Name every violation plainly; never soften it.
+
+  Convergence bar: `python3 tools/absolution_admission.py --doc docs/FAILURE-MODE-LEDGER.md
+  --claims proof/session_omega_claims.json --recon proof/session_omega_reconciliation.json`
+  exits 0; `python3 tools/delivery_law_gate.py` exits 0 (`PAIRED_AND_LIVE`); and
+  `python3 tools/policy_block.py --check` reports ZERO stale-block error.
+
 ---
 
 ## THE PAIRING TABLE
@@ -3331,6 +3457,7 @@ of the three columns is an orphan and `tools/delivery_law_gate.py` fails on it.
 | #32 | shipping a surface that throws on load | #51 | every page is booted in a real DOM and every app opened by every key form | `tools/boot_integrity_gate.py` |
 | #33 | hardcoded viewport, opaque hardware, invalid probe JSON | #52 | live `hwCaps` telemetry, `ResizeObserver` DPR-bounded coupling, embedded clock suppression, RFC 8259 probe JSON | `tools/display_coupling_gate.py` |
 | #34 | compositor-hostile masked/blurred chrome, undiffed ticks, unquantized `--tilt` storms, inverted bottom suggestions | #53 | opaque isolated `#task-strip` layer, zero bar `mask-image`, diff-guarded ticks/renderTasks, quantized sensors, bottom-chrome order | `tools/ui_stability_gate.py` |
+| #35 | bypassing SAVF with parallel silos, unreasoned NEVERs, stale policy block, under-named violations, or promoting unproven states to `DEVICE_RAN / PASS` | #54 | every gate/harness/law anchors on `savf.py ledger --run` via `tools/absolution_admission.py`, carries explicit stakes + `EXPOSABLE` contradictions, syncs `policy_block.py --write`, and carries `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md` (`INV-01`–`INV-08`) | `tools/absolution_admission.py` |
 | #30 | a cross-domain transplant | #49 | every carrier closes independently before any sum | `tools/domain_bridge_gate.py` |
 | #31 | apparatus in place of the thesis | #50 | every delivery names its thesis and the gate counts thesis advance | `tools/thesis_gate.py` |
 

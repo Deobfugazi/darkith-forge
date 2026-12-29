@@ -719,6 +719,16 @@ fi
     run "ui stability gate (real surfaces)" python3 tools/ui_stability_gate.py
   fi
 
+  # SAVF spine: grade every session invariant, gate, and harness through savf.py ledger
+  # via the existing absolution_admission.py runner (zero parallel grading silos).
+  if [ -f tools/absolution_admission.py ] && [ -f proof/session_omega_claims.json ]; then
+    run "SAVF spine admission (session omega ledger)" \
+      python3 tools/absolution_admission.py \
+        --doc docs/FAILURE-MODE-LEDGER.md \
+        --claims proof/session_omega_claims.json \
+        --recon proof/session_omega_reconciliation.json
+  fi
+
   # App windows are apps, not web pages. Refreshing a suite window used to push its own
   # file:///android_asset/<app>.html into a search engine (and spawn https://file:///...).
   # Driven in real Chromium; fails on the unpatched shell.

@@ -1677,19 +1677,50 @@
         try { return String(nb.notifPost("Homekeeper update ready", "CI build " + pr.apkSha.slice(0, 8) + (pr.apkUpdated ? " (" + pr.apkUpdated + ")" : "") + " from main. Open Omega TermKit and tap Sync APK.")); }
         catch (e) { return "ERROR: " + ((e && e.message) || e); }
       }
-      /* One network probe. Never throws; every failure is carried as an explicit field. */
+      /* Scrub raw HTML error bodies (e.g. GitHub 404 web pages) into a plain-language reason. */
+      function cleanNetErr(err) {
+        const s = String(err || "");
+        if (/<!doctype|<html|<head|<meta\s+charset|<link\s+rel=/i.test(s)) {
+          const hm = /HTTP\s+\d+\s+from\s+[^\s:]+/i.exec(s);
+          return (hm ? hm[0] + ": " : "") + "GitHub returned an HTML error page (private repo without token, missing apk-latest release, or broken URL). Run  sync --check";
+        }
+        return s.replace(/\s+/g, " ").trim();
+      }
+      /* One network probe. Never throws; every failure is carried as an explicit field.
+       * Uses GitHub REST API asset URLs (Accept: application/octet-stream) so both public
+       * and private repos work with TokenVault; github.com/.../releases/download/... returns
+       * an HTML 404 on private repos because web download URLs ignore Bearer tokens. */
       function syncProbe() {
-        const out = { at: Date.now(), apkSha: "", apkUpdated: "", mainSha: "", mainDate: "", errs: [] };
+        const out = { at: Date.now(), apkSha: "", apkUpdated: "", apkApiUrl: "", shaApiUrl: "", apkSize: 0, mainSha: "", mainDate: "", errs: [] };
         const hdr = { Accept: "application/vnd.github+json" };
-        const rs = netCall({ op: "curl", method: "GET", headers: {}, url: SYNC_SHA_URL });
-        const sha = (rs.ok && rs.status < 400) ? ((rs.text || "").trim().split(/\s+/)[0] || "") : "";
-        if (isSha(sha)) out.apkSha = sha.toLowerCase(); else out.errs.push("apk checksum sidecar: " + (rs.ok ? "HTTP " + rs.status : rs.err));
         const rr = netCall({ op: "curl", method: "GET", headers: hdr, url: "https://api.github.com/repos/" + SYNC_REPO + "/releases/tags/apk-latest" });
-        if (rr.ok && rr.status < 400) { try { const a = (JSON.parse(rr.text).assets || []).find((x) => x.name === "Homekeeper_OMEGA.apk"); if (a) out.apkUpdated = a.updated_at || ""; } catch { out.errs.push("release: non-JSON"); } }
-        else out.errs.push("release: " + (rr.ok ? "HTTP " + rr.status : rr.err));
+        if (rr.ok && rr.status < 400) {
+          try {
+            const assets = JSON.parse(rr.text).assets || [];
+            const apk = assets.find((x) => x.name === "Homekeeper_OMEGA.apk");
+            const shaA = assets.find((x) => x.name === "Homekeeper_OMEGA.apk.sha256");
+            if (apk) {
+              out.apkUpdated = apk.updated_at || "";
+              out.apkSize = Number(apk.size || 0);
+              if (apk.url) out.apkApiUrl = String(apk.url);
+            } else {
+              out.errs.push("release apk-latest exists but Homekeeper_OMEGA.apk asset is missing");
+            }
+            if (shaA && shaA.url) out.shaApiUrl = String(shaA.url);
+          } catch { out.errs.push("release: non-JSON"); }
+        } else {
+          const code = rr.ok ? "HTTP " + rr.status : cleanNetErr(rr.err);
+          out.errs.push("release apk-latest: " + code + (/404/.test(code) ? " (repo private without token, or build-apk has not published apk-latest yet)" : ""));
+        }
+        const shaUrl = out.shaApiUrl || SYNC_SHA_URL;
+        const shaHdr = out.shaApiUrl ? { Accept: "application/octet-stream" } : {};
+        const rs = netCall({ op: "curl", method: "GET", headers: shaHdr, url: shaUrl });
+        const sha = (rs.ok && rs.status < 400) ? ((rs.text || "").trim().split(/\s+/)[0] || "") : "";
+        if (isSha(sha)) out.apkSha = sha.toLowerCase();
+        else out.errs.push("apk checksum sidecar: " + (rs.ok ? "HTTP " + rs.status : cleanNetErr(rs.err)));
         const rm = netCall({ op: "curl", method: "GET", headers: hdr, url: "https://api.github.com/repos/" + SYNC_REPO + "/commits/main" });
         if (rm.ok && rm.status < 400) { try { const j = JSON.parse(rm.text); out.mainSha = String(j.sha || ""); out.mainDate = String((j.commit && j.commit.committer && j.commit.committer.date) || ""); } catch { out.errs.push("main: non-JSON"); } }
-        else out.errs.push("main: " + (rm.ok ? "HTTP " + rm.status : rm.err));
+        else out.errs.push("main: " + (rm.ok ? "HTTP " + rm.status : cleanNetErr(rm.err)));
         return out;
       }
       /* "ready" means: a verifiable CI build exists and it is not the one this tool last handed to the installer. */
@@ -1768,9 +1799,11 @@
         const hv = (have.ok && have.out) ? have.out.trim().split("\n").pop().trim() : "";
         if (pr.apkSha && /^Homekeeper_OMEGA_\d{8}-\d{6}_[0-9a-f]{8}\.apk$/.test(hv) && hv.indexOf("_" + tag + ".apk") > 0) { path = SYNC_DIR + "/" + hv; reuse = true; }
         if (!reuse) {
-          const dl = netCall({ op: "curl", method: "GET", headers: {}, url: SYNC_APK_URL, saveTo: dst });
-          if (!dl.ok) return { ok: false, err: "download: " + dl.err };
-          if (dl.status >= 400) return { ok: false, err: "download: HTTP " + dl.status };
+          const dlUrl = pr.apkApiUrl || SYNC_APK_URL;
+          const dlHdr = pr.apkApiUrl ? { Accept: "application/octet-stream" } : {};
+          const dl = netCall({ op: "curl", method: "GET", headers: dlHdr, url: dlUrl, saveTo: dst });
+          if (!dl.ok) return { ok: false, err: "download: " + cleanNetErr(dl.err) };
+          if (dl.status >= 400) return { ok: false, err: "download: HTTP " + dl.status + (dl.status === 404 ? " (private repo without token, or apk-latest asset missing)" : "") };
         }
         let verified = false;
         if (pr.apkSha) {

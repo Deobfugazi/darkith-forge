@@ -292,6 +292,8 @@ one defect into N red lines and a hunt for a culprit.
 | FM-09 | verified on disk, never landed | NEVER #22 + tree_invariant + autophagy class | **closed** |
 | FM-10 | surface shipped that throws on load; app "not installed" because one lookup key was strict | NEVER #32 + MUST #51 (`tools/boot_integrity_gate.py`, `tools/test_suite_apps.js`) | **closed** |
 | FM-11 | Omni Player hardcoded `height: 884px`, leaked `#omega-clock`, lacked live hardware/display coupling; `netRun` dry-run probe sent single-quoted non-JSON | NEVER #33 + MUST #52 (`tools/display_coupling_gate.py`, `HardwareBridge.caps()`, `HWCouple`) | **closed** |
+| FM-12 | Relapsing blinking dock (`#task-strip`), idle DOM thrash, `--tilt` storm, double-write widget ping-pong, and inverted floating toolbar | NEVER #34 + MUST #53 (`tools/ui_stability_gate.py`, 1+8 controls, `proof/session_omega_claims.json`) | **closed** |
+| FM-13 | **SAVF-spine bypass**: standalone gates/harnesses built outside `savf.py ledger --run`, stale `DARKITH.md` policy block (`policy_block.py --write` skipped), unreasoned `NEVER` headings without stakes, and softening a structural breach as "minor drift" | NEVER #35 + MUST #54 (`tools/absolution_admission.py`, `proof/session_omega_claims.json`, `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md`) | **closed** |
 
 A failure not in this file is a defect in this file. Add it.
 
@@ -384,7 +386,7 @@ same recording, focusing the address bar inside the floating `Home` browser wind
    `HomekeeperActivity.kt` also omitted `setBackgroundColor(Color.parseColor("#050505"))`.
 
 **The guard.** Coupled under **NEVER #34 / MUST #53** and enforced by
-`tools/ui_stability_gate.py` (`--selftest`: 1 positive + 7 negative relapse controls, wired
+`tools/ui_stability_gate.py` (`--selftest`: 1 positive + 8 negative relapse controls, wired
 into `tools/ci.sh`). `#task-strip` is stripped of `.glass` and pinned onto an opaque isolated
 GPU layer (`isolation: isolate; contain: layout style paint; transform: translateZ(0);
 backface-visibility: hidden; backdrop-filter: none;`), all bar `mask-image` rules are removed,
@@ -392,8 +394,52 @@ backface-visibility: hidden; backdrop-filter: none;`), all bar `mask-image` rule
 diff-guarded, `--tilt` is deadband-quantized (`>=1deg`), `pointermove` is `rAF`-coalesced,
 `#viewer.chrome-bottom` orders `#viewer-addr-suggest` (`order: 0`) above `#viewer-nav`
 (`order: 3`), extreme suite blur (`>=16px`) is eliminated, and `HomekeeperActivity.kt` pins an
-opaque `#050505` WebView background.
+opaque `#050505` WebView background. All of FM-11, FM-12, TermKit sync, honest WASM tier
+reporting, and GitSync HTML-404 scrubbing are anchored onto the **SAVF spine** via
+`proof/session_omega_claims.json` and `proof/session_omega_reconciliation.json`, executed by
+`savf.py ledger --run` through `tools/absolution_admission.py` in `tools/ci.sh`.
 
 **The lesson, stated plainly.** A persistent dock is load-bearing substrate: never mask it,
 never blur it on a low-RAM tile GPU, never rebuild it when nothing changed, and never let
-idle sensor noise invalidate the entire scene graph.
+idle sensor noise invalidate the entire scene graph. And never leave a new gate or harness
+floating outside SAVF's claims ledger.
+
+---
+
+## FM-13 — Bypassing the SAVF spine, skipping `policy_block.py`, unreasoned laws, and softening the violation
+
+**What happened (the actual violation — named plainly, not minimized).**
+1. Three new verification scripts (`tools/ui_stability_gate.py`, `tools/display_coupling_gate.py`,
+   `tools/test_termkit_sync.js`) were authored and run **outside** SAVF (`savf.py ledger --run`,
+   `tools/absolution_admission.py`, `proof/*_claims.json` + `proof/*_reconciliation.json`).
+2. `DARKITH.md` laws (`NEVER #33/#34`, `MUST #52/#53`) were appended without running
+   `python3 tools/policy_block.py --write`, leaving the machine-readable policy block stale
+   relative to the live law headings (`source_sha256` mismatch).
+3. Law text emphasized checklists without explicitly reasoning the **causal stakes** in every
+   `NEVER`, forcing zero-memory fresh instances to infer why bypassing SAVF is fatal.
+4. The first corrective reply softened the violation as "drift" instead of naming it as a
+   structural bypass of the Root Law (`docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md`).
+
+**Why this was a massive systemic fault (the stakes).**
+Structure and meaning are not two layers. Running standalone checks outside SAVF creates a
+competing truth silo: the next clueless fresh instance copies the silo, skips contradiction
+accounting, and silently destroys the single deterministic spine (*same input -> same output
+-> same receipt; one byte of drift invalidates the prior receipt*). Leaving `policy_block.py`
+stale causes machine consumers to execute a dead prior baseline at speed. Softening the breach
+teaches future sessions that bypassing SAVF is cosmetic rather than a Root Law violation.
+
+**The guard.** Coupled under **NEVER #35 / MUST #54** and enforced by
+`tools/absolution_admission.py` running `savf.py ledger --run` against
+`proof/session_omega_claims.json` and `proof/session_omega_reconciliation.json` (wired in
+`tools/ci.sh`). `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md` is carried verbatim (`INV-01`
+through `INV-08`, fixed count — never renumbered, never split). `DARKITH.md`'s machine-readable
+policy block is regenerated via `python3 tools/policy_block.py --write`, and `LAW-NEVER35-W`
+witnesses both the law text and zero stale-block error.
+
+**The universal rule for every fresh instance.** Never build or trust a standalone check
+outside SAVF. Anchor every witness (`W`), derivation (`R`), inference (`A`), and honest
+contradiction (`C` + `EXPOSABLE` reconciliation) on `savf.py ledger --run`; never promote
+`COMPILED` / `SANDBOX_RAN` / `SKIP` / `LIED` / `NO-PTY` / `RESTRICTED` / `DRIFT` to
+`DEVICE_RAN / PASS`; regenerate `policy_block.py --write` whenever `DARKITH.md` laws change;
+and always state the exact stake inside every `NEVER` so immunity survives context reset.
+

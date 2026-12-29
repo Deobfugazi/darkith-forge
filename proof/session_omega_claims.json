@@ -1,0 +1,255 @@
+[
+  {
+    "id": "SAVF-SELF-W",
+    "kind": "W",
+    "referent": "savf.py selftest (axis core, verdict total over 3^11 states, scan/reach/mutate/freeze/manifest/ledger)",
+    "evidence": {
+      "cmd": "python3 savf.py selftest",
+      "expect": "selftest: ok",
+      "external": true
+    },
+    "note": "SAVF-1 Python engine passes all internal invariant checks."
+  },
+  {
+    "id": "SAVF-QA-W",
+    "kind": "W",
+    "referent": "tools/test_savf_qa.js against savf.html",
+    "evidence": {
+      "cmd": "node tools/test_savf_qa.js",
+      "expect": "22/22 pass",
+      "external": true
+    },
+    "note": "SAVF-1 HTML/JS engine passes all QA checks."
+  },
+  {
+    "id": "SAVF-NODAL-W",
+    "kind": "W",
+    "referent": "tools/nodal_gate.py (Python/JS SAVF twin identity parity)",
+    "evidence": {
+      "cmd": "python3 tools/nodal_gate.py",
+      "expect": "nodal_gate: PASS",
+      "external": true
+    },
+    "note": "MUST #37 Python and .js SAVF twin agree byte-exactly on identity and laws."
+  },
+  {
+    "id": "LAW-PAIR-W",
+    "kind": "W",
+    "referent": "tools/delivery_law_gate.py against DARKITH.md and docs/FAILURE-MODE-LEDGER.md",
+    "evidence": {
+      "cmd": "python3 tools/delivery_law_gate.py",
+      "expect": "VERDICT: PAIRED_AND_LIVE",
+      "external": true
+    },
+    "note": "NEVER/MUST law pairing and failure-mode ledger have zero unlinked entries."
+  },
+  {
+    "id": "UI-STAB-SELFTEST-W",
+    "kind": "W",
+    "referent": "tools/ui_stability_gate.py --selftest (NEVER #34 / MUST #53 / FM-12)",
+    "evidence": {
+      "cmd": "python3 tools/ui_stability_gate.py --selftest",
+      "expect": "UI_STABILITY_GATE SELFTEST: PASS (1 positive + 8 negative controls refused)",
+      "external": true
+    },
+    "note": "Anti-thrash gate proves it catches every registered relapse class."
+  },
+  {
+    "id": "UI-STAB-LIVE-W",
+    "kind": "W",
+    "referent": "tools/ui_stability_gate.py against homekeeper.html, darkith-omega-homekeeper.html, HomekeeperActivity.kt, darkith-omega-clearvest.html",
+    "evidence": {
+      "cmd": "python3 tools/ui_stability_gate.py",
+      "expect": "UI_STABILITY_GATE: PASS",
+      "external": true
+    },
+    "note": "Live source surfaces pass Mali-G52 compositor shield and diff-guard checks."
+  },
+  {
+    "id": "UI-STAB-R",
+    "kind": "R",
+    "derived_from": [
+      "UI-STAB-SELFTEST-W",
+      "UI-STAB-LIVE-W",
+      "LAW-PAIR-W"
+    ],
+    "note": "NEVER #34 / MUST #53 (FM-12) is paired in law, self-tested with 8 negative controls, and passing on live sources."
+  },
+  {
+    "id": "DISP-COUPLE-SELFTEST-W",
+    "kind": "W",
+    "referent": "tools/display_coupling_gate.py --selftest (NEVER #33 / MUST #52 / FM-11)",
+    "evidence": {
+      "cmd": "python3 tools/display_coupling_gate.py --selftest",
+      "expect": "DISPLAY_COUPLING_GATE SELFTEST: PASS",
+      "external": true
+    },
+    "note": "Display-coupling gate proves it catches hardcoded dimensions, missing HWCouple/ResizeObserver, leaked clock, and invalid netRun JSON."
+  },
+  {
+    "id": "DISP-COUPLE-LIVE-W",
+    "kind": "W",
+    "referent": "tools/display_coupling_gate.py against darkith-omega-omni-player.html and homekeeper.html",
+    "evidence": {
+      "cmd": "python3 tools/display_coupling_gate.py",
+      "expect": "DISPLAY_COUPLING_GATE: PASS",
+      "external": true
+    },
+    "note": "Omni Media Player display coupling and netRun RFC 8259 JSON probe pass."
+  },
+  {
+    "id": "DISP-COUPLE-R",
+    "kind": "R",
+    "derived_from": [
+      "DISP-COUPLE-SELFTEST-W",
+      "DISP-COUPLE-LIVE-W",
+      "LAW-PAIR-W"
+    ],
+    "note": "NEVER #33 / MUST #52 (FM-11) is paired in law, self-tested, and passing on live sources."
+  },
+  {
+    "id": "BOOT-INTEGRITY-W",
+    "kind": "W",
+    "referent": "tools/boot_integrity_gate.py across the 5 core HTML surfaces",
+    "evidence": {
+      "cmd": "python3 tools/boot_integrity_gate.py",
+      "expect": "BOOT INTEGRITY: PASS",
+      "external": true
+    },
+    "note": "All 5 core HTML surfaces boot clean and publish their contract."
+  },
+  {
+    "id": "BRIDGE-MAP-W",
+    "kind": "W",
+    "referent": "tools/bridge_map_gate.py (111 @JavascriptInterface leaves and pinned BRIDGE_ROOT)",
+    "evidence": {
+      "cmd": "python3 tools/bridge_map_gate.py",
+      "expect": "bridge_map_gate: PASS",
+      "external": true
+    },
+    "note": "Unified Bridge Map preserves all 111 leaves and locked Merkle root."
+  },
+  {
+    "id": "COMMENT-AUDIT-W",
+    "kind": "W",
+    "referent": "tools/comment_audit.py across all Kotlin sources",
+    "evidence": {
+      "cmd": "python3 tools/comment_audit.py",
+      "expect": "comment_audit: PASS",
+      "external": true
+    },
+    "note": "All Kotlin block comments scan closed with zero unclosed or orphan markers."
+  },
+  {
+    "id": "WASM-HONEST-W",
+    "kind": "W",
+    "referent": "ExecCore.kt wasm tier state and homekeeper.html hk58 test",
+    "evidence": {
+      "cmd": "python3 -c \"q=chr(34);sq=chr(39);e=open('app/src/main/java/com/darkith/transliaison/ExecCore.kt',encoding='utf-8').read();h=open('app/src/main/assets/homekeeper.html',encoding='utf-8').read();assert 'if (hasWasi) '+q+'unverified'+q+' else '+q+'unavailable'+q in e and 'caps.tiers.wasm.state!=='+sq+'available'+sq in h and 'backend'+q+':'+q+'wasm'+q in h;print('WASM-HONEST-OK')\"",
+      "expect": "WASM-HONEST-OK",
+      "external": true
+    },
+    "note": "WASM tier is reported unverified/unavailable until an execution is proven; execBegin refuses backend wasm."
+  },
+  {
+    "id": "GITSYNC-HTML-SCRUB-W",
+    "kind": "W",
+    "referent": "app/src/main/java/com/darkith/transliaison/GitSync.kt downloadOnce() and open()",
+    "evidence": {
+      "cmd": "python3 -c \"q=chr(34);g=open('app/src/main/java/com/darkith/transliaison/GitSync.kt',encoding='utf-8').read();assert 'raw.contains('+q+'<html'+q+', true)' in g and 'u.host !in cfg.authHosts' in g and 'k.equals('+q+'accept'+q+', true)' in g;print('GITSYNC-SCRUB-OK')\"",
+      "expect": "GITSYNC-SCRUB-OK",
+      "external": true
+    },
+    "note": "GitSync scrubs HTML error bodies and strips Accept headers when redirecting outside authHosts."
+  },
+  {
+    "id": "TERMKIT-SYNC-W",
+    "kind": "W",
+    "referent": "tools/test_termkit_sync.js (Playwright headless Chromium against darkith-omega-termkit.html)",
+    "evidence": {
+      "cmd": "node tools/test_termkit_sync.js",
+      "expect": "RESULT: 69/69 PASS",
+      "external": true
+    },
+    "note": "TermKit update watcher, native AlertBridge routing, dated APKs, elevated one-shot toggles, REST API asset download, HTML-404 scrubbing, and 360x800 layout pass."
+  },
+  {
+    "id": "TERMKIT-SYNC-R",
+    "kind": "R",
+    "derived_from": [
+      "TERMKIT-SYNC-W",
+      "GITSYNC-HTML-SCRUB-W",
+      "WASM-HONEST-W",
+      "BOOT-INTEGRITY-W"
+    ],
+    "note": "TermKit sync/update surface, HTML-404 scrubbing, honest WASM tier reporting, and clean surface boot all hold together."
+  },
+  {
+    "id": "OMEGA-ARTIFACT-W",
+    "kind": "W",
+    "referent": "docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md (Root Law, INV-01..INV-08, Receipt Schema, Round-Robin Contribution INV-C-01..INV-C-08)",
+    "evidence": {
+      "cmd": "python3 -c \"s=open('docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md',encoding='utf-8').read();assert '0. THE ROOT LAW (Compiled Primitive)' in s and all('INV-0'+str(i) in s for i in range(1,9)) and 'INV-C-08' in s and 'RECEIPT SCHEMA' in s;print('OMEGA-ARTIFACT-OK')\"",
+      "expect": "OMEGA-ARTIFACT-OK",
+      "external": true
+    },
+    "note": "The final integrated invariant artifact is carried verbatim with all 8 Convergent Invariants (fixed count: 8)."
+  },
+  {
+    "id": "LAW-NEVER35-W",
+    "kind": "W",
+    "referent": "DARKITH.md NEVER #35 / MUST #54, docs/FAILURE-MODE-LEDGER.md FM-13, AGENTS.md boot step 9, and tools/policy_block.py freshness",
+    "evidence": {
+      "cmd": "python3 -c \"import subprocess,sys;d=open('DARKITH.md',encoding='utf-8').read();f=open('docs/FAILURE-MODE-LEDGER.md',encoding='utf-8').read();a=open('AGENTS.md',encoding='utf-8').read();assert 'NEVER #35' in d and 'MUST #54' in d and 'THE CRIME THAT CREATED THIS LAW (FM-13)' in d and '## FM-13' in f and 'NEVER #35 / MUST #54 / FM-13' in a;p=subprocess.run([sys.executable,'tools/policy_block.py','--check'],capture_output=True,text=True);assert 'block is stale' not in (p.stdout+p.stderr);print('LAW-NEVER35-OK')\"",
+      "expect": "LAW-NEVER35-OK",
+      "external": true
+    },
+    "note": "NEVER #35, MUST #54, FM-13, and AGENTS.md boot step 9 are inscribed with explicit stakes, and DARKITH.md's machine-readable policy block is freshly synced."
+  },
+  {
+    "id": "LAW-SPINE-R",
+    "kind": "R",
+    "derived_from": [
+      "LAW-PAIR-W",
+      "LAW-NEVER35-W",
+      "OMEGA-ARTIFACT-W"
+    ],
+    "note": "Law pairing, reasoned stakes (NEVER #35 / MUST #54 / FM-13), policy_block.py sync, and carried 8-invariant artifact all hold together."
+  },
+  {
+    "id": "SAVF-SPINE-R",
+    "kind": "R",
+    "derived_from": [
+      "SAVF-SELF-W",
+      "SAVF-QA-W",
+      "SAVF-NODAL-W",
+      "LAW-SPINE-R",
+      "UI-STAB-R",
+      "DISP-COUPLE-R",
+      "TERMKIT-SYNC-R",
+      "BRIDGE-MAP-W",
+      "COMMENT-AUDIT-W"
+    ],
+    "note": "All session invariants, laws, and harnesses are anchored and re-executed through SAVF's own ledger and absolution_admission spine."
+  },
+  {
+    "id": "SAVF-SUBSTRATE-A",
+    "kind": "A",
+    "note": "INFERRED: Using savf.py ledger + tools/absolution_admission.py keeps one grading vocabulary (A/W/R/D/C) and prevents parallel standalone verification silos."
+  },
+  {
+    "id": "C-NO-ANDROID-SDK",
+    "kind": "C",
+    "note": "CONTRADICTION: Kotlin edits (ExecCore.kt, GitSync.kt, HomekeeperActivity.kt) are statically checked only because kotlinc/javac/android.jar are absent in this container; APK compilation and on-device runtime are NOT proven here."
+  },
+  {
+    "id": "C-NO-GIT-REMOTE",
+    "kind": "C",
+    "note": "CONTRADICTION: This container has no .git checkout, so edits are local-only here and the phone keeps running the previously installed APK until changes are pushed and rebuilt by CI."
+  },
+  {
+    "id": "C-MISSING-CI-TOOLS",
+    "kind": "C",
+    "note": "CONTRADICTION: Several scripts referenced by tools/ci.sh and older proof ledgers (including tools/savf_parity_gate.py, tools/savf_ui_gate.py, tools/ui_invariant_gate.py, tools/tests/omega_converge_test.py, tools/termkit_harness/run.js) are absent from this workspace snapshot."
+  }
+]

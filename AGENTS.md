@@ -25,6 +25,16 @@ not compliance. Do not diagnose, edit, generate, or report before completing eve
    repository, connector, exec, or device-build task. It is binding across agents and
    sessions; do not substitute a private handoff convention or claim a capability that
    the current source and evidence do not establish.
+9. **SAVF IS THE SACRED SPINE (`NEVER #35 / MUST #54 / FM-13`)**: Read
+   `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md` (`INV-01`–`INV-08`, fixed count — never
+   renumbered, never split). NEVER run standalone gates/harnesses outside SAVF or invent
+   parallel grading silos: anchor every gate, harness, invariant, and honest contradiction
+   (`C` + `EXPOSABLE` reconciliation) onto `savf.py ledger --run` via
+   `tools/absolution_admission.py` (see `proof/session_omega_claims.json`). Whenever you
+   change any law heading in `DARKITH.md`, run `python3 tools/policy_block.py --write` and
+   explicitly reason the **causal stakes** inside every `NEVER` — never soften a structural
+   violation as "drift", and never promote `COMPILED` / `SANDBOX_RAN` / `SKIP` / `LIED` /
+   `NO-PTY` / `RESTRICTED` / `DRIFT` to `DEVICE_RAN / PASS`.
 
 If any required file or command is absent, STOP task mutation. Repair this boot surface
 and its enforcement first; do not continue with partial context.

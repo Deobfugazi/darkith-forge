@@ -114,9 +114,15 @@ object NetCore {
                 c.disconnect(); continue
             }
             if (code >= 400) {
-                val msg = try { c.errorStream?.bufferedReader()?.use { it.readText() }?.take(300) } catch (e: Exception) { null }
+                val raw = try { c.errorStream?.bufferedReader()?.use { it.readText() }?.take(300) } catch (e: Exception) { null }
+                val clean = when {
+                    raw.isNullOrBlank() -> ""
+                    raw.contains("<html", true) || raw.contains("<head", true) || raw.contains("<!doctype", true) ->
+                        "HTML error page (repo private/missing token, or release asset not published)"
+                    else -> raw.replace(Regex("\\s+"), " ").trim()
+                }
                 c.disconnect(); part.delete()
-                throw NetError("HTTP $code from ${URL(cur).host}${if (msg.isNullOrBlank()) "" else ": $msg"}")
+                throw NetError("HTTP $code from ${URL(cur).host}${if (clean.isEmpty()) "" else ": $clean"}")
             }
             val total = hdr["content-length"]?.toLongOrNull() ?: -1L
             var written = 0L
@@ -163,8 +169,12 @@ object NetCore {
         // Android's HttpURLConnection accepts PATCH; a desktop JVM does not, so fall back to the override header.
         try { c.requestMethod = method } catch (e: java.net.ProtocolException) { c.requestMethod = "POST"; c.setRequestProperty("X-HTTP-Method-Override", method) }
         c.setRequestProperty("User-Agent", UA)
-        for ((k, v) in headers) if (!k.equals("authorization", true)) c.setRequestProperty(k, v)
         val authed = cfg.token != null && u.host in cfg.authHosts && (https || cfg.allowHttp)
+        for ((k, v) in headers) {
+            if (k.equals("authorization", true)) continue
+            if (k.equals("accept", true) && u.host !in cfg.authHosts) continue
+            c.setRequestProperty(k, v)
+        }
         if (authed) c.setRequestProperty("Authorization", "Bearer " + cfg.token)
         if (body != null) { c.doOutput = true; c.outputStream.use { it.write(body) } }
         return c
