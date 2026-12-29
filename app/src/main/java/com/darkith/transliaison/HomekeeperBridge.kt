@@ -954,7 +954,38 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
     } catch (e: Throwable) { err(e) }
 
 
-    @JavascriptInterface fun openExternal(url: String?): String = try { val i = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); DryRun.start(host, i, "openExternal"); "OK" } catch (e: Throwable) { err(e) }
+    // "Open outside" must never hand the link back to this app: once Homekeeper holds the Browser role a plain
+    // ACTION_VIEW resolves to ourselves, so Google sign-in (which refuses embedded WebViews) looped forever.
+    // The chooser excludes our own activity, so Chrome / Via / any other real browser is what the owner picks.
+    @JavascriptInterface fun openExternal(url: String?): String {
+        return try {
+            val raw = (url ?: "").trim()
+            if (raw.isEmpty()) return "ERROR: empty url"
+            val view = Intent(Intent.ACTION_VIEW, Uri.parse(raw)).addCategory(Intent.CATEGORY_BROWSABLE)
+            val me = android.content.ComponentName(host, HomekeeperActivity::class.java)
+            val chooser = Intent.createChooser(view, "Open with")
+                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(me))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val target = if (DryRun.on()) {
+                chooser
+            } else {
+                val others = try {
+                    host.packageManager.queryIntentActivities(view, 0)
+                        .filter { it.activityInfo?.packageName != host.packageName }
+                } catch (_: Throwable) { emptyList() }
+                when (others.size) {
+                    0 -> return "ERROR: no other browser installed to open this link"
+                    1 -> {
+                        val ai = others[0].activityInfo
+                        Intent(view).setClassName(ai.packageName, ai.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    else -> chooser
+                }
+            }
+            DryRun.start(host, target, "openExternal")
+            "OK"
+        } catch (e: Throwable) { err(e) }
+    }
     @JavascriptInterface fun copyText(text: String?): String = try { DryRun.ui(host, "copyText", "len=${(text ?: "").length}") { (host.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("d", text)) }; "OK" } catch (e: Throwable) { err(e) }
     /* ── ALPINE GUEST ─────────────────────────────────────────────────────────────
      * TermKit's git/apk/real-busybox path runs inside the Alpine guest. Those two

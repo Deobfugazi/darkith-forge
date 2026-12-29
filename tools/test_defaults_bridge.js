@@ -88,6 +88,14 @@ const FAKE = (withBridge) => withBridge ? `
   const pinned = JSON.parse(fs.readFileSync(path.join(ROOT, "bridge/bridge_tree.json"), "utf8")).BRIDGE_ROOT;
   ok(/^[0-9a-f]{64}$/.test(pinned) && !/@JavascriptInterface\s+fun (status|request|openSettings|takePendingUrl)\b/.test(hk),
     "bridge map: new methods live outside HomekeeperBridge.kt, pinned BRIDGE_ROOT untouched");
+  const hw = fs.readFileSync(path.join(ROOT, "app/src/main/java/com/darkith/transliaison/HardwareBridge.kt"), "utf8");
+  const hkHtml = fs.readFileSync(path.join(ROOT, "app/src/main/assets/homekeeper.html"), "utf8");
+  ok(/EXTRA_EXCLUDE_COMPONENTS/.test(hk) && /no other browser installed/.test(hk) && /HomekeeperActivity::class\.java/.test(hk),
+    "openExternal: excludes HomekeeperActivity so ROLE_BROWSER never loops Google sign-in back to self");
+  ok(/if \(DryRun\.on\(\)\) "DEFICIT: nothing left to ask for in this group"/.test(hw) && /"nothing left to ask for in this group"\)\.toString\(\)/.test(hw),
+    "hwPermRequest: returns DEFICIT under DryRun when no perms remain, keeps JSON for live callers");
+  ok(/viewerExt\(\)[\s\S]{0,260}UI\.toast\(r\.err/.test(hkHtml) && /winExt\(id\)[\s\S]{0,280}UI\.toast\(r\.err/.test(hkHtml),
+    "browser UI: viewerExt and winExt toast errors instead of looping back to window.open when openExternal refuses");
 
   // ---- page side, bridge present
   {

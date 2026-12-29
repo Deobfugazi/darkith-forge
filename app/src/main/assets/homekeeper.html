@@ -4716,7 +4716,8 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
   webNav(act){const t=this.curTab();if(t&&t.native)DK.surface.call('webSurfaceNav',t.id,act)},
   viewerExt(){
     const t=this.curTab();if(!t||!t.isUrl){UI.toast('Only for web tabs');return}
-    const u=t.cur||t.content;const r=bcall('openExternal',u);if(!r.ok)window.open(u,'_blank');
+    const u=t.cur||t.content;const r=bcall('openExternal',u);
+    if(!r.ok){if(window.darkith&&typeof window.darkith.openExternal==='function')UI.toast(r.err||'Could not open in another browser');else window.open(u,'_blank')}
   },
   DEFAULT_BROWSER_CFG:{
     floating:false,fx:12,fy:42,fw:366,fh:560,chromeMode:'compact',chromeMin:false,
@@ -6739,7 +6740,8 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
   winExt(id) {
     const w = this.winGet(id); if (!w) return;
     if (w.kind !== 'url') return UI.toast('Only for web windows');
-    const r = bcall('openExternal', w.content); if (!r.ok) window.open(w.content, '_blank');
+    const r = bcall('openExternal', w.content);
+    if (!r.ok) { if (window.darkith && typeof window.darkith.openExternal === 'function') UI.toast(r.err || 'Could not open in another browser'); else window.open(w.content, '_blank'); }
   },
   winTopVisible() { const v = this.winList(); return v.slice().sort((a, b) => (+a.el.style.zIndex || 0) - (+b.el.style.zIndex || 0)).pop(); },
   winBindDrag(w) {
