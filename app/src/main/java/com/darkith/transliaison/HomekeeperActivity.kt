@@ -199,6 +199,7 @@ class HomekeeperActivity : Activity() {
             addJavascriptInterface(hkBridge, "darkith")
             addJavascriptInterface(DryRunBridge(hkBridge), "darkithDry")
             addJavascriptInterface(AlertBridge(this@HomekeeperActivity), "alert")
+            addJavascriptInterface(DefaultsBridge(this@HomekeeperActivity), "darkithDefaults")
             loadUrl("file:///android_asset/homekeeper.html")
         }
 
@@ -209,6 +210,7 @@ class HomekeeperActivity : Activity() {
         )
         setContentView(root)
 
+        DefaultsBridge.webUrlOf(intent)?.let { DefaultsBridge.pendingUrl = it }
         alerts = AlertSurface.attachTo(this)
         Watchdog.start(this)
         // Start the decision timer. Without this, Pending never sweeps and a missed alert
@@ -365,6 +367,11 @@ class HomekeeperActivity : Activity() {
             return
         }
 
+        if (requestCode == DefaultsBridge.REQ_ROLE) {
+            try { webView.evaluateJavascript("(window.hkDefaultsChanged?window.hkDefaultsChanged():false)", null) } catch (_: Throwable) {}
+            return
+        }
+
         super.onActivityResult(requestCode, resultCode, data)
     }
 
@@ -441,12 +448,37 @@ class HomekeeperActivity : Activity() {
     // ------------------------------------------------------------------ lifecycle
     @Deprecated("legacy back handling")
     override fun onPause() { super.onPause(); try { surfaces.pauseAll() } catch (_: Throwable) {} }
-    override fun onResume() { super.onResume(); try { surfaces.resumeAll() } catch (_: Throwable) {} }
+    override fun onResume() {
+        super.onResume()
+        try { surfaces.resumeAll() } catch (_: Throwable) {}
+        try { webView.evaluateJavascript("(window.hkDefaultsChanged?window.hkDefaultsChanged():false)", null) } catch (_: Throwable) {}
+    }
+
+    /** True while the system's chosen Home app is this app. A Home app that finish()es is relaunched at once by the system. */
+    private fun isDefaultHome(): Boolean = try {
+        val r = packageManager.resolveActivity(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+        r?.activityInfo?.packageName == packageName
+    } catch (_: Throwable) { false }
+
+    /** HOME key while already running: unwind to the home screen. A web link from another app: open it in the Homekeeper browser. */
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val url = DefaultsBridge.webUrlOf(intent)
+        if (url != null) {
+            DefaultsBridge.pendingUrl = null
+            webView.evaluateJavascript("(window.hkOpenUrl?window.hkOpenUrl(" + org.json.JSONObject.quote(url) + "):false)", null)
+        } else if (intent != null && intent.hasCategory(Intent.CATEGORY_HOME)) {
+            webView.evaluateJavascript("(window.hkHome?window.hkHome():false)", null)
+        }
+    }
 
     override fun onBackPressed() {
         if (hideCustomFullscreen()) return
         webView.evaluateJavascript("(window.hkBack?window.hkBack():false)") { v ->
-            if (v != "true") finish()
+            // At the top of the shell: a Home app stays put (finish() would make the system relaunch it, a visible restart).
+            if (v != "true" && !isDefaultHome()) finish()
         }
     }
 

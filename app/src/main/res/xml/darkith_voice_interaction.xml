@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.darkith.transliaison.role.DarkithVoiceSessionService"
+    android:recognitionService="com.darkith.transliaison.role.DarkithRecognitionService"
+    android:supportsAssist="true"
+    android:settingsActivity="com.darkith.transliaison.HomekeeperActivity" />

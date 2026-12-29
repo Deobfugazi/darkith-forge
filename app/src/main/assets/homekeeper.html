@@ -1906,6 +1906,21 @@ const App={
     history.pushState({hk:1},'');
     window.addEventListener('popstate',()=>{this.back();history.pushState({hk:1},'')});
     window.hkBack=()=>this.back();
+    /* HOME key while running: unwind every layer (windows, drawer, menus, views) to the home screen. */
+    window.hkHome=()=>{let n=0;
+      while(n++<30){
+        const v=$('#viewer'),wasViewer=!!(v&&v.classList.contains('on'));
+        if(!this.back())break;
+        /* back() only STARTS the viewer's minimize animation; it stays 'on' until it ends, which would make this loop
+           re-minimize forever and never reach the layers beneath. A HOME press drops it at once. */
+        if(wasViewer&&v.classList.contains('on')){v._min=false;v.classList.remove('on');try{DK.surface.sync();DK.surface.kick()}catch(_){}}
+      }
+      if(this.view!=='home')this.nav('home');return true};
+    /* A web link another app handed to Homekeeper. http/https only, same path as typing it in the browser. */
+    window.hkOpenUrl=(u)=>{const s=String(u||'');if(!/^https?:\/\/\S+$/i.test(s))return false;try{this.openWebUri(s,s.replace(/^https?:\/\//i,'').split('/')[0])}catch(_){return false}return true};
+    /* Refresh the Default apps pane in place when returning from Android's role dialog or Default apps settings. */
+    window.hkDefaultsChanged=()=>{try{if(this.view==='settings'&&this.settingsRefreshTop)return this.settingsRefreshTop('defaults')}catch(_){}return false};
+    try{if(window.darkithDefaults&&typeof window.darkithDefaults.takePendingUrl==='function'){const pu=String(window.darkithDefaults.takePendingUrl()||'');if(pu)setTimeout(()=>window.hkOpenUrl(pu),600)}}catch(_){}
     window.triggerMemoryYield=()=>this.yieldAll();
     addEventListener('resize',()=>this.winList().forEach(w=>this.winLayout(w)));
     window.hkBookmark=(u,title)=>{
@@ -5640,6 +5655,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
           C.row(I.hand,'Ergonomics','Handedness, sphere, gyro, navigation',el('span','',I.chev),()=>A.settingsPush('ergo')),
           C.row(I.mot,'Motion & haptics','Spring physics, reduced motion',el('span','',I.chev),()=>A.settingsPush('motion'))]),
         C.group('System',[
+          C.row(I.phone,'Default apps','Home, browser, phone, SMS & assistant: who holds each',el('span','',I.chev),()=>A.settingsPush('defaults')),
           C.row(I.data,'Data','Export, import, reset',el('span','',I.chev),()=>A.settingsPush('data')),
           C.row(I.info,'About','Version & honest notes',el('span','',I.chev),()=>A.settingsPush('about'))])]},
       device:{t:'Version Info',build:()=>{
@@ -5666,6 +5682,26 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
         card.innerHTML=`<div class="hios-hero" style="margin-bottom:10px"><div><div style="font-size:20px;font-weight:800">${esc(info?info.model:'Homekeeper Shell')}</div><div class="hios-sub">${esc(info?(info.osVersion||('Android '+info.release)):'Offline WebView Runtime')}</div></div><span class="hios-badge ${bridge()?'ok':'warn'}">${bridge()?'NATIVE':'LOCAL'}</span></div>`+
           rows.map(([k,v])=>`<div class="hios-kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')+
           `<div class="hios-actions"><button type="button" class="btn-secondary" data-act="settings-open-mem">Memory Usage</button><button type="button" class="btn-secondary" data-act="vault-open-clinic">Phone Clinic</button></div>`;
+        return[card];
+      }},
+      defaults:{t:'Default apps',build:()=>{
+        const D=window.darkithDefaults;let st=null,err='';
+        if(!D||typeof D.status!=='function')err='This build has no default-app bridge. Update the APK (TermKit: sync).';
+        else{try{const r=String(D.status());if(/^ERROR/.test(r))err=r;else st=JSON.parse(r)}catch(e){err='Could not read default apps: '+((e&&e.message)||e)}}
+        const card=el('div','hios-card');
+        const rows=st?st.rows:[];
+        const own=rows.filter(r=>r.ours).length;
+        card.innerHTML=`<div class="hios-hero"><div><div class="hios-big">${own} / ${rows.length||5}</div><div class="hios-sub">roles held by Homekeeper</div></div><span class="hios-badge ${st?'ok':'warn'}">${st?'LIVE':'NO BRIDGE'}</span></div>`+
+          (err?`<div class="hios-kv"><span>Status</span><span>${esc(err)}</span></div>`:'')+
+          rows.map(r=>`<div class="hios-kv"><span>${esc(r.title)}</span><span>${r.ours?'Homekeeper (you)':esc(r.holderLabel||'not chosen')}${r.note?' · '+esc(r.note):''}</span></div>`+
+            (r.requestable&&!r.ours?`<div class="hios-actions"><button type="button" class="btn-primary" data-def-req="${esc(r.id)}">Make Homekeeper the ${esc(r.title)}</button></div>`:'')).join('')+
+          `<div class="hios-actions"><button type="button" class="btn-secondary" data-def-sys="1">Open system Default apps</button></div>`+
+          `<div class="hios-kv"><span>How this works</span><span>The system shows its own confirmation. Nothing changes until you confirm it there. Home is this shell. Browser opens links here. Assistant opens this shell. Phone places and answers calls here. Texts are saved and notified here. A picture message is announced, not downloaded.</span></div>`;
+        card.addEventListener('click',e=>{
+          const q=e.target.closest&&e.target.closest('[data-def-req]'),s2=e.target.closest&&e.target.closest('[data-def-sys]');
+          if(q){let r='';try{r=String(D.request(q.getAttribute('data-def-req')))}catch(x){r='ERROR: '+((x&&x.message)||x)}UI.toast(/^OK/.test(r)?r.replace(/^OK:/,''):r);if(/^OK:already held/.test(r))setTimeout(()=>A.settingsRefreshTop('defaults'),200)}
+          if(s2){let r='';try{r=String(D.openSettings())}catch(x){r='ERROR: '+((x&&x.message)||x)}if(!/^OK/.test(r))UI.toast(r)}
+        });
         return[card];
       }},
       battery:{t:'Battery & Thermal',build:()=>{
@@ -5796,6 +5832,13 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const a=this.anim(cur.el,[{transform:'none',opacity:1},{transform:'translateX(32%)',opacity:0}]);a.onfinish=()=>cur.el.remove();return true;
   },
   settingsGo(n){const target=({appearance:'rendering',layout:'rendering',forgeui:'rendering',typeset:'rendering'})[n]||n;if(this.panes[target]&&!(this.sstack.length&&this.sstack[this.sstack.length-1].name===target))this.settingsPush(n)},
+  settingsRefreshTop(name){
+    const top=this.sstack[this.sstack.length-1];
+    if(!top||top.name!==name)return false;
+    const def=this.panes[name];if(!def)return false;
+    top.el.innerHTML='';top.el.appendChild(el('h2','',esc(def.t)));def.build().forEach(n=>top.el.appendChild(n));
+    return true;
+  },
 
   /* ------------------------------------------------------------ bindings */
   bindAll(){
