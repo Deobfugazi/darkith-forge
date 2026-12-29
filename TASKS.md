@@ -84,6 +84,36 @@ T09 independent replay, and T10 Owner admission.
 
 ### OPEN — not started, in dependency order
 
+**P0/P1/P2/P3/P4/P5 · Owner Coupling v2.1 hard handoff (2026-12-28).**
+This sequence is serialized by dependency. `NOT_RUN` and `SKIP` are never converted into
+`PASS`. The platform account database and UID 1000 permissions are outside the user-signed
+APK boundary; no implementation may claim that boundary it cannot hold.
+
+| id | phase | task | status | evidence |
+|---|---|---|---|---|
+| CP-01 | P0 | Close the hk58 48/49 exec failure. Identify the exact assertion, repair the source, and prove 49/49 on the TECNO KM4k. | blocked | `proof/cp01_exec_receipt.json`; device result required |
+| CP-02 | P0 | Remove the blinking/thrashing source loop and prove idle, open, drag, and zoom stability. Record WebView PSS before/after. | blocked | `proof/cp02_ui_receipt.json`; 60-second device run required |
+| CP-03 | P0 | Remove the TermKit PTY/fd defect. Implement a real PTY or admit an explicit non-interactive `sh -c` execution fallback. | in_progress | `app/src/main/java/com/darkith/transliaison/ExecCore.kt`; `proof/cp03_termkit_receipt.json` |
+| CP-04 | P1 | Probe and record runtime UID, `su`, and `dumpsys account` behavior; lock Lane A, Lane B, or Lane C. | todo | `proof/cp04_capability_receipt.json` |
+| CP-05 | P2 | Declare a bindable OwnerAuthenticatorService protected by `android.permission.BIND_ACCOUNT_AUTHENTICATOR`, XML account metadata, and an owner activity. | todo | `app/src/main/AndroidManifest.xml`; owner authenticator XML |
+| CP-06 | P2 | Enforce one `com.darkith.owner` account and verify package/certificate identity before returning auth tokens. | todo | `proof/cp06_owner_authenticator_gate.json` |
+| CP-07 | P2 | Store no plaintext password/token/key; pass null password and use hardware-backed metadata/ciphertext only. | todo | `proof/cp07_secret_storage_gate.json` |
+| CP-08 | P2 | Fail closed when an authenticator package or signing certificate does not match the pinned owner identity. | todo | `proof/cp08_competing_authenticator_gate.json` |
+| CP-09 | P3 | Lock the owner activities against crafted component, `intent://`, `content://`, and untrusted URI extras. | todo | `proof/cp09_intent_refusal_gate.json` |
+| CP-10 | P3 | Add an owner-coupling read-only bridge leaf, re-pin `BRIDGE_ROOT`, and verify zero missing isolations. | todo | `bridge/bridge_tree.json`; `proof/cp10_bridge_root_receipt.json` |
+| CP-11 | P4 | Add executable NEVER/MUST gates and mutation falsifiers for account count, secret storage, UI stability, evidence language, and privilege claims. | todo | `tools/ci.sh`; mutation gate receipts under `proof/cp11/` |
+| CP-12 | P5 | Run physical-device verification and write the exact APK, UID, account, intent, UI, TermKit, and bridge evidence receipt. | blocked | `proof/cp12_owner_coupling_device_receipt.json`; `/sdcard/Download/owner_coupling_receipt.json` |
+
+Dependency order:
+`CP-01 -> CP-02 -> CP-03 -> CP-04 -> CP-05 -> CP-06 -> CP-07 -> CP-08 -> CP-09 -> CP-10 -> CP-11 -> CP-12`.
+
+`CP-01` and `CP-02` are live failures or explicit source/device boundaries, not onboarding.
+`CP-03` must close to one admitted lane: real PTY or deterministic non-interactive shell.
+`CP-04` determines the only valid implementation lane; UID 1000 is not direct platform DB write
+authority, and UID 2000 is read-only unless separate ADB/Shizuku grants prove otherwise.
+`CP-12` may set `DEVICE_RECORDED` only with a target-device receipt attached to the exact APK
+SHA-256. Screenshots and source/gate receipts alone remain `SANDBOX_RAN`.
+
 **T-A1. `pre-commit` mirror.** Every gate needs an agent harness. Bare `git` in Termux
 fires none of them. Build `tools/orchestration/install_precommit.sh`: refuse Gradle
 artefacts and signing material, run `apk_parity.py` only when `app/src/main/assets`
