@@ -601,23 +601,26 @@
 
     /* Right-Click / Long-Press Collapsible Context Dropdown Menu */
     #tk-ctx-menu {
-      position: fixed; z-index: 90; width: 252px; max-height: 654px; overflow-y: auto;
+      position: fixed; z-index: 90; width: 256px; max-height: min(654px, 78vh); overflow-y: auto;
       border-radius: 14px; padding: 8px;
       display: none; flex-direction: column; gap: 5px;
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
     }
     #tk-ctx-menu.is-open { display: flex; }
     .ctx-title {
+      flex: 0 0 auto;
       font-family: var(--font-mono); font-size: 10px; color: var(--accent); font-weight: 700;
       padding: 2px 6px 4px; border-bottom: 1px solid var(--border-subtle);
     }
     .ctx-item {
-      min-height: 34px; padding: 0 8px; border-radius: 8px;
+      flex: 0 0 auto;
+      min-height: 34px; padding: 4px 8px; border-radius: 8px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       font-family: var(--font-mono); font-size: 11px; text-align: left; width: 100%;
     }
     .ctx-item:hover { background: rgba(232, 194, 104, 0.14); color: var(--accent); }
     .ctx-group {
+      flex: 0 0 auto;
       border-radius: 9px; border: 1px solid var(--border-subtle);
       background: var(--surface-inset); overflow: hidden;
     }
@@ -706,6 +709,40 @@
     .tk-keys::-webkit-scrollbar { display: none; }
     .tk-keys .tk-key { flex: none; min-width: 38px; }
     .tk-prompt { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tk-sync-banner {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+      border-radius: 10px; border: 1px solid var(--accent);
+      background: var(--surface-card); color: var(--text-primary);
+      font-size: 10px; min-width: 0;
+    }
+    .tk-sync-banner[hidden] { display: none; }
+    .tk-sync-banner[data-state="verified"] { border-color: var(--status-pass); }
+    .tk-sync-banner[data-state="blocked"] { border-color: var(--status-err, #ff4d4d); }
+    .tk-sync-msg { flex: 1 1 auto; min-width: 0; color: var(--text-primary); font-size: 10px; }
+    .tk-sync-banner[data-state="ready"] .tk-sync-msg { color: var(--accent); }
+    .tk-sync-banner[data-state="verified"] .tk-sync-msg { color: var(--status-pass); }
+    .tk-sync-banner[data-state="blocked"] .tk-sync-msg { color: var(--status-err, #ff4d4d); }
+    .tk-toggle-chip {
+      flex: 0 0 auto; min-height: 28px; padding: 0 8px; border-radius: 8px;
+      border: 1px solid var(--border-subtle); background: transparent;
+      color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+    }
+    .tk-toggle-chip[aria-pressed="true"] {
+      border-color: var(--status-pass); color: var(--status-pass); background: rgba(74, 222, 128, 0.12);
+    }
+    .tk-toggle-chip.is-primary {
+      border-color: var(--accent); color: var(--accent); background: rgba(232, 194, 104, 0.12);
+    }
+    .tk-sync-banner[data-state="verified"] .tk-toggle-chip.is-primary {
+      border-color: var(--status-pass); color: var(--status-pass); background: rgba(74, 222, 128, 0.12);
+    }
+    #btn-ci-sync[data-state="ready"] { border-color: var(--accent); color: var(--accent); }
+    #btn-ci-sync[data-state="verified"] { border-color: var(--status-pass); color: var(--status-pass); }
+    #btn-ci-sync[data-state="blocked"] { border-color: var(--status-err, #ff4d4d); color: var(--status-err, #ff4d4d); }
+    #tk-mode-bar { min-width: 0; flex-wrap: wrap; gap: 6px; }
+    #tk-mode-bar .tk-tabs { flex: 1 1 100%; min-width: 0; }
+    .tk-mode-actions { display: flex; align-items: center; gap: 4px; flex: 1 1 100%; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .tk-mode-actions::-webkit-scrollbar { display: none; }
   </style>
 </head>
 <body>
@@ -741,13 +778,21 @@
           <button type="button" role="tab" data-view="services" aria-selected="false" class="tk-tab">Services &amp; Tasks</button>
           <button type="button" role="tab" data-view="props" aria-selected="false" class="tk-tab">Mem &amp; File Props</button>
         </div>
-        <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+        <div class="tk-mode-actions">
           <button id="btn-font-dec" type="button" title="Zoom out font (Ctrl -)" class="tk-dedupe-pill dk-card" style="padding:6px 8px;">A−</button>
           <button id="btn-font-inc" type="button" title="Zoom in font (Ctrl +)" class="tk-dedupe-pill dk-card" style="padding:6px 8px;">A+</button>
-          <button id="btn-ci-sync" type="button" title="One-tap GitHub CI/CD APK Sync (download, verify SHA-256, open installer)" class="tk-dedupe-pill dk-card" style="padding:6px 8px; border-color:var(--status-pass); color:var(--status-pass); font-weight:700;">Sync APK</button>
+          <button id="btn-ci-sync" type="button" data-state="idle" title="One-tap GitHub CI/CD APK Sync (download, verify SHA-256, open installer)" class="tk-dedupe-pill dk-card" style="padding:6px 8px; border-color:var(--status-pass); color:var(--status-pass); font-weight:700;">Sync APK</button>
           <button id="btn-shot" type="button" title="Capture TermKit screenshot" class="tk-dedupe-pill dk-card" style="padding:6px 8px; color:var(--accent);">Shot</button>
           <span id="tk-dedupe-pill" class="tk-dedupe-pill dk-card tabular selectable">DEDUPE: 0</span>
         </div>
+      </div>
+
+      <!-- Contextual One-Shot Update Banner (hidden until an update is ready or blocked) -->
+      <div id="tk-update-banner" class="tk-sync-banner dk-card" data-state="idle" role="status" aria-live="polite" hidden>
+        <span id="tk-update-msg" class="tk-sync-msg mono truncate">Up to date</span>
+        <button id="btn-upd-auto" type="button" class="tk-toggle-chip" aria-pressed="false" title="Auto-download and SHA-256 verify new CI builds when online (never auto-installs)">Auto: OFF</button>
+        <button id="btn-upd-sync" type="button" class="tk-toggle-chip is-primary" title="Download, SHA-256 verify, and open Android installer">Sync</button>
+        <button id="btn-upd-dismiss" type="button" class="tk-toggle-chip" aria-label="Dismiss update banner" title="Dismiss banner for this build">×</button>
       </div>
     </header>
 
@@ -911,14 +956,29 @@
         </div>
       </div>
 
+      <!-- Collapsible Dropdown: One-Shot Update & Sync -->
+      <div class="ctx-group is-open" id="ctx-grp-sync">
+        <button type="button" class="ctx-group-btn" data-toggle-grp="ctx-grp-sync">
+          <span>One-Shot Update &amp; Sync</span><span>▾</span>
+        </button>
+        <div class="ctx-group-body">
+          <button type="button" class="ctx-item" data-ctx="ci-sync"><span style="color:var(--status-pass);">Sync APK (Verify + Install)</span><span class="mono" style="color:var(--status-pass);">sync</span></button>
+          <button type="button" class="ctx-item" data-ctx="sync-watch"><span>Check Update Now</span><span class="mono" style="color:var(--accent);">watch</span></button>
+          <button type="button" class="ctx-item" data-ctx="toggle-sync-auto" aria-pressed="false"><span>Auto-Download When Online</span><span id="ctx-val-sync-auto" class="mono">OFF</span></button>
+          <button type="button" class="ctx-item" data-ctx="toggle-sync-alert" aria-pressed="true"><span>Native Alert Dialogs</span><span id="ctx-val-sync-alert" class="mono">ON</span></button>
+          <button type="button" class="ctx-item" data-ctx="sync-alert-test"><span>Test Native Alert Dialog</span><span class="mono" style="color:var(--text-muted);">alert</span></button>
+          <button type="button" class="ctx-item" data-ctx="sync-mark"><span>Mark Current Build Installed</span><span class="mono" style="color:var(--text-muted);">mark</span></button>
+          <button type="button" class="ctx-item" data-ctx="sync-repo"><span>Clone / Pull Repo Source</span><span class="mono" style="color:var(--text-muted);">repo</span></button>
+          <button type="button" class="ctx-item" data-ctx="ci-check"><span>Check Repo &amp; CI Build Status</span><span class="mono" style="color:var(--text-muted);">CI</span></button>
+        </div>
+      </div>
+
       <!-- Collapsible Dropdown: Services & File Inspector -->
       <div class="ctx-group" id="ctx-grp-svc">
         <button type="button" class="ctx-group-btn" data-toggle-grp="ctx-grp-svc">
           <span>Services &amp; Properties</span><span>▾</span>
         </button>
         <div class="ctx-group-body">
-          <button type="button" class="ctx-item" data-ctx="ci-sync"><span style="color:var(--status-pass);">Sync Latest APK (CI/CD)</span><span class="mono" style="color:var(--status-pass);">sync</span></button>
-          <button type="button" class="ctx-item" data-ctx="ci-check"><span>Check Repo &amp; Build Status</span><span class="mono" style="color:var(--text-muted);">CI</span></button>
           <button type="button" class="ctx-item" data-ctx="omega-bench"><span style="color:var(--accent);">Run Omega Adversarial Bench</span><span class="mono" style="color:var(--accent);">bench</span></button>
           <button type="button" class="ctx-item" data-ctx="open-services"><span>Open Task Manager</span></button>
           <button type="button" class="ctx-item" data-ctx="open-props"><span>Memory &amp; File Props</span></button>
@@ -1574,6 +1634,195 @@
         if (!b) return { ok: false, err: "needs the Homekeeper bridge (netRun). Open TermKit from the Homekeeper tile." };
         try { return JSON.parse(String(b.netRun(JSON.stringify(o)))); } catch (e) { return { ok: false, err: "bridge: " + ((e && e.message) || e) }; }
       }
+      /* ------------------------------------------------ Update watcher (main -> this phone)
+       * Detects a newer CI-built APK on the apk-latest release, pings once per new build
+       * through notifPost + the native AlertBridge (AlertBus -> Formulary -> AlertSurface),
+       * and (opt-in) downloads + sha256-verifies it under a NEW dated name. It never
+       * installs by itself: Android's installer always needs the Operator's tap, and the
+       * "installed" marker is only written after the Operator's own Sync reached the installer. */
+      const SYNC_REPO = "Deobfugazi/darkith-forge";
+      const SYNC_APK_URL = "https://github.com/" + SYNC_REPO + "/releases/download/apk-latest/Homekeeper_OMEGA.apk";
+      const SYNC_SHA_URL = SYNC_APK_URL + ".sha256";
+      const SYNC_DIR = "/sdcard/Download";
+      const isSha = (x) => /^[0-9a-f]{64}$/i.test(String(x || ""));
+      function syncState() {
+        return Object.assign({ installedSha: "", pingedSha: "", auto: false, alerts: true, dismissedSha: "", autoDoneSha: "", autoResult: "", lastPing: "", lastModal: "", lastProbe: null }, store.get("sync", {}));
+      }
+      function syncSave(st) { store.set("sync", st); }
+      const syPad = (n) => (n < 10 ? "0" : "") + n;
+      function stamp() { const d = new Date(); return d.getFullYear() + syPad(d.getMonth() + 1) + syPad(d.getDate()) + "-" + syPad(d.getHours()) + syPad(d.getMinutes()) + syPad(d.getSeconds()); }
+      /* Probe this frame first, then the host shell frame if running inside Homekeeper's iframe.
+       * Never calls the blocking browser window.alert() function. */
+      function alertBridge() {
+        const a = W.alert;
+        if (a && typeof a.raise === "function") return a;
+        try {
+          const p = W.parent;
+          if (p && p !== W && p.alert && typeof p.alert.raise === "function") return p.alert;
+        } catch {}
+        return null;
+      }
+      /* The interrupting dialog is the app's NATIVE alert engine (window.alert.raise -> AlertBus -> Formulary gate ->
+       * AlertSurface, raw android views, ledgered). Never a DOM modal. Absent on older APKs: then only the
+       * notification and the terminal line exist, and this says so instead of drawing a fake one. */
+      function syncModal(sev, cls, title, body, optsCsv) {
+        const st = syncState();
+        if (st.alerts === false && cls !== "update.test") return "alerts muted by toggle";
+        const a = alertBridge();
+        if (!a) return "no native alert engine on this build";
+        try { return String(a.raise(sev, cls, title, body, optsCsv || "Got it")); } catch (e) { return "ERROR: " + ((e && e.message) || e); }
+      }
+      function syncPing(pr) {
+        const nb = bridgeObj("notifPost"); if (!nb) return "no notifPost on this build";
+        try { return String(nb.notifPost("Homekeeper update ready", "CI build " + pr.apkSha.slice(0, 8) + (pr.apkUpdated ? " (" + pr.apkUpdated + ")" : "") + " from main. Open Omega TermKit and tap Sync APK.")); }
+        catch (e) { return "ERROR: " + ((e && e.message) || e); }
+      }
+      /* One network probe. Never throws; every failure is carried as an explicit field. */
+      function syncProbe() {
+        const out = { at: Date.now(), apkSha: "", apkUpdated: "", mainSha: "", mainDate: "", errs: [] };
+        const hdr = { Accept: "application/vnd.github+json" };
+        const rs = netCall({ op: "curl", method: "GET", headers: {}, url: SYNC_SHA_URL });
+        const sha = (rs.ok && rs.status < 400) ? ((rs.text || "").trim().split(/\s+/)[0] || "") : "";
+        if (isSha(sha)) out.apkSha = sha.toLowerCase(); else out.errs.push("apk checksum sidecar: " + (rs.ok ? "HTTP " + rs.status : rs.err));
+        const rr = netCall({ op: "curl", method: "GET", headers: hdr, url: "https://api.github.com/repos/" + SYNC_REPO + "/releases/tags/apk-latest" });
+        if (rr.ok && rr.status < 400) { try { const a = (JSON.parse(rr.text).assets || []).find((x) => x.name === "Homekeeper_OMEGA.apk"); if (a) out.apkUpdated = a.updated_at || ""; } catch { out.errs.push("release: non-JSON"); } }
+        else out.errs.push("release: " + (rr.ok ? "HTTP " + rr.status : rr.err));
+        const rm = netCall({ op: "curl", method: "GET", headers: hdr, url: "https://api.github.com/repos/" + SYNC_REPO + "/commits/main" });
+        if (rm.ok && rm.status < 400) { try { const j = JSON.parse(rm.text); out.mainSha = String(j.sha || ""); out.mainDate = String((j.commit && j.commit.committer && j.commit.committer.date) || ""); } catch { out.errs.push("main: non-JSON"); } }
+        else out.errs.push("main: " + (rm.ok ? "HTTP " + rm.status : rm.err));
+        return out;
+      }
+      /* "ready" means: a verifiable CI build exists and it is not the one this tool last handed to the installer. */
+      function syncReady(pr, st) { return !!(pr && pr.apkSha && pr.apkSha !== st.installedSha); }
+      function syncSyncUI(st, ready) {
+        st = st || syncState();
+        const pr = st.lastProbe || null;
+        if (ready === undefined) ready = syncReady(pr, st);
+        const sha8 = pr && pr.apkSha ? pr.apkSha.slice(0, 8) : "";
+        const autoRes = String(st.autoResult || "");
+        const isBlocked = ready && /^BLOCKED\b/.test(autoRes) && (!sha8 || st.autoDoneSha === pr.apkSha);
+        const isVerified = ready && /^verified\b/.test(autoRes) && (!sha8 || st.autoDoneSha === pr.apkSha);
+        const uiState = isBlocked ? "blocked" : (isVerified ? "verified" : (ready ? "ready" : "idle"));
+
+        const b = $id("btn-ci-sync");
+        if (b) {
+          b.dataset.state = uiState;
+          b.textContent = isBlocked ? "Sync APK · blocked" : (isVerified ? "Sync APK · verified" : (ready ? "Sync APK · update ready" : "Sync APK"));
+          b.style.borderColor = isBlocked ? "var(--status-err, #ff4d4d)" : (isVerified ? "var(--status-pass)" : (ready ? "var(--accent)" : "var(--status-pass)"));
+          b.style.color = isBlocked ? "var(--status-err, #ff4d4d)" : (isVerified ? "var(--status-pass)" : (ready ? "var(--accent)" : "var(--status-pass)"));
+        }
+
+        const autoOn = !!st.auto;
+        const alertOn = st.alerts !== false;
+        const autoChip = $id("btn-upd-auto");
+        if (autoChip) { autoChip.setAttribute("aria-pressed", String(autoOn)); autoChip.textContent = autoOn ? "Auto: ON" : "Auto: OFF"; }
+        const ctxAuto = $id("ctx-val-sync-auto");
+        if (ctxAuto) { ctxAuto.textContent = autoOn ? "ON" : "OFF"; ctxAuto.style.color = autoOn ? "var(--status-pass)" : "var(--text-muted)"; }
+        const ctxAutoBtn = D.querySelector('[data-ctx="toggle-sync-auto"]');
+        if (ctxAutoBtn) ctxAutoBtn.setAttribute("aria-pressed", String(autoOn));
+        const ctxAlert = $id("ctx-val-sync-alert");
+        if (ctxAlert) { ctxAlert.textContent = alertOn ? "ON" : "OFF"; ctxAlert.style.color = alertOn ? "var(--status-pass)" : "var(--text-muted)"; }
+        const ctxAlertBtn = D.querySelector('[data-ctx="toggle-sync-alert"]');
+        if (ctxAlertBtn) ctxAlertBtn.setAttribute("aria-pressed", String(alertOn));
+
+        const ban = $id("tk-update-banner");
+        const msg = $id("tk-update-msg");
+        if (ban && msg) {
+          const dismissed = !!(pr && pr.apkSha && st.dismissedSha === pr.apkSha && !isBlocked);
+          const show = (ready && !dismissed) || isBlocked;
+          ban.hidden = !show;
+          ban.dataset.state = uiState;
+          if (show) {
+            if (isBlocked) msg.textContent = "Update blocked · " + (sha8 || "sha") + " · check log";
+            else if (isVerified) msg.textContent = "Verified " + sha8 + " · tap Sync to install";
+            else msg.textContent = "Update ready · " + sha8 + (pr && pr.mainSha ? " (main " + pr.mainSha.slice(0, 7) + ")" : "");
+          }
+        }
+      }
+      function syncBadge(ready) { syncSyncUI(syncState(), ready); }
+      function syncToggleAuto(mode) {
+        const st = syncState();
+        if (mode === "on") st.auto = true;
+        else if (mode === "off") st.auto = false;
+        else if (mode === "toggle") st.auto = !st.auto;
+        syncSave(st);
+        syncSyncUI(st);
+        return st;
+      }
+      function syncToggleAlerts(mode) {
+        const st = syncState();
+        const cur = st.alerts !== false;
+        if (mode === "on") st.alerts = true;
+        else if (mode === "off") st.alerts = false;
+        else if (mode === "toggle") st.alerts = !cur;
+        syncSave(st);
+        syncSyncUI(st);
+        return st;
+      }
+      /* Fetch + verify into a NEW dated file. Returns {ok, path, verified, err}. Never overwrites, never installs. */
+      function syncDownload(pr) {
+        const tag = pr.apkSha ? pr.apkSha.slice(0, 8) : "nosha";
+        const have = HKB.sh("ls " + HKB.shq(SYNC_DIR) + " 2>/dev/null | grep -F _" + tag + ".apk | head -1", 10);
+        const dst = SYNC_DIR + "/Homekeeper_OMEGA_" + stamp() + "_" + tag + ".apk";
+        let path = dst, reuse = false;
+        const hv = (have.ok && have.out) ? have.out.trim().split("\n").pop().trim() : "";
+        if (pr.apkSha && /^Homekeeper_OMEGA_\d{8}-\d{6}_[0-9a-f]{8}\.apk$/.test(hv) && hv.indexOf("_" + tag + ".apk") > 0) { path = SYNC_DIR + "/" + hv; reuse = true; }
+        if (!reuse) {
+          const dl = netCall({ op: "curl", method: "GET", headers: {}, url: SYNC_APK_URL, saveTo: dst });
+          if (!dl.ok) return { ok: false, err: "download: " + dl.err };
+          if (dl.status >= 400) return { ok: false, err: "download: HTTP " + dl.status };
+        }
+        let verified = false;
+        if (pr.apkSha) {
+          const hs = HKB.sh("sha256sum " + HKB.shq(path) + " 2>/dev/null", 30);
+          const actual = (hs.ok && hs.out) ? (hs.out.trim().split(/\s+/)[0] || "") : "";
+          if (isSha(actual)) {
+            if (actual.toLowerCase() !== pr.apkSha) return { ok: false, path, err: "sha256 MISMATCH (expected " + pr.apkSha.slice(0, 16) + "…, got " + actual.slice(0, 16) + "…); file kept at " + path + ", not installable from here" };
+            verified = true;
+          }
+        }
+        return { ok: true, path, verified, reuse };
+      }
+      let syncBusy = false;
+      function syncWatch(origin) {
+        if (syncBusy || !bridgeHas("netRun")) return null;
+        if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+        syncBusy = true;
+        try {
+          const st = syncState(), pr = syncProbe();
+          st.lastProbe = { at: pr.at, apkSha: pr.apkSha, apkUpdated: pr.apkUpdated, mainSha: pr.mainSha, mainDate: pr.mainDate, errs: pr.errs };
+          const ready = syncReady(pr, st);
+          if (ready && st.pingedSha !== pr.apkSha) {
+            st.pingedSha = pr.apkSha;
+            st.dismissedSha = "";
+            st.lastPing = syncPing(pr);
+            st.lastModal = syncModal("NOTICE", "update.ready", "Homekeeper update ready",
+              "CI build " + pr.apkSha.slice(0, 8) + (pr.apkUpdated ? " (" + pr.apkUpdated + ")" : "") + " from main is newer than what this TermKit last installed.\nOpen Omega TermKit and tap Sync APK. Nothing installs until you tap the installer.");
+          }
+          if (ready && st.auto && st.autoDoneSha !== pr.apkSha) {
+            const r = syncDownload(pr);
+            st.autoDoneSha = pr.apkSha;
+            st.autoResult = r.ok ? ((r.verified ? "verified " : "UNVERIFIED ") + r.path) : ("BLOCKED " + r.err);
+            st.lastModal = syncModal(
+              r.ok && r.verified ? "NOTICE" : "CRITICAL",
+              r.ok && r.verified ? "update.downloaded" : "update.blocked",
+              r.ok && r.verified ? "Update downloaded and verified" : "Update needs you",
+              r.ok ? ((r.verified ? "sha256 verified: " : "NOT verified: ") + r.path + "\nOpen Omega TermKit and tap Sync APK to install.") : ("Auto-download blocked:\n" + r.err)
+            );
+            const nb = bridgeObj("notifPost");
+            if (nb) { try { nb.notifPost(r.ok && r.verified ? "Homekeeper update downloaded" : "Homekeeper update: needs you", r.ok ? ((r.verified ? "sha256 verified. " : "NOT verified. ") + "Open Omega TermKit and tap Sync APK to install.") : "Auto-download blocked: " + r.err.slice(0, 120)); } catch (e) {} }
+          }
+          syncSave(st); syncSyncUI(st, ready);
+          return { pr, st, ready };
+        } finally { syncBusy = false; }
+      }
+      function syncWatcherStart() {
+        syncSyncUI(syncState());
+        if (!bridgeHas("netRun")) return;
+        setTimeout(() => syncWatch("boot"), 4000);
+        setInterval(() => syncWatch("timer"), 20 * 60 * 1000);   /* 3 API calls / 20 min: far inside GitHub's 60/h unauthenticated limit */
+        try { W.addEventListener("online", () => setTimeout(() => syncWatch("online"), 1500)); } catch {}
+      }
       function emitBody(s, body) {
         if (!body) return;
         const lines = String(body).replace(/\r\n/g, "\n").split("\n");
@@ -2017,8 +2266,61 @@
             const SHA_URL = APK_URL + ".sha256";
             const DST = "/sdcard/Download/Homekeeper_OMEGA.apk";
             const REPO_DIR = "/sdcard/Darkith/repos/darkith-forge";
+            if (flags.has("--help") || flags.has("-h")) {
+              appendLine("sync                 download latest CI APK to a NEW dated file, verify sha256, open installer", MUTED);
+              appendLine("sync --watch         check main + CI APK now (also auto-checks on boot, every 20m, and online)", MUTED);
+              appendLine("sync --auto [on|off|toggle]  auto-download + verify new builds (never auto-installs)", MUTED);
+              appendLine("sync --alert [on|off|toggle|test]  native AlertBridge dialog toggle / live test", MUTED);
+              appendLine("sync --no-install    download + verify only", MUTED);
+              appendLine("sync --mark          record latest CI build as installed (your statement, unverified)", MUTED);
+              appendLine("sync --check         raw main / apk-latest / build-apk status     sync --repo   clone/pull repo", MUTED);
+              return true;
+            }
+            if (flags.has("--auto")) {
+              const v = (args.split(/\s+/).filter(Boolean).filter((x) => x !== "--auto")[0] || "status").toLowerCase();
+              const st = syncToggleAuto(v === "on" || v === "off" || v === "toggle" ? v : "status");
+              appendLine("sync --auto : " + (st.auto ? "ON — new CI builds are downloaded and sha256-verified under a dated name; you still tap Sync APK to install" : "OFF — you are pinged, nothing is downloaded until you run sync") + (st.autoResult ? "\nlast auto : " + st.autoResult : ""), st.auto ? PASSC : MUTED);
+              if (st.auto && (v === "on" || v === "toggle") && bridgeHas("netRun") && typeof navigator !== "undefined" && navigator.onLine !== false) {
+                const w = syncWatch("auto-on");
+                if (w && w.st.autoResult) appendLine("auto-now  : " + w.st.autoResult, /^verified\b/.test(w.st.autoResult) ? PASSC : BLK);
+              }
+              return true;
+            }
+            if (flags.has("--alert")) {
+              const v = (args.split(/\s+/).filter(Boolean).filter((x) => x !== "--alert")[0] || "status").toLowerCase();
+              if (v === "test") {
+                const res = syncModal("NOTICE", "update.test", "TermKit Native Alert Test", "Update watcher alert channel is wired through AlertBridge -> AlertBus -> Formulary -> AlertSurface.", "Got it");
+                appendLine("sync --alert test : " + res, /^(ALLOW|HOLD)$/.test(res) ? PASSC : MUTED);
+                return true;
+              }
+              const st = syncToggleAlerts(v === "on" || v === "off" || v === "toggle" ? v : "status");
+              const on = st.alerts !== false;
+              const eng = alertBridge() ? "native AlertBridge present" : "no native alert engine on this build";
+              appendLine("sync --alert : " + (on ? "ON" : "OFF") + " (" + eng + ")" + (st.lastModal ? "\nlast modal   : " + st.lastModal : ""), on ? PASSC : MUTED);
+              return true;
+            }
             if (!bridgeHas("netRun")) {
               appendLine("[BLOCKED] sync: needs the Homekeeper bridge (netRun). Open TermKit from the Homekeeper tile.", BLK);
+              return true;
+            }
+            if (flags.has("--mark")) {
+              const pr = syncProbe(); const st = syncState();
+              if (!pr.apkSha) { appendLine("[BLOCKED] sync --mark: no checksum for the latest CI build (" + pr.errs.join("; ") + ")", BLK); return true; }
+              st.installedSha = pr.apkSha; st.dismissedSha = ""; syncSave(st); syncSyncUI(st, false);
+              appendLine("sync --mark : recorded CI build " + pr.apkSha.slice(0, 8) + " as installed. This is your statement, not something I verified.", MUTED);
+              return true;
+            }
+            if (flags.has("--watch")) {
+              const w = syncWatch("manual");
+              if (!w) { appendLine("[BLOCKED] sync --watch: offline, busy, or no netRun bridge", BLK); return true; }
+              const { pr, st, ready } = w;
+              appendLine("main     : " + (pr.mainSha ? pr.mainSha.slice(0, 7) + " · " + pr.mainDate : "unknown"), pr.mainSha ? PASSC : BLK);
+              appendLine("ci apk   : " + (pr.apkSha ? pr.apkSha.slice(0, 8) + " · " + (pr.apkUpdated || "date unknown") : "unknown"), pr.apkSha ? PASSC : BLK);
+              appendLine("installed: " + (st.installedSha ? st.installedSha.slice(0, 8) + " (last Sync from this TermKit)" : "no baseline — nothing synced from here yet"), MUTED);
+              appendLine("alerts   : " + (st.alerts !== false ? "ON" : "OFF") + " · modal: " + (st.lastModal || "none yet"), MUTED);
+              if (pr.mainDate && pr.apkUpdated && Date.parse(pr.mainDate) > Date.parse(pr.apkUpdated)) appendLine("note     : main is newer than the CI APK — the build for the newest commit may be pending or may have failed. Run  sync --check", MUTED);
+              pr.errs.forEach((e) => appendLine("[BLOCKED] " + e, BLK));
+              appendLine(ready ? "UPDATE READY: run  sync  (auto: " + (st.auto ? "on" : "off") + ")" : (pr.apkSha ? "up to date with the latest CI build" : "cannot tell: checksum unavailable"), ready ? ACC : MUTED);
               return true;
             }
             if (flags.has("--check")) {
@@ -2061,48 +2363,34 @@
               appendLine("next     : selfbuild " + REPO_DIR + "/app/src/main/assets/homekeeper.html (page-only) or run  sync  for full APK", MUTED);
               return true;
             }
-            appendLine("sync: downloading latest Homekeeper_OMEGA.apk -> " + DST, MUTED);
-            const dl = netCall({ op: "curl", method: "GET", headers: {}, url: APK_URL, saveTo: DST });
-            if (!dl.ok) { appendLine("[BLOCKED] sync download: " + dl.err, BLK); return true; }
-            if (dl.status >= 400) { appendLine("[BLOCKED] sync download: HTTP " + dl.status, BLK); return true; }
-            appendLine("saved    : " + dl.bytes + " B -> " + (dl.saved || DST), PASSC);
-            let hashOk = null;
-            const rs = netCall({ op: "curl", method: "GET", headers: {}, url: SHA_URL });
-            const expectedSha = (rs.ok && rs.status < 400) ? ((rs.text || "").trim().split(/\s+/)[0] || "") : "";
-            if (/^[0-9a-f]{64}$/i.test(expectedSha)) {
-              const hs = HKB.sh("sha256sum " + HKB.shq(DST) + " 2>/dev/null", 30);
-              const actualSha = (hs.ok && hs.out) ? (hs.out.trim().split(/\s+/)[0] || "") : "";
-              if (/^[0-9a-f]{64}$/i.test(actualSha)) {
-                if (actualSha.toLowerCase() === expectedSha.toLowerCase()) {
-                  hashOk = true;
-                  appendLine("sha256   : PASS " + actualSha.slice(0, 16) + "…", PASSC);
-                } else {
-                  hashOk = false;
-                  appendLine("[BLOCKED] sha256 MISMATCH — expected " + expectedSha.slice(0, 16) + "…, got " + actualSha.slice(0, 16) + "…. Installer NOT opened.", BLK);
-                  return true;
-                }
-              } else {
-                appendLine("sha256   : SKIP (sha256sum unavailable on device shell; expected " + expectedSha.slice(0, 16) + "…)", MUTED);
-              }
-            } else {
-              appendLine("sha256   : SKIP (checksum sidecar unavailable)", MUTED);
+            appendLine("sync: probing latest CI build…", MUTED);
+            const pr = syncProbe();
+            if (!pr.apkSha) appendLine("sha256   : checksum sidecar unavailable (" + pr.errs.join("; ") + ") — file will be UNVERIFIED", MUTED);
+            const dl = syncDownload(pr);
+            if (!dl.ok) {
+              appendLine("[BLOCKED] sync: " + dl.err, BLK);
+              syncModal("CRITICAL", "update.blocked", "Update blocked", dl.err);
+              return true;
             }
+            appendLine((dl.reuse ? "have     : " : "saved    : ") + dl.path + (dl.reuse ? "  (same build already downloaded; not fetched again)" : ""), PASSC);
+            appendLine(dl.verified ? "sha256   : PASS " + pr.apkSha.slice(0, 16) + "…" : "sha256   : SKIP — not verified (no checksum or sha256sum unavailable)", dl.verified ? PASSC : MUTED);
             if (flags.has("--no-install")) {
-              appendLine("ready    : open " + DST + " from File Commander to install (--no-install)", MUTED);
+              appendLine("ready    : open " + dl.path + " from File Commander to install (--no-install)", MUTED);
               return true;
             }
             const ib = bridgeObj("installApkNative");
             if (!ib) {
-              appendLine("install  : no installApkNative on this build — open " + DST + " from File Commander", MUTED);
+              appendLine("install  : no installApkNative on this build — open " + dl.path + " from File Commander", MUTED);
               return true;
             }
             let ir;
-            try { ir = String(ib.installApkNative(DST)); } catch (e) { ir = "ERROR: " + ((e && e.message) || e); }
+            try { ir = String(ib.installApkNative(dl.path)); } catch (e) { ir = "ERROR: " + ((e && e.message) || e); }
             if (/^ERROR/i.test(ir)) {
               appendLine("[BLOCKED] install: " + ir.replace(/^ERROR:\s*/i, ""), BLK);
-              appendLine("fallback : open " + DST + " from File Commander. On signature conflict, export data & uninstall once.", MUTED);
+              appendLine("fallback : open " + dl.path + " from File Commander. On signature conflict, export data & uninstall once.", MUTED);
             } else {
-              appendLine("install  : " + ir + (hashOk === true ? " (SHA-256 verified)" : " (hash check skipped)"), PASSC);
+              appendLine("install  : " + ir + (dl.verified ? " (SHA-256 verified)" : " (hash check skipped)"), PASSC);
+              if (pr.apkSha && dl.verified) { const st = syncState(); st.installedSha = pr.apkSha; st.dismissedSha = ""; st.autoResult = ""; syncSave(st); syncSyncUI(st, false); }
             }
             return true;
           }
@@ -2419,6 +2707,19 @@
         } else if (act === "find") { switchView("shell"); openFind();
         } else if (act === "save-log") { switchView("shell"); saveLog();
         } else if (act === "ci-sync") { switchView("shell"); runCmd("sync");
+        } else if (act === "sync-watch") { switchView("shell"); runCmd("sync --watch");
+        } else if (act === "toggle-sync-auto") {
+          const st = syncToggleAuto("toggle");
+          toast("Auto-download " + (st.auto ? "ON" : "OFF"));
+          if (st.auto && bridgeHas("netRun") && (typeof navigator === "undefined" || navigator.onLine !== false)) {
+            syncWatch("menu-auto-on");
+          }
+        } else if (act === "toggle-sync-alert") {
+          const st = syncToggleAlerts("toggle");
+          toast("Native alerts " + (st.alerts !== false ? "ON" : "OFF"));
+        } else if (act === "sync-alert-test") { switchView("shell"); runCmd("sync --alert test");
+        } else if (act === "sync-mark") { switchView("shell"); runCmd("sync --mark");
+        } else if (act === "sync-repo") { switchView("shell"); runCmd("sync --repo");
         } else if (act === "ci-check") { switchView("shell"); runCmd("sync --check");
         } else if (act === "omega-bench") { switchView("shell"); runCmd("bench run");
         } else if (act === "open-services") { switchView("services");
@@ -2441,6 +2742,29 @@
           runCmd("sync");
         });
       }
+      if ($id("btn-upd-sync")) {
+        $id("btn-upd-sync").addEventListener("click", () => {
+          switchView("shell");
+          runCmd("sync");
+        });
+      }
+      if ($id("btn-upd-auto")) {
+        $id("btn-upd-auto").addEventListener("click", () => {
+          const st = syncToggleAuto("toggle");
+          toast("Auto-download " + (st.auto ? "ON" : "OFF"));
+          if (st.auto && bridgeHas("netRun") && (typeof navigator === "undefined" || navigator.onLine !== false)) {
+            syncWatch("banner-auto-on");
+          }
+        });
+      }
+      if ($id("btn-upd-dismiss")) {
+        $id("btn-upd-dismiss").addEventListener("click", () => {
+          const st = syncState();
+          if (st.lastProbe && st.lastProbe.apkSha) st.dismissedSha = st.lastProbe.apkSha;
+          syncSave(st);
+          syncSyncUI(st);
+        });
+      }
 
       /* ------------------------------------------------------------- Boot */
       if (HKB.live()) {
@@ -2453,6 +2777,7 @@
       setAuto(false);
       refreshServices();
       renderProps($id("props-path-in").value);
+      syncWatcherStart();
     })();
     </script>
 

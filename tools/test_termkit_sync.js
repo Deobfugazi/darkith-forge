@@ -29,11 +29,16 @@ function makeBridgeScript(opts = {}) {
     window.__net = [];
     window.__sh = [];
     window.__installed = [];
+    window.__notifs = [];
+    window.__modals = [];
+    window.__domAlerts = 0;
+    window.__existing = ${JSON.stringify(opts.existing || "")};
     window.__written = {};
     window.__repoExists = ${Boolean(opts.repoExists)};
     window.__shaOnDisk = ${JSON.stringify(opts.shaOnDisk || GOOD_SHA)};
     window.__shaSidecar = ${JSON.stringify(opts.shaSidecar !== undefined ? opts.shaSidecar : GOOD_SHA)};
     window.__hasNetRun = ${opts.hasNetRun !== false};
+    window.__hasAlert = ${opts.hasAlert !== false};
     const B = {
       fileRead: function (p) {
         if (Object.prototype.hasOwnProperty.call(window.__written, p)) return window.__written[p];
@@ -50,6 +55,7 @@ function makeBridgeScript(opts = {}) {
         window.__sh.push(c);
         if (c.indexOf("printf") >= 0 && c.indexOf("$HOME") >= 0) return "exit=0\\n/sdcard/Darkith\\n";
         if (c.indexOf(".darkith-git.json") >= 0) return window.__repoExists ? "exit=0\\n" : "exit=1\\n";
+        if (c.indexOf("grep -F") >= 0 && c.indexOf("ls ") >= 0) return "exit=0\\n" + window.__existing;
         if (c.indexOf("sha256sum") >= 0) {
           if (window.__shaOnDisk === "MISSING") return "exit=127\\n";
           return "exit=0\\n" + window.__shaOnDisk + "  /sdcard/Download/Homekeeper_OMEGA.apk\\n";
@@ -57,11 +63,23 @@ function makeBridgeScript(opts = {}) {
         return "exit=0\\nok: " + c.split("\\n").filter(Boolean).slice(-3, -2).join(" ") + "\\n";
       },
       shellExec: function (c) { return B.shellExecT(c); },
+      notifPost: function (t, b) { window.__notifs.push([t, b]); return "OK"; },
       installApkNative: function (p) {
         window.__installed.push(p);
         return "installer opened for " + p;
       }
     };
+    if (window.__hasAlert) {
+      window.alert = {
+        raise: function (sev, cls, title, body, optsCsv) {
+          window.__modals.push({ sev, cls, title, body, optsCsv });
+          return "ALLOW";
+        },
+        version: function () { return "alert-bridge-1"; }
+      };
+    } else {
+      window.alert = function () { window.__domAlerts++; };
+    }
     if (window.__hasNetRun) {
       B.netRun = function (json) {
         const o = JSON.parse(json);
@@ -135,10 +153,12 @@ function makeBridgeScript(opts = {}) {
     await pg.waitForTimeout(400);
     const out = await lines(pg);
     const st = await pg.evaluate(() => ({ net: window.__net, inst: window.__installed }));
-    ok(st.net.some((x) => x.saveTo === "/sdcard/Download/Homekeeper_OMEGA.apk"),
-      "sync btn: streams APK to /sdcard/Download/Homekeeper_OMEGA.apk");
+    ok(st.net.some((x) => /^\/sdcard\/Download\/Homekeeper_OMEGA_\d{8}-\d{6}_64ffd06a\.apk$/.test(x.saveTo || "")),
+      "sync btn: streams APK to a NEW dated file name (never the old fixed name)", JSON.stringify(st.net.map((x) => x.saveTo).filter(Boolean)));
+    ok(!st.net.some((x) => x.saveTo === "/sdcard/Download/Homekeeper_OMEGA.apk"),
+      "sync btn: never overwrites Homekeeper_OMEGA.apk");
     ok(/sha256\s*:\s*PASS/i.test(out), "sync btn: verifies SHA-256 PASS", out.slice(-300));
-    ok(st.inst.length === 1 && st.inst[0] === "/sdcard/Download/Homekeeper_OMEGA.apk",
+    ok(st.inst.length === 1 && /^\/sdcard\/Download\/Homekeeper_OMEGA_\d{8}-\d{6}_64ffd06a\.apk$/.test(st.inst[0]),
       "sync btn: calls installApkNative after verified SHA-256", JSON.stringify(st.inst));
 
     /* 2. sync --check */
@@ -242,6 +262,214 @@ function makeBridgeScript(opts = {}) {
       "absent netRun: sync reports BLOCKED, never PASS", out.slice(-260));
     ok(errs.length === 0, "absent netRun: zero page errors", JSON.stringify(errs));
     await ctx.close();
+  }
+
+  /* 11. Update watcher + native AlertBridge: ready -> ping & modal once; installed marker only after installer handoff */
+  {
+    const { ctx, pg, errs } = await openTerm();
+    await pg.waitForTimeout(4600);
+    const btnTxt = await pg.$eval("#btn-ci-sync", (e) => e.textContent);
+    const banHidden = await pg.$eval("#tk-update-banner", (e) => e.hidden);
+    const banState = await pg.$eval("#tk-update-banner", (e) => e.dataset.state);
+    ok(/update ready/i.test(btnTxt), "watch: button shows 'update ready' when CI build differs from installed", btnTxt);
+    ok(!banHidden && banState === "ready", "watch: contextual update banner appears with state=ready", `${banHidden}/${banState}`);
+    let st = await pg.evaluate(() => ({ n: window.__notifs.slice(), m: window.__modals.slice() }));
+    ok(st.n.length === 1 && /64ffd06a/.test(st.n[0][1]), "watch: exactly one notifPost for new build", JSON.stringify(st.n));
+    ok(st.m.length === 1 && st.m[0].sev === "NOTICE" && st.m[0].cls === "update.ready" && /64ffd06a/.test(st.m[0].body),
+      "watch: exactly one native AlertBridge NOTICE/update.ready dialog", JSON.stringify(st.m));
+    await run(pg, "sync --watch");
+    st = await pg.evaluate(() => ({ n: window.__notifs.length, m: window.__modals.length }));
+    ok(st.n === 1 && st.m === 1, "watch: second check of same build does NOT ping or modal again", JSON.stringify(st));
+    const w = await lines(pg);
+    ok(/UPDATE READY/.test(w) && /no baseline/.test(w), "watch: says no baseline honestly, never claims current", w.slice(-320));
+    ok(/main\s*:\s*11582e7/.test(w), "watch: reports main head", w.slice(-320));
+    const dl0 = await pg.evaluate(() => window.__net.filter((x) => x.saveTo).length);
+    ok(dl0 === 0, "watch: auto OFF downloads nothing", String(dl0));
+    await run(pg, "sync");
+    await run(pg, "sync --watch");
+    const w2 = await lines(pg);
+    ok(/up to date with the latest CI build/.test(w2), "watch: after verified install handoff build counts as installed", w2.slice(-320));
+    ok(/Sync APK$/.test(await pg.$eval("#btn-ci-sync", (e) => e.textContent)), "watch: badge clears after install handoff");
+    ok(await pg.$eval("#tk-update-banner", (e) => e.hidden), "watch: banner hides after install handoff");
+    ok(errs.length === 0, "watch: zero page errors", JSON.stringify(errs));
+    await ctx.close();
+  }
+
+  /* 12. --auto on: downloads + verifies under dated name, pings + native modal, never installs by itself */
+  {
+    const { ctx, pg, errs } = await openTerm();
+    await pg.waitForTimeout(500);
+    await run(pg, "sync --auto on");
+    await pg.waitForTimeout(300);
+    const st = await pg.evaluate(() => ({
+      net: window.__net.filter((x) => x.saveTo).map((x) => x.saveTo),
+      inst: window.__installed.length,
+      nt: window.__notifs.map((x) => x[0]),
+      ms: window.__modals.map((x) => x.sev + ":" + x.cls)
+    }));
+    ok(st.net.length === 1 && /Homekeeper_OMEGA_\d{8}-\d{6}_64ffd06a\.apk$/.test(st.net[0]),
+      "auto: one verified download under dated name immediately on enable", JSON.stringify(st.net));
+    ok(st.inst === 0, "auto: NEVER opens installer by itself", String(st.inst));
+    ok(st.nt.some((t) => /downloaded/i.test(t)), "auto: notifPost reports verified download", JSON.stringify(st.nt));
+    ok(st.ms.includes("NOTICE:update.downloaded"), "auto: native AlertBridge raises NOTICE/update.downloaded", JSON.stringify(st.ms));
+    ok((await pg.$eval("#btn-upd-auto", (e) => e.getAttribute("aria-pressed"))) === "true", "auto: banner Auto chip synced ON");
+    ok((await pg.$eval("#ctx-val-sync-auto", (e) => e.textContent)) === "ON", "auto: menu toggle synced ON");
+    ok((await pg.$eval("#tk-update-banner", (e) => e.dataset.state)) === "verified", "auto: banner shows state=verified");
+    await run(pg, "sync --auto off");
+    ok(/OFF/.test(await lines(pg)) && (await pg.$eval("#ctx-val-sync-auto", (e) => e.textContent)) === "OFF", "auto: turns OFF across CLI & UI");
+    ok(errs.length === 0, "auto: zero page errors", JSON.stringify(errs));
+    await ctx.close();
+  }
+
+  /* 13. auto + tampered file: BLOCKED, CRITICAL native modal, installer untouched */
+  {
+    const { ctx, pg, errs } = await openTerm({ shaOnDisk: BAD_SHA, shaSidecar: GOOD_SHA });
+    await pg.waitForTimeout(500);
+    await run(pg, "sync --auto on");
+    const st = await pg.evaluate(() => ({
+      inst: window.__installed.length,
+      nt: window.__notifs.map((x) => x.join(" | ")),
+      ms: window.__modals.map((x) => x.sev + ":" + x.cls + ":" + x.body)
+    }));
+    ok(st.inst === 0 && st.nt.some((t) => /needs you/i.test(t) && /MISMATCH/.test(t)),
+      "auto+tamper: BLOCKED notif, installer untouched", JSON.stringify(st.nt));
+    ok(st.ms.some((x) => /^CRITICAL:update\.blocked:[\s\S]*MISMATCH/.test(x)),
+      "auto+tamper: native AlertBridge raises CRITICAL/update.blocked", JSON.stringify(st.ms));
+    ok((await pg.$eval("#tk-update-banner", (e) => e.dataset.state)) === "blocked",
+      "auto+tamper: banner visibly marks blocked state");
+    ok(errs.length === 0, "auto+tamper: zero page errors", JSON.stringify(errs));
+    await ctx.close();
+  }
+
+  /* 14. Same build already on disk is reused, not downloaded again */
+  {
+    const { ctx, pg, errs } = await openTerm({ existing: "Homekeeper_OMEGA_20261228-221400_64ffd06a.apk\n" });
+    await pg.waitForTimeout(500);
+    await run(pg, "sync --no-install");
+    const dls = await pg.evaluate(() => window.__net.filter((x) => x.saveTo).length);
+    const o = await lines(pg);
+    ok(dls === 0 && /same build already downloaded/.test(o),
+      "reuse: existing dated build is re-hashed, not re-downloaded", o.slice(-300));
+    ok(errs.length === 0, "reuse: zero page errors", JSON.stringify(errs));
+    await ctx.close();
+  }
+
+  /* 15. --mark is the Operator's statement and clears banner */
+  {
+    const { ctx, pg, errs } = await openTerm();
+    await pg.waitForTimeout(500);
+    await run(pg, "sync --mark");
+    ok(/your statement, not something I verified/.test(await lines(pg)), "mark: labelled as the Operator's statement");
+    ok(await pg.$eval("#tk-update-banner", (e) => e.hidden), "mark: hides update banner");
+    ok(errs.length === 0, "mark: zero page errors", JSON.stringify(errs));
+    await ctx.close();
+  }
+
+  /* 16. Elevated One-Shot Menu toggles, persistence across reload, alert mute, dismiss & 360px layout */
+  {
+    const ctx = await br.newContext({ viewport: { width: 360, height: 800 } });
+    const pg = await ctx.newPage();
+    const errs = [];
+    pg.on("pageerror", (e) => errs.push(String(e)));
+    await pg.addInitScript(makeBridgeScript());
+    await pg.goto("file://" + PAGE);
+    await pg.waitForTimeout(500);
+    await pg.click("#btn-ctx-open");
+    await pg.waitForTimeout(150);
+    await pg.click('[data-ctx="toggle-sync-alert"]');
+    await pg.click('[data-ctx="toggle-sync-auto"]');
+    await pg.waitForTimeout(300);
+    const afterFlip = await pg.evaluate(() => ({
+      autoVal: document.getElementById("ctx-val-sync-auto").textContent,
+      alertVal: document.getElementById("ctx-val-sync-alert").textContent,
+      modals: window.__modals.length
+    }));
+    ok(afterFlip.autoVal === "ON" && afterFlip.alertVal === "OFF",
+      "menu toggles: flip Auto ON and Native Alerts OFF without closing menu", JSON.stringify(afterFlip));
+    ok(afterFlip.modals === 0, "menu toggles: muted Native Alerts suppresses update.ready/downloaded modal", String(afterFlip.modals));
+    await pg.reload();
+    await pg.waitForTimeout(500);
+    const persisted = await pg.evaluate(() => ({
+      autoVal: document.getElementById("ctx-val-sync-auto").textContent,
+      alertVal: document.getElementById("ctx-val-sync-alert").textContent
+    }));
+    ok(persisted.autoVal === "ON" && persisted.alertVal === "OFF",
+      "menu toggles: Auto & Alert toggle state persists across reload", JSON.stringify(persisted));
+    await run(pg, "sync --alert test");
+    ok(/ALLOW/.test(await lines(pg)), "sync --alert test: probes native AlertBridge even when routine alerts muted");
+    await pg.click("#btn-upd-dismiss");
+    ok(await pg.$eval("#tk-update-banner", (e) => e.hidden), "banner dismiss: hides banner for current build");
+    const layoutChk = await pg.evaluate(() => {
+      const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      const tabsW = document.querySelector("#tk-mode-bar .tk-tabs").getBoundingClientRect().width;
+      return { overflow, tabsW };
+    });
+    ok(layoutChk.overflow <= 1 && layoutChk.tabsW >= 200, "layout 360x800: zero overflow and mode tabs stay visible", JSON.stringify(layoutChk));
+    await pg.click("#btn-ctx-open");
+    await pg.waitForTimeout(100);
+    const minGrpH = await pg.evaluate(() => Math.min(...[...document.querySelectorAll(".ctx-group-btn")].map((e) => Math.round(e.getBoundingClientRect().height))));
+    ok(minGrpH >= 32, "layout 360x800: context menu group headers never flex-squish", String(minGrpH));
+    ok(errs.length === 0, "menu toggles: zero page errors", JSON.stringify(errs));
+    await ctx.close();
+  }
+
+  /* 17. Absent native alert engine: honest report, NEVER calls blocking browser window.alert() */
+  {
+    const { ctx, pg, errs } = await openTerm({ hasAlert: false });
+    await pg.waitForTimeout(500);
+    await run(pg, "sync --alert test");
+    await run(pg, "sync --watch");
+    const o = await lines(pg);
+    const domAlerts = await pg.evaluate(() => window.__domAlerts);
+    ok(/no native alert engine on this build/.test(o) && domAlerts === 0,
+      "absent AlertBridge: honest report, never calls blocking browser alert()", JSON.stringify({ domAlerts, tail: o.slice(-260) }));
+    ok(errs.length === 0, "absent AlertBridge: zero page errors", JSON.stringify(errs));
+    await ctx.close();
+  }
+
+  /* 18. Nested same-origin iframe mode: strictly verifies window.parent.alert.raise fallback */
+  {
+    const http = require("http");
+    const htmlBytes = fs.readFileSync(PAGE);
+    const srv = http.createServer((req, res) => {
+      if (req.url === "/termkit.html") { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); res.end(htmlBytes); return; }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(`<!doctype html><html><body><iframe id="tkf" src="/termkit.html" style="width:390px;height:844px;border:0"></iframe></body></html>`);
+    });
+    await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+    const port = srv.address().port;
+    const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
+    const pg = await ctx.newPage();
+    const errs = [];
+    pg.on("pageerror", (e) => errs.push(String(e)));
+    await pg.addInitScript(() => {
+      if (window === window.top) {
+        window.__parentModals = [];
+        window.alert = { raise: (sev, cls, title, body, opts) => { window.__parentModals.push({ sev, cls, title, body, opts }); return "ALLOW"; } };
+        window.darkith = {
+          netRun: () => JSON.stringify({ ok: false, err: "stub" }),
+          shellExecT: () => "exit=0\n",
+          shellExec: () => "exit=0\n"
+        };
+      }
+    });
+    await pg.goto(`http://127.0.0.1:${port}/`);
+    await pg.waitForTimeout(600);
+    const f = pg.frames().find((x) => x.url().includes("/termkit.html"));
+    ok(!!f, "iframe fallback: child termkit frame loaded");
+    if (f) {
+      await f.evaluate(() => { window.alert = function () { window.__domAlerts = (window.__domAlerts || 0) + 1; }; });
+      await f.fill("#term-input", "sync --alert test");
+      await f.press("#term-input", "Enter");
+      await pg.waitForTimeout(400);
+      const pm = await pg.evaluate(() => window.__parentModals);
+      const da = await f.evaluate(() => window.__domAlerts || 0);
+      ok(pm.length === 1 && pm[0].sev === "NOTICE" && pm[0].cls === "update.test" && da === 0,
+        "iframe fallback: reaches parent.alert.raise strictly with zero blocking DOM alerts", JSON.stringify({ pm, da }));
+    }
+    ok(errs.length === 0, "iframe fallback: zero page errors", JSON.stringify(errs));
+    await ctx.close();
+    await new Promise((r) => srv.close(r));
   }
 
   console.log(`\nRESULT: ${pass}/${pass + fail}` + (fail ? ` FAIL (${fail})` : " PASS"));

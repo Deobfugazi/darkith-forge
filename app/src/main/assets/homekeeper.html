@@ -6918,13 +6918,21 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       try{
         const caps=JSON.parse(String(B.execCaps()));
         const capsOk=Array.isArray(caps.native)&&Array.isArray(caps.wasm)&&caps.tiers&&caps.tiers.native.state==='available'
-          &&caps.tiers.wasm.state==='unavailable'&&caps.pty===false;            // nothing hoped-for is reported
+          &&caps.pty===false;                                                   // nothing hoped-for is reported
+        // The WASM tier must never claim more than is proven: no bridge path can drive it
+        // (execBegin refuses backend wasm), so 'available' would be a lie. Present-but-unrun
+        // is 'unverified'; absent is 'unavailable'. File presence is only used to pick between
+        // those two, never to grant 'available'.
+        const wz=Array.isArray(caps.native)&&caps.native.includes('wazero');
+        const wasmOk=caps.tiers.wasm.state!=='available'
+          &&caps.tiers.wasm.state===(wz?'unverified':'unavailable')&&caps.wasm.length===(wz?1:0)
+          &&String(B.execBegin("echo x",'{"backend":"wasm"}')).indexOf('ERROR')===0;
         const r=JSON.parse(String(B.execBegin("echo a; echo b; exit 3","{}")));
         let out='',st=null,t0=Date.now();
         while(Date.now()-t0<4000){const x=JSON.parse(String(B.execRead(r.id)));out+=x.out;if(x.done){st=x.status;break}
           const t1=Date.now();while(Date.now()-t1<20){}}
         const badId=String(B.execRead('nope')).indexOf('ERROR')===0;
-        return capsOk&&out==='a\nb\n'&&st===3&&badId;
+        return capsOk&&wasmOk&&out==='a\nb\n'&&st===3&&badId;
       }catch(_){return false}
     });
     t('hk57 terminal native session persists cwd+env+exit',()=>{

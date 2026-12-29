@@ -1,0 +1,488 @@
+What??? I need the fucking one shot script pisti!!! Or inscribe a one shot button on my termkit that makes the repo main auto couple to my local stale app and ping me that an update is ready so i manually tap  sync or even autosyncs when im online!!!🤬🤬🤬🤬🤬
+
+
+
+#!/system/bin/sh
+# hk-apply.sh <repo-dir> — applies both patches to a COPY first; only if every hunk lands does it touch <repo-dir>.
+# usage: sh /sdcard/Download/hk-apply.sh /sdcard/Darkith/repos/df-main-1229
+R="$1"; P=/sdcard/Download; T="$R.stage.$$"
+A=wasm-tier-honest-on-bc4d683.patch; B=termkit-update-watcher-on-bc4d683.patch
+SA=67bc4e2affb1be8641b0ff14fff214536c8dbd4656b0ff1c4d1c6ca1afbdb736
+SB=0e1b2290bf4cb8aaae7a4e19b1415cfa70c9e9b1d6424b47f4ec2f7008c63478
+die(){ echo "BLOCKED: $*"; rm -rf "$T"; exit 1; }
+[ -n "$R" ] && [ -d "$R/app/src/main" ] || die "usage: sh hk-apply.sh <cloned repo dir> (no app/src/main in '$R')"
+for f in $A:$SA $B:$SB; do
+  n=${f%%:*}; s=${f##*:}; [ -f "$P/$n" ] || die "$P/$n missing"
+  g=$(sha256sum "$P/$n" | cut -d' ' -f1); [ "$g" = "$s" ] || die "$n sha256 mismatch (truncated download?)"
+done
+rm -rf "$T"; cp -r "$R" "$T" || die "could not stage a copy"
+cd "$T" || die cd
+for n in $A $B; do
+  patch -p1 -s --dry-run -i "$P/$n" >/dev/null 2>&1 || die "$n does not apply cleanly to this checkout (main moved?). Nothing was changed."
+  patch -p1 -s -i "$P/$n" || die "$n failed mid-apply on the staging copy. Nothing was changed."
+done
+grep -q "syncWatcherStart" app/src/main/assets/darkith-omega-termkit.html || die "post-check: watcher missing"
+grep -q '"unverified"' app/src/main/java/com/darkith/transliaison/ExecCore.kt || die "post-check: wasm fix missing"
+cd /; for n in $A $B; do patch -p1 -s -d "$R" -i "$P/$n" || die "real apply failed after a clean stage; inspect $R and $T"; done
+rm -rf "$T"; echo "OK: both patches applied to $R (SOURCE only: nothing built, nothing installed)"
+
+
+From b9ef4e46a99da6a999bce644f0da32d3261deffa Mon Sep 17 00:00:00 2001
+From: x <a@b>
+Date: Tue, 29 Dec 2026 07:12:36 +0800
+Subject: [PATCH] termkit update watcher
+
+---
+ .../main/assets/darkith-omega-termkit.html    | 173 ++++++++++++++----
+ tools/test_termkit_sync.js                    |  86 ++++++++-
+ 2 files changed, 225 insertions(+), 34 deletions(-)
+
+diff --git a/app/src/main/assets/darkith-omega-termkit.html b/app/src/main/assets/darkith-omega-termkit.html
+index 163a857..30c6b52 100644
+--- a/app/src/main/assets/darkith-omega-termkit.html
++++ b/app/src/main/assets/darkith-omega-termkit.html
+@@ -1574,6 +1574,100 @@
+         if (!b) return { ok: false, err: "needs the Homekeeper bridge (netRun). Open TermKit from the Homekeeper tile." };
+         try { return JSON.parse(String(b.netRun(JSON.stringify(o)))); } catch (e) { return { ok: false, err: "bridge: " + ((e && e.message) || e) }; }
+       }
++      /* ------------------------------------------------ Update watcher (main -> this phone)
++       * Detects a newer CI-built APK on the apk-latest release, pings once per new build,
++       * and (opt-in) downloads + sha256-verifies it under a NEW dated name. It never
++       * installs by itself: Android's installer always needs the Operator's tap, and the
++       * "installed" marker is only written after the Operator's own Sync reached the installer. */
++      const SYNC_REPO = "Deobfugazi/darkith-forge";
++      const SYNC_APK_URL = "https://github.com/" + SYNC_REPO + "/releases/download/apk-latest/Homekeeper_OMEGA.apk";
++      const SYNC_SHA_URL = SYNC_APK_URL + ".sha256";
++      const SYNC_DIR = "/sdcard/Download";
++      const isSha = (x) => /^[0-9a-f]{64}$/i.test(String(x || ""));
++      function syncState() { return Object.assign({ installedSha: "", pingedSha: "", auto: false, lastProbe: null }, store.get("sync", {})); }
++      function syncSave(st) { store.set("sync", st); }
++      const syPad = (n) => (n < 10 ? "0" : "") + n;
++      function stamp() { const d = new Date(); return d.getFullYear() + syPad(d.getMonth() + 1) + syPad(d.getDate()) + "-" + syPad(d.getHours()) + syPad(d.getMinutes()) + syPad(d.getSeconds()); }
++      /* One network probe. Never throws; every failure is carried as an explicit field. */
++      function syncProbe() {
++        const out = { at: Date.now(), apkSha: "", apkUpdated: "", mainSha: "", mainDate: "", errs: [] };
++        const hdr = { Accept: "application/vnd.github+json" };
++        const rs = netCall({ op: "curl", method: "GET", headers: {}, url: SYNC_SHA_URL });
++        const sha = (rs.ok && rs.status < 400) ? ((rs.text || "").trim().split(/\s+/)[0] || "") : "";
++        if (isSha(sha)) out.apkSha = sha.toLowerCase(); else out.errs.push("apk checksum sidecar: " + (rs.ok ? "HTTP " + rs.status : rs.err));
++        const rr = netCall({ op: "curl", method: "GET", headers: hdr, url: "https://api.github.com/repos/" + SYNC_REPO + "/releases/tags/apk-latest" });
++        if (rr.ok && rr.status < 400) { try { const a = (JSON.parse(rr.text).assets || []).find((x) => x.name === "Homekeeper_OMEGA.apk"); if (a) out.apkUpdated = a.updated_at || ""; } catch { out.errs.push("release: non-JSON"); } }
++        else out.errs.push("release: " + (rr.ok ? "HTTP " + rr.status : rr.err));
++        const rm = netCall({ op: "curl", method: "GET", headers: hdr, url: "https://api.github.com/repos/" + SYNC_REPO + "/commits/main" });
++        if (rm.ok && rm.status < 400) { try { const j = JSON.parse(rm.text); out.mainSha = String(j.sha || ""); out.mainDate = String((j.commit && j.commit.committer && j.commit.committer.date) || ""); } catch { out.errs.push("main: non-JSON"); } }
++        else out.errs.push("main: " + (rm.ok ? "HTTP " + rm.status : rm.err));
++        return out;
++      }
++      /* "ready" means: a verifiable CI build exists and it is not the one this tool last handed to the installer. */
++      function syncReady(pr, st) { return !!(pr && pr.apkSha && pr.apkSha !== st.installedSha); }
++      function syncBadge(ready) {
++        const b = $id("btn-ci-sync"); if (!b) return;
++        b.textContent = ready ? "Sync APK · update ready" : "Sync APK";
++        b.style.borderColor = ready ? "var(--accent)" : "var(--status-pass)";
++        b.style.color = ready ? "var(--accent)" : "var(--status-pass)";
++      }
++      function syncPing(pr) {
++        const nb = bridgeObj("notifPost"); if (!nb) return "no notifPost on this build";
++        try { return String(nb.notifPost("Homekeeper update ready", "CI build " + pr.apkSha.slice(0, 8) + (pr.apkUpdated ? " (" + pr.apkUpdated + ")" : "") + " from main. Open Omega TermKit and tap Sync APK.")); }
++        catch (e) { return "ERROR: " + ((e && e.message) || e); }
++      }
++      /* Fetch + verify into a NEW dated file. Returns {ok, path, verified, err}. Never overwrites, never installs. */
++      function syncDownload(pr) {
++        const tag = pr.apkSha ? pr.apkSha.slice(0, 8) : "nosha";
++        const have = HKB.sh("ls " + HKB.shq(SYNC_DIR) + " 2>/dev/null | grep -F _" + tag + ".apk | head -1", 10);
++        const dst = SYNC_DIR + "/Homekeeper_OMEGA_" + stamp() + "_" + tag + ".apk";
++        let path = dst, reuse = false;
++        const hv = (have.ok && have.out) ? have.out.trim().split("\n").pop().trim() : "";
++        if (pr.apkSha && /^Homekeeper_OMEGA_\d{8}-\d{6}_[0-9a-f]{8}\.apk$/.test(hv) && hv.indexOf("_" + tag + ".apk") > 0) { path = SYNC_DIR + "/" + hv; reuse = true; }
++        if (!reuse) {
++          const dl = netCall({ op: "curl", method: "GET", headers: {}, url: SYNC_APK_URL, saveTo: dst });
++          if (!dl.ok) return { ok: false, err: "download: " + dl.err };
++          if (dl.status >= 400) return { ok: false, err: "download: HTTP " + dl.status };
++        }
++        let verified = false;
++        if (pr.apkSha) {
++          const hs = HKB.sh("sha256sum " + HKB.shq(path) + " 2>/dev/null", 30);
++          const actual = (hs.ok && hs.out) ? (hs.out.trim().split(/\s+/)[0] || "") : "";
++          if (isSha(actual)) {
++            if (actual.toLowerCase() !== pr.apkSha) return { ok: false, path, err: "sha256 MISMATCH (expected " + pr.apkSha.slice(0, 16) + "…, got " + actual.slice(0, 16) + "…); file kept at " + path + ", not installable from here" };
++            verified = true;
++          }
++        }
++        return { ok: true, path, verified, reuse };
++      }
++      let syncBusy = false;
++      function syncWatch(origin) {
++        if (syncBusy || !bridgeHas("netRun")) return null;
++        if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
++        syncBusy = true;
++        try {
++          const st = syncState(), pr = syncProbe();
++          st.lastProbe = { at: pr.at, apkSha: pr.apkSha, apkUpdated: pr.apkUpdated, mainSha: pr.mainSha, mainDate: pr.mainDate, errs: pr.errs };
++          const ready = syncReady(pr, st);
++          if (ready && st.pingedSha !== pr.apkSha) { st.pingedSha = pr.apkSha; st.lastPing = syncPing(pr); }
++          if (ready && st.auto && st.autoDoneSha !== pr.apkSha) {
++            const r = syncDownload(pr);
++            st.autoDoneSha = pr.apkSha; st.autoResult = r.ok ? ((r.verified ? "verified " : "UNVERIFIED ") + r.path) : ("BLOCKED " + r.err);
++            const nb = bridgeObj("notifPost");
++            if (nb) { try { nb.notifPost(r.ok && r.verified ? "Homekeeper update downloaded" : "Homekeeper update: needs you", r.ok ? ((r.verified ? "sha256 verified. " : "NOT verified. ") + "Open Omega TermKit and tap Sync APK to install.") : "Auto-download blocked: " + r.err.slice(0, 120)); } catch (e) {} }
++          }
++          syncSave(st); syncBadge(ready);
++          return { pr, st, ready };
++        } finally { syncBusy = false; }
++      }
++      function syncWatcherStart() {
++        if (!bridgeHas("netRun")) return;
++        setTimeout(() => syncWatch("boot"), 4000);
++        setInterval(() => syncWatch("timer"), 20 * 60 * 1000);   /* 3 API calls / 20 min: far inside GitHub's 60/h unauthenticated limit */
++        try { W.addEventListener("online", () => setTimeout(() => syncWatch("online"), 1500)); } catch {}
++        const st = syncState(); if (st.lastProbe) syncBadge(syncReady(st.lastProbe, st));
++      }
++
+       function emitBody(s, body) {
+         if (!body) return;
+         const lines = String(body).replace(/\r\n/g, "\n").split("\n");
+@@ -2021,6 +2115,40 @@
+               appendLine("[BLOCKED] sync: needs the Homekeeper bridge (netRun). Open TermKit from the Homekeeper tile.", BLK);
+               return true;
+             }
++            if (flags.has("--help") || flags.has("-h")) {
++              appendLine("sync                download the latest CI APK to a NEW dated file, verify sha256, open the installer", MUTED);
++              appendLine("sync --watch        check main + the CI APK now (also runs by itself every 20 min and when you come online)", MUTED);
++              appendLine("sync --auto on|off  auto-download + verify new builds (never installs by itself; you tap Sync APK)", MUTED);
++              appendLine("sync --no-install   download + verify only", MUTED);
++              appendLine("sync --mark         record the latest CI build as installed (your statement, unverified)", MUTED);
++              appendLine("sync --check        raw main / apk-latest / build-apk status     sync --repo   clone or pull the repo files", MUTED);
++              return true;
++            }
++            if (flags.has("--auto")) {
++              const st = syncState(); const v = (args.split(/\s+/).filter(Boolean).filter((x) => x !== "--auto")[0] || "status").toLowerCase();
++              if (v === "on" || v === "off") { st.auto = v === "on"; syncSave(st); }
++              appendLine("sync --auto : " + (st.auto ? "ON — new CI builds are downloaded and sha256-verified under a dated name; you still tap Sync APK to install" : "OFF — you are pinged, nothing is downloaded until you run sync") + (st.autoResult ? "\nlast auto : " + st.autoResult : ""), st.auto ? PASSC : MUTED);
++              return true;
++            }
++            if (flags.has("--mark")) {
++              const pr = syncProbe(); const st = syncState();
++              if (!pr.apkSha) { appendLine("[BLOCKED] sync --mark: no checksum for the latest CI build (" + pr.errs.join("; ") + ")", BLK); return true; }
++              st.installedSha = pr.apkSha; syncSave(st); syncBadge(false);
++              appendLine("sync --mark : recorded CI build " + pr.apkSha.slice(0, 8) + " as installed. This is your statement, not something I verified.", MUTED);
++              return true;
++            }
++            if (flags.has("--watch")) {
++              const w = syncWatch("manual");
++              if (!w) { appendLine("[BLOCKED] sync --watch: offline, busy, or no netRun bridge", BLK); return true; }
++              const { pr, st, ready } = w;
++              appendLine("main     : " + (pr.mainSha ? pr.mainSha.slice(0, 7) + " · " + pr.mainDate : "unknown"), pr.mainSha ? PASSC : BLK);
++              appendLine("ci apk   : " + (pr.apkSha ? pr.apkSha.slice(0, 8) + " · " + (pr.apkUpdated || "date unknown") : "unknown"), pr.apkSha ? PASSC : BLK);
++              appendLine("installed: " + (st.installedSha ? st.installedSha.slice(0, 8) + " (last Sync from this TermKit)" : "no baseline — nothing synced from here yet"), MUTED);
++              if (pr.mainDate && pr.apkUpdated && Date.parse(pr.mainDate) > Date.parse(pr.apkUpdated)) appendLine("note     : main is newer than the CI APK — the build for the newest commit may be pending or may have failed. Run  sync --check", MUTED);
++              pr.errs.forEach((e) => appendLine("[BLOCKED] " + e, BLK));
++              appendLine(ready ? "UPDATE READY: run  sync  (auto: " + (st.auto ? "on" : "off") + ")" : (pr.apkSha ? "up to date with the latest CI build" : "cannot tell: checksum unavailable"), ready ? ACC : MUTED);
++              return true;
++            }
+             if (flags.has("--check")) {
+               appendLine("sync: checking live " + REPO + " (main / build-apk / apk-latest)…", MUTED);
+               const rc = netCall({ op: "curl", method: "GET", headers: { Accept: "application/vnd.github+json" }, url: "https://api.github.com/repos/" + REPO + "/commits/main" });
+@@ -2061,48 +2189,30 @@
+               appendLine("next     : selfbuild " + REPO_DIR + "/app/src/main/assets/homekeeper.html (page-only) or run  sync  for full APK", MUTED);
+               return true;
+             }
+-            appendLine("sync: downloading latest Homekeeper_OMEGA.apk -> " + DST, MUTED);
+-            const dl = netCall({ op: "curl", method: "GET", headers: {}, url: APK_URL, saveTo: DST });
+-            if (!dl.ok) { appendLine("[BLOCKED] sync download: " + dl.err, BLK); return true; }
+-            if (dl.status >= 400) { appendLine("[BLOCKED] sync download: HTTP " + dl.status, BLK); return true; }
+-            appendLine("saved    : " + dl.bytes + " B -> " + (dl.saved || DST), PASSC);
+-            let hashOk = null;
+-            const rs = netCall({ op: "curl", method: "GET", headers: {}, url: SHA_URL });
+-            const expectedSha = (rs.ok && rs.status < 400) ? ((rs.text || "").trim().split(/\s+/)[0] || "") : "";
+-            if (/^[0-9a-f]{64}$/i.test(expectedSha)) {
+-              const hs = HKB.sh("sha256sum " + HKB.shq(DST) + " 2>/dev/null", 30);
+-              const actualSha = (hs.ok && hs.out) ? (hs.out.trim().split(/\s+/)[0] || "") : "";
+-              if (/^[0-9a-f]{64}$/i.test(actualSha)) {
+-                if (actualSha.toLowerCase() === expectedSha.toLowerCase()) {
+-                  hashOk = true;
+-                  appendLine("sha256   : PASS " + actualSha.slice(0, 16) + "…", PASSC);
+-                } else {
+-                  hashOk = false;
+-                  appendLine("[BLOCKED] sha256 MISMATCH — expected " + expectedSha.slice(0, 16) + "…, got " + actualSha.slice(0, 16) + "…. Installer NOT opened.", BLK);
+-                  return true;
+-                }
+-              } else {
+-                appendLine("sha256   : SKIP (sha256sum unavailable on device shell; expected " + expectedSha.slice(0, 16) + "…)", MUTED);
+-              }
+-            } else {
+-              appendLine("sha256   : SKIP (checksum sidecar unavailable)", MUTED);
+-            }
++            appendLine("sync: probing latest CI build…", MUTED);
++            const pr = syncProbe();
++            if (!pr.apkSha) appendLine("sha256   : checksum sidecar unavailable (" + pr.errs.join("; ") + ") — file will be UNVERIFIED", MUTED);
++            const dl = syncDownload(pr);
++            if (!dl.ok) { appendLine("[BLOCKED] sync: " + dl.err, BLK); return true; }
++            appendLine((dl.reuse ? "have     : " : "saved    : ") + dl.path + (dl.reuse ? "  (same build already downloaded; not fetched again)" : ""), PASSC);
++            appendLine(dl.verified ? "sha256   : PASS " + pr.apkSha.slice(0, 16) + "…" : "sha256   : SKIP — not verified (no checksum or sha256sum unavailable)", dl.verified ? PASSC : MUTED);
+             if (flags.has("--no-install")) {
+-              appendLine("ready    : open " + DST + " from File Commander to install (--no-install)", MUTED);
++              appendLine("ready    : open " + dl.path + " from File Commander to install (--no-install)", MUTED);
+               return true;
+             }
+             const ib = bridgeObj("installApkNative");
+             if (!ib) {
+-              appendLine("install  : no installApkNative on this build — open " + DST + " from File Commander", MUTED);
++              appendLine("install  : no installApkNative on this build — open " + dl.path + " from File Commander", MUTED);
+               return true;
+             }
+             let ir;
+-            try { ir = String(ib.installApkNative(DST)); } catch (e) { ir = "ERROR: " + ((e && e.message) || e); }
++            try { ir = String(ib.installApkNative(dl.path)); } catch (e) { ir = "ERROR: " + ((e && e.message) || e); }
+             if (/^ERROR/i.test(ir)) {
+               appendLine("[BLOCKED] install: " + ir.replace(/^ERROR:\s*/i, ""), BLK);
+-              appendLine("fallback : open " + DST + " from File Commander. On signature conflict, export data & uninstall once.", MUTED);
++              appendLine("fallback : open " + dl.path + " from File Commander. On signature conflict, export data & uninstall once.", MUTED);
+             } else {
+-              appendLine("install  : " + ir + (hashOk === true ? " (SHA-256 verified)" : " (hash check skipped)"), PASSC);
++              appendLine("install  : " + ir + (dl.verified ? " (SHA-256 verified)" : " (hash check skipped)"), PASSC);
++              if (pr.apkSha && dl.verified) { const st = syncState(); st.installedSha = pr.apkSha; syncSave(st); syncBadge(false); }
+             }
+             return true;
+           }
+@@ -2453,6 +2563,7 @@
+       setAuto(false);
+       refreshServices();
+       renderProps($id("props-path-in").value);
++      syncWatcherStart();
+     })();
+     </script>
+ 
+diff --git a/tools/test_termkit_sync.js b/tools/test_termkit_sync.js
+index ad5be94..ca538a7 100644
+--- a/tools/test_termkit_sync.js
++++ b/tools/test_termkit_sync.js
+@@ -29,6 +29,8 @@ function makeBridgeScript(opts = {}) {
+     window.__net = [];
+     window.__sh = [];
+     window.__installed = [];
++    window.__notifs = [];
++    window.__existing = ${JSON.stringify(opts.existing || "")};
+     window.__written = {};
+     window.__repoExists = ${Boolean(opts.repoExists)};
+     window.__shaOnDisk = ${JSON.stringify(opts.shaOnDisk || GOOD_SHA)};
+@@ -50,6 +52,7 @@ function makeBridgeScript(opts = {}) {
+         window.__sh.push(c);
+         if (c.indexOf("printf") >= 0 && c.indexOf("$HOME") >= 0) return "exit=0\\n/sdcard/Darkith\\n";
+         if (c.indexOf(".darkith-git.json") >= 0) return window.__repoExists ? "exit=0\\n" : "exit=1\\n";
++        if (c.indexOf("grep -F") >= 0 && c.indexOf("ls ") >= 0) return "exit=0\\n" + window.__existing;
+         if (c.indexOf("sha256sum") >= 0) {
+           if (window.__shaOnDisk === "MISSING") return "exit=127\\n";
+           return "exit=0\\n" + window.__shaOnDisk + "  /sdcard/Download/Homekeeper_OMEGA.apk\\n";
+@@ -57,6 +60,7 @@ function makeBridgeScript(opts = {}) {
+         return "exit=0\\nok: " + c.split("\\n").filter(Boolean).slice(-3, -2).join(" ") + "\\n";
+       },
+       shellExec: function (c) { return B.shellExecT(c); },
++      notifPost: function (t, b) { window.__notifs.push([t, b]); return "OK"; },
+       installApkNative: function (p) {
+         window.__installed.push(p);
+         return "installer opened for " + p;
+@@ -135,10 +139,11 @@ function makeBridgeScript(opts = {}) {
+     await pg.waitForTimeout(400);
+     const out = await lines(pg);
+     const st = await pg.evaluate(() => ({ net: window.__net, inst: window.__installed }));
+-    ok(st.net.some((x) => x.saveTo === "/sdcard/Download/Homekeeper_OMEGA.apk"),
+-      "sync btn: streams APK to /sdcard/Download/Homekeeper_OMEGA.apk");
++    ok(st.net.some((x) => /^\/sdcard\/Download\/Homekeeper_OMEGA_\d{8}-\d{6}_64ffd06a\.apk$/.test(x.saveTo || "")),
++      "sync btn: streams APK to a NEW dated file name (never the old fixed name)", JSON.stringify(st.net.map((x) => x.saveTo).filter(Boolean)));
++    ok(!st.net.some((x) => x.saveTo === "/sdcard/Download/Homekeeper_OMEGA.apk"), "sync btn: never overwrites Homekeeper_OMEGA.apk");
+     ok(/sha256\s*:\s*PASS/i.test(out), "sync btn: verifies SHA-256 PASS", out.slice(-300));
+-    ok(st.inst.length === 1 && st.inst[0] === "/sdcard/Download/Homekeeper_OMEGA.apk",
++    ok(st.inst.length === 1 && /^\/sdcard\/Download\/Homekeeper_OMEGA_\d{8}-\d{6}_64ffd06a\.apk$/.test(st.inst[0]),
+       "sync btn: calls installApkNative after verified SHA-256", JSON.stringify(st.inst));
+ 
+     /* 2. sync --check */
+@@ -244,6 +249,81 @@ function makeBridgeScript(opts = {}) {
+     await ctx.close();
+   }
+ 
++
++  /* 10. Update watcher: ready -> ping once; installed marker only after the installer was reached */
++  {
++    const { ctx, pg, errs } = await openTerm();
++    await pg.waitForTimeout(4600);                       /* boot probe fires at 4s */
++    const btnTxt = await pg.$eval("#btn-ci-sync", (e) => e.textContent);
++    ok(/update ready/i.test(btnTxt), "watch: button shows 'update ready' when a CI build is not the installed one", btnTxt);
++    let n = await pg.evaluate(() => window.__notifs.slice());
++    ok(n.length === 1 && /64ffd06a/.test(n[0][1]), "watch: exactly one ping for the new build", JSON.stringify(n));
++    await run(pg, "sync --watch");
++    n = await pg.evaluate(() => window.__notifs.length);
++    ok(n === 1, "watch: a second check of the same build does NOT ping again", String(n));
++    const w = await lines(pg);
++    ok(/UPDATE READY/.test(w) && /no baseline/.test(w), "watch: says no baseline honestly, never claims it is current", w.slice(-300));
++    ok(/main\s*:\s*11582e7/.test(w), "watch: reports main head", w.slice(-300));
++    const dl0 = await pg.evaluate(() => window.__net.filter((x) => x.saveTo).length);
++    ok(dl0 === 0, "watch: auto OFF downloads nothing", String(dl0));
++    await run(pg, "sync");
++    await run(pg, "sync --watch");
++    const w2 = await lines(pg);
++    ok(/up to date with the latest CI build/.test(w2), "watch: after verified install handoff the build counts as installed", w2.slice(-300));
++    ok(/Sync APK$/.test(await pg.$eval("#btn-ci-sync", (e) => e.textContent)), "watch: badge clears after install handoff");
++    ok(errs.length === 0, "watch: zero page errors", JSON.stringify(errs));
++    await ctx.close();
++  }
++
++  /* 11. --auto on: downloads + verifies under a dated name, pings, never installs by itself */
++  {
++    const { ctx, pg, errs } = await openTerm();
++    await pg.waitForTimeout(500);
++    await run(pg, "sync --auto on");
++    await run(pg, "sync --watch");
++    const st = await pg.evaluate(() => ({ net: window.__net.filter((x) => x.saveTo).map((x) => x.saveTo), inst: window.__installed.length, nt: window.__notifs.map((x) => x[0]) }));
++    ok(st.net.length === 1 && /Homekeeper_OMEGA_\d{8}-\d{6}_64ffd06a\.apk$/.test(st.net[0]), "auto: one verified download under a dated name", JSON.stringify(st.net));
++    ok(st.inst === 0, "auto: NEVER opens the installer by itself", String(st.inst));
++    ok(st.nt.some((t) => /downloaded/i.test(t)), "auto: pings that the verified download is ready", JSON.stringify(st.nt));
++    await run(pg, "sync --auto off");
++    ok(/OFF/.test(await lines(pg)), "auto: can be turned off");
++    ok(errs.length === 0, "auto: zero page errors", JSON.stringify(errs));
++    await ctx.close();
++  }
++
++  /* 12. auto + tampered file: BLOCKED, ping says so, no installer, file never reported verified */
++  {
++    const { ctx, pg, errs } = await openTerm({ shaOnDisk: BAD_SHA, shaSidecar: GOOD_SHA });
++    await pg.waitForTimeout(500);
++    await run(pg, "sync --auto on");
++    await run(pg, "sync --watch");
++    const st = await pg.evaluate(() => ({ inst: window.__installed.length, nt: window.__notifs.map((x) => x.join(" | ")) }));
++    ok(st.inst === 0 && st.nt.some((t) => /needs you/i.test(t) && /MISMATCH/.test(t)), "auto+tamper: BLOCKED ping, installer untouched", JSON.stringify(st));
++    ok(errs.length === 0, "auto+tamper: zero page errors", JSON.stringify(errs));
++    await ctx.close();
++  }
++
++  /* 13. same build already on disk is reused, not downloaded again */
++  {
++    const { ctx, pg, errs } = await openTerm({ existing: "Homekeeper_OMEGA_20261228-221400_64ffd06a.apk\n" });
++    await pg.waitForTimeout(500);
++    await run(pg, "sync --no-install");
++    const dls = await pg.evaluate(() => window.__net.filter((x) => x.saveTo).length);
++    const o = await lines(pg);
++    ok(dls === 0 && /same build already downloaded/.test(o), "reuse: existing verified-by-name build is re-hashed, not re-downloaded", o.slice(-300));
++    ok(errs.length === 0, "reuse: zero page errors", JSON.stringify(errs));
++    await ctx.close();
++  }
++
++  /* 14. --mark is the Operator's statement and says so */
++  {
++    const { ctx, pg } = await openTerm();
++    await pg.waitForTimeout(500);
++    await run(pg, "sync --mark");
++    ok(/your statement, not something I verified/.test(await lines(pg)), "mark: labelled as the Operator's statement");
++    await ctx.close();
++  }
++
+   console.log(`\nRESULT: ${pass}/${pass + fail}` + (fail ? ` FAIL (${fail})` : " PASS"));
+   await br.close();
+   process.exit(fail ? 1 : 0);
+-- 
+2.43.0
+
+
+
+diff --git a/app/src/main/assets/homekeeper.html b/app/src/main/assets/homekeeper.html
+index dc80a35..68c35fc 100644
+--- a/app/src/main/assets/homekeeper.html
++++ b/app/src/main/assets/homekeeper.html
+@@ -6918,13 +6918,21 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
+       try{
+         const caps=JSON.parse(String(B.execCaps()));
+         const capsOk=Array.isArray(caps.native)&&Array.isArray(caps.wasm)&&caps.tiers&&caps.tiers.native.state==='available'
+-          &&caps.tiers.wasm.state==='unavailable'&&caps.pty===false;            // nothing hoped-for is reported
++          &&caps.pty===false;                                                   // nothing hoped-for is reported
++        // The WASM tier must never claim more than is proven: no bridge path can drive it
++        // (execBegin refuses backend wasm), so 'available' would be a lie. Present-but-unrun
++        // is 'unverified'; absent is 'unavailable'. File presence is only used to pick between
++        // those two, never to grant 'available'.
++        const wz=Array.isArray(caps.native)&&caps.native.includes('wazero');
++        const wasmOk=caps.tiers.wasm.state!=='available'
++          &&caps.tiers.wasm.state===(wz?'unverified':'unavailable')&&caps.wasm.length===(wz?1:0)
++          &&String(B.execBegin("echo x",'{"backend":"wasm"}')).indexOf('ERROR')===0;
+         const r=JSON.parse(String(B.execBegin("echo a; echo b; exit 3","{}")));
+         let out='',st=null,t0=Date.now();
+         while(Date.now()-t0<4000){const x=JSON.parse(String(B.execRead(r.id)));out+=x.out;if(x.done){st=x.status;break}
+           const t1=Date.now();while(Date.now()-t1<20){}}
+         const badId=String(B.execRead('nope')).indexOf('ERROR')===0;
+-        return capsOk&&out==='a\nb\n'&&st===3&&badId;
++        return capsOk&&wasmOk&&out==='a\nb\n'&&st===3&&badId;
+       }catch(_){return false}
+     });
+     t('hk57 terminal native session persists cwd+env+exit',()=>{
+diff --git a/app/src/main/java/com/darkith/transliaison/ExecCore.kt b/app/src/main/java/com/darkith/transliaison/ExecCore.kt
+index 0594cc6..ebc41aa 100644
+--- a/app/src/main/java/com/darkith/transliaison/ExecCore.kt
++++ b/app/src/main/java/com/darkith/transliaison/ExecCore.kt
+@@ -249,7 +249,7 @@ object ExecCore {
+     private val INTERPRETER_PREFIXES = listOf("bash", "busybox", "python", "py.", "qjs", "node", "goja", "lua", "wazero", "sqlite3", "jq", "php", "perl", "ruby")
+ 
+     /** What is REALLY present, never what is hoped for. Matches the spec shape
+-     *  {native:[…], wasm:[…], proot:bool} and adds per-tier state (available | needs-download | unavailable). */
++     *  {native:[…], wasm:[…], proot:bool} and adds per-tier state (available | unverified | needs-download | unavailable); a tier is "available" only after a proven run. */
+     fun caps(nativeDir: File, prootRoot: File, abi: String): String {
+         val libs = nativeDir.listFiles { f -> f.isFile && f.name.startsWith("lib") && f.name.endsWith(".so") }
+             ?.map { it.name.removePrefix("lib").removeSuffix(".so") }?.sorted() ?: emptyList()
+@@ -269,7 +269,7 @@ object ExecCore {
+         return "{\"abi\":${jq(abi)},\"nativeDir\":${jq(nativeDir.absolutePath)},\"native\":${arr(libs)},\"interpreters\":${arr(interp)},\"shell\":${jq(shell)}," +
+             "\"wasm\":${if (hasWasi) "[\"libwazero.so\"]" else "[]"},\"proot\":${prootState == "available"}," +
+             "\"tiers\":{\"native\":{\"state\":\"available\",\"reason\":\"shell + ${libs.size} lib*.so\"}," +
+-            "\"wasm\":{\"state\":${jq(if (hasWasi) "available" else "unavailable")},\"reason\":${jq(if (hasWasi) "libwazero.so (WASI preview1, interpreter engine); on-device execution proven only by suite section K" else "no WASI runtime shipped")}}," +
++            "\"wasm\":{\"state\":${jq(if (hasWasi) "unverified" else "unavailable")},\"reason\":${jq(if (hasWasi) "libwazero.so is present and executable; no execution has been proven on this device and execBegin refuses backend wasm" else "no WASI runtime shipped")}}," +
+             "\"proot\":{\"state\":${jq(prootState)},\"reason\":${jq(prootWhy)}}}," +
+             "\"pty\":false,\"streams\":\"merged\",\"maxSessions\":$MAX_SESSIONS,\"sessionBufBytes\":$SESSION_BUF_MAX}"
+     }
+
+
+Building it now. Your TermKit already has a green **Sync APK** button. It has two gaps: it never tells you an update is ready, and it overwrites `/sdcard/Download/Homekeeper_OMEGA.apk` every time. I'm adding an update watcher that checks the repo's `main` and the CI-built APK while you're online and pings you. It also gets an opt-in auto-download, and every download gets a new dated filename with a sha256 check. Android still needs your tap on the installer, so auto-sync can download and verify but not install.
+
+Name collision with an existing `pad2` — good thing the test caught it. Renaming mine.
+
+Still on it. The update watcher is built into TermKit, and 38 of 39 TermKit sync tests pass. I'm fixing the last failure, a test of reusing a build you've already downloaded. Then I'll send the patch.
+
+I built both: the one-shot script and the TermKit update watcher. Apply the patches once by hand. After that the watcher runs inside TermKit.
+
+**One-shot script.** Put the three files in `/sdcard/Download`. Then paste these into TermKit one at a time:
+```
+tmo 300
+git clone Deobfugazi/darkith-forge@main /sdcard/Darkith/repos/df-main-1229
+sh /sdcard/Download/hk-apply.sh /sdcard/Darkith/repos/df-main-1229
+```
+- **Checks first:** the script checks the patch checksums, then applies both patches to a copy of the folder. It touches your real folder only if every hunk lands.
+- **If main has moved:** it prints `BLOCKED` and changes nothing. In that case, tell me and I'll rebase the patches.
+- **Tested here:** I ran it in my sandbox with `dash` and GNU `patch`. I have not run it with your phone's `patch`.
+- **What it doesn't do:** it applies source only. You still build and install the APK your usual way.
+
+**Update watcher.** Once built in, TermKit:
+- **Checks on its own:** it checks `main` and the CI-built APK on boot, every 20 minutes, and when your phone comes back online.
+- **Pings you once per build:** you get a notification, and the Sync APK button reads "Sync APK · update ready".
+- **`sync --auto on`:** downloads each new build and checks its sha256. It never installs by itself, because Android needs your tap on the installer.
+- **`sync --watch`:** shows the status now.
+- **Dated filenames:** `sync` now saves each download as `Homekeeper_OMEGA_<date>_<sha8>.apk`. It no longer overwrites the old file, and it skips a download it already has.
+
+**Tested:** I ran 39 TermKit sync tests against a fake bridge and all pass. That includes auto-download, a tampered file, and "no second ping for the same build". Not run: the Android build, or any of this on your TECNO.
+
+**Limits you should know:**
+- **Fresh start:** a fresh install has no record of what you've installed. The first check will say "no baseline" and ping you once. After you run `sync` once, or `sync --mark`, it tracks properly.
+- **CI limit:** it follows the CI-built APK on the `apk-latest` release, not your local builds. If CI stops publishing, `sync --watch` prints "main is newer than the CI APK". I haven't checked why that release was behind earlier.
+
+The same package also contains the 48/49 fix for the WASM test. `hk-apply.sh` applies it too.
+
+
+I told you that clone would work, and it can't. I never checked how big the repo had become.
+
+**What happened.** TermKit's clone downloads the whole repo as one in-memory tarball. Your error is a failed 99 MB allocation, which is about the size of that download. The Android heap limit is about 200 MB. The repo is now about 144 MB of files. The weight is in `public/assets/aistudio` (screen-recording `.mp4`s and a 10 MB `.md`) and a 10 MB APK under `releases/`. Neither your phone nor my patches caused this. The clone in TermKit's current design can't hold a repo this size.
+
+**What I'm not touching.** I won't delete or move those media and APK files. They're yours, and removing them is your call.
+
+**Fastest way forward.** Don't clone on the phone. The agent that already pushes to `main` (Gemini or OpenHands) applies my two patches there, and CI builds the APK. The update watcher in those patches only works after this one manual install. Paste this to that agent:
+
+> Fetch origin and base on current `main`. Apply `wasm-tier-honest-on-bc4d683.patch`, then `termkit-update-watcher-on-bc4d683.patch`, with `git apply` or `patch -p1`, in that order. If a hunk fails, rebase the intent, don't skip it. Run `tools/test_termkit_sync.js` and `tools/bridge_map_gate.py`, then commit and push to `main`. Report the commit hash. Don't claim anything built or installed.
+
+After CI finishes, run `sync` in TermKit (or tap Sync APK) and send me the output.
+
+**Two other options:**
+- **Make clone work:** I can rewrite the clone to stream to disk and skip files over a size limit. That's a Kotlin change I can't compile against the Android SDK here, and it also needs a rebuild to take effect. I'd do it after the patches are in.
+- **Shrink the repo:** say so if you want me to list exactly which files to move out of `main`. I'd only list them. You'd do the moving.

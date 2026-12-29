@@ -249,7 +249,7 @@ object ExecCore {
     private val INTERPRETER_PREFIXES = listOf("bash", "busybox", "python", "py.", "qjs", "node", "goja", "lua", "wazero", "sqlite3", "jq", "php", "perl", "ruby")
 
     /** What is REALLY present, never what is hoped for. Matches the spec shape
-     *  {native:[…], wasm:[…], proot:bool} and adds per-tier state (available | needs-download | unavailable). */
+     *  {native:[…], wasm:[…], proot:bool} and adds per-tier state (available | unverified | needs-download | unavailable); a tier is "available" only after a proven run. */
     fun caps(nativeDir: File, prootRoot: File, abi: String): String {
         val libs = nativeDir.listFiles { f -> f.isFile && f.name.startsWith("lib") && f.name.endsWith(".so") }
             ?.map { it.name.removePrefix("lib").removeSuffix(".so") }?.sorted() ?: emptyList()
@@ -269,7 +269,7 @@ object ExecCore {
         return "{\"abi\":${jq(abi)},\"nativeDir\":${jq(nativeDir.absolutePath)},\"native\":${arr(libs)},\"interpreters\":${arr(interp)},\"shell\":${jq(shell)}," +
             "\"wasm\":${if (hasWasi) "[\"libwazero.so\"]" else "[]"},\"proot\":${prootState == "available"}," +
             "\"tiers\":{\"native\":{\"state\":\"available\",\"reason\":\"shell + ${libs.size} lib*.so\"}," +
-            "\"wasm\":{\"state\":${jq(if (hasWasi) "available" else "unavailable")},\"reason\":${jq(if (hasWasi) "libwazero.so (WASI preview1, interpreter engine); on-device execution proven only by suite section K" else "no WASI runtime shipped")}}," +
+            "\"wasm\":{\"state\":${jq(if (hasWasi) "unverified" else "unavailable")},\"reason\":${jq(if (hasWasi) "libwazero.so is present and executable; no execution has been proven on this device and execBegin refuses backend wasm" else "no WASI runtime shipped")}}," +
             "\"proot\":{\"state\":${jq(prootState)},\"reason\":${jq(prootWhy)}}}," +
             "\"pty\":false,\"streams\":\"merged\",\"maxSessions\":$MAX_SESSIONS,\"sessionBufBytes\":$SESSION_BUF_MAX}"
     }
