@@ -1,0 +1,63 @@
+group,item,devcheck_reading,native_source_found,where,note,proven_in_homekeeper
+CPU,Load,59% at 5:45,FALSE,,,FALSE
+CPU,Per-core frequency,1700/2000 MHz,FALSE,,,FALSE
+Battery,Level,83%,FALSE,,web path: navigator.getBattery,FALSE
+Battery,Charge state,Discharging,FALSE,,web path: navigator.getBattery,FALSE
+Battery,Health,Good,FALSE,,,FALSE
+Battery,Temperature,37 C,FALSE,,,FALSE
+Battery,Time left,15h 20m,FALSE,,,FALSE
+Battery,Voltage,4.126 V,FALSE,,,FALSE
+Battery,Design capacity,6000 mAh,FALSE,,,FALSE
+Battery,Charge cycles,464,FALSE,,,FALSE
+Battery,Technology,Li-ion,FALSE,,,FALSE
+Network,Signal,-59 dBm,TRUE,HardwareBridge.kt lanInfo,,FALSE
+Network,Link speed,390 Mbps,TRUE,HardwareBridge.kt lanInfo,,FALSE
+Network,IP address,192.168.100.251,TRUE,HardwareBridge.kt lanInfo,,FALSE
+Network,Connection type,Wi-Fi,FALSE,,,FALSE
+Network,Wi-Fi standard,802.11ac,FALSE,,,FALSE
+Network,Band,5 GHz,FALSE,,,FALSE
+Network,Mobile data status,Disconnected,FALSE,,,FALSE
+Network,Operator name,GLOBE,FALSE,,,FALSE
+Network,Phone type,GSM,TRUE,DeviceBridge.kt dialTelephony,,FALSE
+Network,SIM state,Ready,TRUE,DeviceBridge.kt dialTelephony,,FALSE
+Apps,User apps,50,TRUE,HomekeeperBridge.kt pkgListDetailed,list exists; page wiring not checked,FALSE
+Apps,System apps,36,TRUE,HomekeeperBridge.kt pkgListDetailed,list exists; page wiring not checked,FALSE
+Apps,Total,86,TRUE,HomekeeperBridge.kt pkgListDetailed,list exists; page wiring not checked,FALSE
+Apps,Updated last 7 days,26,TRUE,HomekeeperBridge.kt,timestamps exist; 7-day count not checked,FALSE
+Apps,Installed last 7 days,10,TRUE,HomekeeperBridge.kt,timestamps exist; 7-day count not checked,FALSE
+Display,Resolution,720x1600,TRUE,HardwareBridge.kt,,FALSE
+Display,Screen size,6.67 in,TRUE,HardwareBridge.kt,,FALSE
+Display,Max refresh,120 Hz,TRUE,HardwareBridge.kt,,FALSE
+Display,Current refresh,60 Hz,TRUE,HardwareBridge.kt,,FALSE
+Display,GPU,Mali-G52 MC2,FALSE,,,FALSE
+RAM,Total,3.93 GB,TRUE,HardwareBridge.kt,,FALSE
+RAM,Available,1.22 GB,TRUE,HardwareBridge.kt,,FALSE
+RAM,RAM type and speed,LPDDR4X 1800 MHz,FALSE,,,FALSE
+RAM,Pressure,Normal,FALSE,,,FALSE
+RAM,ZRAM used,1.71 GB,FALSE,,,FALSE
+RAM,Swap total,2.94 GB,TRUE,HomekeeperBridge.kt,ZRAM equivalence not checked,FALSE
+Storage,Total,128 GB,TRUE,HardwareBridge.kt StatFs,StatFs reads the data partition; may not equal 128 GB,FALSE
+Storage,Free,39.46 GB,TRUE,HardwareBridge.kt StatFs,StatFs reads the data partition; may not equal 128 GB,FALSE
+Storage,Apps and data,74.17 GB,FALSE,,,FALSE
+Storage,System,14.37 GB,FALSE,,,FALSE
+Storage,Filesystem,f2fs,FALSE,,,FALSE
+Storage,SD card used,2.46 GB,FALSE,,,FALSE
+Storage,SD card free,122 GB,FALSE,,,FALSE
+Storage,SD card path,/storage/30C8-7888,TRUE,HomekeeperBridge.kt getExternalFilesDirs,,FALSE
+Device,SoC,Helio G81,FALSE,,,FALSE
+Device,Android version,15,TRUE,DeviceBridge.kt sysInfo,,FALSE
+Test,Light sensor,,TRUE,HardwareBridge.kt sensorRead,reading exists; guided test not found,FALSE
+Test,Proximity,,TRUE,HardwareBridge.kt sensorRead,reading exists; guided test not found,FALSE
+Test,Accelerometer,,TRUE,HardwareBridge.kt sensorRead,reading exists; guided test not found,FALSE
+Test,Vibration,,FALSE,,web path: navigator.vibrate,FALSE
+Test,Speakers,,FALSE,,AudioContext in page; routing test not found,FALSE
+Test,Earpiece,,FALSE,,AudioContext in page; routing test not found,FALSE
+Test,Headset,,FALSE,,AudioContext in page; routing test not found,FALSE
+Test,Flashlight,,FALSE,,,FALSE
+Test,Buttons,,FALSE,,,FALSE
+Test,Multitouch,,FALSE,,,FALSE
+Test,Display patterns,,FALSE,,,FALSE
+Test,Backlight,,FALSE,,,FALSE
+Test,Charging,,FALSE,,,FALSE
+Test,Microphone,,FALSE,,,FALSE
+Test,Fingerprint,,FALSE,,,FALSE

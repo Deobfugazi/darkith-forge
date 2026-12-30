@@ -261,15 +261,15 @@
     "note": "SAVF spine and NEVER #35 / MUST #54 / FM-13 are propagated end-to-end across every governing surface and enforced by gates."
   },
   {
-    "id": "TOPOLOGY-UNIT-W",
+    "id": "COUNTERS-UNIT-W",
     "kind": "W",
-    "referent": "tools/test_topology.js against app/src/main/assets/vendor/topology.js",
+    "referent": "tools/test_counters.js against app/src/main/assets/vendor/counters.js",
     "evidence": {
-      "cmd": "node --test tools/test_topology.js",
+      "cmd": "node --test tools/test_counters.js",
       "expect": "# fail 0",
       "external": true
     },
-    "note": "Decoupled DarkithTopology engine passes 5/5 node:test cases (decay, <=20s pairs, neighbors, fault penalty, Pin/Mute/Reset)."
+    "note": "DarkithCounters passes 5/5 node:test cases (Excel 1..N sequence, single-source app/item counts, 7-day windows, strict binary Triad proof)."
   },
   {
     "id": "NAV-GESTURES-W",
@@ -374,7 +374,7 @@
     "id": "OMEGA-PRIME-REV2-R",
     "kind": "R",
     "derived_from": [
-      "TOPOLOGY-UNIT-W",
+      "COUNTERS-UNIT-W",
       "NAV-GESTURES-W",
       "DEFAULTS-BRIDGE-W",
       "ORPHAN-ASSET-SELFTEST-W",
@@ -387,7 +387,7 @@
       "TERMKIT-SYNC-R",
       "SAVF-SPINE-R"
     ],
-    "note": "All Omega Rev2 web/JS/topology/gesture/orphan-asset/defaults/SAVF checks are anchored to the SAVF ledger and passing."
+    "note": "All Omega Rev2 web/JS/counters/gesture/orphan-asset/defaults/SAVF checks are anchored to the SAVF ledger and passing."
   },
   {
     "id": "SAVF-SPINE-R",

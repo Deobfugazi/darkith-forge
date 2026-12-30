@@ -724,8 +724,8 @@ fi
     run "orphan asset gate (all shipped HTML assets routed)" python3 tools/orphan_asset_gate.py
   fi
 
-  if have node && [ -f tools/test_topology.js ]; then
-    run "adaptive topology unit tests (node:test)" node --test tools/test_topology.js
+  if have node && [ -f tools/test_counters.js ]; then
+    run "sequential counters & Triad unit tests (node:test)" node --test tools/test_counters.js
   fi
 
   # SAVF spine: grade every session invariant, gate, and harness through savf.py ledger

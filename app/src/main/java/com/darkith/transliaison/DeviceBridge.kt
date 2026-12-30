@@ -10,11 +10,13 @@ import android.app.PendingIntent
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.provider.AlarmClock
@@ -94,6 +96,35 @@ class DeviceBridge(private val host: HomekeeperActivity) {
             val disp = (sp.invoke(null, "ro.build.display.id", "") as? String).orEmpty()
             hios.ifBlank { xos.ifBlank { disp } }
         } catch (_: Throwable) { Build.DISPLAY ?: "" }
+        val batt = try {
+            host.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        } catch (_: Throwable) { null }
+        val battLevel = if (batt != null) {
+            val lvl = batt.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+            val scale = batt.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+            if (lvl >= 0 && scale > 0) Math.round((lvl * 100.0) / scale).toInt() else JSONObject.NULL
+        } else JSONObject.NULL
+        val battStatus = batt?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val battCharging = if (batt != null) (battStatus == BatteryManager.BATTERY_STATUS_CHARGING || battStatus == BatteryManager.BATTERY_STATUS_FULL) else JSONObject.NULL
+        val battHealthCode = batt?.getIntExtra(BatteryManager.EXTRA_HEALTH, -1) ?: -1
+        val battHealth = when (battHealthCode) {
+            BatteryManager.BATTERY_HEALTH_GOOD -> "Good"
+            BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Overheat"
+            BatteryManager.BATTERY_HEALTH_DEAD -> "Dead"
+            BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Over voltage"
+            BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Unspecified failure"
+            BatteryManager.BATTERY_HEALTH_COLD -> "Cold"
+            else -> "Unknown"
+        }
+        val battTempTenths = batt?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) ?: Int.MIN_VALUE
+        val battTempC = if (battTempTenths != Int.MIN_VALUE) (battTempTenths / 10.0) else JSONObject.NULL
+        val battVoltMv = batt?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1) ?: -1
+        val battVoltage = if (battVoltMv > 0) battVoltMv else JSONObject.NULL
+        val battTech = batt?.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)?.takeIf { it.isNotBlank() } ?: JSONObject.NULL
+        val battCycles: Any? = if (Build.VERSION.SDK_INT >= 34 && batt != null) {
+            val cc = batt.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1)
+            if (cc >= 0) cc else JSONObject.NULL
+        } else JSONObject.NULL
         ok(
             "sdk" to Build.VERSION.SDK_INT,
             "release" to Build.VERSION.RELEASE,
@@ -114,7 +145,14 @@ class DeviceBridge(private val host: HomekeeperActivity) {
             "incremental" to Build.VERSION.INCREMENTAL,
             "type" to Build.TYPE,
             "tags" to Build.TAGS,
-            "host" to Build.HOST
+            "host" to Build.HOST,
+            "batteryLevel" to battLevel,
+            "batteryCharging" to battCharging,
+            "batteryHealth" to battHealth,
+            "batteryTempC" to battTempC,
+            "batteryVoltageMv" to battVoltage,
+            "batteryTechnology" to battTech,
+            "batteryCycleCount" to battCycles
         )
     } catch (e: Throwable) { err(e) }
 

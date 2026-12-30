@@ -57,10 +57,10 @@
       "sha256": "909e64728826f094d75848b8014fae1e04681d941a4f87d9d133fd42a9f240ae"
     },
     {
-      "bytes": 200795,
+      "bytes": 201418,
       "path": "DARKITH.md",
       "register": "A-apparatus",
-      "sha256": "9e76c41f92d0fc7bd7d498a9bfe9cd41ad5e04cdf5a893ec2ab71bcd77162997"
+      "sha256": "cad79f3d8c661c5c161f6ded1bd52c42d4cc9c6aac819f90d9ea237e58047d99"
     },
     {
       "bytes": 4315,
@@ -171,10 +171,10 @@
       "sha256": "40e583a08a9ca06d14987821a526cb3f4e4a2bbc8ce927368ced6fa34860f7bd"
     },
     {
-      "bytes": 31545,
+      "bytes": 31678,
       "path": "docs/FAILURE-MODE-LEDGER.md",
       "register": "B-knowledge",
-      "sha256": "49008eaf7294077aa012996b625a0cc27989308de8f9efaf0fba41e621456243"
+      "sha256": "d83554e7f949c728d9cb3482b95dd38cae4567312de436ddb3888e26c1d7b4d6"
     },
     {
       "bytes": 5542,
@@ -555,10 +555,10 @@
       "sha256": "75433f11ebb650e6a28c91b5a6662b4c67fa1fc67b5a714a9cbb9bd74253acc5"
     },
     {
-      "bytes": 184774,
+      "bytes": 188464,
       "path": "app/src/main/assets/darkith-omega-clinic.html",
       "register": "D-asset",
-      "sha256": "2f57f5e9a5af67a2894273e537698356f635799ace5fc865a757464184a8d46f"
+      "sha256": "58efb3b1b88e3ee178de9632da2c283072c7582f42864210aa0663adb1f0fce1"
     },
     {
       "bytes": 18082,
@@ -579,10 +579,10 @@
       "sha256": "6d22b4af23208d6b5f137fed7cd270a97b6f7efbd2bcf6a3fef29a41ffc98bbf"
     },
     {
-      "bytes": 123031,
+      "bytes": 123591,
       "path": "app/src/main/assets/darkith-omega-file-commander.html",
       "register": "D-asset",
-      "sha256": "c4b0985d8ea37247a608d331ca35d20266f969032a429f73895fdcbd7428c912"
+      "sha256": "c79b9fc0b1c2d209b5dc251b8e830f5c3fb720512d3ed60a75956aedcc7880d7"
     },
     {
       "bytes": 54748,
@@ -627,10 +627,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1692644,
+      "bytes": 1689267,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "05897400de6cdface732a417bd22eb775b5e4683a8fcd5a24b9bee768fe8289e"
+      "sha256": "28e268c06742847ad7a71ee400381da59ab41c66e1e9a8eeee787f3f6c7ea17f"
     },
     {
       "bytes": 96790,

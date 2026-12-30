@@ -162,7 +162,7 @@
     }
     .tc-crumb:hover { background: var(--accent-soft); }
     .tc-crumb-sep { color: var(--text-muted); font-size: 10px; user-select: none; }
-    .tc-pane-stats { font-size: 9.5px; color: var(--text-muted); flex-shrink: 0; max-width: 110px; }
+    .tc-pane-stats { font-size: 9.5px; color: var(--text-muted); flex-shrink: 0; max-width: 110px; margin-left: 4px; padding-left: 6px; border-left: 1px solid var(--border-subtle); }
     .tc-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
     .tc-empty {
       padding: 18px 12px; text-align: center; font-family: var(--font-mono); font-size: 11px;
@@ -184,7 +184,12 @@
     .tc-row.is-cursor:not(.is-selected) { outline: 1.5px dashed rgba(232, 194, 104, 0.55); outline-offset: -2px; }
     .tc-row.is-selected { background-color: rgba(232, 194, 104, 0.18); box-shadow: inset 4px 0 0 var(--accent); }
     [data-theme="light"] .tc-row.is-selected { background-color: rgba(180, 125, 18, 0.14); }
-    .tc-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .tc-row-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .tc-row-num {
+      flex: 0 0 auto; min-width: 22px; text-align: right; padding-right: 2px;
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+      font-variant-numeric: tabular-nums; color: var(--text-muted); user-select: none;
+    }
     .tc-chk {
       width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid rgba(232, 194, 104, 0.45);
       background: rgba(255, 255, 255, 0.02);
@@ -229,7 +234,7 @@
     }
     @media (max-width: 420px) {
       .tc-row-perm { display: none; }
-      .tc-pane-stats { display: none; }
+      .tc-pane-stats { font-size: 9px; max-width: 96px; }
       .tc-row { padding: 7px 6px 7px 8px; gap: 6px; }
       .tc-row-menu { width: 28px; height: 34px; }
       .tc-pill { display: none; }
@@ -1069,9 +1074,11 @@ window.HKB = (function () {
 
         const visible = getVisibleItems(key);
         if (pane.cursor >= visible.length) pane.cursor = Math.max(0, visible.length - 1);
+        const dirsCnt = visible.filter((x) => x && x.dir).length;
+        const filesCnt = visible.length - dirsCnt;
         statsEl.textContent = pane.err
           ? `${key} · BLOCKED · ${pane.err}`
-          : `${key} · ${visible.length} items`;
+          : `${key} · ${visible.length} (${dirsCnt}d · ${filesCnt}f)`;
 
         listEl.replaceChildren();
         if (!visible.length) {
@@ -1096,6 +1103,7 @@ window.HKB = (function () {
           row.dataset.idx = String(idx);
           row.innerHTML = `
             <div class="tc-row-left">
+              <span class="tc-row-num">${idx + 1}</span>
               <button type="button" class="tc-chk" aria-label="Toggle select ${esc(item.name)}" tabindex="-1">${item.sel ? "✓" : ""}</button>
               ${iconSvg(item)}
               <div class="tc-row-info">

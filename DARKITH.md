@@ -11,7 +11,7 @@
 ```yaml
 schema: darkith-policy
 schema_version: 1
-source_sha256: edfbe3ad810236fa66af4ec494f7e45dd18cc68813fca039b58d1b08675af7e2
+source_sha256: 3e373854c4d56170ab825af78d3c68d4afa7830aafc47d35d6c00d58ebcf322a
 law_count: 113
 laws:
   - id: "SPI-1"
@@ -903,20 +903,20 @@ laws:
     acceptance: "orphan_asset_gate.py verifies every shipped HTML asset is accounted for, savf_core.html is wired end-to-end without redirect, TermKit sync --check flags CI state, and APK versionCode advances"
     status: active
   - id: "NEVER #38"
-    title: "NO RIGHT-EDGE BACK DUPLICATION, NO NATIVE ECHO DOUBLE-POP, NO UNEXPLAINED TOPOLOGY, AND NO DOUBLE-OFFSET LANDSCAPE COLLISION \u2014 THE ERGONOMIC-TOPOLOGY LAW"
+    title: "NO RIGHT-EDGE BACK DUPLICATION, NO NATIVE ECHO DOUBLE-POP, NO UNREQUESTED TOPOLOGY BLOAT, AND NO DOUBLE-OFFSET LANDSCAPE COLLISION \u2014 THE ERGONOMIC-TRUTH LAW"
     scope: "document-order-112"
     precedence: 112
     gate: "tools/test_nav_gestures.js"
     failure: "gate tools/test_nav_gestures.js exits non-zero"
-    acceptance: "tools/test_nav_gestures.js exits 0 (5/5 PASS) proving left back(), right forward() shrinking fwdStack, echo singularity without blocking hkHome(); tools/test_topology.js exits 0 (5/5 PASS); 360x800 and 800x360 viewports render with zero horizontal overflow or dock overlap"
+    acceptance: "tools/test_nav_gestures.js exits 0 (5/5 PASS) proving left back(), right forward() shrinking fwdStack, echo singularity without blocking hkHome(); tools/test_counters.js exits 0 (5/5 PASS) proving Excel-style 1..N numbering, single-source counts, and strict binary Triad proof; 360x800 and 800x360 viewports render with zero horizontal overflow or dock overlap"
     status: active
   - id: "MUST #57"
-    title: "GESTURE SINGULARITY, DECOUPLED EXPLAINABLE TOPOLOGY, AND MEASURED LANDSCAPE FIT"
+    title: "GESTURE SINGULARITY, SEQUENTIAL COUNTERS, STRICT BINARY TRUTH, AND MEASURED LANDSCAPE FIT"
     scope: "document-order-113"
     precedence: 113
     gate: "tools/test_nav_gestures.js"
     failure: "gate tools/test_nav_gestures.js exits non-zero"
-    acceptance: "gesture tests pass 5/5, vendor/topology.js passes 5/5 node:test cases, .vault-tabs .vtab is scoped, and headless Chromium captures confirm clean 360x800 and 800x360 layout with zero console pageerrors"
+    acceptance: "gesture tests pass 5/5, vendor/counters.js passes 5/5 node:test cases, .vault-tabs .vtab is scoped, unrequested topology ranking/overlays are deleted, and headless Chromium captures confirm clean 360x800 and 800x360 layout with zero console pageerrors"
     status: active
 ```
 <!-- END MACHINE-READABLE POLICY -->
@@ -3560,14 +3560,15 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 
 ---
 
-─── NEVER #38 (NO RIGHT-EDGE BACK DUPLICATION, NO NATIVE ECHO DOUBLE-POP, NO UNEXPLAINED TOPOLOGY, AND NO DOUBLE-OFFSET LANDSCAPE COLLISION — THE ERGONOMIC-TOPOLOGY LAW) ───
+─── NEVER #38 (NO RIGHT-EDGE BACK DUPLICATION, NO NATIVE ECHO DOUBLE-POP, NO UNREQUESTED TOPOLOGY BLOAT, AND NO DOUBLE-OFFSET LANDSCAPE COLLISION — THE ERGONOMIC-TRUTH LAW) ───
 
   GATE: tools/test_nav_gestures.js
-  PREDICATE: tools/test_nav_gestures.js exits 0 (5/5 PASS) proving left back(), right forward() shrinking fwdStack, echo singularity without blocking hkHome(); tools/test_topology.js exits 0 (5/5 PASS); 360x800 and 800x360 viewports render with zero horizontal overflow or dock overlap
+  PREDICATE: tools/test_nav_gestures.js exits 0 (5/5 PASS) proving left back(), right forward() shrinking fwdStack, echo singularity without blocking hkHome(); tools/test_counters.js exits 0 (5/5 PASS) proving Excel-style 1..N numbering, single-source counts, and strict binary Triad proof; 360x800 and 800x360 viewports render with zero horizontal overflow or dock overlap
 
   THE FAILURE THAT CREATED THIS LAW (FM-16): Right-edge swipes previously lacked PointerEvent
   proof that `fwdStack` shrinks (not duplicate `back()`), Android native `popstate`/`hkBack` could
-  echo an edge swipe into double navigation, launcher ordering lacked a decoupled/explainable engine,
+  echo an edge swipe into double navigation, an unrequested Topology ranking banner/`?` overlay
+  cluttered launcher icons instead of showing exact Excel-style `1..N` numbering and counts,
   Vault `.vtab` CSS bloated Browser tab chrome to `y=112`, and `800×360` landscape double-counted
   `--ergo-dock` inside `#view-home` overlapping `#dots` and `#dock` onto home icons.
 
@@ -3575,22 +3576,24 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
     echo suppression that leaves `hkHome()` unthrottled.
     *Why (the stake):* An edge swipe echoed by Android back or a right edge wired to `back()` throws
     the Operator two screens backward in one gesture and breaks spatial predictability.
-  - NEVER couple adaptive launcher ranking inside DOM event handlers or reuse unscoped tab CSS
-    classes across separate toolbars, and NEVER repeat parent container inset offsets in landscape.
-    *Why (the stake):* Coupled ranking cannot be unit-tested or explained to the user, unscoped `.vtab`
+  - NEVER ship unrequested tile-displacing ranking bloat or `?` overlays in place of exact `1..N`
+    sequential counters and single-source totals, never reuse unscoped tab CSS classes across
+    separate toolbars, and NEVER repeat parent container inset offsets in landscape.
+    *Why (the stake):* Speculative ranking confuses the user and hides actual counts, unscoped `.vtab`
     bloats browser chrome, and repeated offsets push dock controls straight across home tiles on
     `800×360` phones.
 
-─── MUST #57 (GESTURE SINGULARITY, DECOUPLED EXPLAINABLE TOPOLOGY, AND MEASURED LANDSCAPE FIT) ───
+─── MUST #57 (GESTURE SINGULARITY, SEQUENTIAL COUNTERS, STRICT BINARY TRUTH, AND MEASURED LANDSCAPE FIT) ───
 
   GATE: tools/test_nav_gestures.js
-  PREDICATE: gesture tests pass 5/5, vendor/topology.js passes 5/5 node:test cases, .vault-tabs .vtab is scoped, and headless Chromium captures confirm clean 360x800 and 800x360 layout with zero console pageerrors
+  PREDICATE: gesture tests pass 5/5, vendor/counters.js passes 5/5 node:test cases, .vault-tabs .vtab is scoped, unrequested topology ranking/overlays are deleted, and headless Chromium captures confirm clean 360x800 and 800x360 layout with zero console pageerrors
 
   Paired structural enforcement for NEVER #38:
     1. Track `_lastEdgeGestureAt` and `_lastEdgeDir` with `handleSystemBackEcho()` guarding
        `popstate`/`hkBack` while keeping `window.hkHome()` instantaneous.
-    2. Compute app topology purely in `app/src/main/assets/vendor/topology.js` (`DarkithTopology`),
-       surfacing top-3 reasons, Pin/Mute/Reset controls, usage/`<=20s` pair boosts, and fault decay.
+    2. Delete the unrequested topology module and all `?` overlays; compute Excel-style `1..N` numbering and
+       single-source counts via `app/src/main/assets/vendor/counters.js` (`DarkithCounters`) across
+       Homekeeper Drawer, File Manager, Bookmarks/History/Vault, File Commander, and Phone Clinic.
     3. Scope overlay tab CSS (`.vault-tabs .vtab`) and verify both `360×800` portrait and `800×360`
        landscape frames in headless Chromium without double `--ergo-dock` collisions.
 
@@ -3615,7 +3618,7 @@ of the three columns is an orphan and `tools/delivery_law_gate.py` fails on it.
 | #35 | bypassing SAVF with parallel silos, unreasoned NEVERs, stale policy block, under-named violations, or promoting unproven states to `DEVICE_RAN / PASS` | #54 | every gate/harness/law anchors on `savf.py ledger --run` via `tools/absolution_admission.py`, carries explicit stakes + `EXPOSABLE` contradictions, syncs `policy_block.py --write`, and carries `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md` (`INV-01`–`INV-08`) | `tools/absolution_admission.py` |
 | #36 | `DryRun.on()` control-flow forks, heap-buffered tarballs on 4 GB RAM, or hidden role auto-revoke state | #55 | uniform probe-independent bridge calls with `DryRun.hit()`, bounded disk-streamed tarballs, and API 30+ `exempt`/`roleSig` hibernation surfacing | `tools/test_defaults_bridge.js` |
 | #37 | shipping orphan HTML assets, silent missing-core CLI returns, or hidden CI lag / stale `versionCode` | #56 | `savf_core.html` wired across allowlist/drawer/Browser, non-zero TermKit `savf` faults, `[CI_FAILED]`/`[CI_LAG]` diagnostics, and bumped `versionCode` | `tools/orphan_asset_gate.py` |
-| #38 | right-edge `back()` clones, gesture echo double-pops, coupled ranking, unscoped `.vtab` chrome bloat, or double-offset landscape collisions | #57 | verified left-back vs right-forward shrinking `fwdStack`, echo singularity with instant `hkHome()`, decoupled `vendor/topology.js` Explain card, and verified `800×360` fit | `tools/test_nav_gestures.js` |
+| #38 | right-edge `back()` clones, gesture echo double-pops, unrequested topology bloat, unscoped `.vtab` chrome bloat, or double-offset landscape collisions | #57 | verified left-back vs right-forward shrinking `fwdStack`, echo singularity with instant `hkHome()`, Excel-style `1..N` numbering + single-source counts via `vendor/counters.js`, and verified `800×360` fit | `tools/test_nav_gestures.js` |
 | #30 | a cross-domain transplant | #49 | every carrier closes independently before any sum | `tools/domain_bridge_gate.py` |
 | #31 | apparatus in place of the thesis | #50 | every delivery names its thesis and the gate counts thesis advance | `tools/thesis_gate.py` |
 

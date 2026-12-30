@@ -727,16 +727,13 @@ body.native-imm-pill #viewer-pill{display:none!important}
 /* UI invariant VII.4 / III: forced colors and reduced motion (docs/UI-INVARIANT-HOMEKEEPER.md) */
 @media (forced-colors:active){:focus-visible{outline:2px solid Highlight;outline-offset:2px}button,input,textarea,select,.win-url{border:1px solid CanvasText}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-/* Adaptive Topology bar & explain sheet styles */
-.topo-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin:8px 0 4px;border-radius:14px;border:1px solid var(--line-bright);background:var(--panel-solid);font-size:11.5px;flex-wrap:wrap}
-.topo-strip-meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 160px}
-.topo-strip-title{font:700 11.5px var(--mono);color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topo-strip-sub{font:10.5px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topo-strip-acts{display:flex;align-items:center;gap:6px;flex:none}
-.topo-mini{min-height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--line-bright);background:var(--line);color:var(--ink);font:700 11px var(--mono);cursor:pointer;white-space:nowrap}
-.topo-mini.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+/* Sequential numerical index counters (Excel-style 1..N) */
 .app-icon{position:relative}
-.topo-why-tag{position:absolute;top:2px;right:4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;border:1px solid var(--accent);background:rgba(10,12,19,.92);color:var(--accent);font:700 10px/1 var(--mono);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.idx-badge{position:absolute;top:1px;left:3px;min-width:17px;height:15px;padding:0 4px;border-radius:5px;border:1px solid var(--line-bright);background:rgba(10,12,19,.88);color:var(--dim);font:700 9px/1 var(--mono);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}
+body.light-mode .idx-badge{background:rgba(245,246,250,.92);color:#334155}
+#drawer-count-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 2px 2px;font:700 10.5px var(--mono);font-variant-numeric:tabular-nums;color:var(--dim);flex-wrap:wrap}
+#drawer-count-bar b{color:var(--accent);font-weight:800}
+.fm-idx,.list-idx{flex:0 0 auto;min-width:24px;text-align:right;font:700 10px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--dim);padding-right:4px}
 /* Landscape 800x360 & compact viewport ergonomics */
 @media (orientation:landscape) and (max-height:480px){
   :root{--nav-space:58px}
@@ -846,7 +843,7 @@ body.native-imm-pill #viewer-pill{display:none!important}
 
 <div id="view-stack">
   <section class="view active" id="view-home">
-    <div id="home-top"><div id="clock">00<b>:</b>00</div><div id="env-info">—</div></div>
+    <div id="home-top"><div id="clock">--<b>:</b>--</div><div id="env-info">—</div></div>
     <div id="pager">
       <section class="page" id="pg0"></section>
       <section class="page" id="pg1"></section>
@@ -895,13 +892,13 @@ body.native-imm-pill #viewer-pill{display:none!important}
   <section class="view" id="view-bridge">
     <div class="view-header">
       <div class="view-title">Unified Bridge Map</div>
-      <div class="view-sub" id="br-sub">Pinned Merkle Circuit · 111 real @JavascriptInterface leaves · aegis://bridge</div>
+      <div class="view-sub" id="br-sub">HomekeeperBridge: 111 pinned leaves · + companion bridges below · aegis://bridge</div>
     </div>
     <div class="view-body">
       <div id="br-summary"></div>
       <div id="br-infographic"></div>
       <div class="br-tools">
-        <input id="br-search" class="br-search" type="search" placeholder="Filter 111 bridge leaves, path, adapter, perm, state…">
+        <input id="br-search" class="br-search" type="search" placeholder="Filter 111 HomekeeperBridge leaves, path, adapter, perm, state…">
         <div class="br-pills" id="br-pills"></div>
       </div>
       <div id="br-list"></div>
@@ -958,12 +955,11 @@ body.native-imm-pill #viewer-pill{display:none!important}
     <div class="toolbar" id="drawer-tools">
       <span class="chip on" data-act="sort" data-mode="title">Title</span>
       <span class="chip" data-act="sort" data-mode="used">Most used</span>
-      <span class="chip" data-act="sort" data-mode="topology">Topology</span>
       <span class="chip" data-act="sort" data-mode="new">Newest</span>
       <span class="chip" data-act="sort" data-mode="manual">Manual</span>
       <span class="chip" data-act="group">Group</span>
-      <button type="button" class="chip" id="drawer-topo-why" data-act="topo-why" style="display:none">Why order?</button>
     </div>
+    <div id="drawer-count-bar" aria-live="polite"></div>
   </div>
   <div id="drawer-body"></div>
 </div>
@@ -1222,7 +1218,7 @@ body.native-imm-pill #viewer-pill{display:none!important}
 </div>
 <input type="file" id="wp-file-input" accept="image/*" hidden>
 
-<script src="vendor/topology.js"></script>
+<script src="vendor/counters.js"></script>
 <script>
 "use strict";
 /* ============================================================================
@@ -1923,7 +1919,7 @@ const App={
     {title:'Bridge Map',uri:'aegis://bridge',tag:'BRIDGE'},
     {title:'Settings',uri:'aegis://settings',tag:'SYS'}
   ],
-  mintedApps:[], bookmarks:[], bookmarkTitles:{}, history:[], browserHistory:[], prefs:{}, order:[], topo:null, _topoLast:null, _lastEdgeGestureAt:0, _lastEdgeDir:'', _brRoleSig:null, _brRoleStale:false,
+  mintedApps:[], bookmarks:[], bookmarkTitles:{}, history:[], browserHistory:[], prefs:{}, order:[], _lastEdgeGestureAt:0, _lastEdgeDir:'', _brRoleSig:null, _brRoleStale:false,
   _bmTab:'bookmarks', _histFilter:'all', _histQuery:'', _vhFilter:'all', _entericLog:[],
   DEF:{accent:'#e8c268',font:'system-ui',size:15,gyro:false,cols:4,dockIcons:5,trans:'spring',navStyle:'nav-dock',theme:'dark',
        sphereSize:64,blur:0,gpuBlur:false,hand:'right',haptics:true,brAudio:true,yieldOn:true,limit:4,motion:'full',isolate:false,wpCss:'',wp4d:'',autoDim:true,autoExport:true,
@@ -1990,8 +1986,6 @@ const App={
     try{if(window.darkithDefaults&&typeof window.darkithDefaults.takePendingUrl==='function'){const pu=String(window.darkithDefaults.takePendingUrl()||'');if(pu)setTimeout(()=>window.hkOpenUrl(pu),600)}}catch(_){}
     window.triggerMemoryYield=()=>this.yieldAll();
     addEventListener('resize',()=>this.winList().forEach(w=>this.winLayout(w)));
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.recomputeTopologyOnExit()});
-    window.addEventListener('pagehide',()=>this.recomputeTopologyOnExit());
     window.hkBookmark=(u,title)=>{
       const raw=typeof u==='object'&&u?(u.uri||u.url||''):u;
       const tIn=(typeof u==='object'&&u&&u.title)||title||'';
@@ -2027,11 +2021,8 @@ const App={
       if(d.sphere)this.sphere=d.sphere;
       if(d.prefs&&typeof d.prefs==='object'){this.prefs=d.prefs;delete this.prefs.app_browser;delete this.prefs.sys1}
       if(Array.isArray(d.order))this.order=d.order.filter(id=>id!=='app_browser'&&id!=='sys1');
-      if(d.ui){if(d.ui.sortMode)this.sortMode=d.ui.sortMode;this.groupMode=!!d.ui.groupMode}
-      if(d.topo&&typeof d.topo==='object')this.topo=d.topo;
+      if(d.ui){if(d.ui.sortMode&&d.ui.sortMode!=='topology')this.sortMode=d.ui.sortMode;this.groupMode=!!d.ui.groupMode}
     }
-    const T=this._topoEngine();
-    if(T&&!this.topo)this.topo=T.defaultState();
     const bh=store.get('darkith_browser_history',null);
     if(Array.isArray(bh)&&bh.length&&!this.browserHistory.length)this.browserHistory=bh;
     this.mintedApps=(this.mintedApps||[]).filter(a=>a&&a.id!=='app_browser'&&!String(a.action||'').includes('diamondkeep'));
@@ -2044,7 +2035,7 @@ const App={
   save(){
     clearTimeout(this._st);
     this._st=setTimeout(()=>{
-      const ok=store.set('darkith_v42',{settings:this.settings,mintedApps:this.mintedApps.map(({glyph,...r})=>r.key?{...r,content:undefined}:r),bookmarks:this.bookmarks,bookmarkTitles:this.bookmarkTitles,history:this.history.slice(-40),browserHistory:(this.browserHistory||[]).slice(0,250),sphere:this.sphere,prefs:this.prefs,order:this.order,topo:this.topo,ui:{sortMode:this.sortMode,groupMode:this.groupMode}});
+      const ok=store.set('darkith_v42',{settings:this.settings,mintedApps:this.mintedApps.map(({glyph,...r})=>r.key?{...r,content:undefined}:r),bookmarks:this.bookmarks,bookmarkTitles:this.bookmarkTitles,history:this.history.slice(-40),browserHistory:(this.browserHistory||[]).slice(0,250),sphere:this.sphere,prefs:this.prefs,order:this.order,ui:{sortMode:this.sortMode,groupMode:this.groupMode}});
       store.set('darkith_browser_history',(this.browserHistory||[]).slice(0,250));
       if(!ok)UI.toast('Storage full — could not save');
     },250);
@@ -2330,7 +2321,7 @@ const App={
         <div><div class="w-label">Processes</div><div class="w-value cyan" id="w-proc" style="font-size:20px">0 live</div><div class="w-sub" id="w-bin">0 in recycle bin</div></div></div></div></div>`;
     p1.innerHTML=`<div class="wgrid">
       <div class="widget glass" data-act="logs-open"><div class="w-label">Aegis kernel</div><div class="w-value gold" id="w-kernel" style="font-size:22px">ACTIVE</div><div class="w-sub" id="w-kernel-s">—</div></div>
-      <div class="widget glass" data-act="vault-open"><div class="w-label">JS heap</div><div class="w-value cyan" id="w-ram" style="font-size:22px">—</div><div class="w-sub">live tabs: <span id="w-live">0</span></div></div></div>
+      <div class="widget glass" data-act="vault-open"><div class="w-label">WebView JS heap</div><div class="w-value cyan" id="w-ram" style="font-size:22px">—</div><div class="w-sub">not phone RAM · tabs: <span id="w-live">0</span></div></div></div>
       <div class="app-grid" id="home-apps"></div>`;
     p2.innerHTML=`<div class="wgrid">
       <div class="widget glass wide" data-act="bridge-open"><div class="w-label">Unified Bridge · aegis://bridge</div><div id="bridge-rows"></div></div>
@@ -2338,7 +2329,7 @@ const App={
       <div class="widget glass" data-act="nav-bookmarks"><div class="w-label">Bookmarks</div><div class="w-value gold" id="w-bm" style="font-size:22px">0</div><div class="w-sub">tap to open</div></div>
       <div class="widget glass wide"><div class="w-label">Resolve</div><div class="chips"><span class="chip" data-act="omni-fill" data-v="aegis://">A · aegis://</span><span class="chip" data-act="omni-fill" data-v="/sdcard/">B · /sdcard/</span><span class="chip" data-act="omni-fill" data-v="https://">C · https://</span><span class="chip" data-act="omni-fill" data-v=">">D · shell</span></div></div></div>`;
     const g=$('#home-apps');
-    apps.forEach(a=>g.appendChild(this.appTile(a)));
+    apps.forEach((a,i)=>g.appendChild(this.appTile(a,i+1)));
     this.drawHeat();this.tickWidgets();
   },
   appGlyphHtml(a){
@@ -2351,9 +2342,10 @@ const App={
     }
     return a.glyph;
   },
-  appTile(a){
+  appTile(a,idx){
     const d=el('div','app-icon');d.dataset.act='app';d.dataset.action=a.action;d.dataset.id=a.id;
-    d.innerHTML=`<div class="glyph glass">${this.appGlyphHtml(a)}</div><div class="label">${esc(a.label)}</div>`;
+    const badge=(typeof idx==='number'&&idx>0)?`<span class="idx-badge">${idx}</span>`:'';
+    d.innerHTML=`${badge}<div class="glyph glass">${this.appGlyphHtml(a)}</div><div class="label">${esc(a.label)}</div>`;
     return d;
   },
   renderDock(){
@@ -3157,7 +3149,6 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     if(this.currentTab===id){const next=this.tabs.filter(x=>!x.bin).slice(-1)[0];if(next)this.showTab(next.id);else{this.currentTab=null;$('#viewer').classList.remove('on','chrome-immersive');document.body.classList.remove('vk-immersive','native-imm-pill');if(DK.surface.on()&&typeof window.darkith.webSurfaceImmersive==='function')DK.surface.call('webSurfaceImmersive',false)}}
     this.saveBrowserTabs();
     this.log('closed '+t.title,'sys');this.renderViewerTabs();this.updateAuthBar();this.renderTasks();this.renderVault();this.tickWidgets();
-    if(this.recomputeTopologyOnExit)this.recomputeTopologyOnExit();
   },
   yieldTab(id){
     const t=this.tabs.find(x=>x.id===id);if(!t||t.bin)return;
@@ -3505,10 +3496,10 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const sys=[{n:'Homekeeper shell',m:'v5.3.1 · running'},{n:'Aegis bridge',m:b?(probedLive+' probed live · '+boundBr+'/'+allBr.length+' bound'):'absent — local mode'},{n:'Omega Memory',m:this._omUsage||'initialising…'},{n:'Compute',m:(navigator.hardwareConcurrency||'?')+' cores · '+(this.heapMB()||'heap n/a')}];
     const live=this.tabs.filter(t=>!t.bin),bin=this.tabs.filter(t=>t.bin);
     const va=$('#vault-active');
-    if(va)va.innerHTML=sys.map(s=>`<div class="vitem"><div class="vi">${SVG.cpu}</div><div class="vinfo"><div class="vname">${s.n}<span class="badge">SYS</span></div><div class="vmeta">${esc(s.m)}</div></div></div>`).join('')
-      +live.map(t=>`<div class="vitem"><div class="vi">▶</div><div class="vinfo"><div class="vname">${esc(t.title)}</div><div class="vmeta">${esc(t.uri)}</div></div><button type="button" class="vbtn" data-act="tab-yield" data-id="${t.id}">Suspend</button><button type="button" class="vbtn kill" data-act="tab-close" data-id="${t.id}">✕</button></div>`).join('');
+    if(va)va.innerHTML=sys.map((s,i)=>`<div class="vitem"><span class="list-idx">${i+1}</span><div class="vi">${SVG.cpu}</div><div class="vinfo"><div class="vname">${s.n}<span class="badge">SYS</span></div><div class="vmeta">${esc(s.m)}</div></div></div>`).join('')
+      +live.map((t,i)=>`<div class="vitem"><span class="list-idx">${sys.length+i+1}</span><div class="vi">▶</div><div class="vinfo"><div class="vname">${esc(t.title)}</div><div class="vmeta">${esc(t.uri)}</div></div><button type="button" class="vbtn" data-act="tab-yield" data-id="${t.id}">Suspend</button><button type="button" class="vbtn kill" data-act="tab-close" data-id="${t.id}">✕</button></div>`).join('');
     const vb=$('#vault-bin');
-    if(vb)vb.innerHTML=bin.length?bin.map(t=>`<div class="vitem" style="border-color:var(--cyan)"><div class="vi">💤</div><div class="vinfo"><div class="vname">${esc(t.title)}</div><div class="vmeta">yielded ${new Date(t.snap.t).toLocaleTimeString()} · frame freed</div></div><button type="button" class="vbtn" data-act="tab-resurrect" data-id="${t.id}">Resurrect</button><button type="button" class="vbtn kill" data-act="tab-close" data-id="${t.id}">✕</button></div>`).join(''):'<div class="vmeta" style="padding:8px">Bin is empty.</div>';
+    if(vb)vb.innerHTML=bin.length?bin.map((t,i)=>`<div class="vitem" style="border-color:var(--cyan)"><span class="list-idx">${i+1}</span><div class="vi">💤</div><div class="vinfo"><div class="vname">${esc(t.title)}</div><div class="vmeta">yielded ${new Date(t.snap.t).toLocaleTimeString()} · frame freed</div></div><button type="button" class="vbtn" data-act="tab-resurrect" data-id="${t.id}">Resurrect</button><button type="button" class="vbtn kill" data-act="tab-close" data-id="${t.id}">✕</button></div>`).join(''):'<div class="vmeta" style="padding:8px">Bin is empty.</div>';
     const vc=document.getElementById('vault-clinic-hub');
     if(vc){
       vc.innerHTML=`<div class="hios-card"><div class="hios-hero"><div><div style="font-weight:800;font-size:16px">ArchDev Phone Clinic</div><div class="hios-sub">Sovereign junk sanitizer, package manager &amp; hardware telemetry</div></div><span class="hios-badge ${b?'ok':'warn'}">${b?'BOUND':'LOCAL'}</span></div><div class="hios-actions"><button type="button" class="btn-primary" data-act="vault-open-clinic">Open Phone Clinic</button><button type="button" class="btn-secondary" data-act="vault-open-bridge">Bridge Map</button></div></div>`+
@@ -3671,7 +3662,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     if(st==='DRY_RUN_OK')return'dryrun';
     if(st==='LIED')return'lied';
     if(st==='PENDING_GRANT'||st==='SPECIAL_REQUIRED'||st==='DEVICE_OWNER_REQUIRED'||st==='OS_POLICY_DENIED')return'pending';
-    if(st==='BLOCKED')return'blocked';
+    if(st==='BLOCKED'||st==='NOT_PROVEN')return'blocked';
     if(st==='MISSING')return'missing';
     if(String(st).indexOf('MISSING_ISOLATION')===0)return'isolation';
     return'notrun';
@@ -3780,7 +3771,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     if(/policy denied|selinux|restricted by policy/i.test(s))return{status:'OS_POLICY_DENIED',cmd:null};
     if(/permission not granted|securityexception|missing permission/i.test(s))return{status:'PENDING_GRANT',perm:ent&&ent.perm||'PERMISSION'};
     if(/unavailable|not supported|no hardware|disabled|restricted|selinux/i.test(s))return{status:'BLOCKED',cmd:null};
-    return{status:'LIED',cmd:null};
+    return{status:'NOT_PROVEN',cmd:null};
   },
   _classifyProbeOutput(ent,val){
     const isNull=val===null||val===undefined;
@@ -4183,7 +4174,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     </svg>`;
     host.innerHTML=`<div class="br-info-card" id="br-info-card">
       <div class="br-info-h">
-        <div class="br-info-title">Merkle Tree &amp; Safety Flowchart · 111 Real Methods</div>
+        <div class="br-info-title">Merkle Tree &amp; Safety Flowchart · 111 HomekeeperBridge Leaves (+ 12 Companion)</div>
         <div class="br-sensory-bar">
           <button type="button" class="br-sens-btn ${aOn?'on':''}" data-act="br-audio" aria-pressed="${aOn}">${aOn?'Sound ON':'Sound OFF'}</button>
           <button type="button" class="br-sens-btn ${hOn?'on':''}" data-act="br-haptics" aria-pressed="${hOn}">${hOn?'Haptic ON':'Haptic OFF'}</button>
@@ -4219,7 +4210,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const computedRoot=this.computeBridgeMerkleRoot();
     this._brComputedRoot=computedRoot;
     const rootOk=computedRoot===this.BRIDGE_ROOT_PIN;
-    const counts={certified:0,LIVE:0,SANDBOX_OK:0,REFUSAL_OK:0,DRY_RUN_OK:0,PENDING_GRANT:0,SPECIAL_REQUIRED:0,DEVICE_OWNER_REQUIRED:0,OS_POLICY_DENIED:0,LIED:0,BLOCKED:0,MISSING:0,NOT_RUN:0,MISSING_ISOLATION:0,deviceExercised:0,dryRun:0,contractOnly:0};
+    const counts={certified:0,LIVE:0,SANDBOX_OK:0,REFUSAL_OK:0,DRY_RUN_OK:0,PENDING_GRANT:0,SPECIAL_REQUIRED:0,DEVICE_OWNER_REQUIRED:0,OS_POLICY_DENIED:0,LIED:0,NOT_PROVEN:0,BLOCKED:0,MISSING:0,NOT_RUN:0,MISSING_ISOLATION:0,deviceExercised:0,dryRun:0,contractOnly:0};
     all.forEach(x=>{
       const s=this._bridgeNodeStatus(x);
       const pr=this._brProbes&&this._brProbes[x.m];
@@ -4240,11 +4231,18 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const curRoleSig=this._currentRoleSig?this._currentRoleSig():'';
     const roleChanged=!!(this._brRoleStale||(this._brRoleSig&&curRoleSig&&curRoleSig!==this._brRoleSig));
     const roleWarn=roleChanged?'<div class="br-root-bar" style="color:#fbbf24;border-color:rgba(251,191,36,.35)">Default app roles changed since the last Bridge Map circuit run — run full circuit again to re-verify role-gated leaves.</div>':'';
-    const overallTone=!rootOk||counts.LIED?'no':(counts.MISSING_ISOLATION||counts.MISSING||counts.BLOCKED||pendingTotal||roleChanged?'warn':(counts.certified===all.length?'ok':'warn'));
+    const overallTone=!rootOk||counts.LIED?'no':(counts.MISSING_ISOLATION||counts.MISSING||counts.BLOCKED||counts.NOT_PROVEN||pendingTotal||roleChanged?'warn':(counts.certified===all.length?'ok':'warn'));
     const overallLbl=!rootOk?'ROOT DRIFT':(counts.LIED?(counts.LIED+' LIED'):(roleChanged?'ROLES CHANGED':(this._brHomeo==='homeokinesis'?'HOMEOKINESIS':(counts.certified>0?'PARTIAL CIRCUIT':(counts.MISSING===all.length?'NO BRIDGE':'IDLE')))));
+    const companions=[
+      {name:'DryRunBridge (darkithDry)',methods:1,bound:!!(window.darkithDry&&typeof window.darkithDry.run==='function')},
+      {name:'AlertBridge (alert)',methods:6,bound:!!(window.alert&&typeof window.alert.raise==='function'&&typeof window.alert.rules==='function')},
+      {name:'DefaultsBridge (darkithDefaults)',methods:5,bound:!!(window.darkithDefaults&&typeof window.darkithDefaults.status==='function')}
+    ];
+    const compTotal=companions.reduce((s,c)=>s+c.methods,0);
+    const compLine=companions.map(c=>`${c.name}: ${c.methods} (${c.bound?'bound':'absent'})`).join(' · ');
     if(sum){
-      const extra=(counts.LIED?' · '+counts.LIED+' lied':'')+(counts.BLOCKED?' · '+counts.BLOCKED+' blocked':'')+(counts.MISSING?' · '+counts.MISSING+' missing':'')+(counts.NOT_RUN?' · '+counts.NOT_RUN+' not run':'');
-      sum.innerHTML=`<div class="hios-card"><div class="hios-hero"><div><div class="hios-big">${counts.certified} / ${all.length} certified</div><div class="hios-sub">device-exercised ${counts.deviceExercised} · dry-run ${counts.dryRun} · contract-only ${counts.contractOnly} · MISSING_ISOLATION ${counts.MISSING_ISOLATION} · pending grant ${pendingTotal}${extra}</div></div><span class="hios-badge ${overallTone}">${overallLbl}</span></div><div class="br-root-bar"><span>BRIDGE_ROOT:</span><span class="br-root-pin ${rootOk?'ok':'drift'}">${esc(computedRoot.slice(0,16))}… (${rootOk?'PINNED OK':'DRIFT'})</span><span>cycle: <b>${esc(this._brHomeo||'idle')}</b></span></div>${roleWarn}<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="br-btn-circuit" data-act="br-circuit">RUN FULL CIRCUIT (${all.length})</button><button type="button" class="br-btn-rejuv" data-act="br-rejuvenate">Autophagic Rejuvenation</button><button type="button" class="br-probe-all" data-act="br-probe-all">Probe All Safe (${safeTotal})</button></div></div>`;
+      const extra=(counts.LIED?' · '+counts.LIED+' lied':'')+(counts.NOT_PROVEN?' · '+counts.NOT_PROVEN+' not proven':'')+(counts.BLOCKED?' · '+counts.BLOCKED+' blocked':'')+(counts.MISSING?' · '+counts.MISSING+' missing':'')+(counts.NOT_RUN?' · '+counts.NOT_RUN+' not run':'');
+      sum.innerHTML=`<div class="hios-card"><div class="hios-hero"><div><div class="hios-big">${counts.certified} / ${all.length} certified</div><div class="hios-sub">device-exercised ${counts.deviceExercised} · dry-run ${counts.dryRun} · contract-only ${counts.contractOnly} · MISSING_ISOLATION ${counts.MISSING_ISOLATION} · pending grant ${pendingTotal}${extra}</div></div><span class="hios-badge ${overallTone}">${overallLbl}</span></div><div class="br-root-bar"><span>BRIDGE_ROOT:</span><span class="br-root-pin ${rootOk?'ok':'drift'}">${esc(computedRoot.slice(0,16))}… (${rootOk?'PINNED OK':'DRIFT'})</span><span>cycle: <b>${esc(this._brHomeo||'idle')}</b></span></div><div class="br-root-bar" style="flex-wrap:wrap"><span>Total attached: <b>${all.length+compTotal}</b> (${all.length} HomekeeperBridge + ${compTotal} companion) · ${esc(compLine)}</span></div>${roleWarn}<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="br-btn-circuit" data-act="br-circuit">RUN FULL CIRCUIT (${all.length})</button><button type="button" class="br-btn-rejuv" data-act="br-rejuvenate">Autophagic Rejuvenation</button><button type="button" class="br-probe-all" data-act="br-probe-all">Probe All Safe (${safeTotal})</button></div></div>`;
     }
     this.renderBridgeInfographic();
     if(pills){
@@ -5429,7 +5427,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     $$('#vh-filters [data-act="viewer-hist-filter"]').forEach(btn=>btn.classList.toggle('on',btn.dataset.f===this._vhFilter));
     const items=this._filterHistoryList(this._vhFilter||'all',q);
     if(!items.length){b.innerHTML='<div style="color:var(--dim);padding:16px 2px">No '+(this._vhFilter==='search'?'search ':this._vhFilter==='page'?'browsing ':'')+'history yet.</div>';return}
-    b.innerHTML=items.map((h,idx)=>`<div class="hist-item" data-act="viewer-hist-open" data-uri="${esc(h.uri)}"><span class="hist-badge ${h.kind==='search'?'':'page'}">${h.kind==='search'?'SEARCH':'PAGE'}</span><div class="hist-meta"><div class="hist-title">${esc(h.kind==='search'?(h.query||h.title):h.title)}</div><div class="hist-sub">${esc(h.uri)}</div></div><span class="hist-time">${esc(formatTimeAgo(h.ts))}</span><button type="button" class="hist-del" data-act="viewer-hist-del" data-ts="${h.ts}" data-uri="${esc(h.uri)}" aria-label="Remove history entry">✕</button></div>`).join('');
+    b.innerHTML=items.map((h,idx)=>`<div class="hist-item" data-act="viewer-hist-open" data-uri="${esc(h.uri)}"><span class="list-idx">${idx+1}</span><span class="hist-badge ${h.kind==='search'?'':'page'}">${h.kind==='search'?'SEARCH':'PAGE'}</span><div class="hist-meta"><div class="hist-title">${esc(h.kind==='search'?(h.query||h.title):h.title)}</div><div class="hist-sub">${esc(h.uri)}</div></div><span class="hist-time">${esc(formatTimeAgo(h.ts))}</span><button type="button" class="hist-del" data-act="viewer-hist-del" data-ts="${h.ts}" data-uri="${esc(h.uri)}" aria-label="Remove history entry">✕</button></div>`).join('');
   },
   renderHistory(){
     const b=$('#bm-body');if(!b)return;
@@ -5437,7 +5435,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const searches=(this.browserHistory||[]).filter(x=>x&&x.kind==='search').length;
     const pages=total-searches;
     const items=this._filterHistoryList(this._histFilter||'all',this._histQuery||'');
-    const rows=items.length?items.map(h=>`<div class="hist-item" data-act="hist-open" data-uri="${esc(h.uri)}"><span class="hist-badge ${h.kind==='search'?'':'page'}">${h.kind==='search'?'SEARCH':'PAGE'}</span><div class="hist-meta"><div class="hist-title">${esc(h.kind==='search'?(h.query||h.title):h.title)}</div><div class="hist-sub">${esc(h.uri)}</div></div><span class="hist-time">${esc(formatTimeAgo(h.ts))}</span><button type="button" class="hist-del" data-act="hist-del" data-ts="${h.ts}" data-uri="${esc(h.uri)}" aria-label="Remove">✕</button></div>`).join(''):'<div style="color:var(--dim);padding:14px 4px">No matching history yet. Searches and visited pages are saved automatically unless Private mode is on.</div>';
+    const rows=items.length?items.map((h,idx)=>`<div class="hist-item" data-act="hist-open" data-uri="${esc(h.uri)}"><span class="list-idx">${idx+1}</span><span class="hist-badge ${h.kind==='search'?'':'page'}">${h.kind==='search'?'SEARCH':'PAGE'}</span><div class="hist-meta"><div class="hist-title">${esc(h.kind==='search'?(h.query||h.title):h.title)}</div><div class="hist-sub">${esc(h.uri)}</div></div><span class="hist-time">${esc(formatTimeAgo(h.ts))}</span><button type="button" class="hist-del" data-act="hist-del" data-ts="${h.ts}" data-uri="${esc(h.uri)}" aria-label="Remove">✕</button></div>`).join(''):'<div style="color:var(--dim);padding:14px 4px">No matching history yet. Searches and visited pages are saved automatically unless Private mode is on.</div>';
     b.innerHTML=`<div class="hist-toolbar"><input id="bm-hist-search" class="hist-search" type="text" value="${esc(this._histQuery||'')}" placeholder="Filter searches &amp; visited URLs…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="bm-act-btn del" data-act="hist-clear">Clear</button></div><div class="hist-filters"><button type="button" class="hist-fbtn ${this._histFilter==='all'?'on':''}" data-act="hist-filter" data-f="all">All (${total})</button><button type="button" class="hist-fbtn ${this._histFilter==='search'?'on':''}" data-act="hist-filter" data-f="search">Searches (${searches})</button><button type="button" class="hist-fbtn ${this._histFilter==='page'?'on':''}" data-act="hist-filter" data-f="page">Pages (${pages})</button></div>${rows}`;
     const hi=$('#bm-hist-search');
     if(hi)hi.addEventListener('input',e=>{this._histQuery=e.target.value;const pos=e.target.selectionStart;this.renderHistory();const ni=$('#bm-hist-search');if(ni){ni.focus();try{ni.setSelectionRange(pos,pos)}catch(_){}}});
@@ -5477,7 +5475,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const saved=this.bookmarks.length?this.bookmarks.map((item,i)=>{
       const u=typeof item==='string'?item:(item&&item.uri)||'';
       const title=this.getBookmarkTitle(item);
-      return `<div class="bm-card" data-act="bm-open" data-i="${i}"><div class="fm-icon">${SVG.bookmark}</div><div class="bm-card-meta"><div class="bm-card-title">${esc(title)}</div><div class="bm-card-uri">${esc(u)}</div></div><div class="bm-card-acts"><button type="button" class="bm-act-btn" data-act="bm-rename" data-i="${i}">✎ Rename</button><button type="button" class="bm-act-btn del" data-act="bm-del" data-i="${i}" aria-label="Delete bookmark">✕</button></div></div>`;
+      return `<div class="bm-card" data-act="bm-open" data-i="${i}"><span class="list-idx">${i+1}</span><div class="fm-icon">${SVG.bookmark}</div><div class="bm-card-meta"><div class="bm-card-title">${esc(title)}</div><div class="bm-card-uri">${esc(u)}</div></div><div class="bm-card-acts"><button type="button" class="bm-act-btn" data-act="bm-rename" data-i="${i}">✎ Rename</button><button type="button" class="bm-act-btn del" data-act="bm-del" data-i="${i}" aria-label="Delete bookmark">✕</button></div></div>`;
     }).join(''):'<div style="color:var(--dim);padding:8px 4px">No custom web bookmarks yet. Open any web tab and tap the bookmark star.</div>';
     b.innerHTML=`<div class="bm-sec-t">Core Darkith Suite</div><div class="bm-core-grid">${core}</div><div class="bm-sec-t">Saved Web Bookmarks (${this.bookmarks.length})</div>${saved}`;
   },
@@ -5512,9 +5510,10 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     return this._apkList;
   },
   apkSetIcon(d,src){const g=d.querySelector('.glyph');if(!g)return;g.innerHTML='';const im=new Image();im.src=src;im.alt='';im.draggable=false;g.appendChild(im)},
-  apkTile(a){
+  apkTile(a,idx){
     const d=el('div','app-icon apk-tile');d.dataset.act='android';d.dataset.pkg=a.pkg;d.dataset.label=a.name||a.pkg;
-    d.innerHTML='<div class="glyph glass"><span class="apk-ph">'+esc(String(a.name||'?').trim().charAt(0).toUpperCase())+'</span></div><div class="label">'+esc(a.name||a.pkg)+'</div>';
+    const badge=(typeof idx==='number'&&idx>0)?`<span class="idx-badge">${idx}</span>`:'';
+    d.innerHTML=badge+'<div class="glyph glass"><span class="apk-ph">'+esc(String(a.name||'?').trim().charAt(0).toUpperCase())+'</span></div><div class="label">'+esc(a.name||a.pkg)+'</div>';
     const ic=this._apkIcons[a.pkg];if(ic)this.apkSetIcon(d,ic);
     return d;
   },
@@ -5535,7 +5534,6 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     if(r.ok&&String(r.v)==='OK'){if(this.recordAppUsage)this.recordAppUsage('apk_'+String(pkg).replace(/[^a-zA-Z0-9_]/g,'_'));this.log('launch → '+pkg,'ok');this.closeDrawer();return}
     this.log('launch failed: '+pkg+' · '+(r.err||r.v),'err');UI.toast('Could not open '+(label||pkg));
   },
-  _topoEngine(){return (typeof globalThis!=='undefined'&&globalThis.DarkithTopology)||null;},
   _currentRoleSig(){
     try{
       const D=window.darkithDefaults;
@@ -5546,140 +5544,30 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       return String(obj&&obj.roleSig||'');
     }catch(_){return''}
   },
-  _appIdForTarget(target){
-    const s=String(target||'').trim();if(!s)return null;
-    const hit=(this.allApps?this.allApps({all:true}):this.apps).find(a=>a.action===s);
-    if(hit)return hit.id;
-    const m=s.replace(/^aegis:\/\//i,'').split(/[?#]/)[0].toLowerCase();
-    if(APP_ASSETS[m]){const a=this.apps.find(x=>x.action==='aegis://asset/'+APP_ASSETS[m]);if(a)return a.id}
-    if(m==='files'||m==='fs')return'app_files';
-    if(m==='term'||m==='terminal'||m==='shell')return'app_termkit';
-    if(m==='savf')return'app_savf';
-    if(m==='browser'||m==='web')return'app_webbrowser';
-    if(m==='vault'||m==='tasks'||m==='runtime')return'sys7';
-    if(m==='bookmarks'||m==='history')return'sys5';
-    if(m==='settings'||m.startsWith('settings/'))return'sys2';
-    if(m==='bridge'||m==='bridge-map')return'sys13';
-    if(m==='codebase'||m==='code'||m==='forge')return'sys9';
-    if(m==='spinner')return'sys6';
-    if(m==='logs')return'sys8';
-    if(m==='ai'||m==='assistant')return'sys12';
-    if(m==='clinic')return'app_clinic';
-    if(m==='omni'||m==='media')return'app_omni';
-    return null;
-  },
-  _inferActiveDomain(){
-    if(this.viewerOpen&&this.viewerOpen()){
-      const ct=this.curTab&&this.curTab();
-      if(ct&&ct.kind==='doc')return'docs';
-      if(ct&&ct.uri&&ct.uri.includes('savf_core.html'))return'audit';
-      if(ct&&ct.uri&&ct.uri.includes('termkit'))return'shell';
-      if(ct&&ct.uri&&ct.uri.includes('clinic'))return'clinic';
-      if(ct&&ct.uri&&ct.uri.includes('omni-player'))return'media';
-      return'browser';
-    }
-    if(this.view==='bridge')return'audit';
-    if(this.view==='codebase')return'shell';
-    return'';
-  },
-  _topoFaults(){
-    const out={};
-    const pr=this._brProbes||{};
-    if(Object.values(pr).some(x=>x&&x.status==='LIED'))out.sys13=['LIED'];
-    else if(Object.values(pr).some(x=>x&&(x.status==='PENDING_GRANT'||x.status==='OS_POLICY_DENIED')))out.sys13=['RESTRICTED'];
-    return out;
-  },
-  _topoContext(){
-    const ph=(window.omegaTime&&typeof omegaTime.phase==='function')?omegaTime.phase():undefined;
-    return{
-      now:Date.now(),
-      phase:ph,
-      currentId:this._lastOpenedAppId||(this.topo&&this.topo.lastApp)||null,
-      activeDomain:this._inferActiveDomain(),
-      faults:this._topoFaults()
-    };
-  },
   recordAppUsage(id){
     if(!id)return;
     const hit=this.apps.find(a=>a.id===id||a.action===id)||this.mintedApps.find(a=>a.id===id||a.action===id);
-    const recId=hit?hit.id:id;
-    this._lastOpenedAppId=recId;
     if(hit)hit.count=(Number(hit.count)||0)+1;
-    const T=this._topoEngine();
-    if(T){
-      const ph=(window.omegaTime&&typeof omegaTime.phase==='function')?omegaTime.phase():undefined;
-      this.topo=T.recordLaunch(this.topo||T.defaultState(),recId,Date.now(),{phase:ph});
-    }
     this.save();
   },
-  computeTopology(ctx){
-    const T=this._topoEngine();
-    const list=this.allApps();
-    if(!T)return{ordered:list,explanations:{},recomputedAt:Date.now()};
-    if(!this.topo)this.topo=T.defaultState();
-    const res=T.scoreApps(list,this.topo,ctx||this._topoContext());
-    this.topo.lastRecompute=res.recomputedAt;
-    this._topoLast=res;
-    return res;
-  },
-  recomputeTopologyOnExit(){
-    try{
-      this.computeTopology();
-      this.renderHome();
-      this.renderDrawer(($('#search')&&$('#search').value)||'');
-      this.save();
-    }catch(_){}
-  },
-  openTopoExplain(id){
-    const res=this.computeTopology();
-    const ordered=res.ordered||[];
-    const targetId=id||(ordered[0]&&ordered[0].id);
-    const app=this.allApps({all:true}).find(a=>a.id===targetId)||ordered[0];
-    if(!app)return UI.toast('No app to explain yet');
-    const exp=(res.explanations&&res.explanations[app.id])||{id:app.id,label:app.label,score:0,penalty:0,faultTags:[],override:'NONE',reasons:[],recomputedAt:Date.now()};
-    const pinLbl=exp.pinned?'Unpin from top':'Pin to top';
-    const muteLbl=exp.muted?'Unmute signal':'Mute dynamic boost';
-    const props=[
-      {k:'Topology score',v:String(exp.score)},
-      {k:'Override',v:exp.override},
-      {k:'Fault penalty',v:exp.penalty>0?('-'+exp.penalty+' ('+(exp.faultTags||[]).join(', ')+')'):'0 (healthy)'},
-      {k:'Last recompute',v:new Date(exp.recomputedAt||Date.now()).toLocaleTimeString()}
-    ];
-    (exp.reasons||[]).slice(0,3).forEach((r,idx)=>{
-      props.push({k:'Reason #'+(idx+1),v:r.label+' (+'+r.weight+')'});
-    });
-    const sheet=this.openSheet({
-      glyph:this.appGlyphHtml(app),
-      title:'Topology · '+app.label,
-      sub:'score '+exp.score+' · '+exp.override,
-      propsTitle:'Score breakdown (top 3 reasons)',
-      actions:[
-        {l:'Open',fn:()=>this.resolve(app.action)},
-        {l:pinLbl,fn:()=>{const T=this._topoEngine();if(T){this.topo=T.togglePin(this.topo,app.id);this.computeTopology();this.save();this.renderHome();this.renderDrawer(($('#search')&&$('#search').value)||'');}this.openTopoExplain(app.id)},keep:true},
-        {l:muteLbl,fn:()=>{const T=this._topoEngine();if(T){this.topo=T.toggleMute(this.topo,app.id);this.computeTopology();this.save();this.renderHome();this.renderDrawer(($('#search')&&$('#search').value)||'');}this.openTopoExplain(app.id)},keep:true},
-        {l:'Reset signals',cls:'btn-danger',fn:()=>{const T=this._topoEngine();if(T){this.topo=T.resetState();this.computeTopology();this.save();this.renderHome();this.renderDrawer(($('#search')&&$('#search').value)||'');}UI.toast('Topology history reset')}}
-      ],
-      props
-    });
-    if(sheet&&sheet.open)sheet.open();
-  },
   renderAndroidApps(body,f){
-    if(!this.hasNative('getInstalledApps'))return;
+    if(!this.hasNative('getInstalledApps'))return{total:0,shown:0};
     const all=this.loadAndroidApps();
-    if(this._apkErr){body.appendChild(el('div','group-label','Apps'));body.appendChild(el('div','w-sub',esc(this._apkErr)));return}
+    if(this._apkErr){body.appendChild(el('div','group-label','Installed apps'));body.appendChild(el('div','w-sub',esc(this._apkErr)));return{total:0,shown:0}}
     const q=String(f||'').toLowerCase();
     const list=q?all.filter(a=>String(a.name).toLowerCase().includes(q)||String(a.pkg).toLowerCase().includes(q)):all;
-    if(!list.length){if(!q){body.appendChild(el('div','group-label','Apps'));body.appendChild(el('div','w-sub','No launchable apps found'))}return}
-    body.appendChild(el('div','group-label','Apps · '+list.length));
-    if(q){const g=el('div','app-grid');list.forEach(a=>g.appendChild(this.apkTile(a)));body.appendChild(g);this.apkFillIcons(g);return}
+    if(!list.length){if(!q){body.appendChild(el('div','group-label','Installed apps · 0'));body.appendChild(el('div','w-sub','No launchable apps found'))}return{total:all.length,shown:0}}
+    body.appendChild(el('div','group-label','Installed apps · '+(q?(list.length+' of '+all.length):list.length)));
+    if(q){const g=el('div','app-grid');list.forEach((a,i)=>g.appendChild(this.apkTile(a,i+1)));body.appendChild(g);this.apkFillIcons(g);return{total:all.length,shown:list.length}}
     const PAGES=Math.min(4,list.length);
     const wrap=el('div','apk-wrap'),pager=el('div','apk-pager'),dots=el('div','apk-dots');
     const L=n=>String(n||'?').trim().charAt(0).toUpperCase();
     for(let p=0;p<PAGES;p++){
-      const chunk=list.slice(Math.round(p*list.length/PAGES),Math.round((p+1)*list.length/PAGES));if(!chunk.length)continue;
+      const start=Math.round(p*list.length/PAGES),end=Math.round((p+1)*list.length/PAGES);
+      const chunk=list.slice(start,end);if(!chunk.length)continue;
       const pg=el('div','apk-page'),g=el('div','app-grid');
-      chunk.forEach(a=>g.appendChild(this.apkTile(a)));pg.appendChild(g);pager.appendChild(pg);
-      const dt=el('i','',L(chunk[0].name)+'–'+L(chunk[chunk.length-1].name));
+      chunk.forEach((a,i)=>g.appendChild(this.apkTile(a,start+i+1)));pg.appendChild(g);pager.appendChild(pg);
+      const dt=el('i','',(start+1)+'–'+end+' · '+L(chunk[0].name)+'–'+L(chunk[chunk.length-1].name));
       dt.addEventListener('click',()=>pager.scrollTo({left:p*(pager.clientWidth||1),behavior:'smooth'}));
       dots.appendChild(dt);
     }
@@ -5691,34 +5579,33 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     pager.addEventListener('scroll',()=>{clearTimeout(pager._t);pager._t=setTimeout(upd,90)},{passive:true});
     wrap.appendChild(pager);wrap.appendChild(dots);body.appendChild(wrap);
     requestAnimationFrame(upd);
+    return{total:all.length,shown:list.length};
   },
   renderDrawer(filter=''){
     const body=$('#drawer-body');if(!body)return;
-    let all=this.allApps();const f=filter.toLowerCase();
+    const baseAll=this.allApps();
+    let all=baseAll.slice();const f=String(filter||'').toLowerCase();
     if(f)all=all.filter(a=>a.label.toLowerCase().includes(f)||a.action.toLowerCase().includes(f));
-    let topoRes=null;
-    const whyBtn=$('#drawer-topo-why');
-    if(whyBtn)whyBtn.style.display=this.sortMode==='topology'?'inline-flex':'none';
-    if(this.sortMode==='topology'){
-      topoRes=this.computeTopology();
-      const pos=new Map((topoRes.ordered||[]).map((a,i)=>[a.id,i]));
-      all.sort((a,b)=>(pos.has(a.id)?pos.get(a.id):9999)-(pos.has(b.id)?pos.get(b.id):9999));
-    }else if(this.sortMode==='title')all.sort((a,b)=>a.label.localeCompare(b.label));
+    if(this.sortMode==='topology')this.sortMode='title';
+    if(this.sortMode==='title')all.sort((a,b)=>a.label.localeCompare(b.label));
     else if(this.sortMode==='used')all.sort((a,b)=>(b.count||0)-(a.count||0));
     else if(this.sortMode==='new')all.sort((a,b)=>(b.t||0)-(a.t||0));
     this._visible=all.map(a=>a.id);
     body.innerHTML='';
-    if(this.sortMode==='topology'&&topoRes&&all.length){
-      const topApp=all[0],exp=(topoRes.explanations&&topoRes.explanations[topApp.id])||{};
-      const topWhy=exp.reasons&&exp.reasons[0]?(exp.reasons[0].label+' (+'+exp.reasons[0].weight+')'):'Adaptive workflow signal';
-      const strip=el('div','topo-strip');
-      strip.innerHTML=`<div class="topo-strip-meta"><div class="topo-strip-title">Topology · #1 ${esc(topApp.label)} (${esc(String(exp.score||0))})</div><div class="topo-strip-sub">${esc(topWhy)} · recomputed ${esc(new Date(topoRes.recomputedAt||Date.now()).toLocaleTimeString())}</div></div><div class="topo-strip-acts"><button type="button" class="topo-mini on" data-act="topo-why" data-id="${esc(topApp.id)}">Why?</button><button type="button" class="topo-mini" data-act="topo-reset">Reset</button></div>`;
-      body.appendChild(strip);
-    }
-    const grid=list=>{const g=el('div','app-grid');list.forEach(a=>{const tile=this.appTile(a);if(this.sortMode==='topology'){const qb=el('button','topo-why-tag','?');qb.type='button';qb.dataset.act='topo-why';qb.dataset.id=a.id;qb.title='Explain rank';tile.appendChild(qb)}g.appendChild(tile)});return g};
+    let seq=0;
+    const grid=list=>{const g=el('div','app-grid');list.forEach(a=>g.appendChild(this.appTile(a,++seq)));return g};
     if(this.groupMode){const gr={};all.forEach(a=>(gr[a.category||'Other']=gr[a.category||'Other']||[]).push(a));
-      Object.keys(gr).forEach(k=>{body.appendChild(el('div','group-label',esc(k)));body.appendChild(grid(gr[k]))})}
-    else body.appendChild(grid(all));this.renderAndroidApps(body,f);
+      Object.keys(gr).forEach(k=>{body.appendChild(el('div','group-label',esc(k)+' · '+gr[k].length));body.appendChild(grid(gr[k]))})}
+    else body.appendChild(grid(all));
+    const apkStats=this.renderAndroidApps(body,f)||{total:0,shown:0};
+    const bar=$('#drawer-count-bar');
+    if(bar){
+      const totalAll=baseAll.length+apkStats.total;
+      const shownAll=all.length+apkStats.shown;
+      bar.innerHTML=f
+        ? `<span>Showing <b>${shownAll}</b> of <b>${totalAll}</b></span><span>Suite ${all.length}/${baseAll.length} · Apps ${apkStats.shown}/${apkStats.total}</span>`
+        : `<span>Total <b>${totalAll}</b></span><span>Suite <b>${baseAll.length}</b>${this.hasNative('getInstalledApps')?(' · Installed <b>'+apkStats.total+'</b>'):' · local mode'}</span>`;
+    }
     if(f&&classify(filter)!=='S'||(f&&filter.includes('.'))){const r=el('div','chip glass');r.style.marginTop='18px';r.dataset.act='resolve-raw';r.dataset.v=filter;r.textContent='↵ resolve "'+filter+'"';body.appendChild(r)}
   },
 
@@ -5762,14 +5649,16 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
   },
   join(d,n){return d+(d.endsWith('/')?'':'/')+n},
   renderFiles(){
+    const cntFn=(window.DarkithCounters&&window.DarkithCounters.summarizeItems)||function(arr){const d=arr.filter(x=>x&&x.type==='dir').length,e=arr.filter(x=>x&&x.type==='error').length;return{total:arr.length,dirs:d,files:Math.max(0,arr.length-d-e),errors:e}};
     ['L','R'].forEach(k=>{
       const P=this.fm[k];P.items=this.fmList(P.path);
-      $('#fm-'+k+'-bc').textContent=P.path;
+      const st=cntFn(P.items);
+      $('#fm-'+k+'-bc').textContent=P.path+' · '+st.total+' ('+st.dirs+'d · '+st.files+'f)';
       const list=$('#fm-'+k+'-list');list.innerHTML='';
       const par=this.parent(P.path);
-      if(par){const u=el('div','fm-item','<div class="fm-icon">'+I.up+'</div><div class="fm-name">..</div><div class="fm-meta">up</div>');u.dataset.act='fm-up';u.dataset.pane=k;list.appendChild(u)}
+      if(par){const u=el('div','fm-item','<span class="fm-idx">—</span><div class="fm-icon">'+I.up+'</div><div class="fm-name">..</div><div class="fm-meta">up</div>');u.dataset.act='fm-up';u.dataset.pane=k;list.appendChild(u)}
       P.items.forEach((it,i)=>{
-        const d=el('div','fm-item'+(P.sel===i?' selected':''),`<div class="fm-icon">${it.type==='dir'?I.dir:(it.type==='error'?'⚠':SVG.file)}</div><div class="fm-name">${esc(it.name)}</div><div class="fm-meta">${it.type==='dir'?'folder':esc(it.size||'file')}</div>`);
+        const d=el('div','fm-item'+(P.sel===i?' selected':''),`<span class="fm-idx">${i+1}</span><div class="fm-icon">${it.type==='dir'?I.dir:(it.type==='error'?'⚠':SVG.file)}</div><div class="fm-name">${esc(it.name)}</div><div class="fm-meta">${it.type==='dir'?'folder':esc(it.size||'file')}</div>`);
         d.dataset.act='fm-item';d.dataset.pane=k;d.dataset.i=i;list.appendChild(d)});
       if(P.items.some(x=>x.type==='error'&&/All files access/i.test(x.name))){const g=el('div','fm-item','<div class="fm-icon">🔓</div><div class="fm-name">Grant “All files access”</div><div class="fm-meta">tap</div>');g.dataset.act='fm-grant';list.appendChild(g)}
     });
@@ -5919,7 +5808,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
           ['CPU ABI',info&&Array.isArray(info.abis)?info.abis.join(', '):val('abi')],
           ['Homekeeper APK',apkV||'v5.3.1 (Web)'],
           ['Bridge API',brV||(bridge()?'connected':'absent')],
-          ['Package',val('pkg')]
+          ['Package',val('package')]
         ];
         card.innerHTML=`<div class="hios-hero" style="margin-bottom:10px"><div><div style="font-size:20px;font-weight:800">${esc(info?info.model:'Homekeeper Shell')}</div><div class="hios-sub">${esc(info?(info.osVersion||('Android '+info.release)):'Offline WebView Runtime')}</div></div><span class="hios-badge ${bridge()?'ok':'warn'}">${bridge()?'NATIVE':'LOCAL'}</span></div>`+
           rows.map(([k,v])=>`<div class="hios-kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')+
@@ -5953,13 +5842,30 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       }},
       battery:{t:'Battery & Thermal',build:()=>{
         const b=A._batt;
+        let info=null;
+        if(window.darkith&&typeof window.darkith.sysInfo==='function'){try{info=JSON.parse(String(window.darkith.sysInfo()))}catch(_){info=null}}
+        const hasNatLvl=info&&typeof info.batteryLevel==='number';
+        const lvl=hasNatLvl?info.batteryLevel+'%':(b?Math.round(b.level*100)+'%':'Unavailable');
+        const hasNatChg=info&&typeof info.batteryCharging==='boolean';
+        const chg=hasNatChg?(info.batteryCharging?'Charging':'Discharging'):(b?(b.charging?'Charging':'Discharging'):'Unknown');
+        const estSec=b?(b.charging?b.chargingTime:b.dischargingTime):Infinity;
+        const estTxt=Number.isFinite(estSec)&&estSec>0?Math.floor(estSec/3600)+'h '+Math.floor((estSec%3600)/60)+'m (estimate)':'Unavailable (estimate)';
+        const health=info&&info.batteryHealth?String(info.batteryHealth):'Unavailable (needs updated APK)';
+        const temp=info&&typeof info.batteryTempC==='number'?info.batteryTempC.toFixed(1)+' °C':'Unavailable (needs updated APK)';
+        const volt=info&&typeof info.batteryVoltageMv==='number'?(info.batteryVoltageMv/1000).toFixed(3)+' V ('+info.batteryVoltageMv+' mV)':'Unavailable (needs updated APK)';
+        const tech=info&&info.batteryTechnology?String(info.batteryTechnology):'Unavailable (needs updated APK)';
+        const cycles=info&&typeof info.batteryCycleCount==='number'?String(info.batteryCycleCount):'Unavailable (Android 14+ / APK required)';
         const card=el('div','hios-card');
-        const lvl=b?Math.round(b.level*100)+'%':'Unavailable';
-        const chg=b?(b.charging?'Charging':'Discharging'):'Unknown';
-        card.innerHTML=`<div class="hios-hero"><div><div class="hios-big">${esc(lvl)}</div><div class="hios-sub">${esc(chg)} · ${esc(A._posture||'posture idle')}</div></div><span class="hios-badge ${b?'ok':'warn'}">${b?'LIVE':'LIMITED'}</span></div>`+
+        card.innerHTML=`<div class="hios-hero"><div><div class="hios-big">${esc(lvl)}</div><div class="hios-sub">${esc(chg)} · ${esc(A._posture||'posture idle')}</div></div><span class="hios-badge ${(hasNatLvl||b)?'ok':'warn'}">${hasNatLvl?'NATIVE':(b?'WEB API':'LIMITED')}</span></div>`+
           `<div class="hios-kv"><span>Charge status</span><span>${esc(chg)}</span></div>`+
+          `<div class="hios-kv"><span>Time ${b&&b.charging?'to full':'left'}</span><span>${esc(estTxt)}</span></div>`+
+          `<div class="hios-kv"><span>Health</span><span>${esc(health)}</span></div>`+
+          `<div class="hios-kv"><span>Temperature</span><span>${esc(temp)}</span></div>`+
+          `<div class="hios-kv"><span>Voltage</span><span>${esc(volt)}</span></div>`+
+          `<div class="hios-kv"><span>Technology</span><span>${esc(tech)}</span></div>`+
+          `<div class="hios-kv"><span>Cycle count</span><span>${esc(cycles)}</span></div>`+
+          `<div class="hios-kv"><span>Design capacity</span><span>Unavailable (no public Android API)</span></div>`+
           `<div class="hios-kv"><span>CPU cores</span><span>${esc(navigator.hardwareConcurrency||'?')}</span></div>`+
-          `<div class="hios-kv"><span>Hardware telemetry</span><span>Open Phone Clinic → Apps &amp; HW for full native sensors</span></div>`+
           `<div class="hios-actions"><button type="button" class="btn-primary" data-act="vault-open-clinic">Open Phone Clinic</button></div>`;
         return[card];
       }},
@@ -6168,7 +6074,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
         const bub=document.getElementById('bubble');
         if(bub){const x=Math.round(clamp(gm/45,-1,1)*36),y=Math.round(clamp((b-60)/45,-1,1)*36),tk=x+','+y;if(tk!==lastBub){lastBub=tk;bub.style.transform=`translate(${x}px,${y}px)`}}
       }
-      const z=(b>45&&b<135)?'Upright':(b>-20&&b<=45)?'Flat / supine':(b<=-20)?'Inverted':'Tilted';this._posture=z;
+      const z=(b>45&&b<135)?'Upright':(Math.abs(b)<=15&&Math.abs(gm)<=15)?'Flat / supine':(b>15&&b<=45)?'Tilted up':(b<=-15)?'Inverted':'Tilted';this._posture=z;
       if(z!==lastPost){lastPost=z;const pe=document.getElementById('w-posture');if(pe)pe.textContent=z;}
       const tx='β '+b.toFixed(0)+' γ '+gm.toFixed(0);
       if(tx!==lastTxt){lastTxt=tx;const te=document.getElementById('w-tilt');if(te)te.textContent=tx;}
@@ -6337,7 +6243,6 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     sheet=this.openSheet({glyph:this.appGlyphHtml(a),title:a.label,sub:a.action,propsTitle:'Properties',
       actions:[
         {l:'Open',fn:()=>this.resolve(a.action)},
-        {l:'Why order?',fn:()=>this.openTopoExplain(id)},
         onHome?{l:'To front',off:pos===1,fn:()=>this.pinAppToHome(id,false,false)}:{l:'Pin to Home',fn:()=>this.pinAppToHome(id,false,true)},
         {l:'Move ←',off:pos===1,fn:()=>this.stepApp(id,-1)},
         {l:'Move →',off:pos===list.length,fn:()=>this.stepApp(id,1)},
@@ -6452,8 +6357,6 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       case'drawer-open':return this.openDrawer();
       case'resolve-raw':return this.resolve(d.v);
       case'sort':this.sortMode=d.mode;$$('#drawer-tools [data-act=sort]').forEach(c=>c.classList.toggle('on',c===node));this.save();return this.renderDrawer($('#search').value);
-      case'topo-why':return this.openTopoExplain(d.id||null);
-      case'topo-reset':{const T=this._topoEngine();if(T){this.topo=T.resetState();this.computeTopology();this.save();this.renderHome();this.renderDrawer(($('#search')&&$('#search').value)||'');UI.toast('Topology signals reset')}return}
       case'group':this.groupMode=!this.groupMode;node.classList.toggle('on',this.groupMode);this.save();return this.renderDrawer($('#search').value);
       case'tab-open':return this.showTab(d.id);
       case'tab-close':return this.closeTab(d.id);
@@ -6966,7 +6869,6 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     this.winRemove(w);
     this.log('window closed: ' + w.title, 'sys'); this.renderTasks();
     if(this.syncEdgeLayer)this.syncEdgeLayer();
-    if(this.recomputeTopologyOnExit)this.recomputeTopologyOnExit();
   },
   winReload(id) { const w = this.winGet(id); if (w) this.winMount(w, true); },
   winGo(id) {

@@ -430,6 +430,41 @@
       box-sizing: border-box;
     }
     .list-row:last-child { border-bottom: 0; }
+    .row-num {
+      flex: 0 0 auto;
+      min-width: 24px;
+      text-align: right;
+      padding-right: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      user-select: none;
+    }
+    .pkg-card-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-left: 28px;
+    }
+    .apps-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 2px 0;
+    }
+    .apps-stat-cell {
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-inset);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+    .apps-stat-v { font-size: 14px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .apps-stat-k { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .proc-note {
       padding: 10px 12px;
       border-bottom: 1px solid var(--border-subtle);
@@ -1214,6 +1249,13 @@
               <label class="chk-row" style="font-size:11.5px"><input id="debloat-confirm-risk" type="checkbox"> Confirm ADMIT_WITH_RISK</label>
               <button id="btn-export-am-blocklist" type="button" class="btn btn-xs">Copy App Manager Blocklist</button>
             </div>
+          </div>
+          <div id="apps-summary-bar" class="apps-summary-grid" aria-live="polite">
+            <div class="apps-stat-cell"><div class="apps-stat-v" id="as-user">0</div><div class="apps-stat-k">User</div></div>
+            <div class="apps-stat-cell"><div class="apps-stat-v" id="as-sys">0</div><div class="apps-stat-k">System</div></div>
+            <div class="apps-stat-cell"><div class="apps-stat-v" id="as-total">0</div><div class="apps-stat-k">Total</div></div>
+            <div class="apps-stat-cell"><div class="apps-stat-v" id="as-upd">0</div><div class="apps-stat-k">Upd 7d</div></div>
+            <div class="apps-stat-cell"><div class="apps-stat-v" id="as-inst">0</div><div class="apps-stat-k">New 7d</div></div>
           </div>
           <div id="apps-list" class="list-box" style="max-height:380px;overflow:auto">
             <div class="list-row"><div class="list-main st-muted">Tap "Load Packages" to inspect and triage installed User &amp; System apps.</div></div>
@@ -2893,15 +2935,19 @@
         box.appendChild(emptyRow);
         return plan;
       }
+      var sanSeq = 0;
       plan.criticalM01.forEach(function (k) {
         var row = document.createElement("div");
         row.className = "list-row";
-        row.innerHTML = '<div class="list-main"><div class="list-title st-block">CRITICAL_RISK (M01): ' + escapeHtml(k.name) + '</div><div class="list-meta">' + escapeHtml(k.path) + ' · ' + escapeHtml(k.reason) + '</div></div><span class="st-block mono" style="font-size:11px">MANUAL_ONLY</span>';
+        row.innerHTML = '<span class="row-num">' + (++sanSeq) + '</span><div class="list-main"><div class="list-title st-block">CRITICAL_RISK (M01): ' + escapeHtml(k.name) + '</div><div class="list-meta">' + escapeHtml(k.path) + ' · ' + escapeHtml(k.reason) + '</div></div><span class="st-block mono" style="font-size:11px">MANUAL_ONLY</span>';
         box.appendChild(row);
       });
       plan.disposable.forEach(function (d, i) {
         var row = document.createElement("div");
         row.className = "list-row";
+        var num = document.createElement("span");
+        num.className = "row-num";
+        num.textContent = String(++sanSeq);
         var cb = document.createElement("input");
         cb.type = "checkbox";
         cb.checked = true;
@@ -2911,6 +2957,7 @@
         var main = document.createElement("div");
         main.className = "list-main";
         main.innerHTML = '<div class="list-title">' + escapeHtml(d.name) + '</div><div class="list-meta">' + escapeHtml(d.path) + ' · ' + C.formatBytes(d.bytes) + ' · ' + escapeHtml(d.reason) + '</div>';
+        row.appendChild(num);
         row.appendChild(cb);
         row.appendChild(main);
         box.appendChild(row);
@@ -2967,10 +3014,11 @@
         return;
       }
 
+      var deepSeq = 0;
       res.duplicateGroups.forEach(function (g) {
         var row = document.createElement("div");
         row.className = "list-row";
-        row.innerHTML = '<div class="list-main"><div class="list-title st-warn">DUPLICATE (' + g.files.length + 'x): ' + escapeHtml(g.name) + '</div><div class="list-meta">' + C.formatBytes(g.bytes) + ' each · Extra wasted: ' + C.formatBytes(g.extraBytes) + ' · ' + escapeHtml(g.files.map(function (f) { return f.path; }).join(" | ")) + '</div></div>';
+        row.innerHTML = '<span class="row-num">' + (++deepSeq) + '</span><div class="list-main"><div class="list-title st-warn">DUPLICATE (' + g.files.length + 'x): ' + escapeHtml(g.name) + '</div><div class="list-meta">' + C.formatBytes(g.bytes) + ' each · Extra wasted: ' + C.formatBytes(g.extraBytes) + ' · ' + escapeHtml(g.files.map(function (f) { return f.path; }).join(" | ")) + '</div></div>';
         var act = document.createElement("div");
         act.className = "row-actions";
         var btn = document.createElement("button");
@@ -2993,7 +3041,7 @@
       res.largeFiles.slice(0, 20).forEach(function (lf) {
         var row = document.createElement("div");
         row.className = "list-row";
-        row.innerHTML = '<div class="list-main"><div class="list-title">LARGE: ' + escapeHtml(lf.name) + '</div><div class="list-meta">' + escapeHtml(lf.path) + ' · ' + C.formatBytes(lf.bytes) + '</div></div>';
+        row.innerHTML = '<span class="row-num">' + (++deepSeq) + '</span><div class="list-main"><div class="list-title">LARGE: ' + escapeHtml(lf.name) + '</div><div class="list-meta">' + escapeHtml(lf.path) + ' · ' + C.formatBytes(lf.bytes) + '</div></div>';
         var act = document.createElement("div");
         act.className = "row-actions";
         var btn = document.createElement("button");
@@ -3013,7 +3061,7 @@
       res.zeroFiles.slice(0, 15).forEach(function (zf) {
         var row = document.createElement("div");
         row.className = "list-row";
-        row.innerHTML = '<div class="list-main"><div class="list-title">0-BYTE: ' + escapeHtml(zf.name) + '</div><div class="list-meta">' + escapeHtml(zf.path) + '</div></div>';
+        row.innerHTML = '<span class="row-num">' + (++deepSeq) + '</span><div class="list-main"><div class="list-title">0-BYTE: ' + escapeHtml(zf.name) + '</div><div class="list-meta">' + escapeHtml(zf.path) + '</div></div>';
         var act = document.createElement("div");
         act.className = "row-actions";
         var btn = document.createElement("button");
@@ -3240,7 +3288,7 @@
           box.appendChild(empty);
           return;
         }
-        fallbackPkgs.slice(0, 30).forEach(function (a) {
+        fallbackPkgs.slice(0, 30).forEach(function (a, idx) {
           var card = document.createElement("div");
           card.className = "proc-card";
           var ld = pkgLastDelta[a.pkg];
@@ -3248,7 +3296,7 @@
           dPill.className = "proc-delta-pill " + (ld ? ld.cls : "delta-zero");
           dPill.style.display = ld ? "inline-flex" : "none";
           dPill.textContent = ld ? ld.text : "";
-          card.innerHTML = '<div class="pkg-card-top"><div class="list-main"><div class="list-title">' + escapeHtml(a.name || a.pkg) + '</div><div class="list-meta">' + escapeHtml(a.pkg) + ' · RSS: SELinux-blocked · ActivityManager target</div></div><span class="pkg-kind is-user">BG</span></div>';
+          card.innerHTML = '<div class="pkg-card-top"><span class="row-num">' + (idx + 1) + '</span><div class="list-main"><div class="list-title">' + escapeHtml(a.name || a.pkg) + '</div><div class="list-meta">' + escapeHtml(a.pkg) + ' · RSS: SELinux-blocked · ActivityManager target</div></div><span class="pkg-kind is-user">BG</span></div>';
           card.querySelector(".pkg-card-top").insertBefore(dPill, card.querySelector(".pkg-kind"));
           var acts = document.createElement("div");
           acts.className = "pkg-card-acts";
@@ -3295,7 +3343,7 @@
         box.innerHTML = '<div class="list-row"><div class="list-main st-muted">No matching processes in this filter.</div></div>';
         return;
       }
-      filtered.slice(0, 50).forEach(function (p) {
+      filtered.slice(0, 50).forEach(function (p, idx) {
         var row = document.createElement("div");
         row.className = "proc-card";
         var kindCls = p.isSystem ? "pkg-kind" : "pkg-kind is-user";
@@ -3305,7 +3353,7 @@
         dPill.className = "proc-delta-pill " + (ld ? ld.cls : "delta-zero");
         dPill.style.display = ld ? "inline-flex" : "none";
         dPill.textContent = ld ? ld.text : "";
-        row.innerHTML = '<div class="pkg-card-top"><div class="list-main"><div class="list-title">' + escapeHtml(p.cmd) + '</div><div class="list-meta">PID ' + p.pid + ' · ' + escapeHtml(p.user) + ' · RSS ' + C.formatBytes(p.rssBytes) + '</div></div><span class="' + kindCls + '">' + kindTxt + '</span></div>';
+        row.innerHTML = '<div class="pkg-card-top"><span class="row-num">' + (idx + 1) + '</span><div class="list-main"><div class="list-title">' + escapeHtml(p.cmd) + '</div><div class="list-meta">PID ' + p.pid + ' · ' + escapeHtml(p.user) + ' · RSS ' + C.formatBytes(p.rssBytes) + '</div></div><span class="' + kindCls + '">' + kindTxt + '</span></div>';
         row.querySelector(".pkg-card-top").insertBefore(dPill, row.querySelector(".pkg-kind"));
         var acts = document.createElement("div");
         acts.className = "pkg-card-acts";
@@ -3408,10 +3456,10 @@
       }
       try {
         var j = JSON.parse(r.v);
-        (j.sensors || []).forEach(function (s) {
+        (j.sensors || []).forEach(function (s, idx) {
           var row = document.createElement("div");
           row.className = "list-row";
-          row.innerHTML = '<div class="list-main"><div class="list-title">' + escapeHtml(s.name) + '</div><div class="list-meta">' + escapeHtml(s.vendor) + ' · Type ' + s.type + ' · ' + C.formatMa(s.powerMa) + '</div></div>';
+          row.innerHTML = '<span class="row-num">' + (idx + 1) + '</span><div class="list-main"><div class="list-title">' + escapeHtml(s.name) + '</div><div class="list-meta">' + escapeHtml(s.vendor) + ' · Type ' + s.type + ' · ' + C.formatMa(s.powerMa) + '</div></div>';
           box.appendChild(row);
         });
       } catch (e) {}
@@ -3575,12 +3623,30 @@
         $("debloat-summary").textContent = "NT XXII (darkith-debloat-1): " + tierCounts.ADMIT + " ADMIT · " + tierCounts.ADMIT_WITH_RISK + " RISK · " + tierCounts.REFUSE + " REFUSE";
       }
 
-      $("apps-count").textContent = list.length + " pkg(s)";
+      // Single-source summary counts from state.apps (guarantees tile & card parity)
+      var nowMs = Date.now();
+      var cutoffMs = nowMs - (7 * 24 * 60 * 60 * 1000);
+      var cntUser = 0, cntSys = 0, cntUpd7 = 0, cntInst7 = 0;
+      state.apps.forEach(function (a) {
+        if (!a) return;
+        if (a.system) cntSys++; else cntUser++;
+        var fi = Number(a.firstInstallMs) || 0;
+        var lu = Number(a.lastUpdateMs) || 0;
+        if (fi >= cutoffMs && fi <= nowMs + 60000) cntInst7++;
+        if (lu >= cutoffMs && lu <= nowMs + 60000) cntUpd7++;
+      });
+      if ($("as-user")) $("as-user").textContent = String(cntUser);
+      if ($("as-sys")) $("as-sys").textContent = String(cntSys);
+      if ($("as-total")) $("as-total").textContent = String(cntUser + cntSys);
+      if ($("as-upd")) $("as-upd").textContent = String(cntUpd7);
+      if ($("as-inst")) $("as-inst").textContent = String(cntInst7);
+
+      $("apps-count").textContent = list.length + " of " + (cntUser + cntSys) + " pkg(s)";
       if (!list.length) {
         box.innerHTML = '<div class="list-row"><div class="list-main st-muted">No matching packages in current filter.</div></div>';
         return;
       }
-      list.slice(0, 80).forEach(function (a) {
+      list.forEach(function (a, idx) {
         var tri = C.triageDebloatPackage(a.pkg, installedSet, C.DEBLOAT_FORMULARY_V1);
         var row = document.createElement("div");
         row.className = "pkg-card";
@@ -3588,6 +3654,9 @@
         row.setAttribute("data-tier", tri.tier);
         var top = document.createElement("div");
         top.className = "pkg-card-top";
+        var numEl = document.createElement("span");
+        numEl.className = "row-num";
+        numEl.textContent = String(idx + 1);
         var iconEl = document.createElement("div");
         iconEl.className = "app-icon-img";
         iconEl.textContent = (a.name || "?").slice(0, 2).toUpperCase();
@@ -3617,11 +3686,16 @@
         badge.className = a.system ? "pkg-kind" : "pkg-kind is-user";
         badge.textContent = kindTag;
 
+        top.appendChild(numEl);
         top.appendChild(iconEl);
         top.appendChild(main);
-        top.appendChild(tierEl);
-        top.appendChild(badge);
         row.appendChild(top);
+
+        var badgeRow = document.createElement("div");
+        badgeRow.className = "pkg-card-badges";
+        badgeRow.appendChild(badge);
+        badgeRow.appendChild(tierEl);
+        row.appendChild(badgeRow);
 
         var acts = document.createElement("div");
         acts.className = "pkg-card-acts";

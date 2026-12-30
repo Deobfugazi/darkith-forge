@@ -296,7 +296,7 @@ one defect into N red lines and a hunt for a culprit.
 | FM-13 | **SAVF-spine bypass**: standalone gates/harnesses built outside `savf.py ledger --run`, stale `DARKITH.md` policy block (`policy_block.py --write` skipped), unreasoned `NEVER` headings without stakes, and softening a structural breach as "minor drift" | NEVER #35 + MUST #54 (`tools/absolution_admission.py`, `proof/session_omega_claims.json`, `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md`) | **closed** |
 | FM-14 | **Probe-dependent `DryRun.on()` forks & OOM tarball buffering**: bridge methods branching behavior on `DryRun.on()`, `GitSync.tarball()` buffering full archives into heap RAM, missing API 30+ auto-revoke/hibernation & role signature state | NEVER #36 + MUST #55 (`tools/test_defaults_bridge.js`, `HardwareBridge.kt`, `HomekeeperBridge.kt`, `GitSync.kt`, `DefaultsBridge.kt`) | **closed** |
 | FM-15 | **Shipped orphan asset & silent CI/CLI failures**: `savf_core.html` unindexed in `APP_ASSETS`/drawer, TermKit `savf` CLI emitting misleading OK when headless, `sync --check` hiding stalled `build-apk` lag, stale `versionCode` blocking upgrades | NEVER #37 + MUST #56 (`tools/orphan_asset_gate.py`, `homekeeper.html`, `darkith-omega-termkit.html`, `VERSION.json`, `AndroidManifest.xml`) | **closed** |
-| FM-16 | **Nav gesture echo / duplicate back, coupled-UI ranking, & landscape `800×360` collision**: right-edge swipe duplicating `back()`, native `popstate`/`hkBack` double-popping, coupled/unexplained drawer ordering, double `--ergo-dock` overlap | NEVER #38 + MUST #57 (`tools/test_nav_gestures.js`, `tools/test_topology.js`, `vendor/topology.js`, `homekeeper.html`) | **closed** |
+| FM-16 | **Nav gesture echo / duplicate back, unrequested Topology bloat, & landscape `800×360` collision**: right-edge swipe duplicating `back()`, native `popstate`/`hkBack` double-popping, unrequested Topology ranking/`?` overlays obscuring counts, double `--ergo-dock` overlap | NEVER #38 + MUST #57 (`tools/test_nav_gestures.js`, `tools/test_counters.js`, `vendor/counters.js`, `homekeeper.html`) | **closed** |
 
 A failure not in this file is a defect in this file. Add it.
 
@@ -523,8 +523,9 @@ testability and hides why icons moved, and landscape double-offset clips launche
 dock whenever the phone rotates to landscape.
 
 **The guard.** Coupled under **NEVER #38 / MUST #57** and enforced by `tools/test_nav_gestures.js`
-(`5/5 PASS`) and `tools/test_topology.js` (`5/5 PASS`), alongside headless Chromium Playwright captures
-at `360×800` and `800×360`. Pure topology lives in `app/src/main/assets/vendor/topology.js`, edge
+(`5/5 PASS`) and `tools/test_counters.js` (`5/5 PASS`), alongside headless Chromium Playwright captures
+at `360×800` and `800×360`. Unrequested `vendor/topology.js` and `?` overlays are deleted; Excel-style
+`1..N` numbering and single-source counts live in `app/src/main/assets/vendor/counters.js`, edge
 swipes track `_lastEdgeGestureAt` + `_lastEdgeDir` with `handleSystemBackEcho()` and unthrottled
 `hkHome()`, `.vault-tabs .vtab` is scoped, and landscape CSS places `#dock` flush above `#task-strip`
 with `#home-apps` on one clean 8-column row.
