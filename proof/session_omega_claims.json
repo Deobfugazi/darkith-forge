@@ -217,6 +217,50 @@
     "note": "Law pairing, reasoned stakes (NEVER #35 / MUST #54 / FM-13), policy_block.py sync, and carried 8-invariant artifact all hold together."
   },
   {
+    "id": "AGENT-PORTAL-W",
+    "kind": "W",
+    "referent": "tools/agent_portal_gate.py against docs/AGENT-PORTAL.md, README.md, .github/workflows/pages.yml",
+    "evidence": {
+      "cmd": "python3 tools/agent_portal_gate.py",
+      "expect": "PASS: portal publication truth, SAVF spine",
+      "external": true
+    },
+    "note": "Agent portal enforces SAVF spine, NEVER #35 / MUST #54 / FM-13, and 8 Convergent Invariants artifact."
+  },
+  {
+    "id": "ROADMAP-SELFTEST-W",
+    "kind": "W",
+    "referent": "tools/omega_roadmap_gate.py --selftest (rejects incomplete phases AND missing savf_spine)",
+    "evidence": {
+      "cmd": "python3 tools/omega_roadmap_gate.py --selftest",
+      "expect": "omega roadmap gate selftest: PASS",
+      "external": true
+    },
+    "note": "Roadmap gate refuses both incomplete phase sequences and dropped savf_spine anchors."
+  },
+  {
+    "id": "SAVF-PROPAGATION-W",
+    "kind": "W",
+    "referent": "README.md, TASKS.md, RESUME.md, AGENTS.md, DARKITH.md, docs/AGENT-PORTAL.md, docs/OMEGA-BLUEPRINT-ROADMAP.md, docs/OMEGA-BLUEPRINT-ROADMAP.json, docs/FAILURE-MODE-LEDGER.md",
+    "evidence": {
+      "cmd": "python3 -c \"import pathlib;req=['README.md','TASKS.md','RESUME.md','AGENTS.md','DARKITH.md','docs/AGENT-PORTAL.md','docs/OMEGA-BLUEPRINT-ROADMAP.md','docs/OMEGA-BLUEPRINT-ROADMAP.json','docs/FAILURE-MODE-LEDGER.md'];miss=[p for p in req if not all(k in pathlib.Path(p).read_text(encoding='utf-8') for k in ('savf.py','NEVER #35','DARKITH-OMEGA-INVARIANT-ARTIFACT.md'))];assert not miss, miss;print('SAVF-PROPAGATION-OK')\"",
+      "expect": "SAVF-PROPAGATION-OK",
+      "external": true
+    },
+    "note": "Every root governance doc, roadmap, portal, and ledger carries savf.py, NEVER #35, and docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md."
+  },
+  {
+    "id": "SAVF-PROPAGATION-R",
+    "kind": "R",
+    "derived_from": [
+      "AGENT-PORTAL-W",
+      "ROADMAP-SELFTEST-W",
+      "SAVF-PROPAGATION-W",
+      "LAW-SPINE-R"
+    ],
+    "note": "SAVF spine and NEVER #35 / MUST #54 / FM-13 are propagated end-to-end across every governing surface and enforced by gates."
+  },
+  {
     "id": "SAVF-SPINE-R",
     "kind": "R",
     "derived_from": [
@@ -224,13 +268,14 @@
       "SAVF-QA-W",
       "SAVF-NODAL-W",
       "LAW-SPINE-R",
+      "SAVF-PROPAGATION-R",
       "UI-STAB-R",
       "DISP-COUPLE-R",
       "TERMKIT-SYNC-R",
       "BRIDGE-MAP-W",
       "COMMENT-AUDIT-W"
     ],
-    "note": "All session invariants, laws, and harnesses are anchored and re-executed through SAVF's own ledger and absolution_admission spine."
+    "note": "All session invariants, laws, repo propagation, and harnesses are anchored and re-executed through SAVF's own ledger and absolution_admission spine."
   },
   {
     "id": "SAVF-SUBSTRATE-A",

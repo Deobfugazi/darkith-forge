@@ -5,6 +5,7 @@
 **Baseline source SHA:** `d87e25393c07d445c0925886a39507c365d4c523`
 **Machine-readable form:** [`OMEGA-BLUEPRINT-ROADMAP.json`](OMEGA-BLUEPRINT-ROADMAP.json)
 **Roadmap gate:** [`tools/omega_roadmap_gate.py`](../tools/omega_roadmap_gate.py)
+**SAVF spine (NEVER #35 / MUST #54 / FM-13):** [`savf.py`](../savf.py) · [`savf.html`](../savf.html) · [`tools/absolution_admission.py`](../tools/absolution_admission.py) · [`proof/session_omega_claims.json`](../proof/session_omega_claims.json) · [`docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md`](DARKITH-OMEGA-INVARIANT-ARTIFACT.md) (`INV-01`–`INV-08`)
 
 ## 1. Admission verdict
 
@@ -44,6 +45,8 @@ evidence alone.
 
 ### A. Absolution and verification
 
+- anchor every gate, harness, invariant, and honest contradiction onto the **SAVF spine** (`savf.py ledger --run` via `tools/absolution_admission.py` and `proof/session_omega_claims.json` + `proof/session_omega_reconciliation.json`) — zero standalone grading silos (`NEVER #35 / MUST #54 / FM-13`);
+- keep `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md` (`INV-01`–`INV-08`, fixed count) carried verbatim and `DARKITH.md` policy block synced via `python3 tools/policy_block.py --write`;
 - repair the live pulse and generated-doc residue classes;
 - remove stale or missing evidence from the Absolution receipt chain;
 - prove producer fixed point and Git carriage on a clean exact candidate;
@@ -101,9 +104,10 @@ identity, evidence ownership, and integration order remain explicit.
 | TECNO KM4k runtime residual | R-DEVICE | No target-device receipt in this workspace | `OPEN` | T07 exact APK plus device receipt |
 | Signing custody residual | R-SECURITY | Existing delivery/key policy and A04 custody review | `OPEN` | Owner-controlled signer continuity, no secret in source or APK |
 | Worktree drift residual | R-KNOWLEDGE | Baseline worktree changes | `OPEN` | T00 clean candidate freeze and carriage check |
+| Snapshot missing CI tools / log | R-SOURCE / R-REPRO | `proof/ci_last.log` absent; 37/138 `tools/ci.sh` refs absent in this snapshot (`C-MISSING-CI-TOOLS`) | `OPEN` | Restore full checkout and execute T08 CI + SAVF ledger without stubs |
 
 The residual table is not a completion list. A residual closes only with a
-passing gate and source-bound evidence reference.
+passing gate, SAVF ledger witness (`savf.py ledger --run`), and source-bound evidence reference.
 
 ## 6. Status law
 
@@ -117,7 +121,11 @@ Owner-only decision.
 
 ## 7. Source anchors
 
-- [`DARKITH.md`](../DARKITH.md) — single source of truth and governing laws
+- [`DARKITH.md`](../DARKITH.md) — single source of truth and governing laws (incl. `NEVER #35 / MUST #54`)
+- [`DARKITH-OMEGA-INVARIANT-ARTIFACT.md`](DARKITH-OMEGA-INVARIANT-ARTIFACT.md) — Root Law + 8 Convergent Invariants (`INV-01`–`INV-08`, fixed count)
+- [`savf.py`](../savf.py) / [`savf.html`](../savf.html) — canonical SAVF-1 verification spine (`savf.py ledger --run`)
+- [`proof/session_omega_claims.json`](../proof/session_omega_claims.json) / [`proof/session_omega_reconciliation.json`](../proof/session_omega_reconciliation.json) — active SAVF claims & `EXPOSABLE` reconciliation ledger
+- [`FAILURE-MODE-LEDGER.md`](FAILURE-MODE-LEDGER.md) — historical failure-mode ledger (incl. `FM-12`, `FM-13`)
 - [`TASKS.md`](../TASKS.md) — executable live board
 - [`ARCHITECTURE-OMEGA.md`](ARCHITECTURE-OMEGA.md) — Omega terminal architecture
 - [`OMEGA-CONVERGE.md`](OMEGA-CONVERGE.md) — convergence semantics

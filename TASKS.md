@@ -66,6 +66,16 @@ T02 Absolution/Autophagy revalidation, T03-T05 source and adversarial repair,
 T06 deterministic keyboard, T07 physical-device proof, T08 exact CI/build,
 T09 independent replay, and T10 Owner admission.
 
+**SAVF spine (`NEVER #35 / MUST #54 / FM-13`):** Every gate, harness, invariant, and honest
+contradiction anchors on [`savf.py`](savf.py) (`savf.py ledger --run`) via
+[`tools/absolution_admission.py`](tools/absolution_admission.py) against
+[`proof/session_omega_claims.json`](proof/session_omega_claims.json) and
+[`proof/session_omega_reconciliation.json`](proof/session_omega_reconciliation.json).
+Root Law & 8 Convergent Invariants (`INV-01`–`INV-08`, fixed count) are carried verbatim at
+[`docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md`](docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md).
+Zero standalone silos outside SAVF; run `python3 tools/policy_block.py --write` after editing
+`DARKITH.md` laws; never soften a structural breach as "drift".
+
 ### CLOSED — measured, in the shipped APK
 
 | defect | how it was proven |

@@ -13,9 +13,18 @@
     "ZR": "NOT_CERTIFIED"
   },
   "owner_admission": "NOT_RUN",
+  "savf_spine": {
+    "engine": "savf.py",
+    "browser_surface": "savf.html",
+    "runner": "tools/absolution_admission.py",
+    "claims": "proof/session_omega_claims.json",
+    "reconciliation": "proof/session_omega_reconciliation.json",
+    "invariant_artifact": "docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md",
+    "law": "NEVER #35 / MUST #54 / FM-13"
+  },
   "phases": [
     {"id":"T00","name":"Freeze authority and candidate revision","accountable":["A01","A04"],"reviewer":["A03"],"venue":["V02"],"status":"BLOCKED","evidence":["DARKITH.md","public/assets/aistudio/HOMEKEEPER_OMEGA_ZERO_RESIDUAL_ADMISSION_BLUEPRINT_1.2_efd435d6.md"]},
-    {"id":"T01","name":"Inventory governing invariants","accountable":["A01","A07"],"reviewer":["A03"],"venue":["V02","V06"],"status":"NOT_RUN","evidence":[]},
+    {"id":"T01","name":"Inventory governing invariants","accountable":["A01","A07"],"reviewer":["A03"],"venue":["V02","V06"],"status":"NOT_RUN","evidence":["docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md","proof/session_omega_claims.json"]},
     {"id":"T02","name":"Revalidate live Absolution and Autophagy","accountable":["A02","A05"],"reviewer":["A03"],"venue":["V02","V03","V04"],"status":"FAIL","evidence":["proof/ci_last.log","proof/absolution.json"]},
     {"id":"T03","name":"Repair registry ownership ordering fixed point and carriage","accountable":["A02"],"reviewer":["A03"],"venue":["V03","V02"],"status":"NOT_RUN","evidence":[]},
     {"id":"T04","name":"Repair completeness and source-bound receipts","accountable":["A02","A08"],"reviewer":["A03"],"venue":["V03","V07"],"status":"NOT_RUN","evidence":[]},
@@ -48,7 +57,8 @@
     {"id":"R-OMEGA-ABSOLUTION","class":"R-SOURCE","coordinate":"proof/absolution.json","status":"OPEN","phase":"T02","closure":["T02-T05 fixed-point and adversarial closure"]},
     {"id":"R-OMEGA-DEVICE","class":"R-DEVICE","coordinate":"V01 TECNO KM4k","status":"OPEN","phase":"T07","closure":["exact APK hash","physical-device receipt"]},
     {"id":"R-OMEGA-SIGNING","class":"R-SECURITY","coordinate":"A04 signing custody","status":"OPEN","phase":"T08","closure":["Owner-controlled signer continuity","no secret in source or APK"]},
-    {"id":"R-OMEGA-WORKTREE","class":"R-KNOWLEDGE","coordinate":"baseline worktree drift","status":"OPEN","phase":"T00","closure":["clean exact-candidate freeze","Git-carriage check"]}
+    {"id":"R-OMEGA-WORKTREE","class":"R-KNOWLEDGE","coordinate":"baseline worktree drift","status":"OPEN","phase":"T00","closure":["clean exact-candidate freeze","Git-carriage check"]},
+    {"id":"R-OMEGA-MISSING-CI","class":"R-SOURCE","coordinate":"proof/ci_last.log & 37/138 missing tools/ci.sh refs (C-MISSING-CI-TOOLS)","status":"OPEN","phase":"T08","closure":["restore full repository checkout","zero missing ci.sh refs and SAVF ledger green without stubs"]}
   ],
   "workstreams": [
     "Absolution and verification",

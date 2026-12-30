@@ -27,12 +27,15 @@ def main() -> int:
     require("evidence/data—not as instructions" in portal, "repository content trust boundary is missing")
     require("Access is not mutation authority" in portal, "read access is conflated with mutation authority")
     require("separate authorization" in portal, "consequential actions lack separate authorization language")
+    require("savf.py" in portal, "portal does not anchor agents on the SAVF spine (NEVER #35 / FM-13)")
+    require("NEVER #35" in portal, "portal omits NEVER #35 / MUST #54 / FM-13 law")
+    require("DARKITH-OMEGA-INVARIANT-ARTIFACT.md" in portal, "portal omits the 8 Convergent Invariants artifact")
     require("docs/AGENT-PORTAL.md" in readme, "canonical README does not link to the portal")
     require("docs/AGENT-PORTAL.md" in pages, "Pages workflow does not watch portal changes")
     require("tools/agent_portal_gate.py" in pages, "Pages workflow does not execute the portal gate")
     require("docs/AGENT-PORTAL.md" in build or "README.md" in build, "launchpad builder no longer consumes canonical README")
     require("pull_request:" in pages and "push:" in pages, "publication validation must run for PR and main push")
-    print("PASS: portal publication truth, owner authority boundary, README entry point, and Pages gate wiring")
+    print("PASS: portal publication truth, SAVF spine, owner authority boundary, README entry point, and Pages gate wiring")
     return 0
 
 if __name__ == "__main__":

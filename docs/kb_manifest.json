@@ -1,6 +1,6 @@
 {
   "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
-  "count": 151,
+  "count": 139,
   "files": [
     {
       "bytes": 1977,
@@ -39,10 +39,10 @@
       "sha256": "64d5bc043fe4db03a3066edfd719f76f66fcfa22759537cc379e3c0942672886"
     },
     {
-      "bytes": 105125,
+      "bytes": 105961,
       "path": "AGENTS.md",
       "register": "A-apparatus",
-      "sha256": "fe5fee46f4345b8a94c56d9252356cb153e870bba42b8cbcb43c4dafa74a1801"
+      "sha256": "8717cd1ba9e7c17e047061210991733a7e2e51523122a59e6e919e8d332f5743"
     },
     {
       "bytes": 126286,
@@ -57,10 +57,10 @@
       "sha256": "909e64728826f094d75848b8014fae1e04681d941a4f87d9d133fd42a9f240ae"
     },
     {
-      "bytes": 172729,
+      "bytes": 188732,
       "path": "DARKITH.md",
       "register": "A-apparatus",
-      "sha256": "86bed640ea839a7e1e185a01e72b5214b295220e054e17f0702ec27a97ab77fc"
+      "sha256": "fa8b7e41a5163191b21b5ac22173ce5cd8ff7b1356f57d5aa510fcc8e7d0fe87"
     },
     {
       "bytes": 4315,
@@ -69,16 +69,16 @@
       "sha256": "fbe543b1d22e2afb56342cc048b0a3108481ed49cdc09fab4abbc944185c30a2"
     },
     {
-      "bytes": 99435,
+      "bytes": 99495,
       "path": "README.md",
       "register": "A-apparatus",
-      "sha256": "4441f88e6a54cd4ea6b2403a5fb1443a89ca63e0e978d1dfb8beebb921ba0ab1"
+      "sha256": "900b5ed2c415341830bb464841c16aaa62605be51e65f2f5b9253b9421785fc3"
     },
     {
-      "bytes": 11104,
+      "bytes": 12134,
       "path": "RESUME.md",
       "register": "A-apparatus",
-      "sha256": "5d4a031b466b4f185b20e2a5f333373902abe3421c1b08fd4b2937e0f1f27b3e"
+      "sha256": "2efcd92db9139116cc448ae7d73a3cdf521772191685fbb250464bfc5af12605"
     },
     {
       "bytes": 34944,
@@ -93,10 +93,10 @@
       "sha256": "ba7e40f5f983ff846eddad682dbd9bca0918e73f93de74a781791a72cfb7e73d"
     },
     {
-      "bytes": 19286,
+      "bytes": 20026,
       "path": "TASKS.md",
       "register": "A-apparatus",
-      "sha256": "34eb9b16c78c85d3f8a961ed96ef7ec59ee12aa332e5260348b8c3968eb22bf4"
+      "sha256": "e644dd79aba812e66b8cc14f4c26bcf5384c4913dff647534b7e1d12ff2987a5"
     },
     {
       "bytes": 143709,
@@ -129,6 +129,12 @@
       "sha256": "f6ab85268b43e443c65fbc43a4ba5499c1c808197e11fdcf27edf7c341fffbce"
     },
     {
+      "bytes": 6329,
+      "path": "docs/AGENT-PORTAL.md",
+      "register": "B-knowledge",
+      "sha256": "a389b1872cd2d793847bb5eadfe272f0b3c2c2418c165e40c970c82cb30b5393"
+    },
+    {
       "bytes": 22301,
       "path": "docs/ARCHITECTURE-MANUFACTORY.md",
       "register": "B-knowledge",
@@ -147,6 +153,12 @@
       "sha256": "9cbfbeb13fbbc52e8d13e56776fc0df3b9fc1f27cab503cc234d0fc46b0433e0"
     },
     {
+      "bytes": 38980,
+      "path": "docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md",
+      "register": "B-knowledge",
+      "sha256": "098ab10a9e42597d16b60c436c6ef2d84ac5138f2c5b95d4ab231c4a7406f9f2"
+    },
+    {
       "bytes": 68526,
       "path": "docs/DARKITH-OMEGA-README.html",
       "register": "B-knowledge",
@@ -159,10 +171,10 @@
       "sha256": "40e583a08a9ca06d14987821a526cb3f4e4a2bbc8ce927368ced6fa34860f7bd"
     },
     {
-      "bytes": 15296,
+      "bytes": 24853,
       "path": "docs/FAILURE-MODE-LEDGER.md",
       "register": "B-knowledge",
-      "sha256": "393e21b5223b5614f4e3c4ce8115dd1a5d162b5af02b4f29e4a27f8a0928e4c1"
+      "sha256": "d7f20711b7b83e956bf3cfe7695bd29e1d221a21001db694615a92d765763732"
     },
     {
       "bytes": 5542,
@@ -225,10 +237,10 @@
       "sha256": "dbf7a79f1821b98096945b0f79ad7c2fd7070b0e2455f040d54d721035d01733"
     },
     {
-      "bytes": 6987,
+      "bytes": 8755,
       "path": "docs/OMEGA-BLUEPRINT-ROADMAP.md",
       "register": "B-knowledge",
-      "sha256": "514747f938c43ae87200953a81181667532803d3e312cb2b0403ec37ba4b2d67"
+      "sha256": "74fb1fc4301cff6f0f60c93e33fa0c8b7d79f0dae38e7a872e5992645df9e009"
     },
     {
       "bytes": 2443,
@@ -537,10 +549,10 @@
       "sha256": "df105012ee67e39138aac8bb67f5fe78a350ec0b00941d1c4eeaf79e2be73bdb"
     },
     {
-      "bytes": 424984,
+      "bytes": 424913,
       "path": "app/src/main/assets/darkith-omega-clearvest.html",
       "register": "D-asset",
-      "sha256": "be36c305621365de588b2d4e0f93e9fd5162ee807818b76e590f281c561a7231"
+      "sha256": "75433f11ebb650e6a28c91b5a6662b4c67fa1fc67b5a714a9cbb9bd74253acc5"
     },
     {
       "bytes": 184774,
@@ -567,16 +579,16 @@
       "sha256": "6d22b4af23208d6b5f137fed7cd270a97b6f7efbd2bcf6a3fef29a41ffc98bbf"
     },
     {
-      "bytes": 117852,
+      "bytes": 123031,
       "path": "app/src/main/assets/darkith-omega-file-commander.html",
       "register": "D-asset",
-      "sha256": "c9bd8a74ef688d1393061bc5cce9ca7f7e4c12d6910feb713a263206b5c04fd1"
+      "sha256": "c4b0985d8ea37247a608d331ca35d20266f969032a429f73895fdcbd7428c912"
     },
     {
-      "bytes": 54821,
+      "bytes": 54748,
       "path": "app/src/main/assets/darkith-omega-homekeeper.html",
       "register": "D-asset",
-      "sha256": "99e0058a3ab278aa373bd645d99e10f63792ba3c201e05665d0f9fc7eb160b58"
+      "sha256": "75fd1b922f18f773d938e72697efc5c940b6f77bdac36c79d6efdfb7d7fd856c"
     },
     {
       "bytes": 13791,
@@ -585,10 +597,10 @@
       "sha256": "c43b0d8585cef56133abf6e6b6bde9fa92010dd6fc9c8d50943b0a0680f63122"
     },
     {
-      "bytes": 107612,
+      "bytes": 107288,
       "path": "app/src/main/assets/darkith-omega-omni-player.html",
       "register": "D-asset",
-      "sha256": "fe3733c6acb592b38a9ee7d771e7950295c5c42ad998774b930a33ff92461eba"
+      "sha256": "36b7177dc7682efedece087320dd82b921c940ddf0960e067eea5d60a2ae4115"
     },
     {
       "bytes": 12478,
@@ -597,10 +609,10 @@
       "sha256": "2bccb0ab5978142e3811988700e93691efb0e1a5e50b1f61d94ae4d8a3b1936a"
     },
     {
-      "bytes": 186671,
+      "bytes": 211865,
       "path": "app/src/main/assets/darkith-omega-termkit.html",
       "register": "D-asset",
-      "sha256": "4d79cca9bea0d38f14af331722bc907219adbbb6abe6c505ae217fc200ee407f"
+      "sha256": "278d417c7e1ce179aafdbc8ec6b0a32ffb4c43991393d4ba35d7072f2ce0ca6b"
     },
     {
       "bytes": 279277,
@@ -615,10 +627,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1664398,
+      "bytes": 1677995,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "a6812ff975546dc8ea216c511807d70fa204e52657998669e38617ea8b7ab272"
+      "sha256": "3caf927239ce0144af987592d3cef470672c98f84ea09c76c00212d9f586f19b"
     },
     {
       "bytes": 96790,
@@ -823,90 +835,6 @@
       "path": "darkith-omega-homekeeper/src/reader-shell.html",
       "register": "H-homekeeper-app",
       "sha256": "03d97349bb43d516623e93d703ad5eedf8e0516c40e7de2b5e35e20f407bbd06"
-    },
-    {
-      "bytes": 20200,
-      "path": "public/assets/aistudio/BRIDGE_MAP_BLUEPRINT_v2_e4a367d2.md",
-      "register": "UNFILED",
-      "sha256": "e4a367d2f651a46719327fd77cdbe41bf568d7e6a4585b58e333208e9d714282"
-    },
-    {
-      "bytes": 62227,
-      "path": "public/assets/aistudio/DARKITH-OMEGA-ENDPOINT-DIAMOND-HOMEKEEPER-v4.41_694946c5.md",
-      "register": "UNFILED",
-      "sha256": "694946c53f8db3f1d87b35593140818ff2921996d5a1585e36be41f2e3e72f09"
-    },
-    {
-      "bytes": 34839,
-      "path": "public/assets/aistudio/HOMEKEEPER_OMEGA_ZERO_RESIDUAL_ADMISSION_BLUEPRINT_1.2_efd435d6.md",
-      "register": "UNFILED",
-      "sha256": "efd435d64513c2d5d1d2e10e4c5c7c1798ef87f6053b84214f2ccfa47d16fbd0"
-    },
-    {
-      "bytes": 34618,
-      "path": "public/assets/aistudio/SKILL_3af4db91.md",
-      "register": "UNFILED",
-      "sha256": "3af4db91a8fdba604e29803ff77fb7019ecee3b501682e21df60811173b7d1ee"
-    },
-    {
-      "bytes": 15289,
-      "path": "public/assets/aistudio/bridge-fonts-zip-fix-on-5e071cb.patch_a50bc06b.md",
-      "register": "UNFILED",
-      "sha256": "a50bc06be219853c9118d3fbba76bbe90860156c2a81675845353ba7bfb37922"
-    },
-    {
-      "bytes": 249833,
-      "path": "public/assets/aistudio/darkith-browser-overhaul.patch_4a06990c.md",
-      "register": "UNFILED",
-      "sha256": "4a06990c3d4d04c58cd38617bc0a3eb72c5f0569e208e519691812979e40a848"
-    },
-    {
-      "bytes": 279277,
-      "path": "public/assets/aistudio/darkith-inscriber_76052ecf.html",
-      "register": "UNFILED",
-      "sha256": "76052ecf48e69857eddecf6aab2df686c7408b437053feee590024db097ffa1f"
-    },
-    {
-      "bytes": 175329,
-      "path": "public/assets/aistudio/diamond_homekeep_86c2c402.md",
-      "register": "UNFILED",
-      "sha256": "86c2c4028a5c4f58380ad29004dae1b1b205bc66d8636e7fa8c54f34e045288a"
-    },
-    {
-      "bytes": 122595,
-      "path": "public/assets/aistudio/gold_standard_74e049aa.md",
-      "register": "UNFILED",
-      "sha256": "74e049aa0ff8221cb49320bdaace0c64e26c11c53173f3fd2bc1ca9220205f4a"
-    },
-    {
-      "bytes": 463190,
-      "path": "public/assets/aistudio/savf_e3783791.html",
-      "register": "UNFILED",
-      "sha256": "e37837910ad5dbd0e1e472cb7ced1777758929a569139e61a4e6ed86b6787f1e"
-    },
-    {
-      "bytes": 45217,
-      "path": "public/assets/aistudio/skillsearch_6c7fa905.md",
-      "register": "UNFILED",
-      "sha256": "6c7fa9056495fab87de6ad0fa3c5e6e00a4f9683acdab04ba21e9dc97ed1febe"
-    },
-    {
-      "bytes": 84906,
-      "path": "public/assets/aistudio/the_only_exercise_that_supersedes_all_others_fe7c65b4.md",
-      "register": "UNFILED",
-      "sha256": "fe7c65b4554f1a873e555d0fe62a41d3d934f2cb4f43abd79cf4496e99e797ee"
-    },
-    {
-      "bytes": 129808,
-      "path": "public/assets/aistudio/undue_tip_942c03d7.md",
-      "register": "UNFILED",
-      "sha256": "942c03d7105d36c514e1174f3519eac9c58fda0b28e53b7c072b76dfdb771ec2"
-    },
-    {
-      "bytes": 252491,
-      "path": "public/assets/aistudio/wtf_8e8c036a.md",
-      "register": "UNFILED",
-      "sha256": "8e8c036a5d095e081869b1cd0810528be82bf6a43b14551ed7dd12720936d4ad"
     }
   ],
   "mirrors": [
@@ -937,6 +865,24 @@
     {
       "a": ".agents/skills/comparative-field-report.md",
       "b": ".plugin/skills/comparative-field-report.md"
+    },
+    {
+      "a": ".agents/skills/comparative-field-report.md",
+      "b": ".plugin/skills/comparative-field-report.md",
+      "extra": [
+        "public/assets/aistudio/SKILL_3af4db91.md"
+      ]
+    },
+    {
+      "a": "app/src/main/assets/darkith_ui.html",
+      "b": "darkith-inscriber.html",
+      "extra": [
+        "public/assets/aistudio/darkith-inscriber_76052ecf.html"
+      ]
+    },
+    {
+      "a": "public/assets/aistudio/savf_e3783791.html",
+      "b": "savf.html"
     }
   ],
   "registers": {
@@ -947,6 +893,7 @@
     "E-evidence": "Machine-generated proof",
     "F-config": "Build configuration \u2014 dependency manifests",
     "G-apparatus-portable": "Portable apparatus \u2014 the one-file toolkit that travels",
-    "H-homekeeper-app": "Homekeeper Node app \u2014 the invariant blueprint, executable"
+    "H-homekeeper-app": "Homekeeper Node app \u2014 the invariant blueprint, executable",
+    "I-source-archive": "Owner source archive \u2014 preserved snapshots; provenance/reference, not automatic authority"
   }
 }

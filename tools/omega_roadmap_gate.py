@@ -81,20 +81,38 @@ def validate(model: dict) -> list[str]:
         sha = str(model["candidate_artifact_sha256"])
         if len(sha) != 64:
             errors.append("candidate_artifact_sha256 must be a 64-character SHA or null")
+    spine = model.get("savf_spine")
+    if not isinstance(spine, dict):
+        errors.append("savf_spine is missing (NEVER #35 / MUST #54 / FM-13)")
+    else:
+        for key in ("engine", "browser_surface", "runner", "claims", "reconciliation", "invariant_artifact"):
+            val = spine.get(key)
+            if not val or not (ROOT / val).exists():
+                errors.append(f"savf_spine.{key} missing or absent on disk: {val!r}")
     if not ROADMAP_MD.exists():
         errors.append("human-readable roadmap is missing")
+    else:
+        md = ROADMAP_MD.read_text(encoding="utf-8")
+        for token in ("savf.py", "NEVER #35", "DARKITH-OMEGA-INVARIANT-ARTIFACT.md"):
+            if token not in md:
+                errors.append(f"human-readable roadmap missing SAVF-spine anchor: {token}")
     return errors
 
 
 def main(argv: list[str]) -> int:
     if "--selftest" in argv:
         model = load(ROADMAP_JSON)
-        broken = copy.deepcopy(model)
-        broken["phases"] = [row for row in broken["phases"] if row["id"] != "T10"]
-        if not validate(broken):
+        broken_phase = copy.deepcopy(model)
+        broken_phase["phases"] = [row for row in broken_phase["phases"] if row["id"] != "T10"]
+        if not validate(broken_phase):
             print("omega roadmap gate selftest: FAIL — incomplete model was accepted")
             return 1
-        print("omega roadmap gate selftest: PASS — incomplete phase sequence is rejected")
+        broken_spine = copy.deepcopy(model)
+        broken_spine.pop("savf_spine", None)
+        if not any("savf_spine" in e for e in validate(broken_spine)):
+            print("omega roadmap gate selftest: FAIL — missing savf_spine was accepted")
+            return 1
+        print("omega roadmap gate selftest: PASS — incomplete phase sequence and missing savf_spine rejected")
         return 0
 
     model = load(ROADMAP_JSON)

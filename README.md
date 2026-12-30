@@ -18,6 +18,7 @@ Everything in this repository must synchronously serve that singular end. A disp
 - **Source repository:** [Darkith Forge](https://github.com/Deobfugazi/darkith-forge)
 - **Builds, checks, and deployments:** [Repository Actions](https://github.com/Deobfugazi/darkith-forge/actions)
 - **Omega work order:** [Omega Blueprint Roadmap](docs/OMEGA-BLUEPRINT-ROADMAP.md)
+- **Sacred invariant spine (SAVF):** [`savf.py`](savf.py) · [`savf.html`](savf.html) · [`proof/session_omega_claims.json`](proof/session_omega_claims.json) · [`DARKITH-OMEGA-INVARIANT-ARTIFACT.md`](docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md) (`INV-01`–`INV-08`, `NEVER #35 / MUST #54 / FM-13`)
 - **Agent documentation:** [Portable Agent Portal](docs/AGENT-PORTAL.md)
 
 Repository Actions provide the public record of automated checks, builds, and
@@ -34,7 +35,8 @@ This README is the public bridge into the work—and must practice the ergonomic
 
 - **Omega roadmap:** [`Omega Blueprint Roadmap`](docs/OMEGA-BLUEPRINT-ROADMAP.md)
   reorganizes the T00-T10 admission sequence, ZD/ZS/ZR residual dimensions,
-  P01-P15 predicates, and exact-evidence boundaries.
+  P01-P15 predicates, and exact-evidence boundaries, bound to the **SAVF spine** (`savf.py` · `tools/absolution_admission.py` · `proof/session_omega_claims.json`).
+- **SAVF spine law (`NEVER #35 / MUST #54 / FM-13`):** Every gate, harness, invariant, and honest contradiction (`C` + `EXPOSABLE` reconciliation) runs through `savf.py ledger --run` via `tools/absolution_admission.py`; standalone silos outside SAVF are prohibited. Root Law & 8 Convergent Invariants (`INV-01`–`INV-08`, fixed count) are carried verbatim at [`docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md`](docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md).
 
 - **Endpoint Blueprint:** **`DK-SG-4.41` / `DK-OMEGA-ENDPOINT-FINAL` (`v4.41-FINAL / Rev 1.4`)** — Design/blueprint residual **`ZD = 0`** (all 9 cross-document conflicts reconciled). Live-repo residual **`ZS = 10`** and physical TECNO KM4k device residual **`ZR = 3`** remain open until executed and evidenced on their real venues.
 - **Browser (Omega Harness Proofed — Sandbox):** One in-page browser (`homekeeper.html`) with compact/collapsible/bottom chrome, floating movable/resizable window mode, canonical URL + redirect deduplication, sandboxed `data:` URI & local HTML/doc viewer (zero bridge access), default-deny per-origin camera/mic/geo prompts, `onShowFileChooser` wiring, sanitized `DownloadManager` downloads, find-in-page, reader mode, bookmarks export/import, and searchable settings. **Verified by [`tools/omega_browser_harness.py`](tools/omega_browser_harness.py):** **9/9 PASS (0 FAIL, 0 SKIP)** — 151 Playwright Chromium assertions (`31` single-browser, `23` app windows, `38` browser gate, `59` web surfaces), 2 mutant-rejection self-tests, and 3 static/security gates. Bound receipt: [`proof/receipts/omega-browser-harness.json`](proof/receipts/omega-browser-harness.json) (`sha256: cc600e85c1eb5433fd113b6db1a11678734ccc8321f05cb4e1c7622a4d00c80e`; `--verify` + `--selftest` PASS; `LOCAL_CLOCK_UNVERIFIED`).
@@ -438,12 +440,15 @@ Primary surfaces:
 - savf.html — full browser-facing audit engine.
 - darkith-inscriber.html — SAVF Lite studio.
 - app/src/main/assets/savf_core.html — packaged runtime core.
-- tools/savf_parity_gate.py — Python/JavaScript parity checks.
-- tools/savf_ui_gate.py — interface and behavior checks.
+- tools/absolution_admission.py — executable SAVF ledger runner (`savf.py ledger --run`) enforcing 0 downgraded witnesses and 1:1 `EXPOSABLE` reconciliations.
+- proof/session_omega_claims.json & proof/session_omega_reconciliation.json — active claims/contradictions ledger binding UI stability (`FM-12`), display coupling (`FM-11`), TermKit sync, honest WASM tier, GitSync scrubbing, laws (`NEVER #35 / MUST #54 / FM-13`), and repo propagation.
+- docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md — verbatim Root Law + 8 Convergent Invariants (`INV-01`–`INV-08`, fixed count — never renumbered, never split).
+- tools/savf_parity_gate.py — Python/JavaScript parity checks *(referenced in `tools/ci.sh`; absent in partial workspace snapshots and honestly exposed in `C-MISSING-CI-TOOLS`)*.
+- tools/savf_ui_gate.py — interface and behavior checks *(referenced in `tools/ci.sh`; absent in partial workspace snapshots and honestly exposed in `C-MISSING-CI-TOOLS`)*.
 
 ## 6.2 Defects it is designed to catch
 
-SAVF and surrounding gates target stubs that return canned success, mocks that claim work without doing it, phantom references to absent symbols/evidence, unreachable checks, contract-breaking mutations, swallowed syntax/comment defects, unreproducible claims, and divergence between Python and browser implementations.
+SAVF and surrounding gates target stubs that return canned success, mocks that claim work without doing it, phantom references to absent symbols/evidence, unreachable checks, contract-breaking mutations, swallowed syntax/comment defects, unreproducible claims, standalone verification silos outside the spine (`FM-13`), and divergence between Python and browser implementations.
 
 The core principle is reproduction: a claim should carry a bounded means of rerunning relevant work and comparing the result. A digest is an integrity witness for bytes; it is not proof that the bytes are true, useful, novel, or reality-aligned.
 
@@ -453,9 +458,9 @@ SAVF cannot infer every external fact from source. It cannot prove that a real-w
 
 A command can be rerun and attested. Its real referent still needs independent grounding.
 
-## 6.4 Its role in the whole system
+## 6.4 Its role in the whole system (NEVER #35 / MUST #54 / FM-13)
 
-SAVF is not an independent truth authority. It is a verification/correction component governed by the repository's laws and evidence model. It makes defects more detectable and repeatable; it does not grant Omega completion.
+SAVF is the single verification/correction **spine** of this repository (`NEVER #35 / MUST #54 / FM-13`). No standalone gate, test harness, or audit script may stand outside `savf.py ledger --run` as a parallel source of truth. It makes defects, ungrounded assumptions, and honest contradictions explicit and repeatable; it never promotes `COMPILED`, `SANDBOX_RAN`, `SKIP`, `LIED`, `NO-PTY`, `RESTRICTED`, or `DRIFT` to `DEVICE_RAN / PASS`, and it does not grant physical-device Omega admission by itself.
 
 ---
 

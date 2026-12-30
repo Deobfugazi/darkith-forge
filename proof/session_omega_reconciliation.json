@@ -24,7 +24,7 @@
     "resolved_as": "EXPOSABLE",
     "resolution": "Exposed honestly: counts missing tools referenced by tools/ci.sh and explicitly names the three ledger-linked scripts absent from this snapshot without fabricating stubs.",
     "evidence": {
-      "cmd": "python3 -c \"import os,re;s=open('tools/ci.sh',encoding='utf-8').read();refs=sorted(set(re.findall(r'tools/[A-Za-z0-9_./-]+\\.(?:py|js|sh)',s)));miss=[r for r in refs if not os.path.exists(r)];key=['tools/savf_parity_gate.py','tools/savf_ui_gate.py','tools/ui_invariant_gate.py','tools/tests/omega_converge_test.py','tools/termkit_harness/run.js'];kmiss=[k for k in key if not os.path.exists(k)];print('EXPOSED: ci_missing=' + str(len(miss)) + '/' + str(len(refs)) + ' key_missing=' + str(len(kmiss)))\"",
+      "cmd": "python3 -c \"import os,re;s=open('tools/ci.sh',encoding='utf-8').read();refs=sorted(set(re.findall(r'tools/[A-Za-z0-9_./-]+\\.(?:py|js|sh)',s)));miss=[r for r in refs if not os.path.exists(r)];key=['tools/savf_parity_gate.py','tools/savf_ui_gate.py','tools/ui_invariant_gate.py','tools/tests/omega_converge_test.py','tools/termkit_harness/run.js'];kmiss=[k for k in key if not os.path.exists(k)];print('EXPOSED: ci_missing=' + str(len(miss)) + '/' + str(len(refs)) + ' key_missing=' + str(len(kmiss)) + ' ci_last_log=' + str(os.path.exists('proof/ci_last.log')))\"",
       "expect": "EXPOSED: ci_missing=",
       "external": true
     }

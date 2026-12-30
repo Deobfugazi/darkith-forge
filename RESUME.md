@@ -1,5 +1,19 @@
 # RESUME — read this first in any new session
 
+## 0c. 2026-12-29 — SAVF spine & NEVER #35 / MUST #54 / FM-13 (read before ANY edit)
+
+**SAVF is the sacred verification spine.** Every gate, harness, invariant, and honest
+contradiction MUST run through `savf.py ledger --run` via `tools/absolution_admission.py`
+(`proof/session_omega_claims.json` + `proof/session_omega_reconciliation.json`). Read
+`docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md` (`INV-01`–`INV-08`, fixed count — never
+renumbered, never split) and `docs/FAILURE-MODE-LEDGER.md` (`FM-13`) before acting.
+Never build standalone verification silos outside SAVF, always run
+`python3 tools/policy_block.py --write` after editing `DARKITH.md` laws, always state the
+causal stakes inside every `NEVER`, never soften a structural breach as "drift", and never
+promote `COMPILED`/`SANDBOX_RAN`/`SKIP`/`LIED`/`NO-PTY`/`RESTRICTED`/`DRIFT` to
+`DEVICE_RAN / PASS`. In partial snapshots missing `proof/ci_last.log` or `tools/ci.sh`
+scripts, expose the exact absence honestly (`C-MISSING-CI-TOOLS`) — never fabricate stubs.
+
 ## 0b. 2026-12-10 — current Homekeeper delivery boundary
 
 Current `main` head at handoff: `15772de0e4b98debace1b46e07cfcc183001aef3`.

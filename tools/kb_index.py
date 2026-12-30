@@ -331,7 +331,10 @@ def build_manifest(rows: list[dict]) -> str:
         "_law": "kb_index: the readable knowledge-skill base, indexed from bytes; "
                 "registers A-apparatus/B-knowledge/C-skillbase/D-asset/E-evidence",
         "registers": {r: b for r, b in REGISTERS},
-        "mirrors": [{"a": a, "b": b} for a, b in MIRRORS],
+        "mirrors": [
+            {"a": g[0], "b": g[1], **({"extra": list(g[2:])} if len(g) > 2 else {})}
+            for g in MIRRORS
+        ],
         "count": len(rows),
         "files": [{"path": r["path"], "register": r["register"],
                    "bytes": r["bytes"], "sha256": r["sha256"]} for r in rows],
