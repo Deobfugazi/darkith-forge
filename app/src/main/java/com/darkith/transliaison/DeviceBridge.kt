@@ -122,7 +122,7 @@ class DeviceBridge(private val host: HomekeeperActivity) {
         val battVoltage = if (battVoltMv > 0) battVoltMv else JSONObject.NULL
         val battTech = batt?.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)?.takeIf { it.isNotBlank() } ?: JSONObject.NULL
         val battCycles: Any? = if (Build.VERSION.SDK_INT >= 34 && batt != null) {
-            val cc = batt.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1)
+            val cc = batt.getIntExtra("android.os.extra.CYCLE_COUNT", -1)
             if (cc >= 0) cc else JSONObject.NULL
         } else JSONObject.NULL
         ok(
