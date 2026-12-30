@@ -627,10 +627,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1689267,
+      "bytes": 1692534,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "28e268c06742847ad7a71ee400381da59ab41c66e1e9a8eeee787f3f6c7ea17f"
+      "sha256": "62fa0221944d639ce0cc2c3f763a14367da164a18dd1e31f481fda318d8104e8"
     },
     {
       "bytes": 96790,

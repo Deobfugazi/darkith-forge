@@ -505,6 +505,12 @@ body.native-imm-pill #viewer-pill{display:none!important}
 #viewer-addr-form{flex:1;min-width:0;margin:0;display:flex;align-items:center}
 #viewer-addr{width:100%;box-sizing:border-box;height:32px;border-radius:9px;border:1px solid var(--line-bright);background:var(--bg);color:var(--ink);font:12px var(--mono);padding:0 9px;outline:none}
 #viewer-addr:focus{border-color:var(--accent)}
+/* IMMUTABLE DARKITH FRACTURE FIX [Browser URL crush on 360px + compact chrome <110px]: single-row nav gives ~194px URL bar while keeping Float/Hide/Bookmark in overflow menu — DO NOT OMIT OR DELETE */
+@media (max-width:480px){
+  #viewer-nav{flex-wrap:nowrap;gap:3px;padding:calc(var(--sat) + 3px) 5px 4px}
+  #viewer-nav .nbtn{width:28px;height:30px;flex:0 0 28px}
+  #viewer-nav [data-act="viewer-chrome-toggle"],#viewer-nav #viewer-float-btn,#viewer-nav #viewer-bm{display:none}
+}
 #viewer-bm.on{color:var(--accent);border-color:var(--accent)}
 #viewer-bm.on svg{fill:var(--accent)}
 #viewer-prog{height:2px;background:transparent;display:none;flex:none}
@@ -582,14 +588,20 @@ body.native-imm-pill #viewer-pill{display:none!important}
 .br-group{border-radius:18px;background:var(--panel-solid);border:1px solid var(--line-bright);margin-bottom:12px;overflow:hidden}
 .br-group-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font:800 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
 .br-group-h small{color:var(--dim);font-weight:600;text-transform:none;letter-spacing:0}
-.br-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);min-height:46px}
+.br-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:10px 14px;border-top:1px solid var(--line);min-height:46px}
 .br-row:first-of-type{border-top:none}
-.br-row-main{flex:1;min-width:0}
-.br-name{font:700 12.5px var(--mono);color:var(--ink);word-break:break-word}
-.br-sig{font:10.5px var(--mono);color:var(--dim);margin-top:2px;word-break:break-word}
-.br-probe-out{font:10.5px var(--mono);color:var(--cyan);margin-top:4px;word-break:break-word;white-space:pre-wrap}
+.br-row-main{flex:1 1 220px;min-width:0}
+.br-row-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:0 0 auto;margin-left:auto}
+.br-name{font:700 12.5px var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.br-sig{font:10.5px var(--mono);color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.br-probe-out{font:10.5px var(--mono);color:var(--cyan);margin-top:4px;overflow-wrap:anywhere;white-space:pre-wrap}
 .br-probe{padding:5px 10px;border-radius:9px;border:1px solid var(--line-bright);background:var(--bg);color:var(--accent);font:700 10.5px var(--mono);cursor:pointer;min-height:32px;flex-shrink:0}
-.br-state{font:700 9.5px var(--mono);padding:3px 7px;border-radius:6px;flex-shrink:0;letter-spacing:.03em;max-width:100%;word-break:break-word}
+.br-state{font:700 9.5px var(--mono);padding:3px 7px;border-radius:6px;flex-shrink:0;letter-spacing:.03em;max-width:100%;white-space:nowrap}
+/* IMMUTABLE DARKITH FRACTURE FIX [Bridge Map word-crush on 360px]: full-width method/error text above actions — DO NOT OMIT OR DELETE */
+@media (max-width:520px){
+  .br-row-main{flex:1 1 100%}
+  .br-row-acts{width:100%;justify-content:flex-end;margin-left:0}
+}
 .br-state.ok{color:var(--green,#4ade80);background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.4)}
 .br-state.sandbox{color:#38bdf8;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4)}
 .br-state.no,.br-state.lied{color:#ff5f6d;background:rgba(255,71,87,.12);border:1px solid rgba(255,71,87,.45)}
@@ -702,6 +714,10 @@ body.native-imm-pill #viewer-pill{display:none!important}
 .win.min .win-title{font-size:10px}
 .win.min .win-b{width:26px;height:26px;border-radius:8px;font-size:12px}
 .win.min .win-b[data-act="win-bm"],.win.min .win-b[data-act="win-reload"],.win.min .win-b[data-act="win-ext"],.win.min .win-b[data-act="win-max"],.win.min .win-b[data-act="win-min"]{display:none!important}
+/* IMMUTABLE DARKITH FRACTURE FIX [Mobile minimized pill occlusion]: when a maximized window owns the 360px screen, non-prerunner minis stay alive in #task-strip instead of floating over active buttons — DO NOT OMIT OR DELETE */
+@media (max-width:640px){
+  body.has-max-win .win.min:not(.prerunner){opacity:0!important;pointer-events:none!important}
+}
 /* The pre-runner is a mini you can watch AND use: its body stays rendered and
    live, and accepts input. Dragging happens on the bar, so the preview stays
    interactive (scroll it, tap its buttons) instead of being a dead picture. */
@@ -1040,6 +1056,8 @@ body.light-mode .idx-badge{background:rgba(245,246,250,.92);color:#334155}
     <div class="v-card-b">
       <div class="v-grid">
         <button type="button" class="v-act" data-act="viewer-float"><span>⊞</span>Float / Full</button>
+        <button type="button" class="v-act" data-act="web-reload"><span>↻</span>Reload</button>
+        <button type="button" class="v-act" data-act="viewer-bm"><span>★</span>Bookmark</button>
         <button type="button" class="v-act" id="vm-immersive" data-act="viewer-immersive"><span>⛶</span>Immersive</button>
         <button type="button" class="v-act" data-act="viewer-chrome-toggle"><span>▴</span>Hide / Show bar</button>
         <button type="button" class="v-act" data-act="viewer-min"><span>▁</span>Minimize</button>
@@ -1748,10 +1766,11 @@ const OM=(()=>{
   return api;
 })();
 
-/* ---- HK44: long-press / drag / context-menu engine ----
-   Hold ~430 ms on any icon (drawer, home grid, dock, strips) or any file row.
+/* IMMUTABLE DARKITH FRACTURE FIX [Drag/Hold/Context Engine]:
+   Hold ~420 ms on any icon (drawer, home grid, dock, strips) or any file row.
    App icon: release in place -> properties sheet; keep moving -> drag to reorder.
-   File row: release in place -> file menu. Scroll is never hijacked before the hold completes. */
+   File row: release in place -> file menu. Scroll is never hijacked before the hold completes.
+   DO NOT OMIT OR DELETE. */
 const Press={
   LONG:420, SLOP:9, active:false, bound:false, st:null, ghost:null, tgt:null, zone:null, raf:0, eatClick:0, px:0, py:0,
   SEL:'[data-act="app"][data-id],[data-act="android"][data-pkg],[data-act="fm-item"]',
@@ -1814,10 +1833,10 @@ const Press={
     const step=()=>{
       if(!this.ghost)return;
       const sc=this.st&&this.st.n.closest('#drawer-body');
-      if(sc){const r=sc.getBoundingClientRect();
+      if(sc){const r=sc.getBoundingClientRect(),prev=sc.scrollTop;
         if(this.py<r.top+80)sc.scrollTop-=Math.min(22,(r.top+80-this.py)/3+4);
         else if(this.py>r.bottom-100)sc.scrollTop+=Math.min(22,(this.py-(r.bottom-100))/3+4);
-        this.hit()}
+        if(sc.scrollTop!==prev)this.hit()}
       this.raf=requestAnimationFrame(step)};
     this.raf=requestAnimationFrame(step);
   },
@@ -2223,6 +2242,7 @@ const App={
     under.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y,view:window}));
   },
 
+  /* IMMUTABLE DARKITH FRACTURE FIX [FM-16 / NEVER #38]: diff-guarded edge-layer toggle + back-echo singularity — DO NOT OMIT OR DELETE */
   syncEdgeLayer(){
     const layer=$('#edge-layer');if(!layer)return;
     const live=(this.tabs||[]).some(t=>!t.bin);
@@ -2361,6 +2381,7 @@ const App={
   },
 
   /* ------------------------------------------------------------ live widgets */
+  /* IMMUTABLE DARKITH FRACTURE FIX [FM-12 / NEVER #34]: hidden-tab guard + diff-guarded clock & widget writes prevent idle blink/thrash — DO NOT OMIT OR DELETE */
   tick(){
     if(document.hidden)return;
     this.syncEdgeLayer();
@@ -4275,7 +4296,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
         const chips=`<div class="br-chips"><span class="br-chip ${clsMap[x.cls]||''}">${esc(x.cls||'unknown')}</span><span class="br-chip">${esc('PATH '+rc.path)}</span>${x.perm?`<span class="br-chip perm">${esc(x.perm)}</span>`:''}${x.hw?`<span class="br-chip hw">${esc(x.hw)}</span>`:''}${x.deprecated?`<span class="br-chip dep">LEGACY → ${esc(x.canonical||'?')}</span>`:''}${mutBadge}</div>`;
         const grantBtn=(st==='PENDING_GRANT'&&x.perm)?`<button type="button" class="br-btn-grant" data-act="br-grant" data-m="${esc(x.m)}">Grant</button>`:'';
         const probeBtn=(x.p&&x.cls==='read_only'&&bound)?`<button type="button" class="br-probe" data-act="br-probe" data-m="${esc(x.m)}">Probe</button>`:'';
-        return `<div class="br-row" data-br-m="${esc(x.m)}" data-br-status="${esc(st)}" data-br-cls="${esc(x.cls||'')}" data-br-path="${esc(rc.path)}"><div class="br-row-main"><div class="br-name">${esc(x.m)}<span style="color:var(--dim);font-weight:400">${esc(x.s)}</span></div><div class="br-sig">${esc(x.o)}${pr&&pr.probed_at_utc?(' · probed '+esc(pr.probed_at_utc.slice(11,19))+'Z'):''}</div>${chips}${gateHtml}<div class="br-probe-out ${outCls}" id="brp-${esc(x.m)}" style="display:${showOut?'block':'none'}">${showOut?esc(outTxt):''}</div></div>${grantBtn}${probeBtn}<span class="br-state ${bc}">${esc(st)}</span></div>`;
+        return `<div class="br-row" data-br-m="${esc(x.m)}" data-br-status="${esc(st)}" data-br-cls="${esc(x.cls||'')}" data-br-path="${esc(rc.path)}"><div class="br-row-main"><div class="br-name">${esc(x.m)}<span style="color:var(--dim);font-weight:400">${esc(x.s)}</span></div><div class="br-sig">${esc(x.o)}${pr&&pr.probed_at_utc?(' · probed '+esc(pr.probed_at_utc.slice(11,19))+'Z'):''}</div>${chips}${gateHtml}<div class="br-probe-out ${outCls}" id="brp-${esc(x.m)}" style="display:${showOut?'block':'none'}">${showOut?esc(outTxt):''}</div></div><div class="br-row-acts">${grantBtn}${probeBtn}<span class="br-state ${bc}">${esc(st)}</span></div></div>`;
       }).join('')}</div>`;
     }).join(''):'<div class="hios-card"><div class="hios-sub">No bridge leaves match your filter.</div></div>';
   },
@@ -5740,10 +5761,15 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     b.style.backgroundImage=css.includes('gradient')?css:`url(${css})`;
     this.settings.wpCss=css;this.save();if(!quiet)UI.toast('Wallpaper CSS applied');
   },
+  /* IMMUTABLE DARKITH FRACTURE FIX [FM-12 / 4D rest throttle]: never tick 4D wallpaper while hidden or off Home view — DO NOT OMIT OR DELETE */
   run4D(code,quiet){
     this.stop4D();const ids={t:[],i:[],r:[]};
-    const wrap={setInterval:(f,m)=>{const id=setInterval(f,m);ids.i.push(id);return id},setTimeout:(f,m)=>{const id=setTimeout(f,m);ids.t.push(id);return id},
-      requestAnimationFrame:f=>{const id=requestAnimationFrame(f);ids.r.push(id);return id}};
+    const isHomeActive=()=>!document.hidden&&this.view==='home';
+    const wrap={
+      setInterval:(f,m)=>{const id=setInterval(()=>{if(isHomeActive())f()},Math.max(33,Number(m)||50));ids.i.push(id);return id},
+      setTimeout:(f,m)=>{const id=setTimeout(()=>{if(isHomeActive())f()},m);ids.t.push(id);return id},
+      requestAnimationFrame:f=>{const id=requestAnimationFrame(ts=>{if(isHomeActive())f(ts)});ids.r.push(id);return id}
+    };
     try{new Function('layer','setInterval','setTimeout','requestAnimationFrame','App',code)($('#wp-anim-layer'),wrap.setInterval,wrap.setTimeout,wrap.requestAnimationFrame,this);
       this._4d=ids;this.settings.wp4d=code;this.save();if(!quiet)UI.toast('4D loop running');this.log('4D wallpaper running','ok')}
     catch(e){UI.alert('4D JS error: '+(e&&e.message||e));this.log('4D error '+(e&&e.message||e),'err')}
@@ -6060,6 +6086,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       }
     });
   },
+  /* IMMUTABLE DARKITH FRACTURE FIX [FM-12 / NEVER #34]: deadband-quantized --tilt prevents GPU thrash storm — DO NOT OMIT OR DELETE */
   bindOrientation(){
     if(!window.DeviceOrientationEvent)return;
     let zone='',since=0,lastTilt=null,lastBub='',lastPost='',lastTxt='';
@@ -6752,9 +6779,11 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const ex = o.key && L.find(w => w.key === o.key);
     if (ex) { ex.content = o.content; ex.kind = o.kind; ex.uri = o.uri; ex.title = o.title; this.winMount(ex, true); this.winShow(ex.id); return ex.id; }
     const B = this.winBounds(), n = L.length;
+    /* IMMUTABLE DARKITH FRACTURE FIX [Mobile full-width windows]: on phones (<=560px) open windows maximized so embedded suite apps keep full 360px width without cramped chrome — DO NOT OMIT OR DELETE */
+    const startMax = B.W <= 560 && !(o.key === 'prerunner');
     const w0 = Math.min(B.W - 16, 420), h0 = Math.min(B.H - 70, 520);
     const w = { id: 'win_' + (++this.tabSeq), key: o.key || null, title: o.title || 'Window', uri: o.uri || '', kind: o.kind, content: o.content,
-      x: Math.max(4, Math.min(Math.round((B.W - w0) / 2) + (n % 5) * 18, B.W - w0 - 4)), y: Math.max(4, 40 + (n % 5) * 22), w: w0, h: h0, min: false, max: false, prev: null, el: null, frame: null };
+      x: Math.max(4, Math.min(Math.round((B.W - w0) / 2) + (n % 5) * 18, B.W - w0 - 4)), y: Math.max(4, 40 + (n % 5) * 22), w: w0, h: h0, min: false, max: startMax, prev: null, el: null, frame: null };
     L.push(w); this.winMount(w); this.winShow(w.id); this.log('window open: ' + w.title, 'ok');
     if(this.syncEdgeLayer)this.syncEdgeLayer(); return w.id;
   },
@@ -6827,20 +6856,28 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     w._mx = Math.max(mb.minX, Math.min(w._mx == null ? mb.minX : w._mx, mb.maxX));
     w._my = (w._my == null || w._my < mb.minY || w._my > m.bottomY) ? m.bottomY : w._my;
   },
+  winSyncMaxFlag() {
+    const hasMax = this.winList().some(x => !x.bin && !x.min && x.max);
+    if (document.body.classList.contains('has-max-win') !== hasMax) document.body.classList.toggle('has-max-win', hasMax);
+  },
   winLayout(w) {
     const B = this.winBounds(), e = w.el.style, tg = this.winTopGuard();
     w.el.classList.toggle('prerunner', !!w.prerunner);
     w.el.classList.toggle('max', !!w.max);
     w.el.classList.toggle('min', !!w.min);
+    const mbBtn = w.el.querySelector('[data-act=win-max]');
+    if (mbBtn) mbBtn.textContent = w.max ? '❐' : '▢';
     if (w.min) {
       this.winMiniPark(w);
       e.left = w._mx + 'px'; e.top = w._my + 'px'; e.width = (w.minW || 172) + 'px'; e.height = 'auto';
+      this.winSyncMaxFlag();
       return;
     }
-    if (w.max) { e.left = '0'; e.top = tg + 'px'; e.width = B.W + 'px'; e.height = Math.max(140, B.H - tg) + 'px'; return; }
+    if (w.max) { e.left = '0'; e.top = tg + 'px'; e.width = B.W + 'px'; e.height = Math.max(140, B.H - tg) + 'px'; this.winSyncMaxFlag(); return; }
     w.w = Math.max(200, Math.min(w.w, B.W)); w.h = Math.max(140, Math.min(w.h, B.H - tg));
     w.x = Math.max(-w.w + 80, Math.min(w.x, B.W - 80)); w.y = Math.max(tg, Math.min(w.y, B.H - 44));
     e.left = w.x + 'px'; e.top = w.y + 'px'; e.width = w.w + 'px'; e.height = w.h + 'px';
+    this.winSyncMaxFlag();
   },
   /* Minis sit on their own band so they float above every regular window. */
   winFront(w) {
@@ -6863,6 +6900,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     if (w.el) w.el.remove();
     this.wins = this.winList().filter(x => x !== w);
     if (this.curWin === w.id) this.curWin = null;
+    this.winSyncMaxFlag();
   },
   winClose(id) {
     const w = this.winGet(id); if (!w) return;
@@ -13335,6 +13373,7 @@ if(document.readyState==='complete')setTimeout(boot,300);else window.addEventLis
 #view-spinner .view-header{min-width:0;max-width:100%}
 /* assistant */
 #view-ai .view-header{display:block}
+#view-ai .hk-chiprow{display:flex;flex-wrap:wrap;gap:6px}
 #ai-body{display:flex;flex-direction:column;padding:8px 20px calc(var(--sab) + var(--task-h) + 12px);overflow-y:auto;min-height:0;overscroll-behavior:contain}
 #ai-chat{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;justify-content:flex-end;padding-bottom:10px}
 .ai-msg{max-width:92%;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;border-radius:18px;padding:12px 14px}
@@ -25897,7 +25936,7 @@ window.SAVF_STDATTRIB = {"__future__":["CO_FUTURE_ABSOLUTE_IMPORT","CO_FUTURE_AN
   if (typeof module !== "undefined" && module.exports) { module.exports = omegaTime; }
 })();
 </script>
-<script>(function(){function tick(){var e=document.getElementById('omega-clock');if(e&&window.omegaTime)e.textContent=window.omegaTime.stamp();}tick();setInterval(tick,1000);})();</script>
+<script>(function(){/* IMMUTABLE DARKITH FRACTURE FIX [FM-12 / anti-blink clock]: hidden-tab + diff-guarded textContent — DO NOT OMIT OR DELETE */function tick(){if(document.hidden)return;var e=document.getElementById('omega-clock');if(e&&window.omegaTime){var s=window.omegaTime.stamp();if(e.textContent!==s)e.textContent=s;}}tick();setInterval(tick,1000);})();</script>
 <span id="omega-clock" title="Operator time (Asia/Manila, UTC+8)" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:11px/1.2 ui-monospace,monospace;color:#E8C268;background:rgba(5,5,5,.82);border:1px solid rgba(232,194,104,.35);border-radius:6px;padding:3px 7px;pointer-events:none">--</span>
 <!-- END GENERATED synchrony -->
 <!-- BEGIN GENERATED update-watcher (build/inject_updater.py) — DO NOT EDIT -->
