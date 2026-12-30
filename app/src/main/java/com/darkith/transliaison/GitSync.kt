@@ -1,8 +1,11 @@
 package com.darkith.transliaison
 
-import java.io.ByteArrayInputStream
+import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
+import java.io.EOFException
 import java.io.File
+import java.io.FileInputStream
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -277,6 +280,7 @@ class GitSync(
         const val META = ".hk-git.json"
         const val MAX_FILES = 20000
         const val MAX_BLOB = 50L * 1024 * 1024
+        const val MAX_TAR_BYTES = 256L * 1024 * 1024
 
         fun blobSha(bytes: ByteArray): String {
             val md = MessageDigest.getInstance("SHA-1")
@@ -339,42 +343,115 @@ class GitSync(
     private fun treeOf(repo: String, commit: String): String =
         MiniJson.obj(call("GET", "/repos/$repo/git/commits/$commit")["tree"])["sha"] as String
 
-    /** Downloads the tarball at [ref] and returns relative path -> (bytes, exec). Symlinks/specials are skipped. */
-    private fun tarball(repo: String, ref: String): Map<String, Pair<ByteArray, Boolean>> {
-        val r = NetCore.request("GET", "$api/repos/$repo/tarball/$ref", mapOf("Accept" to "application/vnd.github+json"), null, cfg)
-        if (r.status !in 200..299) throw GitError("GitHub ${r.status} downloading $repo@$ref" + if (r.status == 404) " (repo/branch not found — private repos need a token)" else "")
-        val tar = try { GZIPInputStream(ByteArrayInputStream(r.body)).readBytes() } catch (e: Exception) { throw GitError("tarball is not gzip: ${e.message}") }
-        val out = LinkedHashMap<String, Pair<ByteArray, Boolean>>()
+    private fun readExactOrEof(ins: InputStream, buf: ByteArray): Boolean {
         var off = 0
-        var longName: String? = null
-        while (off + 512 <= tar.size) {
-            if (tar[off].toInt() == 0) break
-            fun field(a: Int, n: Int) = String(tar, off + a, n, Charsets.UTF_8).substringBefore('\u0000')
-            var name = field(0, 100); val prefix = field(345, 155)
-            if (prefix.isNotEmpty()) name = "$prefix/$name"
-            val size = field(124, 12).trim().ifEmpty { "0" }.toLong(8).toInt()
-            val mode = field(100, 8).trim().ifEmpty { "0" }.toInt(8)
-            val type = tar[off + 156].toInt().toChar()
-            val data = off + 512
-            when (type) {
-                'L' -> longName = String(tar, data, size, Charsets.UTF_8).substringBefore('\u0000')
-                'x', 'g' -> {  // pax header: path=...
-                    val txt = String(tar, data, size, Charsets.UTF_8)
-                    Regex("\\d+ path=([^\\n]*)\\n").find(txt)?.let { longName = it.groupValues[1] }
-                }
-                '0', '\u0000' -> {
-                    val full = longName ?: name; longName = null
-                    val rel = full.substringAfter('/', "")
-                    if (rel.isNotEmpty() && safeRel(rel)) {
-                        if (out.size >= MAX_FILES) throw GitError("repo has more than $MAX_FILES files")
-                        out[rel] = Pair(tar.copyOfRange(data, data + size), (mode and 0x49) != 0)
-                    }
-                }
-                else -> longName = null
+        while (off < buf.size) {
+            val n = ins.read(buf, off, buf.size - off)
+            if (n < 0) {
+                if (off == 0) return false
+                throw EOFException("truncated tar block")
             }
-            off = data + ((size + 511) / 512) * 512
+            off += n
+        }
+        return true
+    }
+
+    private fun readExactBytes(ins: InputStream, len: Int): ByteArray {
+        val out = ByteArray(len)
+        var off = 0
+        while (off < len) {
+            val n = ins.read(out, off, len - off)
+            if (n < 0) throw EOFException("truncated tar entry")
+            off += n
         }
         return out
+    }
+
+    private fun skipExactBytes(ins: InputStream, len: Long) {
+        var rem = len
+        val scratch = ByteArray(8192)
+        while (rem > 0) {
+            val ask = minOf(rem, scratch.size.toLong()).toInt()
+            val n = ins.read(scratch, 0, ask)
+            if (n < 0) throw EOFException("truncated tar padding/entry")
+            rem -= n
+        }
+    }
+
+    /** Downloads the tarball at [ref] via disk streaming and returns relative path -> (bytes, exec). */
+    private fun tarball(repo: String, ref: String): Map<String, Pair<ByteArray, Boolean>> {
+        val tgz = File.createTempFile("dk-sync-", ".tgz")
+        val part = File(tgz.parentFile, tgz.name + ".part")
+        try {
+            try {
+                NetCore.download("$api/repos/$repo/tarball/$ref", tgz, mapOf("Accept" to "application/vnd.github+json"), cfg)
+            } catch (e: NetCore.NetError) {
+                if (e.message?.contains("HTTP 404") == true) {
+                    throw GitError("GitHub 404 downloading $repo@$ref (repo/branch not found — private repos need a token)")
+                }
+                throw e
+            }
+            val out = LinkedHashMap<String, Pair<ByteArray, Boolean>>()
+            val hdr = ByteArray(512)
+            var tarBytes = 0L
+            var longName: String? = null
+            try {
+                GZIPInputStream(BufferedInputStream(FileInputStream(tgz), 32768), 32768).use { gz ->
+                    while (readExactOrEof(gz, hdr)) {
+                        tarBytes += 512L
+                        if (tarBytes > MAX_TAR_BYTES) throw GitError("tarball exceeds $MAX_TAR_BYTES bytes")
+                        if (hdr.all { it.toInt() == 0 }) break
+                        fun field(a: Int, n: Int) = String(hdr, a, n, Charsets.UTF_8).substringBefore('\u0000')
+                        var name = field(0, 100)
+                        val prefix = field(345, 155)
+                        if (prefix.isNotEmpty()) name = "$prefix/$name"
+                        val size = field(124, 12).trim().ifEmpty { "0" }.toLong(8)
+                        if (size < 0 || size > MAX_BLOB) throw GitError("tar entry $name size $size exceeds limit")
+                        val mode = field(100, 8).trim().ifEmpty { "0" }.toInt(8)
+                        val type = hdr[156].toInt().toChar()
+                        val pad = ((512L - (size % 512L)) % 512L)
+                        tarBytes += size + pad
+                        if (tarBytes > MAX_TAR_BYTES) throw GitError("tarball exceeds $MAX_TAR_BYTES bytes")
+                        when (type) {
+                            'L' -> {
+                                if (size > 1_048_576L) throw GitError("tar long name header too large")
+                                longName = String(readExactBytes(gz, size.toInt()), Charsets.UTF_8).substringBefore('\u0000')
+                                if (pad > 0) skipExactBytes(gz, pad)
+                            }
+                            'x', 'g' -> {
+                                if (size > 1_048_576L) throw GitError("tar pax header too large")
+                                val txt = String(readExactBytes(gz, size.toInt()), Charsets.UTF_8)
+                                Regex("\\d+ path=([^\\n]*)\\n").find(txt)?.let { longName = it.groupValues[1] }
+                                if (pad > 0) skipExactBytes(gz, pad)
+                            }
+                            '0', '\u0000' -> {
+                                val full = longName ?: name; longName = null
+                                val rel = full.substringAfter('/', "")
+                                if (rel.isNotEmpty() && safeRel(rel)) {
+                                    if (out.size >= MAX_FILES) throw GitError("repo has more than $MAX_FILES files")
+                                    out[rel] = Pair(readExactBytes(gz, size.toInt()), (mode and 0x49) != 0)
+                                    if (pad > 0) skipExactBytes(gz, pad)
+                                } else {
+                                    skipExactBytes(gz, size + pad)
+                                }
+                            }
+                            else -> {
+                                longName = null
+                                skipExactBytes(gz, size + pad)
+                            }
+                        }
+                    }
+                }
+            } catch (e: GitError) {
+                throw e
+            } catch (e: Exception) {
+                throw GitError("tarball is not gzip: ${e.message}")
+            }
+            return out
+        } finally {
+            tgz.delete()
+            part.delete()
+        }
     }
 
     private fun writeFile(root: File, rel: String, bytes: ByteArray, exec: Boolean) {

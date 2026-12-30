@@ -575,11 +575,10 @@ class HardwareBridge(private val host: HomekeeperActivity) {
                 requestedPerms().filter { it != bg && isDangerous(it) && !granted(it) }
             }
             if (todo.isEmpty()) {
-                // Nothing to ask is a guard outcome, not a side effect. Under the Bridge Map dry-run it must read as
-                // a refusal (DEFICIT) or the probe sees an unintercepted non-refusal and brands an honest leaf LIED
-                // exactly when every permission is already granted. Live callers keep the JSON they always got.
-                if (DryRun.on()) "DEFICIT: nothing left to ask for in this group"
-                else JSONObject().put("requested", JSONArray()).put("note", "nothing left to ask for in this group").toString()
+                // Probe independence (FM-14): live and dry-run execute the exact same control flow.
+                // DryRun.hit records the noop interception site when probed and is a no-op live.
+                DryRun.hit("hwPermRequest", "mode=$m count=0 noop=nothing-left")
+                JSONObject().put("requested", JSONArray()).put("note", "nothing left to ask for in this group").toString()
             } else {
                 DryRun.ui(host, "hwPermRequest", "mode=$m count=${todo.size}") { host.requestPermissions(todo.toTypedArray(), REQ_PERMS) }
                 JSONObject().put("requested", JSONArray(todo.map { it.removePrefix("android.permission.") }))

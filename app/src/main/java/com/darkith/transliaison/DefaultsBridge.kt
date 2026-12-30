@@ -81,7 +81,21 @@ class DefaultsBridge(private val host: Activity) {
             rows.put(row("dialer", "Phone app", dialer, dialOk, "places and answers calls in Homekeeper"))
             rows.put(row("sms", "SMS app", sms, smsOk, "texts are stored and notified; picture messages are announced, not downloaded"))
             rows.put(row("assistant", "Digital assistant", asst, asOk, "the assistant button opens Homekeeper; this is not a speech engine"))
-            JSONObject().put("self", host.packageName).put("sdk", Build.VERSION.SDK_INT).put("rows", rows).toString()
+            val exempt: Boolean? = if (Build.VERSION.SDK_INT >= 30) {
+                try { host.packageManager.isAutoRevokeWhitelisted } catch (_: Throwable) { null }
+            } else null
+            val hibernationState = when {
+                Build.VERSION.SDK_INT < 30 -> "SDK_BELOW_30"
+                exempt == true -> "EXEMPT"
+                exempt == false -> "AUTO_REVOKABLE"
+                else -> "UNKNOWN"
+            }
+            val roleSig = listOf(home, browser, dialer, sms, asst).joinToString("|")
+            JSONObject().put("self", host.packageName).put("sdk", Build.VERSION.SDK_INT)
+                .put("exempt", exempt ?: JSONObject.NULL)
+                .put("hibernationState", hibernationState)
+                .put("roleSig", roleSig)
+                .put("rows", rows).toString()
         } catch (e: Throwable) { "ERROR: status: ${e.message}" }
     }
 
@@ -114,6 +128,16 @@ class DefaultsBridge(private val host: Activity) {
             host.runOnUiThread { try { host.startActivity(i) } catch (_: Throwable) {} }
             "OK:opened system Default apps"
         } catch (e: Throwable) { "ERROR: openSettings: ${e.message}" }
+    }
+
+    @JavascriptInterface
+    fun openAutoRevokeSettings(): String {
+        return try {
+            val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${host.packageName}"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            host.runOnUiThread { try { host.startActivity(i) } catch (_: Throwable) {} }
+            "OK:opened App info — disable 'Manage app if unused' under Permissions"
+        } catch (e: Throwable) { "ERROR: openAutoRevokeSettings: ${e.message}" }
     }
 
     /** The http/https link that started or reached this activity, handed over once. */

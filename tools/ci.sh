@@ -719,6 +719,15 @@ fi
     run "ui stability gate (real surfaces)" python3 tools/ui_stability_gate.py
   fi
 
+  if [ -f tools/orphan_asset_gate.py ]; then
+    run "orphan asset gate (selftest)" python3 tools/orphan_asset_gate.py --selftest
+    run "orphan asset gate (all shipped HTML assets routed)" python3 tools/orphan_asset_gate.py
+  fi
+
+  if have node && [ -f tools/test_topology.js ]; then
+    run "adaptive topology unit tests (node:test)" node --test tools/test_topology.js
+  fi
+
   # SAVF spine: grade every session invariant, gate, and harness through savf.py ledger
   # via the existing absolution_admission.py runner (zero parallel grading silos).
   if [ -f tools/absolution_admission.py ] && [ -f proof/session_omega_claims.json ]; then

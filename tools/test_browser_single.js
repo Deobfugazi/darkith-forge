@@ -4,10 +4,17 @@
 // Evidence word on pass: SANDBOX_RAN (never DEVICE_RAN).
 "use strict";
 const { chromium } = require("playwright"); const fs = require("fs"), path = require("path");
+const EXEC = [
+  process.env.PLAYWRIGHT_CHROME,
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+  process.env.CHROME,
+  "/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell",
+  "/ms-playwright/chrome-headless-shell-linux64/chrome-headless-shell"
+].find(p => p && fs.existsSync(p));
 const FAKE = fs.readFileSync(path.join(__dirname, "lib", "fakebridge.js"), "utf8");
 const PAGE = process.argv[2] || path.join(__dirname, "..", "app", "src", "main", "assets", "homekeeper.html");
 (async () => {
-  const b = await chromium.launch(); let pass = 0, fail = 0;
+  const b = await chromium.launch(EXEC ? { executablePath: EXEC, args: ["--no-sandbox"] } : { args: ["--no-sandbox"] }); let pass = 0, fail = 0;
   const ck = (n, o, d) => { o ? pass++ : fail++; console.log((o ? "PASS " : "FAIL ") + n + (o ? "" : " :: " + d)); };
   const pg = await b.newPage({ viewport: { width: 390, height: 800 } });
   const errs = []; pg.on("pageerror", e => errs.push(String(e)));

@@ -39,10 +39,18 @@ const FAKE = (withBridge) => withBridge ? `
         {id:"sms",title:"SMS app",holder:"com.google.android.apps.messaging",holderLabel:"Messages",ours:false,requestable:true,note:"texts are stored and notified; picture messages are announced, not downloaded"},
         {id:"assistant",title:"Digital assistant",holder:"x.y",holderLabel:"App Manager",ours:false,requestable:true,note:"the assistant button opens Homekeeper; this is not a speech engine"}
       ];
-      return JSON.stringify({self:"com.darkith.transliaison",sdk:35,rows:rows});
+      return JSON.stringify({
+        self:"com.darkith.transliaison",
+        sdk:35,
+        exempt:false,
+        hibernationState:"AUTO_REVOKABLE",
+        roleSig:[window.__homeHeld?"com.darkith.transliaison":"com.transsion.hilauncher","mark.via","com.google.android.dialer","com.google.android.apps.messaging","x.y"].join("|"),
+        rows:rows
+      });
     },
     request: function(id){ window.__defCalls.push("request:"+id); return "OK:system dialog requested; confirm it there"; },
     openSettings: function(){ window.__defCalls.push("openSettings"); return "OK:opened system Default apps"; },
+    openAutoRevokeSettings: function(){ window.__defCalls.push("openAutoRevoke"); return "OK:opened App info"; },
     takePendingUrl: function(){ const u = pend; pend = ""; window.__defCalls.push("takePending"); return u; }
   };
 })();` : "";
@@ -90,10 +98,12 @@ const FAKE = (withBridge) => withBridge ? `
     "bridge map: new methods live outside HomekeeperBridge.kt, pinned BRIDGE_ROOT untouched");
   const hw = fs.readFileSync(path.join(ROOT, "app/src/main/java/com/darkith/transliaison/HardwareBridge.kt"), "utf8");
   const hkHtml = fs.readFileSync(path.join(ROOT, "app/src/main/assets/homekeeper.html"), "utf8");
-  ok(/EXTRA_EXCLUDE_COMPONENTS/.test(hk) && /no other browser installed/.test(hk) && /HomekeeperActivity::class\.java/.test(hk),
-    "openExternal: excludes HomekeeperActivity so ROLE_BROWSER never loops Google sign-in back to self");
-  ok(/if \(DryRun\.on\(\)\) "DEFICIT: nothing left to ask for in this group"/.test(hw) && /"nothing left to ask for in this group"\)\.toString\(\)/.test(hw),
-    "hwPermRequest: returns DEFICIT under DryRun when no perms remain, keeps JSON for live callers");
+  ok(/EXTRA_EXCLUDE_COMPONENTS/.test(hk) && /no other browser installed/.test(hk) && /HomekeeperActivity::class\.java/.test(hk) && !/if\s*\(\s*DryRun\.on\(\)\s*\)/.test(hk),
+    "openExternal: excludes HomekeeperActivity without any DryRun.on() control-flow fork");
+  ok(!/if\s*\(\s*DryRun\.on\(\)\s*\)/.test(hw) && /DryRun\.hit\(\s*"hwPermRequest"/.test(hw) && /"nothing left to ask for in this group"\)\.toString\(\)/.test(hw),
+    "hwPermRequest: probe-independent (no DryRun.on() fork); calls DryRun.hit and returns identical JSON live and dry-run");
+  ok(/isAutoRevokeWhitelisted/.test(dfl) && /hibernationState/.test(dfl) && /openAutoRevokeSettings/.test(dfl),
+    "defaults bridge: reads API 30+ auto-revoke whitelist state, emits roleSig, and exposes App info launcher");
   ok(/viewerExt\(\)[\s\S]{0,260}UI\.toast\(r\.err/.test(hkHtml) && /winExt\(id\)[\s\S]{0,280}UI\.toast\(r\.err/.test(hkHtml),
     "browser UI: viewerExt and winExt toast errors instead of looping back to window.open when openExternal refuses");
 
@@ -147,9 +157,16 @@ const FAKE = (withBridge) => withBridge ? `
     });
     ok(refreshed.okRef === true && refreshed.depthAfter === refreshed.depthBefore && /1 \/ 5/.test(refreshed.text) && !refreshed.hasHomeBtn,
       "defaults pane: hkDefaultsChanged refreshes in place without duplicating settings stack", JSON.stringify({ okRef: refreshed.okRef, before: refreshed.depthBefore, after: refreshed.depthAfter, hasHomeBtn: refreshed.hasHomeBtn }));
+    ok(/AUTO_REVOKABLE|Manage app if unused/.test(txt), "defaults pane: displays hibernation / auto-revoke status and App info control", txt.slice(0, 240));
     await pg.click("[data-def-sys]");
     ok(await pg.evaluate(() => window.__defCalls.indexOf("openSettings") >= 0),
       "defaults pane: system Default apps shortcut");
+    const hasRevokeBtn = await pg.$("[data-def-revoke]");
+    if (hasRevokeBtn) {
+      await pg.click("[data-def-revoke]");
+      ok(await pg.evaluate(() => window.__defCalls.indexOf("openAutoRevoke") >= 0),
+        "defaults pane: App info hibernation shortcut calls openAutoRevokeSettings");
+    }
     const hk = await pg.evaluate(() => { App.resolve("aegis://settings"); const r = window.hkHome(); return { r, view: App.view }; });
     ok(hk.r === true && hk.view === "home", "HOME key: hkHome unwinds Settings back to the home view", JSON.stringify(hk));
     ok(errs.length === 0, "page: zero page errors", JSON.stringify(errs));

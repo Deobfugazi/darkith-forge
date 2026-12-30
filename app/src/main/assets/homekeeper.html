@@ -326,7 +326,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .am-sec.open .am-props{display:block}
 .am-row{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
 .am-k{color:var(--dim);flex:0 0 auto}
-.am-v{font-family:var(--mono);font-size:12px;text-align:right;word-break:break-all;min-width:0;user-select:text;-webkit-user-select:text}
+.am-v{font-family:var(--mono);font-size:12px;text-align:right;overflow-wrap:anywhere;word-break:normal;min-width:0;user-select:text;-webkit-user-select:text}
 .am-input{flex:1;min-width:0;max-width:62%;background:var(--panel-solid);border:1px solid var(--line-bright);border-radius:12px;color:var(--ink);padding:10px 12px;font-size:14px;outline:none;text-align:right;user-select:text;-webkit-user-select:text}
 .am-input[inputmode="url"]{font-family:var(--mono);font-size:12px;text-align:left}
 .am-btnrow{display:flex;gap:8px;margin-top:12px}
@@ -545,8 +545,8 @@ body.native-imm-pill #viewer-pill{display:none!important}
 /* Unified Vault tabs & HiOS-style Memory / Version Info cards */
 .vault-tabs{display:flex;gap:4px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
 .vault-tabs::-webkit-scrollbar{display:none}
-.vtab{flex:1 1 0;min-width:0;min-height:38px;padding:6px 6px;border:1px solid transparent;border-bottom:2px solid transparent;border-radius:10px 10px 0 0;background:transparent;color:var(--dim);font:700 10.5px var(--mono);cursor:pointer;white-space:nowrap;text-align:center}
-.vtab.on{color:var(--accent);border-bottom-color:var(--accent);background:var(--accent-dim)}
+.vault-tabs .vtab{flex:1 1 0;min-width:0;min-height:38px;padding:6px 6px;border:1px solid transparent;border-bottom:2px solid transparent;border-radius:10px 10px 0 0;background:transparent;color:var(--dim);font:700 10.5px var(--mono);cursor:pointer;white-space:nowrap;text-align:center}
+.vault-tabs .vtab.on{color:var(--accent);border-bottom-color:var(--accent);background:var(--accent-dim)}
 .hios-card{border-radius:20px;background:var(--panel-solid);border:1px solid var(--line-bright);padding:16px;margin-bottom:14px}
 .hios-hero{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .hios-big{font-size:28px;font-weight:800;font-family:var(--mono);color:var(--ink);letter-spacing:-.02em}
@@ -727,6 +727,51 @@ body.native-imm-pill #viewer-pill{display:none!important}
 /* UI invariant VII.4 / III: forced colors and reduced motion (docs/UI-INVARIANT-HOMEKEEPER.md) */
 @media (forced-colors:active){:focus-visible{outline:2px solid Highlight;outline-offset:2px}button,input,textarea,select,.win-url{border:1px solid CanvasText}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Adaptive Topology bar & explain sheet styles */
+.topo-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin:8px 0 4px;border-radius:14px;border:1px solid var(--line-bright);background:var(--panel-solid);font-size:11.5px;flex-wrap:wrap}
+.topo-strip-meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 160px}
+.topo-strip-title{font:700 11.5px var(--mono);color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo-strip-sub{font:10.5px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo-strip-acts{display:flex;align-items:center;gap:6px;flex:none}
+.topo-mini{min-height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--line-bright);background:var(--line);color:var(--ink);font:700 11px var(--mono);cursor:pointer;white-space:nowrap}
+.topo-mini.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.app-icon{position:relative}
+.topo-why-tag{position:absolute;top:2px;right:4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;border:1px solid var(--accent);background:rgba(10,12,19,.92);color:var(--accent);font:700 10px/1 var(--mono);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+/* Landscape 800x360 & compact viewport ergonomics */
+@media (orientation:landscape) and (max-height:480px){
+  :root{--nav-space:58px}
+  #home-top{padding:4px 20px 2px}
+  #clock{font-size:30px}
+  #env-info{font-size:11px;line-height:1.25}
+  #pager{padding-bottom:68px}
+  .page{padding:4px 20px;overflow-y:auto}
+  .wgrid{gap:8px}
+  .widget{min-height:60px;padding:8px 12px;border-radius:16px}
+  .w-label{margin-bottom:4px}
+  .w-value{font-size:18px}
+  .level{width:54px;height:54px;margin:2px auto 4px}
+  #heat{height:60px}
+  .ring{width:54px;height:54px}
+  #dock-container{bottom:6px}
+  #dock{height:52px;border-radius:20px}
+  .dock-icon{width:44px;height:44px;border-radius:14px}
+  .dock-icon svg{width:22px;height:22px}
+  #dots{bottom:62px}
+  .app-grid{grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+  #home-apps{grid-template-columns:repeat(8,1fr)}
+  .app-icon{padding:3px 0;gap:4px}
+  .app-icon .glyph{width:44px;height:44px;border-radius:14px}
+  .app-icon .glyph svg{width:22px;height:22px}
+  #drawer-top{padding:4px 18px 6px}
+  #drawer-handle{margin:0 auto 6px}
+  .search{padding:8px 14px;font-size:13px}
+  .toolbar{padding:6px 0 0}
+  .pane{padding:6px 18px calc(var(--sab) + 40px)}
+  .pane h2{font-size:20px;margin:4px 0 8px}
+  .view-body{padding:4px 18px calc(var(--sab) + 32px)}
+  .am{max-height:92vh;padding:12px 16px calc(var(--sab) + 12px)}
+  #vault{height:92vh}
+}
 </style>
 <style>
 /* v5.4.3 permission sheet - full access, nothing locked */
@@ -913,9 +958,11 @@ body.native-imm-pill #viewer-pill{display:none!important}
     <div class="toolbar" id="drawer-tools">
       <span class="chip on" data-act="sort" data-mode="title">Title</span>
       <span class="chip" data-act="sort" data-mode="used">Most used</span>
+      <span class="chip" data-act="sort" data-mode="topology">Topology</span>
       <span class="chip" data-act="sort" data-mode="new">Newest</span>
       <span class="chip" data-act="sort" data-mode="manual">Manual</span>
       <span class="chip" data-act="group">Group</span>
+      <button type="button" class="chip" id="drawer-topo-why" data-act="topo-why" style="display:none">Why order?</button>
     </div>
   </div>
   <div id="drawer-body"></div>
@@ -1175,6 +1222,7 @@ body.native-imm-pill #viewer-pill{display:none!important}
 </div>
 <input type="file" id="wp-file-input" accept="image/*" hidden>
 
+<script src="vendor/topology.js"></script>
 <script>
 "use strict";
 /* ============================================================================
@@ -1264,7 +1312,13 @@ DK.mountFrame = function (parent, opts) {
   if (opts.title) f.title = opts.title;
   f.setAttribute('sandbox', opts.untrusted ? DK_SANDBOX_UNTRUSTED : DK_SANDBOX_POLICY);
   f.setAttribute('referrerpolicy', 'no-referrer');
-  if (opts.src != null) f.src = opts.src;
+  if (opts.src != null) {
+    let frameSrc = String(opts.src);
+    if ((location.protocol === 'http:' || location.protocol === 'https:') && /^file:\/\/\/android_asset\/([^?#].*)$/.test(frameSrc)) {
+      frameSrc = new URL(RegExp.$1, location.href).href;
+    }
+    f.src = frameSrc;
+  }
   else f.srcdoc = opts.srcdoc == null ? '' : opts.srcdoc;
   f.addEventListener('load', function () {
     try {
@@ -1473,7 +1527,8 @@ const APP_ASSETS=Object.assign(Object.create(null),{
   termkit:'darkith-omega-termkit.html',
   media:'darkith-omega-omni-player.html',
   files:'darkith-omega-file-commander.html',
-  clinic:'darkith-omega-clinic.html'
+  clinic:'darkith-omega-clinic.html',
+  savf:'savf_core.html'
 });
 const APP_ASSET_LIST=Object.keys(APP_ASSETS).map(k=>APP_ASSETS[k]);
 const RETIRED_ASSETS=['darkith-omega-diamondkeep.html'];
@@ -1608,6 +1663,7 @@ const SVG={
   tasks:'<svg class="svg-icon" viewBox="0 0 24 24"><rect x="4" y="4.5" width="5" height="5" rx="1.2"/><path d="M12 7h8M4 15.5l1.6 1.6L8.8 14M12 16h8"/></svg>',
   ai:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3.2 20 12l-8 8.8L4 12l8-8.8Z"/><circle cx="12" cy="12" r="2.4"/></svg>',
   file:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 2.5H6.5A2 2 0 0 0 4.5 4.5v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8L14 2.5Z"/><path d="M14 2.5V8h5.5"/></svg>',
+  savf:'<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2.5 19.5 6v6.2c0 4.6-3.1 8.4-7.5 9.8-4.4-1.4-7.5-5.2-7.5-9.8V6L12 2.5Z"/><path d="M9.4 12.2 11.2 14l3.6-3.8"/></svg>',
   cpu:I.mem
 };
 
@@ -1848,6 +1904,7 @@ const App={
     {id:'sys2',label:'Settings',glyph:SVG.settings,action:'aegis://settings',category:'Core',count:0},
     {id:'sys13',label:'Bridge Map',glyph:SVG.bridge,action:'aegis://bridge',category:'System',count:0},
     {id:'app_omni',label:'Omni Player',glyph:SVG.media,action:'aegis://asset/darkith-omega-omni-player.html',category:'Apps',count:0},
+    {id:'app_savf',label:'SAVF Core',glyph:SVG.savf,action:'aegis://asset/savf_core.html',category:'Core',count:0},
     {id:'sys8',label:'Logs',glyph:SVG.logs,action:'aegis://logs',category:'System',count:0},
     {id:'sys6',label:'Spinner',glyph:SVG.spinner,action:'aegis://spinner',category:'System',count:0},
     {id:'sys10',label:'Tasks',glyph:SVG.tasks,action:'aegis://tasks',category:'System',count:0},
@@ -1860,12 +1917,13 @@ const App={
     {title:'Codebase',uri:'aegis://codebase',tag:'CODE'},
     {title:'TermKit',uri:'aegis://termkit',tag:'SHELL'},
     {title:'Phone Clinic',uri:'aegis://clinic',tag:'CLINIC'},
+    {title:'SAVF Core',uri:'aegis://savf',tag:'SAVF'},
     {title:'Vault',uri:'aegis://vault',tag:'VAULT'},
     {title:'Bookmarks',uri:'aegis://bookmarks',tag:'BM'},
     {title:'Bridge Map',uri:'aegis://bridge',tag:'BRIDGE'},
     {title:'Settings',uri:'aegis://settings',tag:'SYS'}
   ],
-  mintedApps:[], bookmarks:[], bookmarkTitles:{}, history:[], browserHistory:[], prefs:{}, order:[],
+  mintedApps:[], bookmarks:[], bookmarkTitles:{}, history:[], browserHistory:[], prefs:{}, order:[], topo:null, _topoLast:null, _lastEdgeGestureAt:0, _lastEdgeDir:'', _brRoleSig:null, _brRoleStale:false,
   _bmTab:'bookmarks', _histFilter:'all', _histQuery:'', _vhFilter:'all', _entericLog:[],
   DEF:{accent:'#e8c268',font:'system-ui',size:15,gyro:false,cols:4,dockIcons:5,trans:'spring',navStyle:'nav-dock',theme:'dark',
        sphereSize:64,blur:0,gpuBlur:false,hand:'right',haptics:true,brAudio:true,yieldOn:true,limit:4,motion:'full',isolate:false,wpCss:'',wp4d:'',autoDim:true,autoExport:true,
@@ -1904,8 +1962,8 @@ const App={
     if(this.settings.wp4d)this.run4D(this.settings.wp4d,true);
     requestAnimationFrame(()=>{const p=$('#pager');p.scrollLeft=p.clientWidth;this.onPager();});
     history.pushState({hk:1},'');
-    window.addEventListener('popstate',()=>{this.back();history.pushState({hk:1},'')});
-    window.hkBack=()=>this.back();
+    window.addEventListener('popstate',()=>{this.handleSystemBackEcho();history.pushState({hk:1},'')});
+    window.hkBack=()=>this.handleSystemBackEcho();
     /* HOME key while running: unwind every layer (windows, drawer, menus, views) to the home screen. */
     window.hkHome=()=>{let n=0;
       while(n++<30){
@@ -1919,10 +1977,21 @@ const App={
     /* A web link another app handed to Homekeeper. http/https only, same path as typing it in the browser. */
     window.hkOpenUrl=(u)=>{const s=String(u||'');if(!/^https?:\/\/\S+$/i.test(s))return false;try{this.openWebUri(s,s.replace(/^https?:\/\//i,'').split('/')[0])}catch(_){return false}return true};
     /* Refresh the Default apps pane in place when returning from Android's role dialog or Default apps settings. */
-    window.hkDefaultsChanged=()=>{try{if(this.view==='settings'&&this.settingsRefreshTop)return this.settingsRefreshTop('defaults')}catch(_){}return false};
+    window.hkDefaultsChanged=()=>{
+      let changed=false;
+      try{
+        const curSig=this._currentRoleSig();
+        if(this._brRoleSig&&curSig&&curSig!==this._brRoleSig)this._brRoleStale=true;
+        if(this.view==='settings'&&this.settingsRefreshTop)changed=this.settingsRefreshTop('defaults');
+        if(this.view==='bridge')this.renderBridgeMap();
+      }catch(_){}
+      return changed;
+    };
     try{if(window.darkithDefaults&&typeof window.darkithDefaults.takePendingUrl==='function'){const pu=String(window.darkithDefaults.takePendingUrl()||'');if(pu)setTimeout(()=>window.hkOpenUrl(pu),600)}}catch(_){}
     window.triggerMemoryYield=()=>this.yieldAll();
     addEventListener('resize',()=>this.winList().forEach(w=>this.winLayout(w)));
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.recomputeTopologyOnExit()});
+    window.addEventListener('pagehide',()=>this.recomputeTopologyOnExit());
     window.hkBookmark=(u,title)=>{
       const raw=typeof u==='object'&&u?(u.uri||u.url||''):u;
       const tIn=(typeof u==='object'&&u&&u.title)||title||'';
@@ -1959,7 +2028,10 @@ const App={
       if(d.prefs&&typeof d.prefs==='object'){this.prefs=d.prefs;delete this.prefs.app_browser;delete this.prefs.sys1}
       if(Array.isArray(d.order))this.order=d.order.filter(id=>id!=='app_browser'&&id!=='sys1');
       if(d.ui){if(d.ui.sortMode)this.sortMode=d.ui.sortMode;this.groupMode=!!d.ui.groupMode}
+      if(d.topo&&typeof d.topo==='object')this.topo=d.topo;
     }
+    const T=this._topoEngine();
+    if(T&&!this.topo)this.topo=T.defaultState();
     const bh=store.get('darkith_browser_history',null);
     if(Array.isArray(bh)&&bh.length&&!this.browserHistory.length)this.browserHistory=bh;
     this.mintedApps=(this.mintedApps||[]).filter(a=>a&&a.id!=='app_browser'&&!String(a.action||'').includes('diamondkeep'));
@@ -1972,7 +2044,7 @@ const App={
   save(){
     clearTimeout(this._st);
     this._st=setTimeout(()=>{
-      const ok=store.set('darkith_v42',{settings:this.settings,mintedApps:this.mintedApps.map(({glyph,...r})=>r.key?{...r,content:undefined}:r),bookmarks:this.bookmarks,bookmarkTitles:this.bookmarkTitles,history:this.history.slice(-40),browserHistory:(this.browserHistory||[]).slice(0,250),sphere:this.sphere,prefs:this.prefs,order:this.order,ui:{sortMode:this.sortMode,groupMode:this.groupMode}});
+      const ok=store.set('darkith_v42',{settings:this.settings,mintedApps:this.mintedApps.map(({glyph,...r})=>r.key?{...r,content:undefined}:r),bookmarks:this.bookmarks,bookmarkTitles:this.bookmarkTitles,history:this.history.slice(-40),browserHistory:(this.browserHistory||[]).slice(0,250),sphere:this.sphere,prefs:this.prefs,order:this.order,topo:this.topo,ui:{sortMode:this.sortMode,groupMode:this.groupMode}});
       store.set('darkith_browser_history',(this.browserHistory||[]).slice(0,250));
       if(!ok)UI.toast('Storage full — could not save');
     },250);
@@ -2132,7 +2204,11 @@ const App={
         this.log('nav → browser (main)','sys');
         return this.openHome();
       }
-      if(key==='code'||key==='codebase'||key==='savf'||key==='textor'||key==='writer'){
+      if(key==='savf'){
+        this.log('nav → savf'+q,'sys');
+        return this.resolve('aegis://asset/'+APP_ASSETS.savf+q);
+      }
+      if(key==='code'||key==='codebase'||key==='textor'||key==='writer'){
         this.log('nav → codebase ('+key+')','sys');
         return this.resolve('aegis://codebase');
       }
@@ -2165,6 +2241,13 @@ const App={
     if(layer.classList.contains('idle')!==idle)layer.classList.toggle('idle',idle);
   },
 
+  handleSystemBackEcho(){
+    const now=performance.now();
+    if(now-(this._lastEdgeGestureAt||0)<280)return false;
+    this._lastEdgeGestureAt=now;
+    return this.back();
+  },
+
   bindEdgeBack(){
     $$('.edge-back').forEach(zone=>{
       const left=zone.dataset.edge==='left';
@@ -2189,7 +2272,14 @@ const App={
         const fired=st.active&&(dist>innerWidth*0.18||(vel>0.9&&dist>innerWidth*0.08));
         const tapped=Math.hypot(dx,dy)<8&&performance.now()-st.t<400;
         st=null;zone.classList.remove('on');$('#edge-hint').classList.remove('on');
-        if(fired){this.buzz(10);if(left)this.back();else this.forward();return}
+        if(fired){
+          const now=performance.now(),dir=left?'left':'right';
+          if(dir===this._lastEdgeDir&&now-(this._lastEdgeGestureAt||0)<200)return;
+          this._lastEdgeGestureAt=now;this._lastEdgeDir=dir;
+          this.buzz(10);
+          if(left)this.back();else this.forward();
+          return;
+        }
         // The strip sits above the app so it can see the swipe, which would also
         // swallow taps near the edge. Replay a tap onto whatever is underneath.
         if(tapped)this.passThroughTap(e.clientX,e.clientY);
@@ -2577,6 +2667,7 @@ const App={
     const dig=this.entericDigest(input);
     if(dig.kind==='HTML_DUMP'){return this.entericEgest(dig,'resolve')}
     {const a=appAssetOf(input);if(a)input='aegis://asset/'+a.file+a.query}
+    {const tid=this._appIdForTarget?this._appIdForTarget(input):null;if(tid)this.recordAppUsage(tid)}
     const t=classify(input);
     this.log('resolve['+t+'] '+input.slice(0,180),'sys');this.buzz(12);
     this.closeDrawer();
@@ -2621,7 +2712,8 @@ const App={
     if(m==='ai'||m==='assistant'||m==='omega-ai')return this.nav('ai');
     if(m==='settings'||m.startsWith('settings/')){this.nav('settings');const p=m.split('/')[1];if(p)setTimeout(()=>this.settingsGo(p),60);return}
     if(m==='spinner')return this.nav('spinner');
-    if(m==='codebase'||m==='code'||m==='savf'||m==='textor'||m==='writer')return this.view==='codebase'?this.renderUnifiedCodebase():this.nav('codebase');
+    if(m==='savf')return this.openSuiteApp('savf');
+    if(m==='codebase'||m==='code'||m==='textor'||m==='writer')return this.view==='codebase'?this.renderUnifiedCodebase():this.nav('codebase');
     if(m==='tasks')return this.toggleVault(true);
     if(m==='bookmarks'){this._bmTab='bookmarks';return this.nav('bookmarks')}
     if(m==='history'){this._bmTab='history';return this.nav('bookmarks')}
@@ -3008,15 +3100,16 @@ if(m==='forgetest'){
     const rows=[],seen=Object.create(null);
     const add=(name,uri,kind)=>{const u=String(uri||'').trim();const k=canonUri(u);if(!u||seen[k])return;seen[k]=1;rows.push({name:String(name||u),uri:u,kind})};
     const label={};(this.apps||[]).forEach(a=>{label[a.action]=a.label});
-    try{(this.CORE_BOOKMARKS||[]).forEach(b=>add(b.title,b.uri,'core'))}catch(_){}
-    try{Object.keys(APP_ASSETS).forEach(k=>{if(k==='browser')return;const u='aegis://asset/'+APP_ASSETS[k];if(!seen[canonUri('aegis://'+k)])add(label[u]||k,u,'webapp')})}catch(_){}
+    const assetAlias=new Set(['aegis://termkit','aegis://files','aegis://clinic','aegis://savf']);
+    try{(this.CORE_BOOKMARKS||[]).forEach(b=>{if(!assetAlias.has(canonUri(b.uri)))add(b.title,b.uri,'core')})}catch(_){}
+    try{Object.keys(APP_ASSETS).forEach(k=>{if(k==='browser')return;const u='aegis://asset/'+APP_ASSETS[k];add(label[u]||k,u,k==='savf'?'core':'webapp')})}catch(_){}
     try{(this.bookmarks||[]).forEach(b=>{const u=typeof b==='string'?b:(b&&b.uri)||'';const title=this.getBookmarkTitle(b);add(title,u,'bookmark')})}catch(_){}
     const cs=getComputedStyle(document.documentElement);
     const v=(n,d)=>(cs.getPropertyValue(n)||'').trim()||d;
     const bg=v('--bg','#050505'),fg=v('--text-primary',v('--text','#e8ecf1')),acc=v('--accent','#e8c268'),dim=v('--dim','#8b93a1');
     const tiles=rows.map(r=>`<button class="t" data-uri="${esc(r.uri)}"><span class="n">${esc(r.name)}</span><span class="k">${r.kind}</span></button>`).join('');
     const rec=(this.browserHistory||[]).slice(0,6);
-    const recHtml=rec.length?`<div class="s" style="margin:6px 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Recent Searches &amp; Pages</div><div class="tools" style="margin-bottom:12px">${rec.map(h=>`<button type="button" data-uri="${esc(h.uri)}">${h.kind==='search'?'🔍 ':'🕒 '}${esc((h.kind==='search'?h.query:h.title||h.uri).slice(0,32))}</button>`).join('')}</div>`:'';
+    const recHtml=rec.length?`<div class="s" style="margin:6px 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Recent Searches &amp; Pages</div><div class="tools" style="margin-bottom:12px">${rec.map(h=>`<button type="button" data-recent-uri="${esc(h.uri)}">${h.kind==='search'?'🔍 ':'🕒 '}${esc((h.kind==='search'?h.query:h.title||h.uri).slice(0,32))}</button>`).join('')}</div>`:'';
     return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 :root{color-scheme:dark light}html,body{margin:0;background:${bg};color:${fg};font:14px system-ui,sans-serif}
 .h{padding:14px 12px 24px}h1{font-size:19px;margin:0 0 2px}.s{font:11px ui-monospace,monospace;color:${dim};margin-bottom:10px}
@@ -3032,7 +3125,7 @@ form{display:flex;gap:8px;margin-bottom:10px}input{flex:1;min-width:0;padding:10
 <div class="tools"><button type="button" data-tool="history">🕒 History</button><button type="button" data-tool="bookmarks">🔖 Bookmarks</button><button type="button" data-tool="open-file">📄 Open HTML / File</button><button type="button" data-tool="open-data">⌘ Open data: URI</button><button type="button" data-tool="downloads">↓ Downloads</button><button type="button" data-tool="settings">⚙ Settings</button></div>
 ${recHtml}
 <div class="g">${tiles||'<div class="s">No webapps or bookmarks yet.</div>'}</div></div>
-<script>document.addEventListener('click',function(e){var tl=e.target.closest('[data-tool]');if(tl){parent.postMessage({__hk:'tool',act:tl.getAttribute('data-tool')},'*');return}var b=e.target.closest('[data-uri]');if(b)parent.postMessage({__hk:'open',url:b.getAttribute('data-uri')},'*')});
+<script>document.addEventListener('click',function(e){var tl=e.target.closest('[data-tool]');if(tl){parent.postMessage({__hk:'tool',act:tl.getAttribute('data-tool')},'*');return}var b=e.target.closest('[data-uri],[data-recent-uri]');if(b)parent.postMessage({__hk:'open',url:b.getAttribute('data-uri')||b.getAttribute('data-recent-uri')},'*')});
 document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();var q=document.getElementById('q').value.trim();if(q)parent.postMessage({__hk:'go',q:q},'*')});<\/script>`;
   },
   openHome(){
@@ -3064,6 +3157,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     if(this.currentTab===id){const next=this.tabs.filter(x=>!x.bin).slice(-1)[0];if(next)this.showTab(next.id);else{this.currentTab=null;$('#viewer').classList.remove('on','chrome-immersive');document.body.classList.remove('vk-immersive','native-imm-pill');if(DK.surface.on()&&typeof window.darkith.webSurfaceImmersive==='function')DK.surface.call('webSurfaceImmersive',false)}}
     this.saveBrowserTabs();
     this.log('closed '+t.title,'sys');this.renderViewerTabs();this.updateAuthBar();this.renderTasks();this.renderVault();this.tickWidgets();
+    if(this.recomputeTopologyOnExit)this.recomputeTopologyOnExit();
   },
   yieldTab(id){
     const t=this.tabs.find(x=>x.id===id);if(!t||t.bin)return;
@@ -4143,11 +4237,14 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const groups=[...new Set(all.map(x=>x.g))];
     const active=this._brFilter||'ALL';
     const q=String(inp?inp.value:'').trim().toLowerCase();
-    const overallTone=!rootOk||counts.LIED?'no':(counts.MISSING_ISOLATION||counts.MISSING||counts.BLOCKED||pendingTotal?'warn':(counts.certified===all.length?'ok':'warn'));
-    const overallLbl=!rootOk?'ROOT DRIFT':(counts.LIED?(counts.LIED+' LIED'):(this._brHomeo==='homeokinesis'?'HOMEOKINESIS':(counts.certified>0?'PARTIAL CIRCUIT':(counts.MISSING===all.length?'NO BRIDGE':'IDLE'))));
+    const curRoleSig=this._currentRoleSig?this._currentRoleSig():'';
+    const roleChanged=!!(this._brRoleStale||(this._brRoleSig&&curRoleSig&&curRoleSig!==this._brRoleSig));
+    const roleWarn=roleChanged?'<div class="br-root-bar" style="color:#fbbf24;border-color:rgba(251,191,36,.35)">Default app roles changed since the last Bridge Map circuit run — run full circuit again to re-verify role-gated leaves.</div>':'';
+    const overallTone=!rootOk||counts.LIED?'no':(counts.MISSING_ISOLATION||counts.MISSING||counts.BLOCKED||pendingTotal||roleChanged?'warn':(counts.certified===all.length?'ok':'warn'));
+    const overallLbl=!rootOk?'ROOT DRIFT':(counts.LIED?(counts.LIED+' LIED'):(roleChanged?'ROLES CHANGED':(this._brHomeo==='homeokinesis'?'HOMEOKINESIS':(counts.certified>0?'PARTIAL CIRCUIT':(counts.MISSING===all.length?'NO BRIDGE':'IDLE')))));
     if(sum){
       const extra=(counts.LIED?' · '+counts.LIED+' lied':'')+(counts.BLOCKED?' · '+counts.BLOCKED+' blocked':'')+(counts.MISSING?' · '+counts.MISSING+' missing':'')+(counts.NOT_RUN?' · '+counts.NOT_RUN+' not run':'');
-      sum.innerHTML=`<div class="hios-card"><div class="hios-hero"><div><div class="hios-big">${counts.certified} / ${all.length} certified</div><div class="hios-sub">device-exercised ${counts.deviceExercised} · dry-run ${counts.dryRun} · contract-only ${counts.contractOnly} · MISSING_ISOLATION ${counts.MISSING_ISOLATION} · pending grant ${pendingTotal}${extra}</div></div><span class="hios-badge ${overallTone}">${overallLbl}</span></div><div class="br-root-bar"><span>BRIDGE_ROOT:</span><span class="br-root-pin ${rootOk?'ok':'drift'}">${esc(computedRoot.slice(0,16))}… (${rootOk?'PINNED OK':'DRIFT'})</span><span>cycle: <b>${esc(this._brHomeo||'idle')}</b></span></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="br-btn-circuit" data-act="br-circuit">RUN FULL CIRCUIT (${all.length})</button><button type="button" class="br-btn-rejuv" data-act="br-rejuvenate">Autophagic Rejuvenation</button><button type="button" class="br-probe-all" data-act="br-probe-all">Probe All Safe (${safeTotal})</button></div></div>`;
+      sum.innerHTML=`<div class="hios-card"><div class="hios-hero"><div><div class="hios-big">${counts.certified} / ${all.length} certified</div><div class="hios-sub">device-exercised ${counts.deviceExercised} · dry-run ${counts.dryRun} · contract-only ${counts.contractOnly} · MISSING_ISOLATION ${counts.MISSING_ISOLATION} · pending grant ${pendingTotal}${extra}</div></div><span class="hios-badge ${overallTone}">${overallLbl}</span></div><div class="br-root-bar"><span>BRIDGE_ROOT:</span><span class="br-root-pin ${rootOk?'ok':'drift'}">${esc(computedRoot.slice(0,16))}… (${rootOk?'PINNED OK':'DRIFT'})</span><span>cycle: <b>${esc(this._brHomeo||'idle')}</b></span></div>${roleWarn}<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="br-btn-circuit" data-act="br-circuit">RUN FULL CIRCUIT (${all.length})</button><button type="button" class="br-btn-rejuv" data-act="br-rejuvenate">Autophagic Rejuvenation</button><button type="button" class="br-probe-all" data-act="br-probe-all">Probe All Safe (${safeTotal})</button></div></div>`;
     }
     this.renderBridgeInfographic();
     if(pills){
@@ -4566,6 +4663,8 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
         counts
       };
       this._brLastReceipt=receipt;
+      this._brRoleSig=this._currentRoleSig?this._currentRoleSig():null;
+      this._brRoleStale=false;
       if(opts.mode==='rejuvenate'){
         this._brHomeo=(counts.LIED===0&&counts.certified>0)?'homeokinesis':'petrified';
       }
@@ -5433,8 +5532,136 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
   },
   launchAndroid(pkg,label){
     const r=bcall('launchApp',pkg);
-    if(r.ok&&String(r.v)==='OK'){this.log('launch → '+pkg,'ok');this.closeDrawer();return}
+    if(r.ok&&String(r.v)==='OK'){if(this.recordAppUsage)this.recordAppUsage('apk_'+String(pkg).replace(/[^a-zA-Z0-9_]/g,'_'));this.log('launch → '+pkg,'ok');this.closeDrawer();return}
     this.log('launch failed: '+pkg+' · '+(r.err||r.v),'err');UI.toast('Could not open '+(label||pkg));
+  },
+  _topoEngine(){return (typeof globalThis!=='undefined'&&globalThis.DarkithTopology)||null;},
+  _currentRoleSig(){
+    try{
+      const D=window.darkithDefaults;
+      if(!D||typeof D.status!=='function')return'';
+      const raw=String(D.status()||'');
+      if(!raw||/^ERROR/.test(raw))return'';
+      const obj=JSON.parse(raw);
+      return String(obj&&obj.roleSig||'');
+    }catch(_){return''}
+  },
+  _appIdForTarget(target){
+    const s=String(target||'').trim();if(!s)return null;
+    const hit=(this.allApps?this.allApps({all:true}):this.apps).find(a=>a.action===s);
+    if(hit)return hit.id;
+    const m=s.replace(/^aegis:\/\//i,'').split(/[?#]/)[0].toLowerCase();
+    if(APP_ASSETS[m]){const a=this.apps.find(x=>x.action==='aegis://asset/'+APP_ASSETS[m]);if(a)return a.id}
+    if(m==='files'||m==='fs')return'app_files';
+    if(m==='term'||m==='terminal'||m==='shell')return'app_termkit';
+    if(m==='savf')return'app_savf';
+    if(m==='browser'||m==='web')return'app_webbrowser';
+    if(m==='vault'||m==='tasks'||m==='runtime')return'sys7';
+    if(m==='bookmarks'||m==='history')return'sys5';
+    if(m==='settings'||m.startsWith('settings/'))return'sys2';
+    if(m==='bridge'||m==='bridge-map')return'sys13';
+    if(m==='codebase'||m==='code'||m==='forge')return'sys9';
+    if(m==='spinner')return'sys6';
+    if(m==='logs')return'sys8';
+    if(m==='ai'||m==='assistant')return'sys12';
+    if(m==='clinic')return'app_clinic';
+    if(m==='omni'||m==='media')return'app_omni';
+    return null;
+  },
+  _inferActiveDomain(){
+    if(this.viewerOpen&&this.viewerOpen()){
+      const ct=this.curTab&&this.curTab();
+      if(ct&&ct.kind==='doc')return'docs';
+      if(ct&&ct.uri&&ct.uri.includes('savf_core.html'))return'audit';
+      if(ct&&ct.uri&&ct.uri.includes('termkit'))return'shell';
+      if(ct&&ct.uri&&ct.uri.includes('clinic'))return'clinic';
+      if(ct&&ct.uri&&ct.uri.includes('omni-player'))return'media';
+      return'browser';
+    }
+    if(this.view==='bridge')return'audit';
+    if(this.view==='codebase')return'shell';
+    return'';
+  },
+  _topoFaults(){
+    const out={};
+    const pr=this._brProbes||{};
+    if(Object.values(pr).some(x=>x&&x.status==='LIED'))out.sys13=['LIED'];
+    else if(Object.values(pr).some(x=>x&&(x.status==='PENDING_GRANT'||x.status==='OS_POLICY_DENIED')))out.sys13=['RESTRICTED'];
+    return out;
+  },
+  _topoContext(){
+    const ph=(window.omegaTime&&typeof omegaTime.phase==='function')?omegaTime.phase():undefined;
+    return{
+      now:Date.now(),
+      phase:ph,
+      currentId:this._lastOpenedAppId||(this.topo&&this.topo.lastApp)||null,
+      activeDomain:this._inferActiveDomain(),
+      faults:this._topoFaults()
+    };
+  },
+  recordAppUsage(id){
+    if(!id)return;
+    const hit=this.apps.find(a=>a.id===id||a.action===id)||this.mintedApps.find(a=>a.id===id||a.action===id);
+    const recId=hit?hit.id:id;
+    this._lastOpenedAppId=recId;
+    if(hit)hit.count=(Number(hit.count)||0)+1;
+    const T=this._topoEngine();
+    if(T){
+      const ph=(window.omegaTime&&typeof omegaTime.phase==='function')?omegaTime.phase():undefined;
+      this.topo=T.recordLaunch(this.topo||T.defaultState(),recId,Date.now(),{phase:ph});
+    }
+    this.save();
+  },
+  computeTopology(ctx){
+    const T=this._topoEngine();
+    const list=this.allApps();
+    if(!T)return{ordered:list,explanations:{},recomputedAt:Date.now()};
+    if(!this.topo)this.topo=T.defaultState();
+    const res=T.scoreApps(list,this.topo,ctx||this._topoContext());
+    this.topo.lastRecompute=res.recomputedAt;
+    this._topoLast=res;
+    return res;
+  },
+  recomputeTopologyOnExit(){
+    try{
+      this.computeTopology();
+      this.renderHome();
+      this.renderDrawer(($('#search')&&$('#search').value)||'');
+      this.save();
+    }catch(_){}
+  },
+  openTopoExplain(id){
+    const res=this.computeTopology();
+    const ordered=res.ordered||[];
+    const targetId=id||(ordered[0]&&ordered[0].id);
+    const app=this.allApps({all:true}).find(a=>a.id===targetId)||ordered[0];
+    if(!app)return UI.toast('No app to explain yet');
+    const exp=(res.explanations&&res.explanations[app.id])||{id:app.id,label:app.label,score:0,penalty:0,faultTags:[],override:'NONE',reasons:[],recomputedAt:Date.now()};
+    const pinLbl=exp.pinned?'Unpin from top':'Pin to top';
+    const muteLbl=exp.muted?'Unmute signal':'Mute dynamic boost';
+    const props=[
+      {k:'Topology score',v:String(exp.score)},
+      {k:'Override',v:exp.override},
+      {k:'Fault penalty',v:exp.penalty>0?('-'+exp.penalty+' ('+(exp.faultTags||[]).join(', ')+')'):'0 (healthy)'},
+      {k:'Last recompute',v:new Date(exp.recomputedAt||Date.now()).toLocaleTimeString()}
+    ];
+    (exp.reasons||[]).slice(0,3).forEach((r,idx)=>{
+      props.push({k:'Reason #'+(idx+1),v:r.label+' (+'+r.weight+')'});
+    });
+    const sheet=this.openSheet({
+      glyph:this.appGlyphHtml(app),
+      title:'Topology · '+app.label,
+      sub:'score '+exp.score+' · '+exp.override,
+      propsTitle:'Score breakdown (top 3 reasons)',
+      actions:[
+        {l:'Open',fn:()=>this.resolve(app.action)},
+        {l:pinLbl,fn:()=>{const T=this._topoEngine();if(T){this.topo=T.togglePin(this.topo,app.id);this.computeTopology();this.save();this.renderHome();this.renderDrawer(($('#search')&&$('#search').value)||'');}this.openTopoExplain(app.id)},keep:true},
+        {l:muteLbl,fn:()=>{const T=this._topoEngine();if(T){this.topo=T.toggleMute(this.topo,app.id);this.computeTopology();this.save();this.renderHome();this.renderDrawer(($('#search')&&$('#search').value)||'');}this.openTopoExplain(app.id)},keep:true},
+        {l:'Reset signals',cls:'btn-danger',fn:()=>{const T=this._topoEngine();if(T){this.topo=T.resetState();this.computeTopology();this.save();this.renderHome();this.renderDrawer(($('#search')&&$('#search').value)||'');}UI.toast('Topology history reset')}}
+      ],
+      props
+    });
+    if(sheet&&sheet.open)sheet.open();
   },
   renderAndroidApps(body,f){
     if(!this.hasNative('getInstalledApps'))return;
@@ -5469,12 +5696,26 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const body=$('#drawer-body');if(!body)return;
     let all=this.allApps();const f=filter.toLowerCase();
     if(f)all=all.filter(a=>a.label.toLowerCase().includes(f)||a.action.toLowerCase().includes(f));
-    if(this.sortMode==='title')all.sort((a,b)=>a.label.localeCompare(b.label));
+    let topoRes=null;
+    const whyBtn=$('#drawer-topo-why');
+    if(whyBtn)whyBtn.style.display=this.sortMode==='topology'?'inline-flex':'none';
+    if(this.sortMode==='topology'){
+      topoRes=this.computeTopology();
+      const pos=new Map((topoRes.ordered||[]).map((a,i)=>[a.id,i]));
+      all.sort((a,b)=>(pos.has(a.id)?pos.get(a.id):9999)-(pos.has(b.id)?pos.get(b.id):9999));
+    }else if(this.sortMode==='title')all.sort((a,b)=>a.label.localeCompare(b.label));
     else if(this.sortMode==='used')all.sort((a,b)=>(b.count||0)-(a.count||0));
     else if(this.sortMode==='new')all.sort((a,b)=>(b.t||0)-(a.t||0));
     this._visible=all.map(a=>a.id);
     body.innerHTML='';
-    const grid=list=>{const g=el('div','app-grid');list.forEach(a=>g.appendChild(this.appTile(a)));return g};
+    if(this.sortMode==='topology'&&topoRes&&all.length){
+      const topApp=all[0],exp=(topoRes.explanations&&topoRes.explanations[topApp.id])||{};
+      const topWhy=exp.reasons&&exp.reasons[0]?(exp.reasons[0].label+' (+'+exp.reasons[0].weight+')'):'Adaptive workflow signal';
+      const strip=el('div','topo-strip');
+      strip.innerHTML=`<div class="topo-strip-meta"><div class="topo-strip-title">Topology · #1 ${esc(topApp.label)} (${esc(String(exp.score||0))})</div><div class="topo-strip-sub">${esc(topWhy)} · recomputed ${esc(new Date(topoRes.recomputedAt||Date.now()).toLocaleTimeString())}</div></div><div class="topo-strip-acts"><button type="button" class="topo-mini on" data-act="topo-why" data-id="${esc(topApp.id)}">Why?</button><button type="button" class="topo-mini" data-act="topo-reset">Reset</button></div>`;
+      body.appendChild(strip);
+    }
+    const grid=list=>{const g=el('div','app-grid');list.forEach(a=>{const tile=this.appTile(a);if(this.sortMode==='topology'){const qb=el('button','topo-why-tag','?');qb.type='button';qb.dataset.act='topo-why';qb.dataset.id=a.id;qb.title='Explain rank';tile.appendChild(qb)}g.appendChild(tile)});return g};
     if(this.groupMode){const gr={};all.forEach(a=>(gr[a.category||'Other']=gr[a.category||'Other']||[]).push(a));
       Object.keys(gr).forEach(k=>{body.appendChild(el('div','group-label',esc(k)));body.appendChild(grid(gr[k]))})}
     else body.appendChild(grid(all));this.renderAndroidApps(body,f);
@@ -5692,16 +5933,21 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
         const card=el('div','hios-card');
         const rows=st?st.rows:[];
         const own=rows.filter(r=>r.ours).length;
+        const hibState=(st&&st.hibernationState)||'UNKNOWN';
+        const hibExempt=!!(st&&st.exempt);
+        const hibBadgeCls=hibExempt?'ok':(hibState==='AUTO_REVOKABLE'?'warn':'');
         card.innerHTML=`<div class="hios-hero"><div><div class="hios-big">${own} / ${rows.length||5}</div><div class="hios-sub">roles held by Homekeeper</div></div><span class="hios-badge ${st?'ok':'warn'}">${st?'LIVE':'NO BRIDGE'}</span></div>`+
           (err?`<div class="hios-kv"><span>Status</span><span>${esc(err)}</span></div>`:'')+
+          (st?`<div class="hios-kv"><span>App hibernation / auto-revoke</span><span><span class="hios-badge ${hibBadgeCls}">${esc(hibState)}</span> ${hibExempt?'Protected from unused-app auto-revoke':'Disable "Manage app if unused" in App info to keep held roles'}</span></div>`:'')+
           rows.map(r=>`<div class="hios-kv"><span>${esc(r.title)}</span><span>${r.ours?'Homekeeper (you)':esc(r.holderLabel||'not chosen')}${r.note?' · '+esc(r.note):''}</span></div>`+
             (r.requestable&&!r.ours?`<div class="hios-actions"><button type="button" class="btn-primary" data-def-req="${esc(r.id)}">Make Homekeeper the ${esc(r.title)}</button></div>`:'')).join('')+
-          `<div class="hios-actions"><button type="button" class="btn-secondary" data-def-sys="1">Open system Default apps</button></div>`+
+          `<div class="hios-actions"><button type="button" class="btn-secondary" data-def-sys="1">Open system Default apps</button>${st?'<button type="button" class="btn-secondary" data-def-revoke="1">Disable hibernation / App info</button>':''}</div>`+
           `<div class="hios-kv"><span>How this works</span><span>The system shows its own confirmation. Nothing changes until you confirm it there. Home is this shell. Browser opens links here. Assistant opens this shell. Phone places and answers calls here. Texts are saved and notified here. A picture message is announced, not downloaded.</span></div>`;
         card.addEventListener('click',e=>{
-          const q=e.target.closest&&e.target.closest('[data-def-req]'),s2=e.target.closest&&e.target.closest('[data-def-sys]');
+          const q=e.target.closest&&e.target.closest('[data-def-req]'),s2=e.target.closest&&e.target.closest('[data-def-sys]'),rv=e.target.closest&&e.target.closest('[data-def-revoke]');
           if(q){let r='';try{r=String(D.request(q.getAttribute('data-def-req')))}catch(x){r='ERROR: '+((x&&x.message)||x)}UI.toast(/^OK/.test(r)?r.replace(/^OK:/,''):r);if(/^OK:already held/.test(r))setTimeout(()=>A.settingsRefreshTop('defaults'),200)}
           if(s2){let r='';try{r=String(D.openSettings())}catch(x){r='ERROR: '+((x&&x.message)||x)}if(!/^OK/.test(r))UI.toast(r)}
+          if(rv){let r='';try{r=typeof D.openAutoRevokeSettings==='function'?String(D.openAutoRevokeSettings()):'ERROR: update APK for App info shortcut'}catch(x){r='ERROR: '+((x&&x.message)||x)}if(!/^OK/.test(r))UI.toast(r)}
         });
         return[card];
       }},
@@ -6091,6 +6337,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     sheet=this.openSheet({glyph:this.appGlyphHtml(a),title:a.label,sub:a.action,propsTitle:'Properties',
       actions:[
         {l:'Open',fn:()=>this.resolve(a.action)},
+        {l:'Why order?',fn:()=>this.openTopoExplain(id)},
         onHome?{l:'To front',off:pos===1,fn:()=>this.pinAppToHome(id,false,false)}:{l:'Pin to Home',fn:()=>this.pinAppToHome(id,false,true)},
         {l:'Move ←',off:pos===1,fn:()=>this.stepApp(id,-1)},
         {l:'Move →',off:pos===list.length,fn:()=>this.stepApp(id,1)},
@@ -6204,8 +6451,10 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       case'nav-bookmarks':return this.nav('bookmarks');
       case'drawer-open':return this.openDrawer();
       case'resolve-raw':return this.resolve(d.v);
-      case'sort':this.sortMode=d.mode;$$('#drawer-tools [data-act=sort]').forEach(c=>c.classList.toggle('on',c===node));return this.renderDrawer($('#search').value);
-      case'group':this.groupMode=!this.groupMode;node.classList.toggle('on',this.groupMode);return this.renderDrawer($('#search').value);
+      case'sort':this.sortMode=d.mode;$$('#drawer-tools [data-act=sort]').forEach(c=>c.classList.toggle('on',c===node));this.save();return this.renderDrawer($('#search').value);
+      case'topo-why':return this.openTopoExplain(d.id||null);
+      case'topo-reset':{const T=this._topoEngine();if(T){this.topo=T.resetState();this.computeTopology();this.save();this.renderHome();this.renderDrawer(($('#search')&&$('#search').value)||'');UI.toast('Topology signals reset')}return}
+      case'group':this.groupMode=!this.groupMode;node.classList.toggle('on',this.groupMode);this.save();return this.renderDrawer($('#search').value);
       case'tab-open':return this.showTab(d.id);
       case'tab-close':return this.closeTab(d.id);
       case'tab-yield':return this.yieldTab(d.id);
@@ -6717,6 +6966,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     this.winRemove(w);
     this.log('window closed: ' + w.title, 'sys'); this.renderTasks();
     if(this.syncEdgeLayer)this.syncEdgeLayer();
+    if(this.recomputeTopologyOnExit)this.recomputeTopologyOnExit();
   },
   winReload(id) { const w = this.winGet(id); if (w) this.winMount(w, true); },
   winGo(id) {
@@ -9762,7 +10012,7 @@ const PermKit=(()=>{
      here is the verdict they would give. */
   builtins["savf"] = function (args) {
     var T = globalThis.SavfTruth;
-    if (!T || typeof T.auditSource !== "function") { out("savf: core not loaded"); return 1; }
+    if (!T || typeof T.auditSource !== "function") { err("FAULT: savf: SavfTruth core not loaded", 1); return 1; }
     if (args[0] === "--gates") {
       for (var g = 0; g <= 10; g++) out("  phi" + g + "  " + (T.gateInfo["phi" + g] || ""));
       return 0;
@@ -25780,7 +26030,7 @@ window.SAVF_STDATTRIB = {"__future__":["CO_FUTURE_ABSOLUTE_IMPORT","CO_FUTURE_AN
 
   /* The build replaces this object literal with the repo's VERSION.json at
      the moment of fusion, so the page carries its OWN version, offline. */
-  var LOCAL = {"versionCode":4,"versionName":"2.1.0-omega","surfaceVersion":"v5.3.1"};
+  var LOCAL = {"versionCode":5,"versionName":"2.1.0-omega","surfaceVersion":"v5.3.1"};
 
   /* Mirrors, tried in order; the first that answers wins. The GitHub raw and
      release URLs 404 without auth while the repo is private, so the sovereign

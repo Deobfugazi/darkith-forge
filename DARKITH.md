@@ -11,8 +11,8 @@
 ```yaml
 schema: darkith-policy
 schema_version: 1
-source_sha256: 3a39b5914cf418844c40561d74cb84a79148004a4b5b73e5e7cc61e3f67e0264
-law_count: 107
+source_sha256: edfbe3ad810236fa66af4ec494f7e45dd18cc68813fca039b58d1b08675af7e2
+law_count: 113
 laws:
   - id: "SPI-1"
     title: "NO GRADLE"
@@ -869,6 +869,54 @@ laws:
     gate: "tools/absolution_admission.py"
     failure: "gate tools/absolution_admission.py exits non-zero"
     acceptance: "proof/session_omega_claims.json passes tools/absolution_admission.py against docs/FAILURE-MODE-LEDGER.md with 0 ledger problems, 0 downgraded witnesses, 1:1 EXPOSABLE reconciliations for every C claim, and docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md carried verbatim"
+    status: active
+  - id: "NEVER #36"
+    title: "NO DRY-RUN CONTROL-FLOW FORKS, NO HEAP-BUFFERED TARBALL OOM, AND NO SILENT ROLE HIBERNATION \u2014 THE PROBE-INDEPENDENCE LAW"
+    scope: "document-order-108"
+    precedence: 108
+    gate: "tools/test_defaults_bridge.js"
+    failure: "gate tools/test_defaults_bridge.js exits non-zero"
+    acceptance: "zero DryRun.on() control-flow branches remain in app/src/main/java; GitSync.tarball streams bounded chunks via disk with finally cleanup; DefaultsBridge exposes API 30+ exempt/hibernationState/roleSig and openAutoRevokeSettings()"
+    status: active
+  - id: "MUST #55"
+    title: "PROBE INDEPENDENCE, BOUNDED DISK STREAMING, AND HIBERNATION VISIBILITY"
+    scope: "document-order-109"
+    precedence: 109
+    gate: "tools/test_defaults_bridge.js"
+    failure: "gate tools/test_defaults_bridge.js exits non-zero"
+    acceptance: "tools/test_defaults_bridge.js exits 0 (36/36 PASS) proving DryRun probe-independence, openExternal exclusion, DefaultsBridge hibernation + App info wiring, and Manifest/role hosts"
+    status: active
+  - id: "NEVER #37"
+    title: "NO SHIPPED ORPHAN HTML ASSETS, NO SILENT MISSING-CORE CLI RETURNS, AND NO SILENT CI BUILD LAG \u2014 THE REACHABILITY-AND-UPGRADE LAW"
+    scope: "document-order-110"
+    precedence: 110
+    gate: "tools/orphan_asset_gate.py"
+    failure: "gate tools/orphan_asset_gate.py exits non-zero"
+    acceptance: "tools/orphan_asset_gate.py --selftest and live run exit 0; savf_core.html is registered in APP_ASSETS, App.apps, CORE_BOOKMARKS, resolve(), and Browser launchpad without broken redirects; TermKit sync --check reports CI_FAILED/CI_LAG/CI_PARITY; versionCode bumped on APK updates"
+    status: active
+  - id: "MUST #56"
+    title: "ZERO ORPHAN ASSETS, HONEST CLI FAULTS, AND VISIBLE CI/VERSION PARITY"
+    scope: "document-order-111"
+    precedence: 111
+    gate: "tools/orphan_asset_gate.py"
+    failure: "gate tools/orphan_asset_gate.py exits non-zero"
+    acceptance: "orphan_asset_gate.py verifies every shipped HTML asset is accounted for, savf_core.html is wired end-to-end without redirect, TermKit sync --check flags CI state, and APK versionCode advances"
+    status: active
+  - id: "NEVER #38"
+    title: "NO RIGHT-EDGE BACK DUPLICATION, NO NATIVE ECHO DOUBLE-POP, NO UNEXPLAINED TOPOLOGY, AND NO DOUBLE-OFFSET LANDSCAPE COLLISION \u2014 THE ERGONOMIC-TOPOLOGY LAW"
+    scope: "document-order-112"
+    precedence: 112
+    gate: "tools/test_nav_gestures.js"
+    failure: "gate tools/test_nav_gestures.js exits non-zero"
+    acceptance: "tools/test_nav_gestures.js exits 0 (5/5 PASS) proving left back(), right forward() shrinking fwdStack, echo singularity without blocking hkHome(); tools/test_topology.js exits 0 (5/5 PASS); 360x800 and 800x360 viewports render with zero horizontal overflow or dock overlap"
+    status: active
+  - id: "MUST #57"
+    title: "GESTURE SINGULARITY, DECOUPLED EXPLAINABLE TOPOLOGY, AND MEASURED LANDSCAPE FIT"
+    scope: "document-order-113"
+    precedence: 113
+    gate: "tools/test_nav_gestures.js"
+    failure: "gate tools/test_nav_gestures.js exits non-zero"
+    acceptance: "gesture tests pass 5/5, vendor/topology.js passes 5/5 node:test cases, .vault-tabs .vtab is scoped, and headless Chromium captures confirm clean 360x800 and 800x360 layout with zero console pageerrors"
     status: active
 ```
 <!-- END MACHINE-READABLE POLICY -->
@@ -3441,6 +3489,113 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 
 ---
 
+─── NEVER #36 (NO DRY-RUN CONTROL-FLOW FORKS, NO HEAP-BUFFERED TARBALL OOM, AND NO SILENT ROLE HIBERNATION — THE PROBE-INDEPENDENCE LAW) ───
+
+  GATE: tools/test_defaults_bridge.js
+  PREDICATE: zero DryRun.on() control-flow branches remain in app/src/main/java; GitSync.tarball streams bounded chunks via disk with finally cleanup; DefaultsBridge exposes API 30+ exempt/hibernationState/roleSig and openAutoRevokeSettings()
+
+  THE FAILURE THAT CREATED THIS LAW (FM-14): Bridge methods (`HardwareBridge.permRequest`,
+  `HomekeeperBridge.openExternal`) branched behavior on `if (DryRun.on())`, `GitSync.tarball()`
+  buffered archives in JVM heap on a 4 GB RAM device, and `DefaultsBridge` concealed OS
+  auto-revoke / app-hibernation eligibility.
+
+  - NEVER fork native bridge execution flow with `if (DryRun.on())`. Record probes via `DryRun.hit(...)`
+    while keeping identical control flow and return values.
+    *Why (the stake):* A probe that takes a separate branch validates a test double, not shipped
+    Kotlin code, producing false-green Bridge Map leaves while real calls crash or misbehave on hardware.
+  - NEVER buffer unbounded remote archives (`tarball`) in heap memory or leave temp scratch on error.
+    *Why (the stake):* On a 4 GB RAM ARM64 phone (TECNO KM4k), heap-buffering multi-megabyte tarballs
+    triggers OOM kills mid-sync and orphans scratch state.
+  - NEVER report default OS roles without surfacing API 30+ auto-revoke / hibernation status, `roleSig`,
+    and an App info shortcut.
+    *Why (the stake):* Android 15 silently revokes permissions and roles from unused launchers when not
+    exempted, disconnecting Darkith without any visible warning.
+
+─── MUST #55 (PROBE INDEPENDENCE, BOUNDED DISK STREAMING, AND HIBERNATION VISIBILITY) ───
+
+  GATE: tools/test_defaults_bridge.js
+  PREDICATE: tools/test_defaults_bridge.js exits 0 (36/36 PASS) proving DryRun probe-independence, openExternal exclusion, DefaultsBridge hibernation + App info wiring, and Manifest/role hosts
+
+  Paired structural enforcement for NEVER #36:
+    1. Keep every Kotlin `@JavascriptInterface` probe-independent: call `DryRun.hit(...)` uniformly
+       without `if (DryRun.on())` branches and preserve all 111 `HomekeeperBridge.kt` leaves (`BRIDGE_ROOT`).
+    2. Stream `GitSync.tarball` via `NetCore.download` + 512-byte `GZIPInputStream` chunks bounded by
+       `MAX_TAR_BYTES` with guaranteed `finally` temp-file cleanup.
+    3. Emit `exempt`, `hibernationState`, and `roleSig` in `DefaultsBridge.status()`, expose
+       `openAutoRevokeSettings()`, and warn cleanly in `#view-settings` / `#view-bridge`.
+
+---
+
+─── NEVER #37 (NO SHIPPED ORPHAN HTML ASSETS, NO SILENT MISSING-CORE CLI RETURNS, AND NO SILENT CI BUILD LAG — THE REACHABILITY-AND-UPGRADE LAW) ───
+
+  GATE: tools/orphan_asset_gate.py
+  PREDICATE: tools/orphan_asset_gate.py --selftest and live run exit 0; savf_core.html is registered in APP_ASSETS, App.apps, CORE_BOOKMARKS, resolve(), and Browser launchpad without broken redirects; TermKit sync --check reports CI_FAILED/CI_LAG/CI_PARITY; versionCode bumped on APK updates
+
+  THE FAILURE THAT CREATED THIS LAW (FM-15): `savf_core.html` shipped inside `app/src/main/assets/`
+  without launcher/allowlist/launchpad reachability, TermKit `savf` exited 0 when `SavfTruth` was
+  missing, TermKit `sync --check` hid GitHub Actions `build-apk` failure/lag, and stale `versionCode`
+  prevented Android package upgrades.
+
+  - NEVER ship an interactive HTML surface in `app/src/main/assets/` that is omitted from
+    `APP_ASSETS` or unreachable from Homekeeper drawer and Browser launchpad.
+    *Why (the stake):* Unwired assets become dead weight in the APK that look complete on disk while
+    failing `APP_ASSET_LIST` allowlist checks or routing users to blank/search screens.
+  - NEVER let a CLI diagnostic (`savf`) return OK when its core engine is missing, or let `sync --check`
+    hide `[CI_FAILED]` / `[CI_LAG]` / stale `versionCode`.
+    *Why (the stake):* Masked errors and hidden CI lag trick the Operator into re-downloading the
+    stale APK on hardware and trusting broken local runs.
+
+─── MUST #56 (ZERO ORPHAN ASSETS, HONEST CLI FAULTS, AND VISIBLE CI/VERSION PARITY) ───
+
+  GATE: tools/orphan_asset_gate.py
+  PREDICATE: orphan_asset_gate.py verifies every shipped HTML asset is accounted for, savf_core.html is wired end-to-end without redirect, TermKit sync --check flags CI state, and APK versionCode advances
+
+  Paired structural enforcement for NEVER #37:
+    1. Keep every active `app/src/main/assets/*.html` wired into `APP_ASSETS`, drawer tiles, and
+       Browser Homepage (with `DARKITH` assets validated by `tools/orphan_asset_gate.py`).
+    2. Return non-zero `FAULT:` from TermKit `savf` when `SavfTruth` is unavailable and report
+       `[CI_FAILED]` / `[CI_LAG]` / `[CI_PARITY]` in `sync --check`.
+    3. Advance `android:versionCode` in both `VERSION.json` and `AndroidManifest.xml` whenever APK
+       sources or assets change.
+
+---
+
+─── NEVER #38 (NO RIGHT-EDGE BACK DUPLICATION, NO NATIVE ECHO DOUBLE-POP, NO UNEXPLAINED TOPOLOGY, AND NO DOUBLE-OFFSET LANDSCAPE COLLISION — THE ERGONOMIC-TOPOLOGY LAW) ───
+
+  GATE: tools/test_nav_gestures.js
+  PREDICATE: tools/test_nav_gestures.js exits 0 (5/5 PASS) proving left back(), right forward() shrinking fwdStack, echo singularity without blocking hkHome(); tools/test_topology.js exits 0 (5/5 PASS); 360x800 and 800x360 viewports render with zero horizontal overflow or dock overlap
+
+  THE FAILURE THAT CREATED THIS LAW (FM-16): Right-edge swipes previously lacked PointerEvent
+  proof that `fwdStack` shrinks (not duplicate `back()`), Android native `popstate`/`hkBack` could
+  echo an edge swipe into double navigation, launcher ordering lacked a decoupled/explainable engine,
+  Vault `.vtab` CSS bloated Browser tab chrome to `y=112`, and `800×360` landscape double-counted
+  `--ergo-dock` inside `#view-home` overlapping `#dots` and `#dock` onto home icons.
+
+  - NEVER ship navigation edge zones without direction-aware PointerEvent verification and native
+    echo suppression that leaves `hkHome()` unthrottled.
+    *Why (the stake):* An edge swipe echoed by Android back or a right edge wired to `back()` throws
+    the Operator two screens backward in one gesture and breaks spatial predictability.
+  - NEVER couple adaptive launcher ranking inside DOM event handlers or reuse unscoped tab CSS
+    classes across separate toolbars, and NEVER repeat parent container inset offsets in landscape.
+    *Why (the stake):* Coupled ranking cannot be unit-tested or explained to the user, unscoped `.vtab`
+    bloats browser chrome, and repeated offsets push dock controls straight across home tiles on
+    `800×360` phones.
+
+─── MUST #57 (GESTURE SINGULARITY, DECOUPLED EXPLAINABLE TOPOLOGY, AND MEASURED LANDSCAPE FIT) ───
+
+  GATE: tools/test_nav_gestures.js
+  PREDICATE: gesture tests pass 5/5, vendor/topology.js passes 5/5 node:test cases, .vault-tabs .vtab is scoped, and headless Chromium captures confirm clean 360x800 and 800x360 layout with zero console pageerrors
+
+  Paired structural enforcement for NEVER #38:
+    1. Track `_lastEdgeGestureAt` and `_lastEdgeDir` with `handleSystemBackEcho()` guarding
+       `popstate`/`hkBack` while keeping `window.hkHome()` instantaneous.
+    2. Compute app topology purely in `app/src/main/assets/vendor/topology.js` (`DarkithTopology`),
+       surfacing top-3 reasons, Pin/Mute/Reset controls, usage/`<=20s` pair boosts, and fault decay.
+    3. Scope overlay tab CSS (`.vault-tabs .vtab`) and verify both `360×800` portrait and `800×360`
+       landscape frames in headless Chromium without double `--ergo-dock` collisions.
+
+---
+
 ## THE PAIRING TABLE
 
 Every NEVER in this part, its coupled MUST, and the gate that binds both. A row missing any
@@ -3458,6 +3613,9 @@ of the three columns is an orphan and `tools/delivery_law_gate.py` fails on it.
 | #33 | hardcoded viewport, opaque hardware, invalid probe JSON | #52 | live `hwCaps` telemetry, `ResizeObserver` DPR-bounded coupling, embedded clock suppression, RFC 8259 probe JSON | `tools/display_coupling_gate.py` |
 | #34 | compositor-hostile masked/blurred chrome, undiffed ticks, unquantized `--tilt` storms, inverted bottom suggestions | #53 | opaque isolated `#task-strip` layer, zero bar `mask-image`, diff-guarded ticks/renderTasks, quantized sensors, bottom-chrome order | `tools/ui_stability_gate.py` |
 | #35 | bypassing SAVF with parallel silos, unreasoned NEVERs, stale policy block, under-named violations, or promoting unproven states to `DEVICE_RAN / PASS` | #54 | every gate/harness/law anchors on `savf.py ledger --run` via `tools/absolution_admission.py`, carries explicit stakes + `EXPOSABLE` contradictions, syncs `policy_block.py --write`, and carries `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md` (`INV-01`–`INV-08`) | `tools/absolution_admission.py` |
+| #36 | `DryRun.on()` control-flow forks, heap-buffered tarballs on 4 GB RAM, or hidden role auto-revoke state | #55 | uniform probe-independent bridge calls with `DryRun.hit()`, bounded disk-streamed tarballs, and API 30+ `exempt`/`roleSig` hibernation surfacing | `tools/test_defaults_bridge.js` |
+| #37 | shipping orphan HTML assets, silent missing-core CLI returns, or hidden CI lag / stale `versionCode` | #56 | `savf_core.html` wired across allowlist/drawer/Browser, non-zero TermKit `savf` faults, `[CI_FAILED]`/`[CI_LAG]` diagnostics, and bumped `versionCode` | `tools/orphan_asset_gate.py` |
+| #38 | right-edge `back()` clones, gesture echo double-pops, coupled ranking, unscoped `.vtab` chrome bloat, or double-offset landscape collisions | #57 | verified left-back vs right-forward shrinking `fwdStack`, echo singularity with instant `hkHome()`, decoupled `vendor/topology.js` Explain card, and verified `800×360` fit | `tools/test_nav_gestures.js` |
 | #30 | a cross-domain transplant | #49 | every carrier closes independently before any sum | `tools/domain_bridge_gate.py` |
 | #31 | apparatus in place of the thesis | #50 | every delivery names its thesis and the gate counts thesis advance | `tools/thesis_gate.py` |
 

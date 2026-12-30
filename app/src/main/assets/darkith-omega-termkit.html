@@ -2358,12 +2358,15 @@
             }
             if (flags.has("--check")) {
               appendLine("sync: checking live " + REPO + " (main / build-apk / apk-latest)…", MUTED);
+              let mainSha = "", mainDate = "", apkUpdated = "", apkHeadSha = "", apkConclusion = "";
               const rc = netCall({ op: "curl", method: "GET", headers: { Accept: "application/vnd.github+json" }, url: "https://api.github.com/repos/" + REPO + "/commits/main" });
               if (!rc.ok) appendLine("[BLOCKED] commit check: " + rc.err, BLK);
               else {
                 try {
                   const j = JSON.parse(rc.text);
-                  appendLine("main     : " + String(j.sha || "").slice(0, 7) + " · " + String((j.commit && j.commit.committer && j.commit.committer.date) || "") + " · " + String((j.commit && j.commit.message) || "").split("\n")[0], PASSC);
+                  mainSha = String(j.sha || "");
+                  mainDate = String((j.commit && j.commit.committer && j.commit.committer.date) || "");
+                  appendLine("main     : " + mainSha.slice(0, 7) + " · " + mainDate + " · " + String((j.commit && j.commit.message) || "").split("\n")[0], PASSC);
                 } catch { appendLine("main     : HTTP " + rc.status + " (non-JSON)", BLK); }
               }
               const rr = netCall({ op: "curl", method: "GET", headers: { Accept: "application/vnd.github+json" }, url: "https://api.github.com/repos/" + REPO + "/releases/tags/apk-latest" });
@@ -2372,7 +2375,8 @@
                 try {
                   const j = JSON.parse(rr.text);
                   const asset = (j.assets || []).find((a) => a.name === "Homekeeper_OMEGA.apk");
-                  appendLine("apk      : " + (asset ? (asset.size + " B · " + asset.updated_at) : "missing"), asset ? PASSC : BLK);
+                  apkUpdated = asset ? String(asset.updated_at || "") : "";
+                  appendLine("apk      : " + (asset ? (asset.size + " B · " + apkUpdated) : "missing"), asset ? PASSC : BLK);
                 } catch { appendLine("apk      : HTTP " + rr.status + " (non-JSON)", BLK); }
               }
               const rw = netCall({ op: "curl", method: "GET", headers: { Accept: "application/vnd.github+json" }, url: "https://api.github.com/repos/" + REPO + "/actions/runs?per_page=5" });
@@ -2381,8 +2385,19 @@
                 try {
                   const runs = JSON.parse(rw.text).workflow_runs || [];
                   const apkRun = runs.find((x) => x.name === "build-apk") || runs[0];
-                  if (apkRun) appendLine("ci       : " + apkRun.name + " · " + String(apkRun.head_sha || "").slice(0, 7) + " · " + apkRun.status + "/" + (apkRun.conclusion || "running") + " · " + apkRun.updated_at, apkRun.conclusion === "success" ? PASSC : MUTED);
+                  if (apkRun) {
+                    apkHeadSha = String(apkRun.head_sha || "");
+                    apkConclusion = String(apkRun.conclusion || apkRun.status || "");
+                    appendLine("ci       : " + apkRun.name + " · " + apkHeadSha.slice(0, 7) + " · " + apkRun.status + "/" + (apkRun.conclusion || "running") + " · " + apkRun.updated_at, apkRun.conclusion === "success" ? PASSC : MUTED);
+                  }
                 } catch { appendLine("ci       : HTTP " + rw.status + " (non-JSON)", BLK); }
+              }
+              if (apkConclusion === "failure" || apkConclusion === "cancelled" || apkConclusion === "timed_out") {
+                appendLine("[CI_FAILED] latest build-apk (" + (apkHeadSha ? apkHeadSha.slice(0, 7) : "?") + ") finished: " + apkConclusion, BLK);
+              } else if ((mainSha && apkHeadSha && mainSha.slice(0, 7) !== apkHeadSha.slice(0, 7)) || (mainDate && apkUpdated && Date.parse(mainDate) > Date.parse(apkUpdated))) {
+                appendLine("[CI_LAG] main (" + (mainSha ? mainSha.slice(0, 7) : "?") + ") is ahead of CI build-apk/apk-latest — wait for CI or trigger workflow_dispatch", MUTED);
+              } else if (mainSha && apkHeadSha && apkConclusion === "success") {
+                appendLine("[CI_PARITY] main (" + mainSha.slice(0, 7) + ") matches latest green build-apk", PASSC);
               }
               return true;
             }

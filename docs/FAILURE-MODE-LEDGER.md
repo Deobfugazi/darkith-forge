@@ -294,6 +294,9 @@ one defect into N red lines and a hunt for a culprit.
 | FM-11 | Omni Player hardcoded `height: 884px`, leaked `#omega-clock`, lacked live hardware/display coupling; `netRun` dry-run probe sent single-quoted non-JSON | NEVER #33 + MUST #52 (`tools/display_coupling_gate.py`, `HardwareBridge.caps()`, `HWCouple`) | **closed** |
 | FM-12 | Relapsing blinking dock (`#task-strip`), idle DOM thrash, `--tilt` storm, double-write widget ping-pong, and inverted floating toolbar | NEVER #34 + MUST #53 (`tools/ui_stability_gate.py`, 1+8 controls, `proof/session_omega_claims.json`) | **closed** |
 | FM-13 | **SAVF-spine bypass**: standalone gates/harnesses built outside `savf.py ledger --run`, stale `DARKITH.md` policy block (`policy_block.py --write` skipped), unreasoned `NEVER` headings without stakes, and softening a structural breach as "minor drift" | NEVER #35 + MUST #54 (`tools/absolution_admission.py`, `proof/session_omega_claims.json`, `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md`) | **closed** |
+| FM-14 | **Probe-dependent `DryRun.on()` forks & OOM tarball buffering**: bridge methods branching behavior on `DryRun.on()`, `GitSync.tarball()` buffering full archives into heap RAM, missing API 30+ auto-revoke/hibernation & role signature state | NEVER #36 + MUST #55 (`tools/test_defaults_bridge.js`, `HardwareBridge.kt`, `HomekeeperBridge.kt`, `GitSync.kt`, `DefaultsBridge.kt`) | **closed** |
+| FM-15 | **Shipped orphan asset & silent CI/CLI failures**: `savf_core.html` unindexed in `APP_ASSETS`/drawer, TermKit `savf` CLI emitting misleading OK when headless, `sync --check` hiding stalled `build-apk` lag, stale `versionCode` blocking upgrades | NEVER #37 + MUST #56 (`tools/orphan_asset_gate.py`, `homekeeper.html`, `darkith-omega-termkit.html`, `VERSION.json`, `AndroidManifest.xml`) | **closed** |
+| FM-16 | **Nav gesture echo / duplicate back, coupled-UI ranking, & landscape `800×360` collision**: right-edge swipe duplicating `back()`, native `popstate`/`hkBack` double-popping, coupled/unexplained drawer ordering, double `--ergo-dock` overlap | NEVER #38 + MUST #57 (`tools/test_nav_gestures.js`, `tools/test_topology.js`, `vendor/topology.js`, `homekeeper.html`) | **closed** |
 
 A failure not in this file is a defect in this file. Add it.
 
@@ -442,4 +445,88 @@ contradiction (`C` + `EXPOSABLE` reconciliation) on `savf.py ledger --run`; neve
 `COMPILED` / `SANDBOX_RAN` / `SKIP` / `LIED` / `NO-PTY` / `RESTRICTED` / `DRIFT` to
 `DEVICE_RAN / PASS`; regenerate `policy_block.py --write` whenever `DARKITH.md` laws change;
 and always state the exact stake inside every `NEVER` so immunity survives context reset.
+
+---
+
+## FM-14 — Probe-dependent `DryRun.on()` forks, OOM Git tarball buffering, and invisible app-hibernation role loss
+
+**What happened.**
+1. Native bridge methods (`HardwareBridge.permRequest`, `HomekeeperBridge.openExternal`) branched
+   control flow on `if (DryRun.on())` and returned fake/short-circuited strings instead of recording
+   `DryRun.hit(...)` on a uniform code path. Any probe passing under dry-run could hide a live
+   crash or permission defect on TECNO KM4k.
+2. `GitSync.tarball()` buffered entire gzip/tar responses in JVM heap (`ByteArrayOutputStream` /
+   in-memory byte arrays), risking `OutOfMemoryError` on 4 GB RAM ARM64 hardware and omitting
+   bounded streaming + `finally` scratch cleanup.
+3. `DefaultsBridge.status()` reported held roles without reading Android API 30+ app-hibernation /
+   auto-revoke whitelist state (`isAutoRevokeWhitelisted`) or exposing `openAutoRevokeSettings()` and
+   a deterministic `roleSig`, leaving users unaware when HiOS / Android 15 silently revokes roles.
+
+**Why this was a systemic fault (the stakes).**
+A dry-run branch (`if (DryRun.on())`) makes the probe prove *its own stub* rather than the production
+branch, violating **INV-01 Substrate Primacy** and turning green Bridge Map leaves into false comfort.
+Heap-buffering tarballs on 4 GB RAM crashes the entire launcher mid-sync, and hiding auto-revoke
+status causes OS role drops that disconnect Homekeeper silently.
+
+**The guard.** Coupled under **NEVER #36 / MUST #55** and enforced by `tools/test_defaults_bridge.js`
+(verified `36/36 PASS` on static Kotlin/Manifest wiring + Chrome UI). All Kotlin `DryRun.on()`
+control-flow forks are eliminated; `GitSync.tarball()` streams via `NetCore.download` and 512-byte
+`GZIPInputStream` chunks bounded at 256 MB with `finally` cleanup; `DefaultsBridge.kt` emits
+`exempt`, `hibernationState`, `roleSig`, and `openAutoRevokeSettings()`; and `#view-settings` /
+`#view-bridge` render hibernation warnings cleanly.
+
+---
+
+## FM-15 — Shipped orphan asset (`savf_core.html`), silent `savf` CLI / `sync --check` CI lag, and stale `versionCode`
+
+**What happened.**
+1. `savf_core.html` shipped inside `app/src/main/assets/` yet was omitted from `APP_ASSETS`, drawer
+   tiles, `CORE_BOOKMARKS`, and Browser homepage launchpad, while `homekeeper.html` lacked a direct
+   route for `aegis://savf` and the TermKit `savf` builtin silently printed OK even when `SavfTruth`
+   was absent.
+2. TermKit `sync --check` did not prominently flag `[CI_FAILED]`, `[CI_LAG]` (head vs release commit),
+   or `[CI_PARITY]` when GitHub Actions `build-apk` lagged or failed, leaving users hitting Sync APK
+   expecting a newer build while receiving the old APK.
+3. APK `VERSION.json` / `AndroidManifest.xml` remained at `versionCode: 4`, blocking Android from
+   recognizing pushed updates as an upgrade.
+
+**Why this was a systemic fault (the stakes).**
+An orphan asset that users cannot reach from Launcher or Browser represents phantom capability
+(*claimed shipped, practically unreachable*), while silent CLI `savf` output and unflagged CI lag
+mislead the Operator into trusting stale APKs on hardware.
+
+**The guard.** Coupled under **NEVER #37 / MUST #56** and enforced by `tools/orphan_asset_gate.py`
+(`--selftest` + live run wired in `tools/ci.sh`). `savf_core.html` is registered in `APP_ASSETS`,
+`App.apps`, `CORE_BOOKMARKS`, `resolve()`, `bindAppNav()`, and Browser Homepage (`core` tile),
+TermKit `savf` returns non-zero `FAULT: savf: SavfTruth core not loaded` when absent, `sync --check`
+reports `[CI_FAILED]` / `[CI_LAG]` / `[CI_PARITY]`, and `versionCode` is bumped `4 -> 5`.
+
+---
+
+## FM-16 — Right-edge back duplication, gesture echo double-pop, coupled ranking, and `800×360` landscape collision
+
+**What happened.**
+1. Pointer swipes had no direction-aware edge echo singularity against native Android `popstate` /
+   `hkBack()` dispatches (risking double-pop across two views in one swipe), and needed automated
+   `PointerEvent` proof that left-edge calls `back()` while right-edge calls `forward()` and shrinks
+   `fwdStack` without blocking multi-layer `window.hkHome()`.
+2. App-order adaptation had no pure decoupled UMD module with decaying launch weights, `<=20s` pair
+   affinity, structural neighbor graph, healthy fault penalties, Pin/Mute/Reset overrides, and
+   Explain card.
+3. On `800×360` landscape, `#dock-container` and `#dots` inside `#view-home` repeated the `--ergo-dock`
+   offset already applied to `#view-stack`, pushing `#dock` and `#dots` up over `#home-apps` row 2.
+4. Vault `.vtab` CSS rules leaked onto Browser `#viewer-tabs .vtab`, bloating top chrome to `y=112`.
+
+**Why this was a systemic fault (the stakes).**
+Double-popping gestures eject the Operator out of active workflows, undiffed/coupled ranking breaks
+testability and hides why icons moved, and landscape double-offset clips launcher tiles behind the
+dock whenever the phone rotates to landscape.
+
+**The guard.** Coupled under **NEVER #38 / MUST #57** and enforced by `tools/test_nav_gestures.js`
+(`5/5 PASS`) and `tools/test_topology.js` (`5/5 PASS`), alongside headless Chromium Playwright captures
+at `360×800` and `800×360`. Pure topology lives in `app/src/main/assets/vendor/topology.js`, edge
+swipes track `_lastEdgeGestureAt` + `_lastEdgeDir` with `handleSystemBackEcho()` and unthrottled
+`hkHome()`, `.vault-tabs .vtab` is scoped, and landscape CSS places `#dock` flush above `#task-strip`
+with `#home-apps` on one clean 8-column row.
+
 

@@ -966,21 +966,17 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             val chooser = Intent.createChooser(view, "Open with")
                 .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(me))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            val target = if (DryRun.on()) {
-                chooser
-            } else {
-                val others = try {
-                    host.packageManager.queryIntentActivities(view, 0)
-                        .filter { it.activityInfo?.packageName != host.packageName }
-                } catch (_: Throwable) { emptyList() }
-                when (others.size) {
-                    0 -> return "ERROR: no other browser installed to open this link"
-                    1 -> {
-                        val ai = others[0].activityInfo
-                        Intent(view).setClassName(ai.packageName, ai.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    else -> chooser
+            val others = try {
+                host.packageManager.queryIntentActivities(view, 0)
+                    .filter { it.activityInfo?.packageName != host.packageName }
+            } catch (_: Throwable) { emptyList() }
+            val target = when (others.size) {
+                0 -> return "ERROR: no other browser installed to open this link"
+                1 -> {
+                    val ai = others[0].activityInfo
+                    Intent(view).setClassName(ai.packageName, ai.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
+                else -> chooser
             }
             DryRun.start(host, target, "openExternal")
             "OK"

@@ -24,7 +24,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `AGENTS.md` | 105,961 | `8717cd1ba9e7` | AGENTS.md — Darkith |
 | `Claude limited interrupted.md` | 126,286 | `a2c7882541d1` | I told you to fucking fix the browser!! I had your cut off work contin |
 | `Claude linit.md` | 141,656 | `909e64728826` | Fucking fix everything already!!! Check my live main repo too! |
-| `DARKITH.md` | 188,732 | `fa8b7e41a516` | DARKITH — THE SINGLE SOURCE OF TRUTH |
+| `DARKITH.md` | 200,795 | `9e76c41f92d0` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
 | `README.md` | 99,495 | `900b5ed2c415` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 12,134 | `2efcd92db913` | RESUME — read this first in any new session |
@@ -48,7 +48,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md` | 38,980 | `098ab10a9e42` | DARKITH OMEGA — FINAL INTEGRATED INVARIANT ARTIFACT |
 | `docs/DARKITH-OMEGA-README.html` | 68,526 | `bd13537fb359` | The Invariant — A Constant Parameter Formulary |
 | `docs/DARKITH-OMEGA-repo.txt` | 120,500 | `40e583a08a9c` | Repository: An Invariant Decomposition Across Eleven Attested Senses a |
-| `docs/FAILURE-MODE-LEDGER.md` | 24,853 | `d7f20711b7b8` | DARKITH — FAILURE MODE LEDGER |
+| `docs/FAILURE-MODE-LEDGER.md` | 31,545 | `49008eaf7294` | DARKITH — FAILURE MODE LEDGER |
 | `docs/FOREMAN-DELEGATION-SPI40-2026-11-23.md` | 5,542 | `6244c12d14d8` | FOREMAN DELEGATION — SPI-40 WORK QUEUE (2026-11-23) |
 | `docs/FOREMAN-DISPATCH-2026-11-23.md` | 2,999 | `fe95975a5dcd` | FOREMAN DISPATCH — 2026-11-23 |
 | `docs/FORMULARY-CONVERGENCE-EVIDENCE.md` | 2,661 | `6c6734d30629` | FORMULARY Convergence Evidence (Cross-Instance Record) |
@@ -131,10 +131,10 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `app/src/main/assets/darkith-omega-messages.html` | 13,791 | `c43b0d8585ce` | DARKITH Ω — messages |
 | `app/src/main/assets/darkith-omega-omni-player.html` | 107,288 | `36b7177dc768` | OCP-1 Omniversal Media Player — Darkith Ω |
 | `app/src/main/assets/darkith-omega-phone.html` | 12,478 | `2bccb0ab5978` | DARKITH Ω — phone |
-| `app/src/main/assets/darkith-omega-termkit.html` | 211,865 | `278d417c7e1c` | TermKit 3.1 — Omega Shell &amp; Task Manager |
+| `app/src/main/assets/darkith-omega-termkit.html` | 213,119 | `5837f8e89f4f` | TermKit 3.1 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,677,995 | `3caf927239ce` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,692,644 | `05897400de6c` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |

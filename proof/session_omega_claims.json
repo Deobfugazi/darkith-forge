@@ -261,6 +261,135 @@
     "note": "SAVF spine and NEVER #35 / MUST #54 / FM-13 are propagated end-to-end across every governing surface and enforced by gates."
   },
   {
+    "id": "TOPOLOGY-UNIT-W",
+    "kind": "W",
+    "referent": "tools/test_topology.js against app/src/main/assets/vendor/topology.js",
+    "evidence": {
+      "cmd": "node --test tools/test_topology.js",
+      "expect": "# fail 0",
+      "external": true
+    },
+    "note": "Decoupled DarkithTopology engine passes 5/5 node:test cases (decay, <=20s pairs, neighbors, fault penalty, Pin/Mute/Reset)."
+  },
+  {
+    "id": "NAV-GESTURES-W",
+    "kind": "W",
+    "referent": "tools/test_nav_gestures.js against app/src/main/assets/homekeeper.html",
+    "evidence": {
+      "cmd": "node tools/test_nav_gestures.js",
+      "expect": "RESULT: 5/5 PASS",
+      "external": true
+    },
+    "note": "PointerEvent edge swipes prove left back(), right forward() shrinking fwdStack, echo suppression, and instant hkHome()."
+  },
+  {
+    "id": "DEFAULTS-BRIDGE-W",
+    "kind": "W",
+    "referent": "tools/test_defaults_bridge.js against AndroidManifest.xml, DefaultsBridge.kt, HardwareBridge.kt, HomekeeperBridge.kt, homekeeper.html",
+    "evidence": {
+      "cmd": "node tools/test_defaults_bridge.js",
+      "expect": "RESULT: 36/36 PASS",
+      "external": true
+    },
+    "note": "Proves Probe Independence (zero DryRun.on() forks), hibernation/auto-revoke status, roleSig, and 5-role Default apps UI."
+  },
+  {
+    "id": "ORPHAN-ASSET-SELFTEST-W",
+    "kind": "W",
+    "referent": "tools/orphan_asset_gate.py --selftest (NEVER #37 / MUST #56 / FM-15)",
+    "evidence": {
+      "cmd": "python3 tools/orphan_asset_gate.py --selftest",
+      "expect": "ORPHAN_ASSET_GATE SELFTEST: PASS",
+      "external": true
+    },
+    "note": "Orphan-asset gate proves it refuses unwired assets and savf_core.html redirects."
+  },
+  {
+    "id": "ORPHAN-ASSET-W",
+    "kind": "W",
+    "referent": "tools/orphan_asset_gate.py across app/src/main/assets/ and homekeeper.html",
+    "evidence": {
+      "cmd": "python3 tools/orphan_asset_gate.py",
+      "expect": "ORPHAN_ASSET_GATE: PASS",
+      "external": true
+    },
+    "note": "All shipped HTML assets are accounted for and savf_core.html is wired cleanly."
+  },
+  {
+    "id": "BROWSER-SINGLE-W",
+    "kind": "W",
+    "referent": "tools/test_browser_single.js against homekeeper.html",
+    "evidence": {
+      "cmd": "node tools/test_browser_single.js",
+      "expect": "31 passed, 0 failed",
+      "external": true
+    },
+    "note": "Canonical URI deduplication, launchpad webapps, single Browser chip, and drawer deduplication pass in headless Chromium."
+  },
+  {
+    "id": "WEB-SURFACES-W",
+    "kind": "W",
+    "referent": "tools/test_web_surfaces.js against homekeeper.html",
+    "evidence": {
+      "cmd": "node tools/test_web_surfaces.js",
+      "expect": "59 passed, 0 failed",
+      "external": true
+    },
+    "note": "Native web surface placeholder geometry, occlusion, permissions, downloads, and chrome sizing pass in headless Chromium."
+  },
+  {
+    "id": "APP-WINDOWS-W",
+    "kind": "W",
+    "referent": "tools/test_app_windows.js against homekeeper.html",
+    "evidence": {
+      "cmd": "node tools/test_app_windows.js",
+      "expect": "24 pass, 0 fail",
+      "external": true
+    },
+    "note": "Suite app window routing, URL normalization, and traversal refusals pass."
+  },
+  {
+    "id": "LAUNCHER-ADV-W",
+    "kind": "W",
+    "referent": "tools/test_launcher_adversarial.js against homekeeper.html",
+    "evidence": {
+      "cmd": "node tools/test_launcher_adversarial.js",
+      "expect": "LAUNCHER ADVERSARIAL: 25 passed, 0 failed",
+      "external": true
+    },
+    "note": "Adversarial launcher DnD, context sheets, sphere ergonomics, and retired-asset purge pass."
+  },
+  {
+    "id": "UNIFIED-E2E-W",
+    "kind": "W",
+    "referent": "tools/test_unified_e2e.js against homekeeper.html and darkith-omega-clinic.html",
+    "evidence": {
+      "cmd": "node tools/test_unified_e2e.js",
+      "expect": "UNIFIED E2E SUMMARY: 28 pass, 0 fail",
+      "external": true
+    },
+    "note": "Bridge Map 111/111, Vault/Clinic/Settings/Browser Settings pass end-to-end in headless Chromium."
+  },
+  {
+    "id": "OMEGA-PRIME-REV2-R",
+    "kind": "R",
+    "derived_from": [
+      "TOPOLOGY-UNIT-W",
+      "NAV-GESTURES-W",
+      "DEFAULTS-BRIDGE-W",
+      "ORPHAN-ASSET-SELFTEST-W",
+      "ORPHAN-ASSET-W",
+      "BROWSER-SINGLE-W",
+      "WEB-SURFACES-W",
+      "APP-WINDOWS-W",
+      "LAUNCHER-ADV-W",
+      "UNIFIED-E2E-W",
+      "TERMKIT-SYNC-R",
+      "SAVF-SPINE-R"
+    ],
+    "note": "All Omega Rev2 web/JS/topology/gesture/orphan-asset/defaults/SAVF checks are anchored to the SAVF ledger and passing."
+  },
+  {
     "id": "SAVF-SPINE-R",
     "kind": "R",
     "derived_from": [
@@ -285,12 +414,12 @@
   {
     "id": "C-NO-ANDROID-SDK",
     "kind": "C",
-    "note": "CONTRADICTION: Kotlin edits (ExecCore.kt, GitSync.kt, HomekeeperActivity.kt) are statically checked only because kotlinc/javac/android.jar are absent in this container; APK compilation and on-device runtime are NOT proven here."
+    "note": "CONTRADICTION: Kotlin edits (HardwareBridge.kt, HomekeeperBridge.kt, GitSync.kt, DefaultsBridge.kt, versionCode 4->5) are statically checked only because kotlinc/javac/aapt2/d8 are absent in this container; APK compilation and physical TECNO KM4k DEVICE_RAN are NOT proven here."
   },
   {
     "id": "C-NO-GIT-REMOTE",
     "kind": "C",
-    "note": "CONTRADICTION: This container has no .git checkout, so edits are local-only here and the phone keeps running the previously installed APK until changes are pushed and rebuilt by CI."
+    "note": "CONTRADICTION: This container has no .git checkout, so edits are local-only here and origin/main + CI build-apk + phone apk-latest sync remain external until pushed and rebuilt."
   },
   {
     "id": "C-MISSING-CI-TOOLS",
