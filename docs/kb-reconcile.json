@@ -1,14 +1,14 @@
 {
-  "declared_count": 151,
+  "declared_count": 139,
   "drifted": [
     {
-      "bytes_declared": 19286,
-      "bytes_on_disk": 25527,
+      "bytes_declared": 20026,
+      "bytes_on_disk": 26267,
       "delta": 6241,
       "path": "TASKS.md"
     }
   ],
-  "entries": 151,
+  "entries": 139,
   "matched": [
     ".agents/skills/bridge-contract-law.md",
     ".agents/skills/comparative-field-report.md",
@@ -30,9 +30,11 @@
     "docs/02-ATTACKS-captured.txt",
     "docs/03-RESOLUTION-captured.txt",
     "docs/06_expected_root.txt",
+    "docs/AGENT-PORTAL.md",
     "docs/ARCHITECTURE-MANUFACTORY.md",
     "docs/ARCHITECTURE-OMEGA.md",
     "docs/BLACK-AND-WHITEPAPER-2026-11-23.md",
+    "docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md",
     "docs/DARKITH-OMEGA-README.html",
     "docs/DARKITH-OMEGA-repo.txt",
     "docs/FAILURE-MODE-LEDGER.md",
@@ -145,24 +147,10 @@
     "tools/fractures.txt",
     "kit/COORDINASYNC.md",
     "darkith-omega-homekeeper/README.md",
-    "darkith-omega-homekeeper/src/reader-shell.html",
-    "public/assets/aistudio/BRIDGE_MAP_BLUEPRINT_v2_e4a367d2.md",
-    "public/assets/aistudio/DARKITH-OMEGA-ENDPOINT-DIAMOND-HOMEKEEPER-v4.41_694946c5.md",
-    "public/assets/aistudio/HOMEKEEPER_OMEGA_ZERO_RESIDUAL_ADMISSION_BLUEPRINT_1.2_efd435d6.md",
-    "public/assets/aistudio/SKILL_3af4db91.md",
-    "public/assets/aistudio/bridge-fonts-zip-fix-on-5e071cb.patch_a50bc06b.md",
-    "public/assets/aistudio/darkith-browser-overhaul.patch_4a06990c.md",
-    "public/assets/aistudio/darkith-inscriber_76052ecf.html",
-    "public/assets/aistudio/diamond_homekeep_86c2c402.md",
-    "public/assets/aistudio/gold_standard_74e049aa.md",
-    "public/assets/aistudio/savf_e3783791.html",
-    "public/assets/aistudio/skillsearch_6c7fa905.md",
-    "public/assets/aistudio/the_only_exercise_that_supersedes_all_others_fe7c65b4.md",
-    "public/assets/aistudio/undue_tip_942c03d7.md",
-    "public/assets/aistudio/wtf_8e8c036a.md"
+    "darkith-omega-homekeeper/src/reader-shell.html"
   ],
   "missing": [],
-  "registers": 8,
+  "registers": 9,
   "undeclared_drift": [],
   "undeclared_missing": [],
   "verdict": "RECONCILED"
