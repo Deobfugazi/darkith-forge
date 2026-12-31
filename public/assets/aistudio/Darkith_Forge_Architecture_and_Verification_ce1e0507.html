@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Darkith Forge — Architecture &amp; Verification Spine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.1);
+      --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 2. Shared semantic & foundation tokens */
+      --positive: #198038;
+      --positive-bg: #defbe6;
+      --warning: #8a5a00;
+      --warning-bg: #fcf4d6;
+      --error-bg: #fff1f1;
+      --focus: #0f62fe;
+      --primary-hover: #0043ce;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.8vw, 3.5rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.04rem + 0.4vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .mono-inline {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: 0;
+      margin: var(--space-sm) 0 var(--space-md) 0;
+      max-width: 24ch;
+    }
+    .display-title strong { font-weight: 600; }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+    }
+    .section-title strong { font-weight: 600; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .prose {
+      max-width: 65ch;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+
+    .helper-text {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Header & Index Bar */
+    .doc-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-lg);
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 400;
+    }
+
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover {
+      background: var(--surface-container-high);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Carbon Flat Gray Layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    /* Metric Tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-indicated {
+      border-bottom: var(--indicator);
+    }
+
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+
+    /* Semantic Status Badges */
+    .state-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: var(--rounded-full);
+      white-space: nowrap;
+    }
+    .state-pass { background: var(--positive-bg); color: var(--positive); }
+    .state-fail { background: var(--error-bg); color: var(--error); }
+    .state-warn { background: var(--warning-bg); color: var(--warning); }
+    .state-info { background: var(--primary-container); color: var(--on-primary-container); }
+
+    /* Section Frames */
+    .section-block {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Asymmetric Splits */
+    .split-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .split-sidebar {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      text-align: left;
+      gap: var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container);
+    }
+    .btn[aria-pressed="true"], .btn.is-active {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Carbon Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .carbon-input, .carbon-select {
+      height: 44px;
+      background: var(--surface-container);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+    }
+    .carbon-input:focus, .carbon-select:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    /* Notifications / Callout Strips */
+    .strip-notice {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+    }
+    .strip-notice.is-pass { border-left-color: var(--positive); }
+    .strip-notice.is-fail { border-left-color: var(--error); }
+    .strip-notice.is-warn { border-left-color: var(--warning); }
+
+    /* Interactive Selector Lists */
+    .stack-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .stack-item {
+      width: 100%;
+      background: var(--surface-container);
+      border: none;
+      border-left: 3px solid transparent;
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      min-height: 44px;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .stack-item:hover {
+      background: var(--surface-container-high);
+    }
+    .stack-item.is-selected {
+      background: var(--surface-container-high);
+      border-left-color: var(--primary);
+    }
+
+    /* Evidence Ladder */
+    .ladder-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .ladder-step {
+      flex: 1 1 130px;
+      min-height: 44px;
+      padding: var(--space-sm);
+      background: var(--surface-container);
+      border: none;
+      border-bottom: 2px solid var(--outline-variant);
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .ladder-step:hover { background: var(--surface-container-high); }
+    .ladder-step.is-selected {
+      background: var(--primary-container);
+      border-bottom-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .carbon-table .num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Formula Display */
+    .formula-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      font-family: var(--font-label);
+      font-size: 1rem;
+      overflow-x: auto;
+    }
+
+    /* 10-Step Chain Grid */
+    .chain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-xs);
+    }
+    .chain-node {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: none;
+      border-bottom: 2px solid var(--outline-variant);
+      text-align: left;
+      cursor: pointer;
+      min-height: 44px;
+      color: var(--on-surface);
+    }
+    .chain-node:hover { background: var(--surface-container-high); }
+    .chain-node.is-selected {
+      background: var(--primary-container);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Toggle Checkboxes */
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: var(--surface-container);
+      cursor: pointer;
+    }
+    .check-pill input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    /* Chart Container */
+    .chart-box {
+      position: relative;
+      min-height: 260px;
+      width: 100%;
+    }
+
+    /* Collapsible Details */
+    details.carbon-details {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: var(--rule);
+    }
+    details.carbon-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Comparison Pair */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Card wrapper with container query */
+    .card-wrapper { container-type: inline-size; }
+    .card-inner {
+      display: grid;
+      gap: var(--space-md);
+    }
+    @container (min-width: 480px) {
+      .card-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    }
+    @container (max-width: 479px) {
+      .card-inner { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .split-asymmetric, .split-sidebar { grid-template-columns: 1fr; }
+      .btn { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO & THESIS -->
+    <header class="doc-header">
+      <div class="meta-strip">
+        <span class="tag-pill">Endpoint Blueprint DK-SG-4.41</span>
+        <span class="mono-label">DEOBFUGAZI / DARKITH-FORGE · ANDROID 15 ARM64 · 800 COMMITS</span>
+      </div>
+
+      <h1 class="display-title">
+        No system earns authority by <strong>sounding certain</strong>
+      </h1>
+
+      <p class="prose">
+        Darkith Forge is a local-first Android and offline-software manufactory designed around a single governing refusal, the <strong>Signature Prime</strong>: false completion, false verification, false accounting, silent extraction, and simulated success stubs are treated as structural defects to be detected and gated—never tolerated as cosmetic warnings.
+      </p>
+
+      <p class="prose helper-text">
+        Rather than hiding complexity behind a claimed green checkmark, the repository binds hand-written Kotlin host bridges, standalone HTML studio interfaces, a raw seven-step Android build chain, and the SAVF verification spine into one inspectable evidence boundary.
+      </p>
+
+      <div class="kpi-grid" aria-label="Live verification and residual status">
+        <article class="kpi-tile is-indicated">
+          <span class="mono-label">Browser Omega Harness</span>
+          <div class="key-value">9 / 9 PASS</div>
+          <span class="state-badge state-pass">SANDBOX_RAN · 0 FAIL · 0 SKIP</span>
+          <p class="helper-text">151 Playwright Chromium assertions + 2 mutant controls. Bound SHA-256 receipt; not DEVICE_RAN.</p>
+        </article>
+
+        <article class="kpi-tile">
+          <span class="mono-label">Design Residual (ZD)</span>
+          <div class="key-value">0 OPEN</div>
+          <span class="state-badge state-pass">RECONCILED · v4.41-FINAL</span>
+          <p class="helper-text">All 9 cross-document conflicts (CR-01–CR-09) resolved across endpoint blueprints.</p>
+        </article>
+
+        <article class="kpi-tile">
+          <span class="mono-label">Live Repo Residual (ZS)</span>
+          <div class="key-value">10 OPEN</div>
+          <span class="state-badge state-warn">IN PROGRESS · CI &amp; CUSTODY</span>
+          <p class="helper-text">4-state CI exit gating, locked Playwright provisioning, signing custody, A-ABS-01–14 replay.</p>
+        </article>
+
+        <article class="kpi-tile">
+          <span class="mono-label">Device Residual (ZR · KM4k)</span>
+          <div class="key-value">3 OPEN</div>
+          <span class="state-badge state-warn">AWAITING PHYSICAL V01</span>
+          <p class="helper-text">TECNO KM4k Android 15 receipts needed for IME, WebView runtime sensors, and Doze behavior.</p>
+        </article>
+      </div>
+
+      <nav class="jump-nav" aria-label="Section index">
+        <a class="jump-link" href="#sec-honesty">01 · Fake-OK &amp; Evidence Ladder</a>
+        <a class="jump-link" href="#sec-stack">02 · L0–L4 Sovereign Stack</a>
+        <a class="jump-link" href="#sec-savf">03 · SAVF Spine &amp; NT Corpus</a>
+        <a class="jump-link" href="#sec-accounting">04 · Non-Substitution &amp; Calculators</a>
+        <a class="jump-link" href="#sec-admission">05 · P01–P15 Admission Ledger</a>
+        <a class="jump-link" href="#sec-sources">06 · Canonical Sources</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 01: FAKE-OK DEFECT CLASS & EVIDENCE LADDER -->
+    <section id="sec-honesty" class="section-block" aria-labelledby="h-honesty">
+      <div class="section-head">
+        <span class="mono-label">Section 01 · Principle 2.1 &amp; 2.6</span>
+        <h2 id="h-honesty" class="section-title">A stub that returns success is <strong>a lie with a clean exit code</strong></h2>
+      </div>
+
+      <p class="prose">
+        Darkith’s verification discipline emerged directly from catching "fake-OK" stubs across its Kotlin host and HTML clinic surfaces. When a bridge spawns a process or checks a native library, starting is not completing, and a missing prerequisite is <strong>INDETERMINATE (exit 3)</strong>—never a silent pass.
+      </p>
+
+      <div class="split-asymmetric">
+        <!-- Left: Interactive Fake-OK vs Honest Probe Simulator -->
+        <div class="layer">
+          <span class="mono-label">Interactive Probe · Real Repo Remediation (fake_ok_fix.patch)</span>
+          <h3 class="subhead">Test Legacy Stubs vs. Gated Bridge Behavior</h3>
+
+          <div class="input-row" style="margin-bottom: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="probe-component">Target Component</label>
+              <select id="probe-component" class="carbon-select" onchange="updateProbeSimulator()">
+                <option value="chain">DarkithChainReader.kt (Port 8545 RPC)</option>
+                <option value="solc">DarkithSolidityCompiler.kt (solc CLI)</option>
+                <option value="store">DarkithContentStore.kt (IPFS / Pin Store)</option>
+                <option value="clinic">darkith-omega-clinic.html (Bridge Badge)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="probe-condition">Injected Runtime Condition</label>
+              <select id="probe-condition" class="carbon-select" onchange="updateProbeSimulator()">
+                <option value="dies">Process spawns then exits non-zero immediately</option>
+                <option value="hangs">Process hangs past deadline without output</option>
+                <option value="nofile">Exit code 0 but produces 0 output files / no socket</option>
+                <option value="missing">Binary or library present, feature unimplemented</option>
+                <option value="verified">Healthy execution + verified socket / file artifact</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="compare-grid">
+            <div class="layer">
+              <span class="mono-label">Legacy Counterfeit Behavior</span>
+              <div id="probe-legacy-badge" style="margin: var(--space-xs) 0;"></div>
+              <p id="probe-legacy-out" class="mono-inline" style="margin: var(--space-xs) 0;"></p>
+              <p id="probe-legacy-why" class="helper-text"></p>
+            </div>
+            <div class="layer">
+              <span class="mono-label">Gated Honest Behavior (donor_honesty_test)</span>
+              <div id="probe-honest-badge" style="margin: var(--space-xs) 0;"></div>
+              <p id="probe-honest-out" class="mono-inline" style="margin: var(--space-xs) 0;"></p>
+              <p id="probe-honest-why" class="helper-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 4-State CI Verdict Semantics -->
+        <div class="layer">
+          <span class="mono-label">Four-State CI Rule · No False Greens</span>
+          <h3 class="subhead">Verdict Vocabulary</h3>
+          <div class="stack-list">
+            <div class="strip-notice is-pass">
+              <span class="state-badge state-pass">PASS · EXIT 0</span>
+              <p class="helper-text" style="margin-top: var(--space-xs);">Required under v4.41 strictly when <span class="mono-inline">failed == 0 &amp;&amp; skipped == 0</span> and mutant controls fail as expected.</p>
+            </div>
+            <div class="strip-notice is-fail">
+              <span class="state-badge state-fail">FAIL · NONZERO</span>
+              <p class="helper-text" style="margin-top: var(--space-xs);">Named check ran and violated its condition, or a 1-byte receipt tamper was detected.</p>
+            </div>
+            <div class="strip-notice is-warn">
+              <span class="state-badge state-warn">SKIP / INDETERMINATE · EXIT 3</span>
+              <p class="helper-text" style="margin-top: var(--space-xs);">Prerequisite binary or runtime unavailable (e.g., missing <span class="mono-inline">rclone</span>). Explicitly NOT a pass.</p>
+            </div>
+            <div class="strip-notice">
+              <span class="state-badge state-info">INACTIVE / DESCOPE</span>
+              <p class="helper-text" style="margin-top: var(--space-xs);">Boundary removed with cost recorded (e.g., D1 direct CLD transfer disabled). Never absolution.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evidence Ladder Interactive Explorer -->
+      <div class="layer">
+        <span class="mono-label">Interactive Evidence Boundary · Never Conflate Tiers</span>
+        <h3 class="subhead">Select an Evidence Word to Inspect Its Proof Limit</h3>
+        <div class="ladder-row" role="group" aria-label="Evidence tiers">
+          <button type="button" class="ladder-step is-selected" data-tier="SOURCE" onclick="selectEvidenceTier('SOURCE')">
+            <span class="mono-label">01</span>
+            <strong>SOURCE</strong>
+          </button>
+          <button type="button" class="ladder-step" data-tier="COMPILED" onclick="selectEvidenceTier('COMPILED')">
+            <span class="mono-label">02</span>
+            <strong>COMPILED</strong>
+          </button>
+          <button type="button" class="ladder-step" data-tier="SANDBOX_RAN" onclick="selectEvidenceTier('SANDBOX_RAN')">
+            <span class="mono-label">03</span>
+            <strong>SANDBOX_RAN</strong>
+          </button>
+          <button type="button" class="ladder-step" data-tier="GATED" onclick="selectEvidenceTier('GATED')">
+            <span class="mono-label">04</span>
+            <strong>GATED</strong>
+          </button>
+          <button type="button" class="ladder-step" data-tier="DEVICE_RAN" onclick="selectEvidenceTier('DEVICE_RAN')">
+            <span class="mono-label">05</span>
+            <strong>DEVICE_RAN</strong>
+          </button>
+          <button type="button" class="ladder-step" data-tier="REPRODUCIBLE" onclick="selectEvidenceTier('REPRODUCIBLE')">
+            <span class="mono-label">06</span>
+            <strong>REPRODUCIBLE</strong>
+          </button>
+        </div>
+
+        <div id="evidence-detail" class="strip-notice" style="margin-top: var(--space-md); background: var(--background);">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: FIVE-LAYER SOVEREIGN STACK (L0-L4) -->
+    <section id="sec-stack" class="section-block" aria-labelledby="h-stack">
+      <div class="section-head">
+        <span class="mono-label">Section 02 · Endpoint Blueprint v4.41-FINAL</span>
+        <h2 id="h-stack" class="section-title">Five-Layer Sovereign Stack on <strong>4 GB Android 15 Hardware</strong></h2>
+      </div>
+
+      <p class="prose">
+        Designed for the physical <strong>TECNO KM4k</strong> (Android 15, ARM64, 4 GB RAM), the endpoint stack governs custody from local ledger append to analog recovery. It enforces the core pipeline <span class="mono-inline">LOCAL_AUTHORITY → ENCRYPT_BEFORE_EGRESS → SCATTER_VERIFY → RECEIPT_BIND</span> and respects Android 15 Doze by executing foreground on-demand runs rather than claiming fake 24/7 background daemons.
+      </p>
+
+      <div class="split-sidebar">
+        <!-- Left: Layer Selector -->
+        <div class="stack-list" role="group" aria-label="Sovereign stack layers">
+          <button type="button" class="stack-item is-selected" data-layer="L0" onclick="selectStackLayer('L0')">
+            <span class="mono-label">Layer 00 · Custody</span>
+            <strong>L0 — Local Custody</strong>
+            <span class="helper-text">Append-only ledger + clinical snapshots</span>
+          </button>
+          <button type="button" class="stack-item" data-layer="L1" onclick="selectStackLayer('L1')">
+            <span class="mono-label">Layer 01 · Integrity</span>
+            <strong>L1 — Deterministic Seal</strong>
+            <span class="helper-text">SHA-256 digests + monotonic seq</span>
+          </button>
+          <button type="button" class="stack-item" data-layer="L2" onclick="selectStackLayer('L2')">
+            <span class="mono-label">Layer 02 · Confidentiality</span>
+            <strong>L2 — Pre-Egress Encryption</strong>
+            <span class="helper-text">Ciphertext before any network socket</span>
+          </button>
+          <button type="button" class="stack-item" data-layer="L3" onclick="selectStackLayer('L3')">
+            <span class="mono-label">Layer 03 · Distribution</span>
+            <strong>L3 — Multi-Vendor Scatter</strong>
+            <span class="helper-text">Fan-out + strict per-remote readback</span>
+          </button>
+          <button type="button" class="stack-item" data-layer="L4" onclick="selectStackLayer('L4')">
+            <span class="mono-label">Layer 04 · Continuity</span>
+            <strong>L4 — Disaster Recovery &amp; Analog Root</strong>
+            <span class="helper-text">Passphrase recovery + laminated wallet card</span>
+          </button>
+        </div>
+
+        <!-- Right: Layer Detail Inspector -->
+        <div id="stack-detail" class="layer card-wrapper">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <span class="mono-label">Genesis Cap (Bounded Receipt)</span>
+          <div class="key-value">10,000,000 ◈</div>
+          <p class="helper-text">Non-speculative accounting receipt ceiling; never mined, yielded, or traded. D1 direct CLD transfer stays disabled.</p>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Golden Vector SHA-256 Reference</span>
+          <div class="key-value" style="font-size: 1rem; word-break: break-all;">e8ecd4bed7e0894277a1b89cbda9cfcc0f0b580e85868ccccd1505ab6f3384e7</div>
+          <p class="helper-text">PoC vectors POC-01–POC-05 passed locally on Linux reference; live rclone cloud scatter awaits Termux run.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: SAVF SPINE, RAW BUILD & NT CORPUS -->
+    <section id="sec-savf" class="section-block" aria-labelledby="h-savf">
+      <div class="section-head">
+        <span class="mono-label">Section 03 · Verification Spine &amp; Build Apparatus</span>
+        <h2 id="h-savf" class="section-title">One verification spine, <strong>zero standalone silos</strong></h2>
+      </div>
+
+      <p class="prose">
+        Under <strong>SAVF spine law (NEVER #35 / MUST #54 / FM-13)</strong>, every gate, invariant (<span class="mono-inline">INV-01–INV-08</span>, fixed count), and honest contradiction (<span class="mono-inline">EXPOSABLE</span> reconciliation) runs through <span class="mono-inline">savf.py ledger --run</span> via <span class="mono-inline">tools/absolution_admission.py</span>. Meanwhile, Android builds follow a visible seven-step raw toolchain—avoiding Gradle opacity so the build remains inspectable on-device in Termux.
+      </p>
+
+      <div class="split-asymmetric">
+        <!-- Left: Language Composition Chart -->
+        <div class="layer">
+          <span class="mono-label">Repository Composition · Source Bytes</span>
+          <h3 class="subhead">Why HTML Dominates While Kotlin Anchors the Bridge</h3>
+          <p class="helper-text" style="margin-bottom: var(--space-md);">
+            Standalone studio apps and packaged WebView surfaces account for 74.6% of tracked code; Kotlin (4.9%) carries the load-bearing native bridge and keystore/APK runner.
+          </p>
+          <div class="chart-box" style="min-height: 260px;">
+            <canvas id="langChart" aria-label="Darkith Forge repository language distribution chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Right: 7-Step Raw Build Chain & W^X Boundary -->
+        <div class="layer">
+          <span class="mono-label">NT IX · Direct Non-Gradle APK Chain</span>
+          <h3 class="subhead">Seven-Step Raw Build &amp; W^X Constraints</h3>
+          <ol style="margin: 0; padding-left: var(--space-lg); display: grid; gap: var(--space-xs); font-size: 0.9375rem;">
+            <li><strong>Resource compile:</strong> Android AAPT / manifest validation (<span class="mono-inline">com.darkith.transliaison</span>, minSdk 24, targetSdk 34).</li>
+            <li><strong>Kotlin compile:</strong> Direct <span class="mono-inline">kotlinc</span> against staged <span class="mono-inline">android.jar</span>.</li>
+            <li><strong>DEX conversion:</strong> Bytecode lowered to Dalvik executable (<span class="mono-inline">classes.dex</span>).</li>
+            <li><strong>APK assembly:</strong> Assets (<span class="mono-inline">app/src/main/assets/</span>) &amp; <span class="mono-inline">libproot-loader.so</span> packaged.</li>
+            <li><strong>Alignment:</strong> <span class="mono-inline">zipalign.py</span> aligns uncompressed resource boundaries.</li>
+            <li><strong>Signing:</strong> <span class="mono-inline">apksigner</span> signs with local custody key (missing CI secret triggers fresh key warning, forcing uninstall).</li>
+            <li><strong>Artifact check:</strong> Emits <span class="mono-inline">app-signed.apk</span>; verified against <span class="mono-inline">VERSION.json</span>.</li>
+          </ol>
+          <div class="strip-notice is-warn" style="margin-top: var(--space-md); background: var(--background);">
+            <span class="mono-label">Android 10+ W^X Execution Rule</span>
+            <p class="helper-text" style="margin-top: var(--space-xs);">
+              Binaries copied to app-writable storage are not executable. Native interpreters and <span class="mono-inline">libproot-loader.so</span> must ship in <span class="mono-inline">nativeLibraryDir</span>. <span class="mono-inline">AegisVM</span> currently returns <span class="mono-inline">ERROR: NOT_IMPLEMENTED</span>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Noveltreatise Law-to-Gate Explorer -->
+      <div class="layer">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-md); margin-bottom: var(--space-md);">
+          <div>
+            <span class="mono-label">Section 11 · Law Without a Gate Is Only a Note</span>
+            <h3 class="subhead" style="margin-bottom: 0;">Noveltreatise (NT I–XIII) Law-to-Gate Registry</h3>
+          </div>
+          <div class="field-group" style="min-width: 220px;">
+            <label class="field-label" for="nt-filter">Filter by Enforcement Layer</label>
+            <select id="nt-filter" class="carbon-select" onchange="renderNtTable()">
+              <option value="ALL">All Treatises (NT I–XIII)</option>
+              <option value="BUILD">Build, ABI &amp; Hardware Ground Truth</option>
+              <option value="VERIFY">Admission, Pre-Registration &amp; Spine</option>
+              <option value="ECON">Sovereign Economy &amp; Field Invariants</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="background: var(--background);">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Treatise</th>
+                <th>Governing Subject</th>
+                <th>Layer</th>
+                <th>Enforcing Gate / Witness</th>
+              </tr>
+            </thead>
+            <tbody id="nt-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: TRUTHFUL SMITH ACCOUNTING, NON-SUBSTITUTION & CALCULATORS -->
+    <section id="sec-accounting" class="section-block" aria-labelledby="h-accounting">
+      <div class="section-head">
+        <span class="mono-label">Section 04 · Principles 2.4, 2.5 &amp; Ergonomic Benchmark</span>
+        <h2 id="h-accounting" class="section-title">Non-substitutable accounting &amp; <strong>computable user cost</strong></h2>
+      </div>
+
+      <p class="prose">
+        Darkith forbids collapsing incompatible resource domains into a single rigged score, and strictly separates <strong>project task closure</strong> from <strong>community economic retention</strong>. Prior-step evidence can never substitute for the next step in the 10-step dispatch chain.
+      </p>
+
+      <!-- Interactive 10-Step Non-Substitution Chain + 4-Field Attribution -->
+      <div class="layer">
+        <span class="mono-label">DK-SG-4.41 · 10-Step Non-Substitution Chain &amp; Four-Field Smith Attribution (A-1..A-4)</span>
+        <h3 class="subhead">Test Attribution Completeness &amp; Step Substitution</h3>
+
+        <div class="chain-grid" role="group" aria-label="10-step non-substitution chain" style="margin-bottom: var(--space-md);">
+          <!-- Buttons generated by JS or static -->
+          <button type="button" class="chain-node is-selected" data-step="0" onclick="selectChainStep(0)"><span class="mono-label">01</span>CONTRIBUTION</button>
+          <button type="button" class="chain-node" data-step="1" onclick="selectChainStep(1)"><span class="mono-label">02</span>EVIDENCE</button>
+          <button type="button" class="chain-node" data-step="2" onclick="selectChainStep(2)"><span class="mono-label">03</span>VALIDATION</button>
+          <button type="button" class="chain-node" data-step="3" onclick="selectChainStep(3)"><span class="mono-label">04</span>ACCOUNTING</button>
+          <button type="button" class="chain-node" data-step="4" onclick="selectChainStep(4)"><span class="mono-label">05</span>ELIGIBILITY</button>
+          <button type="button" class="chain-node" data-step="5" onclick="selectChainStep(5)"><span class="mono-label">06</span>AUTHORIZATION</button>
+          <button type="button" class="chain-node" data-step="6" onclick="selectChainStep(6)"><span class="mono-label">07</span>DISPATCH</button>
+          <button type="button" class="chain-node" data-step="7" onclick="selectChainStep(7)"><span class="mono-label">08</span>RECEIPT</button>
+          <button type="button" class="chain-node" data-step="8" onclick="selectChainStep(8)"><span class="mono-label">09</span>OUTCOME_VERIFY</button>
+          <button type="button" class="chain-node" data-step="9" onclick="selectChainStep(9)"><span class="mono-label">10</span>REGENERATION</button>
+        </div>
+
+        <div class="split-asymmetric">
+          <div class="layer" style="background: var(--background);">
+            <span class="mono-label">Selected Step Boundary</span>
+            <h4 id="chain-step-title" class="subhead" style="margin-top: var(--space-xs);"></h4>
+            <p id="chain-step-desc" class="prose"></p>
+            <p id="chain-step-falsifier" class="helper-text"></p>
+          </div>
+
+          <div class="layer" style="background: var(--background);">
+            <span class="mono-label">F-01 · Truthful Smith 4-Field Entry Check (A-1..A-4)</span>
+            <p class="helper-text" style="margin: var(--space-xs) 0 var(--space-sm) 0;">
+              Every labor/time entry requires all 4 fields. Uncheck any field or enable cross-step substitution to inspect the standing verdict:
+            </p>
+            <div class="check-row" style="margin-bottom: var(--space-md);">
+              <label class="check-pill"><input type="checkbox" id="chk-bearer" checked onchange="evaluateAttribution()"> Bearer</label>
+              <label class="check-pill"><input type="checkbox" id="chk-req" checked onchange="evaluateAttribution()"> Requirement</label>
+              <label class="check-pill"><input type="checkbox" id="chk-imposer" checked onchange="evaluateAttribution()"> Imposer</label>
+              <label class="check-pill"><input type="checkbox" id="chk-secs" checked onchange="evaluateAttribution()"> Duration (s)</label>
+              <label class="check-pill"><input type="checkbox" id="chk-subst" onchange="evaluateAttribution()"> Substitute Prior Step</label>
+            </div>
+            <div id="attrib-verdict" class="strip-notice">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Ergonomic Benchmark & Dual Accounting Calculators -->
+      <div class="split-asymmetric">
+        <!-- Ergonomic Benchmark Calculator -->
+        <div class="layer">
+          <span class="mono-label">Computable Ergonomic Benchmark · Section 0.2</span>
+          <h3 class="subhead">Task-Weighted Cost Score (E)</h3>
+          <div class="formula-box" style="margin-bottom: var(--space-md);">
+            E = 100 × (Σ wᵢ Bᵢ) / (Σ wᵢ Dᵢ)
+          </div>
+          <p class="helper-text" style="margin-bottom: var(--space-md);">
+            Bᵢ = best verified reference user-cost minutes; Dᵢ = Darkith measured minutes. Security, privacy, accessibility, and user-control gates are <strong>non-compensable</strong>: a faster result cannot offset a gate failure.
+          </p>
+
+          <div class="input-row" style="margin-bottom: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="ergo-b">Reference Floor Bᵢ (min)</label>
+              <input id="ergo-b" class="carbon-input" type="number" min="1" max="240" value="18" oninput="calcErgonomic()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ergo-d">Darkith Measured Dᵢ (min)</label>
+              <input id="ergo-d" class="carbon-input" type="number" min="1" max="240" value="12" oninput="calcErgonomic()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ergo-gate">Non-Compensable Gates</label>
+              <select id="ergo-gate" class="carbon-select" onchange="calcErgonomic()">
+                <option value="PASS">All Security / Privacy / A11y Gates PASS</option>
+                <option value="UNMEASURED">Measurement Missing (UNMEASURED)</option>
+                <option value="FAIL">Security or Policy Gate FAIL</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="ergo-output" class="strip-notice">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Distinct Accounting Systems Comparison -->
+        <div class="layer">
+          <span class="mono-label">Principle 2.5 · Distinct Accounting Systems</span>
+          <h3 class="subhead">Project Deficit vs. Economic Extraction</h3>
+          <p class="helper-text" style="margin-bottom: var(--space-md);">
+            Both systems use similar notation but measure disjoint realities. Closing a task board (<span class="mono-inline">E = 0</span>) never proves zero community extraction.
+          </p>
+
+          <div class="input-row" style="margin-bottom: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="acct-win">Named Work Units (W_in)</label>
+              <input id="acct-win" class="carbon-input" type="number" min="1" max="500" value="100" oninput="calcAccounting()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="acct-open">Open Deficit Work (E)</label>
+              <input id="acct-open" class="carbon-input" type="number" min="0" max="500" value="13" oninput="calcAccounting()">
+            </div>
+          </div>
+
+          <div id="acct-output" class="compare-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <details class="carbon-details">
+        <summary>10 Non-Collapsible Resource Domains &amp; ClearanceLoop Debt Ratchet</summary>
+        <div style="padding-top: var(--space-md); display: grid; gap: var(--space-md);">
+          <p class="prose" style="margin-bottom: 0;">
+            Cross-domain totals stay strictly non-scalar across: <strong>Matter</strong>, <strong>Energy</strong>, <strong>Ecology</strong>, <strong>Time/Labor</strong>, <strong>Knowledge</strong>, <strong>Capacity</strong>, <strong>Money</strong>, <strong>Rights/Entitlements</strong>, <strong>Obligations</strong>, and <strong>Risk/Exposure</strong>.
+          </p>
+          <p class="prose" style="margin-bottom: 0;">
+            <strong>ClearanceLoop (<span class="mono-inline">clearanceloop.py</span> / <span class="mono-inline">clearanceloop.js</span>)</strong> governs technical debt as a rate rather than a static tolerance: when debt drops, the high-water mark drops monotonically; regressions above the mark fail; stasis across a delivery window force-degrades; and expiring waivers never raise the ratchet ceiling.
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- SECTION 05: P01-P15 ADMISSION LEDGER & CAPABILITY MATRIX -->
+    <section id="sec-admission" class="section-block" aria-labelledby="h-admission">
+      <div class="section-head">
+        <span class="mono-label">Section 05 · Convergence &amp; Separation of Duties</span>
+        <h2 id="h-admission" class="section-title">Admission Predicate <span class="mono-inline">AND(P01..P14)</span> &amp; <strong>Capability Truth Table</strong></h2>
+      </div>
+
+      <p class="prose">
+        Omega admission is a formal conjunctive predicate: <span class="mono-inline">ADMISSION_READY = AND(P01..P14)</span> and <span class="mono-inline">ADMITTED = ADMISSION_READY AND OWNER_DECISION(P15)</span>. Separation of duties isolates <strong>O-00 (Owner)</strong> and <strong>A01–A08</strong> (where adversarial reviewer A03 is never implementer A02) across venues <strong>V01–V08</strong>.
+      </p>
+
+      <!-- Interactive Filterable Capability & Admission Ledger -->
+      <div class="layer">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-md); margin-bottom: var(--space-md);">
+          <div>
+            <span class="mono-label">Section 12 · Status Belongs to the Capability</span>
+            <h3 class="subhead" style="margin-bottom: 0;">Implemented vs. Architecture &amp; Missing Boundaries</h3>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary is-active" data-capfilter="ALL" onclick="filterCapabilities('ALL')">All Capabilities</button>
+            <button type="button" class="btn btn-secondary" data-capfilter="VERIFIED" onclick="filterCapabilities('VERIFIED')">Verified / Pass</button>
+            <button type="button" class="btn btn-secondary" data-capfilter="PARTIAL" onclick="filterCapabilities('PARTIAL')">Compiled / Partial</button>
+            <button type="button" class="btn btn-secondary" data-capfilter="SPEC" onclick="filterCapabilities('SPEC')">Spec / Missing</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="background: var(--background);">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Capability / Surface</th>
+                <th>Status</th>
+                <th>Current Evidence Boundary</th>
+                <th>What It Does Not Prove</th>
+              </tr>
+            </thead>
+            <tbody id="cap-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Physical Device Checklist (Persisted via notebookAppApi) -->
+      <div class="layer">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md);">
+          <div>
+            <span class="mono-label">V01 Physical Device Queue · Persistent Audit Scratchpad</span>
+            <h3 class="subhead" style="margin-bottom: 0;">TECNO KM4k (ZR-01–ZR-03) &amp; Admission Predicate Checklist</h3>
+          </div>
+          <button type="button" id="reset-audit-btn" class="btn btn-ghost" onclick="handleResetAudit(this)">Reset Audit State</button>
+        </div>
+        <p class="helper-text" style="margin-bottom: var(--space-md);">
+          Simulate checking off the remaining live-repo and physical-device receipts to observe how the conjunctive admission gate <span class="mono-inline">ADMISSION_READY</span> stays blocked until every predicate clears. Changes persist across sessions via the host state store.
+        </p>
+
+        <div class="check-row" style="margin-bottom: var(--space-md);">
+          <label class="check-pill"><input type="checkbox" checked disabled> P01–P02 Blueprint &amp; Browser Harness (PASS)</label>
+          <label class="check-pill"><input type="checkbox" id="chk-zs" onchange="toggleAdmissionCheck()"> ZS (10) CI Exit &amp; Custody Closed</label>
+          <label class="check-pill"><input type="checkbox" id="chk-zr1" onchange="toggleAdmissionCheck()"> ZR-01 KM4k IME/Clipboard (K-01..K-14)</label>
+          <label class="check-pill"><input type="checkbox" id="chk-zr2" onchange="toggleAdmissionCheck()"> ZR-02 KM4k WebView Sensors &amp; Alpine</label>
+          <label class="check-pill"><input type="checkbox" id="chk-zr3" onchange="toggleAdmissionCheck()"> ZR-03 KM4k Signer Custody &amp; Doze</label>
+          <label class="check-pill"><input type="checkbox" id="chk-p15" onchange="toggleAdmissionCheck()"> P15 Owner Sign-Off (O-00)</label>
+        </div>
+
+        <div id="admission-status-bar" class="strip-notice">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: SOURCES -->
+    <footer id="sec-sources" style="padding-bottom: var(--space-2xl);">
+      <span class="mono-label">Section 06 · Canonical Source Attribution</span>
+      <h2 class="subhead" style="margin-top: var(--space-xs);">Repository Sources &amp; Boundaries</h2>
+      <p class="prose helper-text">
+        Synthesized directly from the Darkith Forge source repository (<span class="mono-inline">github.com/Deobfugazi/darkith-forge</span>, commit <span class="mono-inline">81ed66e</span>, <span class="mono-inline">README.md</span>, <span class="mono-inline">DARKITH.md</span>), the Omega Endpoint v4.41-FINAL specification (<span class="mono-inline">DK-SG-4.41 / Rev 1.4</span>), the SAVF invariant spine (<span class="mono-inline">savf.py</span>, <span class="mono-inline">tools/absolution_admission.py</span>, <span class="mono-inline">docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md</span>), the fake-OK remediation records (<span class="mono-inline">fake_ok_fix.patch_df97951c.md</span>, <span class="mono-inline">tools/donor_honesty_test.sh</span>), the Noveltreatise index (<span class="mono-inline">docs/nt/NT-INDEX.md</span>), and the Black &amp; Whitepaper (<span class="mono-inline">docs/BLACK-AND-WHITEPAPER-2026-11-23.md</span>).
+      </p>
+      <p class="helper-text">
+        Note on evidence limits: this interactive guide is an explanatory synthesis of repository documentation and test receipts; it does not execute live Android builds or claim physical-device <span class="mono-inline">DEVICE_RAN</span> status.
+      </p>
+    </footer>
+
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const DEFAULT_STATE = {
+      evidenceTier: `SOURCE`,
+      stackLayer: `L0`,
+      chainStep: 0,
+      capFilter: `ALL`,
+      ntFilter: `ALL`,
+      probeComp: `chain`,
+      probeCond: `dies`,
+      ergoB: 18,
+      ergoD: 12,
+      ergoGate: `PASS`,
+      acctWin: 100,
+      acctOpen: 13,
+      attrib: { bearer: true, req: true, imposer: true, secs: true, subst: false },
+      admission: { zs: false, zr1: false, zr2: false, zr3: false, p15: false }
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let langChartInstance = null;
+
+    const EVIDENCE_TIERS = {
+      SOURCE: {
+        title: `SOURCE — Tracked Bytes on Disk`,
+        badgeClass: `state-info`,
+        proves: `Exact files exist on origin/main (e.g., DarkithChainReader.kt, savf.py, docs/OMEGA-BLUEPRINT-ROADMAP.md).`,
+        refuses: `Does NOT prove code compiles, executes, or passes gates. Standalone .md patch notes filed in public/assets/aistudio/ are not applied code until committed to main.`
+      },
+      COMPILED: {
+        title: `COMPILED — Binary / APK Built by Toolchain`,
+        badgeClass: `state-info`,
+        proves: `Kotlin and resources compiled via the 7-step raw chain (e.g., GitHub Actions build-apk run 51392753000 produced Homekeeper_OMEGA.apk at 36,258,068 bytes, SHA-256 64ffd06a…).`,
+        refuses: `Does NOT prove runtime permissions, camera/mic prompts, file chooser uploads, or Android 15 Doze stability on physical hardware.`
+      },
+      SANDBOX_RAN: {
+        title: `SANDBOX_RAN — Executed in Isolated Harness`,
+        badgeClass: `state-pass`,
+        proves: `Verified inside a controlled runner (e.g., tools/omega_browser_harness.py: 9/9 PASS, 151 Playwright Chromium assertions, 2 mutant-rejection self-tests, SHA-256 bound receipt).`,
+        refuses: `Never substitutes for DEVICE_RAN on TECNO KM4k (V01). Sandbox clock carries LOCAL_CLOCK_UNVERIFIED.`
+      },
+      GATED: {
+        title: `GATED — Law Enforced by Automated Exit Rule`,
+        badgeClass: `state-pass`,
+        proves: `Passed deterministic gate (tools/ci.sh or savf.py ledger --run) enforcing failed == 0 && skipped == 0 and 1:1 EXPOSABLE contradiction checks.`,
+        refuses: `Only covers gates wired into that CI run. Missing prerequisites exit 3 (INDETERMINATE); a skipped gate is never promoted to PASS.`
+      },
+      DEVICE_RAN: {
+        title: `DEVICE_RAN — Verified on Physical TECNO KM4k (V01)`,
+        badgeClass: `state-warn`,
+        proves: `Executed and observed on actual target hardware (TECNO KM4k, Android 15, ARM64, 4 GB RAM) across real IME, WebView sensors, DownloadManager, and Doze transitions.`,
+        refuses: `Currently OPEN (ZR = 3). Emulators and JVM unit tests are supplemental and cannot award DEVICE_RAN.`
+      },
+      REPRODUCIBLE: {
+        title: `REPRODUCIBLE — Independent Replay Closure`,
+        badgeClass: `state-warn`,
+        proves: `A third party who need not trust the issuer can rerun a bounded command and match the expected receipt and SHA-256 digest (Venue V07 / A08 replay).`,
+        refuses: `Still cannot prove external market value or universal community acceptance without real-world referent grounding.`
+      }
+    };
+
+    const STACK_LAYERS = {
+      L0: {
+        code: `L0 — LOCAL CUSTODY`,
+        title: `Append-Only Ledger & Clinical Snapshots`,
+        responsibility: `Records 10 non-collapsible resource domains, 4-field labor attribution in seconds, ◈ receipts, and periodic clinical snapshots (SELF_MEASURED vs. CLINIC_DOCUMENTED; BMI strictly anthropometric, never a diagnosis).`,
+        reality: `App-private encrypted storage at rest on TECNO KM4k (4 GB RAM, Android 15). Foreground on-demand reads only—explicitly respects Android 15 Doze instead of claiming fake 24/7 background daemons.`,
+        artifacts: `ledger.jsonl · clinical.enc · seq_head.json`,
+        boundary: `Software records and refuses counterfeit closure, but cannot self-issue forgiveness for bearer-held liabilities (Stand(C)).`
+      },
+      L1: {
+        code: `L1 — DETERMINISTIC SEAL`,
+        title: `Canonical SHA-256 Freeze & Monotonic Sequence`,
+        responsibility: `Freezes snapshot bytes, computes canonical SHA-256 digests, binds monotonic seq numbers, and stamps LOCAL_CLOCK_UNVERIFIED whenever offline.`,
+        reality: `Local ARM64 CPU and storage using an owner passphrase-derived key for device-independent recovery.`,
+        artifacts: `capsule_<seq>_<sha12>.enc · forge_<seq>.bundle · manifest.sha256`,
+        boundary: `A SHA-256 digest proves byte identity relative to a snapshot; it never proves the underlying real-world claim is true or useful.`
+      },
+      L2: {
+        code: `L2 — PRE-EGRESS ENCRYPTION`,
+        title: `Encrypt Payload & Filenames Before Network Touch`,
+        responsibility: `Ensures zero plaintext payloads or readable filenames ever touch an external transport socket.`,
+        reality: `Runs rclone crypt (XSalsa20 + Poly1305) inside Termux or local PBKDF2-SHA256 + AES-256-CBC + HMAC-SHA256 harness.`,
+        artifacts: `Opaque ciphertext blob`,
+        boundary: `Missing rclone binary returns exit 3 (INDETERMINATE) in local tests rather than faking a healthy cloud backup.`
+      },
+      L3: {
+        code: `L3 — MULTI-VENDOR SCATTER`,
+        title: `Redundant Capsule Fan-Out & Readback Verification`,
+        responsibility: `Distributes identical sealed capsules plus checksum sidecars across every configured remote (USB, Google Drive, Dropbox, Filen, SFTP).`,
+        reality: `On-demand foreground execution on Android 15.`,
+        artifacts: `Per-remote OK / FAIL log + readback check`,
+        boundary: `Partial failure returns a nonzero exit code and explicitly logs per-remote FAIL—errors are never masked by other healthy remotes.`
+      },
+      L4: {
+        code: `L4 — DISASTER RECOVERY & ANALOG ROOT`,
+        title: `Device-Independent Passphrase Restore & Wallet Card`,
+        responsibility: `Rebuilds state from any surviving copy on a replacement phone using only the owner passphrase, plus an offline analog root.`,
+        reality: `Printed or laminated wallet card carrying emergency blood type, allergies, and latest seq + SHA-256 head.`,
+        artifacts: `recovery_receipt.json + Analog Root Sheet`,
+        boundary: `Any tail lost prior to last scatter is explicitly logged as UNRECOVERABLE_GAP rather than silently dropped.`
+      }
+    };
+
+    const PROBE_DATA = {
+      chain: {
+        dies: {
+          legacyBadge: `state-pass`, legacyLabel: `FAKE OK`, legacyOut: `"OK chain-reader starting on 127.0.0.1:8545"`, legacyWhy: `Returned immediately after ProcessBuilder.start() without checking exitValue() or port 8545.`,
+          honestBadge: `state-fail`, honestLabel: `HONEST ERROR`, honestOut: `"ERROR: chain-reader exited <code>: <stderr tail>"`, honestWhy: `Captures up to 2,000 chars of stderr/stdout and checks p.exitValue() during the 10s poll loop.`
+        },
+        hangs: {
+          legacyBadge: `state-pass`, legacyLabel: `FAKE OK`, legacyOut: `"OK chain-reader starting on 127.0.0.1:8545"`, legacyWhy: `Left hung child process orphaned while reporting success to UI.`,
+          honestBadge: `state-fail`, honestLabel: `HONEST ERROR + KILL`, honestOut: `"ERROR: chain-reader did not open port 8545 in 10s"`, honestWhy: `Calls p.destroy() at deadline and returns diagnostic tail.`
+        },
+        nofile: {
+          legacyBadge: `state-pass`, legacyLabel: `FAKE OK`, legacyOut: `"OK chain-reader starting on 127.0.0.1:8545"`, legacyWhy: `Process stayed alive but never bound TCP 127.0.0.1:8545.`,
+          honestBadge: `state-fail`, honestLabel: `HONEST ERROR`, honestOut: `"ERROR: port 8545 never became reachable"`, honestWhy: `Verifies Socket().connect(InetSocketAddress("127.0.0.1", 8545), 200) before returning OK.`
+        },
+        missing: {
+          legacyBadge: `state-pass`, legacyLabel: `STATIC READY`, legacyOut: `status() -> "ready"`, legacyWhy: `Assumed binary availability equaled healthy execution.`,
+          honestBadge: `state-fail`, honestLabel: `HONEST ERROR`, honestOut: `"ERROR: chain-reader binary not at <path>"`, honestWhy: `Checks binary presence, blank executionRpc, and port conflict before spawn.`
+        },
+        verified: {
+          legacyBadge: `state-pass`, legacyLabel: `UNVERIFIED OK`, legacyOut: `"OK chain-reader starting…"`, legacyWhy: `Same string whether alive or dead.`,
+          honestBadge: `state-pass`, honestLabel: `VERIFIED OK`, honestOut: `"OK chain-reader listening on 127.0.0.1:8545"`, honestWhy: `Socket connect succeeded; stop() clears running status cleanly.`
+        }
+      },
+      solc: {
+        dies: {
+          legacyBadge: `state-pass`, legacyLabel: `FAKE OK`, legacyOut: `"OK solc started"`, legacyWhy: `Ignored exit code 3 and solc error messages.`,
+          honestBadge: `state-fail`, honestLabel: `HONEST ERROR`, honestOut: `"ERROR (exit 3): <solc diagnostic message>"`, honestWhy: `Propagates nonzero exit code and compiler error output.`
+        },
+        hangs: {
+          legacyBadge: `state-pass`, legacyLabel: `FAKE OK`, legacyOut: `"OK solc started"`, legacyWhy: `Never enforced execution timeout.`,
+          honestBadge: `state-fail`, honestLabel: `KILLED AT DEADLINE`, honestOut: `"ERROR: solc timed out and was terminated"`, honestWhy: `Hung compiler process is forcibly killed at deadline.`
+        },
+        nofile: {
+          legacyBadge: `state-pass`, legacyLabel: `FAKE OK`, legacyOut: `"OK solc started"`, legacyWhy: `Exit 0 with zero emitted artifacts still returned OK.`,
+          honestBadge: `state-fail`, honestLabel: `NEGATIVE CONTROL ERROR`, honestOut: `"ERROR: exit 0 but 0 output files produced"`, honestWhy: `Explicit negative control rejects empty exit-0 completions.`
+        },
+        missing: {
+          legacyBadge: `state-pass`, legacyLabel: `ASSUMED OK`, legacyOut: `"OK solc started"`, legacyWhy: `Failed to guard missing compiler binary.`,
+          honestBadge: `state-fail`, honestLabel: `HONEST ERROR`, honestOut: `"ERROR: solc not installed"`, honestWhy: `Immediate explicit error when binary is absent.`
+        },
+        verified: {
+          legacyBadge: `state-pass`, legacyLabel: `UNVERIFIED OK`, legacyOut: `"OK solc started"`, legacyWhy: `Reported start instead of artifact count.`,
+          honestBadge: `state-pass`, honestLabel: `VERIFIED OK`, honestOut: `"OK compiled <N> artifact files"`, honestWhy: `Exit 0 + verified positive count of generated artifacts.`
+        }
+      },
+      store: {
+        dies: {
+          legacyBadge: `state-pass`, legacyLabel: `FAKE OK`, legacyOut: `"OK queued pin"`, legacyWhy: `Returned queued success regardless of library state.`,
+          honestBadge: `state-warn`, honestLabel: `BLOCKED · NEVER OK`, honestOut: `"BLOCKED: library present, pin not implemented"`, honestWhy: `donor_honesty_test confirms pin() never returns OK while unimplemented.`
+        },
+        hangs: {
+          legacyBadge: `state-pass`, legacyLabel: `FAKE OK`, legacyOut: `"OK queued pin"`, legacyWhy: `Simulated asynchronous pin queueing.`,
+          honestBadge: `state-warn`, honestLabel: `BLOCKED`, honestOut: `"BLOCKED: pin path not implemented"`, honestWhy: `Refuses to simulate background queueing without real implementation.`
+        },
+        nofile: {
+          legacyBadge: `state-pass`, legacyLabel: `FAKE OK`, legacyOut: `"OK queued pin"`, legacyWhy: `Did not check whether target file existed.`,
+          honestBadge: `state-fail`, honestLabel: `HONEST ERROR`, honestOut: `"ERROR: missing file at <path>"`, honestWhy: `Missing file returns ERROR immediately.`
+        },
+        missing: {
+          legacyBadge: `state-pass`, legacyLabel: `STATIC READY`, legacyOut: `status() -> "ready at <path>"`, legacyWhy: `Claimed "ready" solely because native .so file existed on disk.`,
+          honestBadge: `state-warn`, honestLabel: `HONEST STATUS`, honestOut: `"library present, pin not implemented"`, honestWhy: `Distinguishes file presence from working capability (Principle 2.3).`
+        },
+        verified: {
+          legacyBadge: `state-pass`, legacyLabel: `FAKE READY`, legacyOut: `"ready at <path>"`, legacyWhy: `Conflated file presence with readiness.`,
+          honestBadge: `state-warn`, honestLabel: `HONEST BLOCKED`, honestOut: `"BLOCKED until pin implementation ships"`, honestWhy: `Status never claims "ready" until pin execution is implemented and tested.`
+        }
+      },
+      clinic: {
+        dies: {
+          legacyBadge: `state-pass`, legacyLabel: `STATIC PASS BADGE`, legacyOut: `<span class="st-pass">100% SELF-CONTAINED BRIDGE</span>`, legacyWhy: `Hardcoded green PASS styling onto descriptive prose.`,
+          honestBadge: `state-info`, honestLabel: `DESCRIPTIVE LABEL`, honestOut: `NATIVE BRIDGE (description, not a test result)`, honestWhy: `Removed fake st-pass badge; prose labels can never mimic live test verdicts.`
+        },
+        hangs: {
+          legacyBadge: `state-pass`, legacyLabel: `STATIC PASS BADGE`, legacyOut: `100% SELF-CONTAINED BRIDGE`, legacyWhy: `Badge stayed green even if native bridge timed out.`,
+          honestBadge: `state-info`, honestLabel: `DESCRIPTIVE LABEL`, honestOut: `NATIVE BRIDGE (description, not a test result)`, honestWhy: `Separates architectural description from empirical runtime proof.`
+        },
+        nofile: {
+          legacyBadge: `state-pass`, legacyLabel: `STATIC PASS BADGE`, legacyOut: `100% SELF-CONTAINED BRIDGE`, legacyWhy: `Claimed 100% self-contained without verifying assets.`,
+          honestBadge: `state-info`, honestLabel: `DESCRIPTIVE LABEL`, honestOut: `NATIVE BRIDGE (description, not a test result)`, honestWhy: `Honest framing prevents readers mistaking UI copy for CI evidence.`
+        },
+        missing: {
+          legacyBadge: `state-pass`, legacyLabel: `STATIC PASS BADGE`, legacyOut: `100% SELF-CONTAINED BRIDGE`, legacyWhy: `Displayed green pass in browser previews with no Kotlin bridge.`,
+          honestBadge: `state-info`, honestLabel: `DESCRIPTIVE LABEL`, honestOut: `NATIVE BRIDGE (description, not a test result)`, honestWhy: `Eliminates false certainty when running outside Android WebView.`
+        },
+        verified: {
+          legacyBadge: `state-pass`, legacyLabel: `STATIC PASS BADGE`, legacyOut: `100% SELF-CONTAINED BRIDGE`, legacyWhy: `Mixed static description with test status.`,
+          honestBadge: `state-info`, honestLabel: `SEPARATE TELEMETRY`, honestOut: `NATIVE BRIDGE (description) + real probe result`, honestWhy: `Only executable test receipts may carry PASS status.`
+        }
+      }
+    };
+
+    const NT_CORPUS = [
+      { id: `NT I`, subject: `Basal floor / cortical surface; RSA as correlate`, cat: `VERIFY`, gate: `tools/nt_gate.py` },
+      { id: `NT II`, subject: `Offload inversion and re-enterability`, cat: `VERIFY`, gate: `tools/nt_gate.py` },
+      { id: `NT III`, subject: `Assignment by rescue assay: dosage, geometry, energetics`, cat: `VERIFY`, gate: `tools/nt_gate.py` },
+      { id: `NT IV`, subject: `Pre-registration gate and reflexive Stage 0`, cat: `VERIFY`, gate: `tools/absolution_admission.py` },
+      { id: `NT V`, subject: `The cut, two-clock payroll gap, autophagic recycle`, cat: `ECON`, gate: `tools/autophagy.py` },
+      { id: `NT VI`, subject: `Coupling law across scales; disjointness, continuity, synchrony`, cat: `BUILD`, gate: `tools/synchrony_gate.py · bridge_contract_audit.py` },
+      { id: `NT VII`, subject: `Screen-stack layer order and adjacency necessity`, cat: `BUILD`, gate: `tools/api_level_gate.py` },
+      { id: `NT VIII`, subject: `Bond Formation Number and cross-scale bond criterion`, cat: `VERIFY`, gate: `tools/nt_gate.py` },
+      { id: `NT IX`, subject: `Multiplicative triad and seven-step raw Android build`, cat: `BUILD`, gate: `build.sh · tools/fork_integrity_gate.sh` },
+      { id: `NT X`, subject: `Hardware ground truth, autophagic allocator, Healer, Σ = 0`, cat: `BUILD`, gate: `tools/ci.sh · tools/revitalization.py` },
+      { id: `NT XI`, subject: `Autophagic Sovereign Economy (ASE)`, cat: `ECON`, gate: `Specified corpus (not yet operational proof)` },
+      { id: `NT XII`, subject: `Terminal convergence, Triadic Resolver, SAVF Manufactory, ASE`, cat: `ECON`, gate: `savf.py ledger --run · docs/NT-XII-IN-THE-OPEN.md` },
+      { id: `NT XIII / OFIF`, subject: `Field-invariant formulary: premises, prior-art verdicts, falsifiers`, cat: `ECON`, gate: `tools/nt_gate.py · F-01..F-15 falsifier register` }
+    ];
+
+    const CHAIN_STEPS = [
+      { name: `01 · CONTRIBUTION`, desc: `Actual bounded labor or technical work performed by an identifiable bearer.`, falsifier: `F-01 / F-02: Cannot treat unattributed or coerced entries as cleared contributions.` },
+      { name: `02 · EVIDENCE`, desc: `Raw logs, byte digests, or verifiable artifacts produced directly by the work.`, falsifier: `Principle 2.2: Documentation or claim wording never substitutes for raw evidence.` },
+      { name: `03 · VALIDATION`, desc: `Deterministic checks (savf.py, Playwright harness, donor probes) run against the evidence.`, falsifier: `F-05 / FM-13: Standalone silos or skipped checks cannot pass validation.` },
+      { name: `04 · ACCOUNTING`, desc: `Truthful Smith 4-field entry (bearer, requirement, imposer, duration_seconds) across 10 disjoint domains.`, falsifier: `CR-04: Cross-domain totals remain strictly non-scalar; rate × seconds applies only per single entry.` },
+      { name: `05 · ELIGIBILITY`, desc: `Determines whether an entry qualifies under Std(T) peak anchor with zero payer/beneficiary bias.`, falsifier: `SB-1..SB-4: Paying below peak without independent judgment is rejected.` },
+      { name: `06 · AUTHORIZATION`, desc: `Explicit scoped policy decision (Manual or policy-matched Automatic dispatch; halting conditions always block).`, falsifier: `Mutation Invariant: Policy cannot auto-authorize a change that removes its own gate.` },
+      { name: `07 · DISPATCH`, desc: `Execution layer dispatches the authorized operation or capsule fan-out.`, falsifier: `L3 Scatter Rule: Partial failure returns nonzero exit and surfaces per-remote FAIL.` },
+      { name: `08 · RECEIPT`, desc: `SHA-256 bound, append-only receipt emitted after dispatch completes.`, falsifier: `1-byte tamper self-test: Altered receipt bytes fail verification immediately.` },
+      { name: `09 · OUTCOME_VERIFICATION`, desc: `Independent check confirming the dispatched change achieved its stated real-world effect.`, falsifier: `Non-substitution rule: A dispatch receipt proves egress happened, not that the outcome succeeded.` },
+      { name: `10 · REGENERATION`, desc: `Closure feeds back into community retained value S = W_in − E or repository autophagy.`, falsifier: `Stand(C): Software cannot self-issue forgiveness; only affected bearers holding Stand(C) clear residual liabilities.` }
+    ];
+
+    const CAPABILITIES = [
+      { name: `Browser Omega Harness (omega_browser_harness.py)`, status: `VERIFIED`, badge: `state-pass`, boundary: `SANDBOX_RAN: 9/9 PASS (0 FAIL, 0 SKIP), 151 Playwright assertions, 2 mutant controls, bound SHA-256 receipt.`, unproven: `Does not prove Android WebView camera/mic/geo prompts or DownloadManager on physical TECNO KM4k.` },
+      { name: `Raw 7-Step Android APK Build (build.sh)`, status: `PARTIAL`, badge: `state-info`, boundary: `COMPILED: Actions run 51392753000 built Homekeeper_OMEGA.apk (36,258,068 bytes) without Gradle.`, unproven: `CI signing secret HK_KEYSTORE_B64 is absent; fresh CI keys break in-place APK upgrades on phone.` },
+      { name: `SAVF Spine (savf.py / savf_core.html)`, status: `VERIFIED`, badge: `state-pass`, boundary: `Implemented Python + browser core, ledger runner, INV-01–INV-08 spine, and Homekeeper tile.`, unproven: `Cannot verify external real-world referents or physical device runs by source scan alone.` },
+      { name: `Backup / Scatter PoC (L0–L4)`, status: `PARTIAL`, badge: `state-warn`, boundary: `Local Linux reference passed POC-01–POC-05 + missing-rclone exit 3.`, unproven: `Live rclone multi-remote cloud scatter awaits Termux run on device.` },
+      { name: `Alpine Guest (libproot-loader.so)`, status: `PARTIAL`, badge: `state-warn`, boundary: `SOURCE + static ELF checks (alpine_loader_gate.py); status waits for guest probe.`, unproven: `Not DEVICE_RAN on TECNO KM4k Android 15.` },
+      { name: `ClearanceLoop & Nodal`, status: `VERIFIED`, badge: `state-pass`, boundary: `Python/JS parity debt ratchet and hash-chained append-only ledger with closed verdicts.`, unproven: `Nodal is single-writer tamper-evident—not distributed consensus or arbitrary-code sandbox.` },
+      { name: `Autofill / SSO Provider`, status: `SPEC`, badge: `state-warn`, boundary: `Missing: grep of origin/main found zero AutofillService or CredentialProviderService.`, unproven: `Cannot override Google server refusal of WebView sign-in.` },
+      { name: `Economic Omega / ASE`, status: `SPEC`, badge: `state-warn`, boundary: `Specified in NT XI–XIII, Black & Whitepaper, and DK-SG-4.41.`, unproven: `Production sovereign economy and empirically measured zero extraction are not yet operational.` },
+      { name: `AegisVM`, status: `SPEC`, badge: `state-fail`, boundary: `Explicitly reports ERROR: NOT_IMPLEMENTED rather than faking execution.`, unproven: `Not a working virtual machine.` }
+    ];
+
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function selectEvidenceTier(tier) {
+      appState.evidenceTier = tier;
+      document.querySelectorAll('.ladder-step').forEach(btn => {
+        btn.classList.toggle('is-selected', btn.dataset.tier === tier);
+      });
+      const data = EVIDENCE_TIERS[tier] || EVIDENCE_TIERS.SOURCE;
+      const detail = document.getElementById('evidence-detail');
+      if (!detail) return;
+      detail.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+          <span class="state-badge ${data.badgeClass}">${tier}</span>
+          <strong>${data.title}</strong>
+        </div>
+        <p style="margin:0 0 var(--space-xs) 0;"><strong>What this proves:</strong> ${data.proves}</p>
+        <p class="helper-text"><strong>What this refuses to claim:</strong> ${data.refuses}</p>
+      `;
+      saveState();
+    }
+
+    function selectStackLayer(layer) {
+      appState.stackLayer = layer;
+      document.querySelectorAll('.stack-item').forEach(btn => {
+        btn.classList.toggle('is-selected', btn.dataset.layer === layer);
+      });
+      const info = STACK_LAYERS[layer] || STACK_LAYERS.L0;
+      const box = document.getElementById('stack-detail');
+      if (!box) return;
+      box.innerHTML = `
+        <span class="mono-label">${info.code}</span>
+        <h3 class="subhead" style="margin-top:var(--space-xs);">${info.title}</h3>
+        <div class="card-inner">
+          <div class="layer" style="background:var(--background);">
+            <span class="mono-label">Responsibility</span>
+            <p style="margin:var(--space-xs) 0 0 0; font-size:0.9375rem;">${info.responsibility}</p>
+          </div>
+          <div class="layer" style="background:var(--background);">
+            <span class="mono-label">Hardware-Honest Reality (KM4k / 4 GB)</span>
+            <p style="margin:var(--space-xs) 0 0 0; font-size:0.9375rem;">${info.reality}</p>
+          </div>
+        </div>
+        <div class="strip-notice" style="margin-top:var(--space-md); background:var(--background);">
+          <span class="mono-label">Authoritative Artifacts</span>
+          <p class="mono-inline" style="margin:var(--space-xs) 0;">${info.artifacts}</p>
+          <p class="helper-text"><strong>Honesty boundary:</strong> ${info.boundary}</p>
+        </div>
+      `;
+      saveState();
+    }
+
+    function updateProbeSimulator() {
+      const compEl = document.getElementById('probe-component');
+      const condEl = document.getElementById('probe-condition');
+      if (!compEl || !condEl) return;
+      appState.probeComp = compEl.value;
+      appState.probeCond = condEl.value;
+
+      const entry = (PROBE_DATA[appState.probeComp] || PROBE_DATA.chain)[appState.probeCond];
+      const legBadge = document.getElementById('probe-legacy-badge');
+      const legOut = document.getElementById('probe-legacy-out');
+      const legWhy = document.getElementById('probe-legacy-why');
+      const honBadge = document.getElementById('probe-honest-badge');
+      const honOut = document.getElementById('probe-honest-out');
+      const honWhy = document.getElementById('probe-honest-why');
+
+      if (legBadge) legBadge.innerHTML = `<span class="state-badge ${entry.legacyBadge}">${entry.legacyLabel}</span>`;
+      if (legOut) legOut.textContent = entry.legacyOut;
+      if (legWhy) legWhy.textContent = entry.legacyWhy;
+
+      if (honBadge) honBadge.innerHTML = `<span class="state-badge ${entry.honestBadge}">${entry.honestLabel}</span>`;
+      if (honOut) honOut.textContent = entry.honestOut;
+      if (honWhy) honWhy.textContent = entry.honestWhy;
+      saveState();
+    }
+
+    function renderNtTable() {
+      const filterEl = document.getElementById('nt-filter');
+      const tbody = document.getElementById('nt-tbody');
+      if (!filterEl || !tbody) return;
+      appState.ntFilter = filterEl.value;
+      const rows = NT_CORPUS.filter(r => appState.ntFilter === `ALL` || r.cat === appState.ntFilter);
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="mono-inline" style="font-weight:600; white-space:nowrap;">${r.id}</td>
+          <td>${r.subject}</td>
+          <td><span class="tag-pill">${r.cat}</span></td>
+          <td class="mono-inline">${r.gate}</td>
+        </tr>
+      `).join('');
+      saveState();
+    }
+
+    function selectChainStep(idx) {
+      appState.chainStep = idx;
+      document.querySelectorAll('.chain-node').forEach(btn => {
+        btn.classList.toggle('is-selected', Number(btn.dataset.step) === idx);
+      });
+      const step = CHAIN_STEPS[idx] || CHAIN_STEPS[0];
+      const t = document.getElementById('chain-step-title');
+      const d = document.getElementById('chain-step-desc');
+      const f = document.getElementById('chain-step-falsifier');
+      if (t) t.textContent = step.name;
+      if (d) d.textContent = step.desc;
+      if (f) f.textContent = step.falsifier;
+      saveState();
+    }
+
+    function evaluateAttribution() {
+      const b = document.getElementById('chk-bearer');
+      const r = document.getElementById('chk-req');
+      const i = document.getElementById('chk-imposer');
+      const s = document.getElementById('chk-secs');
+      const sub = document.getElementById('chk-subst');
+      const out = document.getElementById('attrib-verdict');
+      if (!b || !r || !i || !s || !sub || !out) return;
+
+      appState.attrib = {
+        bearer: b.checked, req: r.checked, imposer: i.checked, secs: s.checked, subst: sub.checked
+      };
+
+      const missing = [];
+      if (!b.checked) missing.push(`Bearer`);
+      if (!r.checked) missing.push(`Requirement`);
+      if (!i.checked) missing.push(`Imposer`);
+      if (!s.checked) missing.push(`Duration (s)`);
+
+      if (sub.checked) {
+        out.className = `strip-notice is-fail`;
+        out.innerHTML = `<span class="state-badge state-fail">VOID · F-05 SUBSTITUTION</span>
+          <p class="helper-text" style="margin-top:var(--space-xs);">Prior-step evidence cannot prove the next step in the 10-step chain. Entry rejected.</p>`;
+      } else if (missing.length > 0) {
+        out.className = `strip-notice is-warn`;
+        out.innerHTML = `<span class="state-badge state-warn">OUTSTANDING · NEVER CLEARED</span>
+          <p class="helper-text" style="margin-top:var(--space-xs);">Missing field(s): <strong>${missing.join(`, `)}</strong>. Under A-1..A-4 &amp; F-01, incomplete attribution remains OUTSTANDING.</p>`;
+      } else {
+        out.className = `strip-notice is-pass`;
+        out.innerHTML = `<span class="state-badge state-pass">ATTRIBUTION VALID (SINGLE ENTRY)</span>
+          <p class="helper-text" style="margin-top:var(--space-xs);">All 4 Truthful Smith fields recorded. Remember CR-04: cross-domain sums remain strictly non-scalar.</p>`;
+      }
+      saveState();
+    }
+
+    function calcErgonomic() {
+      const bEl = document.getElementById('ergo-b');
+      const dEl = document.getElementById('ergo-d');
+      const gEl = document.getElementById('ergo-gate');
+      const out = document.getElementById('ergo-output');
+      if (!bEl || !dEl || !gEl || !out) return;
+
+      const B = Math.max(1, Number(bEl.value) || 1);
+      const D = Math.max(1, Number(dEl.value) || 1);
+      const gate = gEl.value;
+
+      appState.ergoB = B;
+      appState.ergoD = D;
+      appState.ergoGate = gate;
+
+      if (gate === `UNMEASURED`) {
+        out.className = `strip-notice is-warn`;
+        out.innerHTML = `<span class="state-badge state-warn">UNMEASURED</span>
+          <p class="helper-text" style="margin-top:var(--space-xs);">Missing or incomparable measurements are never converted to zero or silently averaged away.</p>`;
+      } else if (gate === `FAIL`) {
+        out.className = `strip-notice is-fail`;
+        out.innerHTML = `<span class="state-badge state-fail">NON-COMPENSABLE GATE FAIL</span>
+          <p class="helper-text" style="margin-top:var(--space-xs);">Calculated ratio (${((100 * B) / D).toFixed(1)}) is invalid: speed cannot offset a security, privacy, or accessibility gate failure.</p>`;
+      } else {
+        const score = (100 * B) / D;
+        const parityText = score >= 100
+          ? `Meets or exceeds reference floor (lower measured user cost than best verified baseline).`
+          : `Below 100 parity floor — Darkith has higher user cost than the reference envelope.`;
+        out.className = score >= 100 ? `strip-notice is-pass` : `strip-notice is-warn`;
+        out.innerHTML = `<span class="state-badge ${score >= 100 ? 'state-pass' : 'state-warn'}">E = ${score.toFixed(1)}</span>
+          <p class="helper-text" style="margin-top:var(--space-xs);">${parityText}</p>`;
+      }
+      saveState();
+    }
+
+    function calcAccounting() {
+      const wEl = document.getElementById('acct-win');
+      const eEl = document.getElementById('acct-open');
+      const out = document.getElementById('acct-output');
+      if (!wEl || !eEl || !out) return;
+
+      const W = Math.max(1, Number(wEl.value) || 1);
+      const E = Math.min(W, Math.max(0, Number(eEl.value) || 0));
+      const S = W - E;
+      const ratio = (E / W) * 100;
+
+      appState.acctWin = W;
+      appState.acctOpen = E;
+
+      out.innerHTML = `
+        <div class="layer" style="background:var(--background);">
+          <span class="mono-label">Project Deficit (omega_deficit.py)</span>
+          <div class="key-value" style="font-size:1.5rem;">E / W_in = ${ratio.toFixed(1)}%</div>
+          <p class="helper-text">W_in (${W}) = Open E (${E}) + Cleared/Descoped S (${S}). Measures registered work only.</p>
+        </div>
+        <div class="layer" style="background:var(--background);">
+          <span class="mono-label">Economic Retention (ASE Invariant)</span>
+          <div class="key-value" style="font-size:1.5rem;">UNMEASURED</div>
+          <p class="helper-text">W_in − E = S must be measured at the economic capability itself. Zero task deficit ≠ zero extraction.</p>
+        </div>
+      `;
+      saveState();
+    }
+
+    function filterCapabilities(filter) {
+      appState.capFilter = filter;
+      document.querySelectorAll('[data-capfilter]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.capfilter === filter);
+      });
+      const tbody = document.getElementById('cap-tbody');
+      if (!tbody) return;
+      const rows = CAPABILITIES.filter(c => filter === `ALL` || c.status === filter);
+      tbody.innerHTML = rows.map(c => `
+        <tr>
+          <td style="font-weight:600;">${c.name}</td>
+          <td><span class="state-badge ${c.badge}">${c.status}</span></td>
+          <td>${c.boundary}</td>
+          <td class="helper-text">${c.unproven}</td>
+        </tr>
+      `).join('');
+      saveState();
+    }
+
+    function toggleAdmissionCheck() {
+      const zs = document.getElementById('chk-zs');
+      const zr1 = document.getElementById('chk-zr1');
+      const zr2 = document.getElementById('chk-zr2');
+      const zr3 = document.getElementById('chk-zr3');
+      const p15 = document.getElementById('chk-p15');
+      const bar = document.getElementById('admission-status-bar');
+      if (!zs || !zr1 || !zr2 || !zr3 || !p15 || !bar) return;
+
+      appState.admission = {
+        zs: zs.checked, zr1: zr1.checked, zr2: zr2.checked, zr3: zr3.checked, p15: p15.checked
+      };
+
+      const ready = zs.checked && zr1.checked && zr2.checked && zr3.checked;
+      const admitted = ready && p15.checked;
+
+      if (admitted) {
+        bar.className = `strip-notice is-pass`;
+        bar.innerHTML = `<span class="state-badge state-pass">ADMITTED · SIMULATION READY</span>
+          <p class="helper-text" style="margin-top:var(--space-xs);">All prerequisites (P01–P14) and Owner P15 sign-off simulated complete. Live repo remains OPEN until physical V01 receipts land.</p>`;
+      } else if (ready) {
+        bar.className = `strip-notice is-warn`;
+        bar.innerHTML = `<span class="state-badge state-warn">ADMISSION_READY · AWAITING P15 (O-00)</span>
+          <p class="helper-text" style="margin-top:var(--space-xs);">Technical predicates cleared, but ADMITTED requires explicit Owner decision (P15).</p>`;
+      } else {
+        bar.className = `strip-notice is-warn`;
+        bar.innerHTML = `<span class="state-badge state-warn">OPEN · P03–P15 PENDING</span>
+          <p class="helper-text" style="margin-top:var(--space-xs);">Conjunctive gate AND(P01..P14) blocks admission while ZS or TECNO KM4k ZR-01..ZR-03 remain open.</p>`;
+      }
+      saveState();
+    }
+
+    function handleResetAudit(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to confirm reset`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Audit State`;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      applySavedState(appState);
+      saveState();
+    }
+
+    function initLanguageChart() {
+      const canvas = document.getElementById('langChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (langChartInstance) langChartInstance.destroy();
+
+      const data1 = getToken('--data-1');
+      const data2 = getToken('--data-2');
+      const data3 = getToken('--data-3');
+      const data4 = getToken('--data-4');
+      const dataCtx = getToken('--data-context');
+      const ink = getToken('--on-surface');
+      const inkVar = getToken('--on-surface-variant');
+      const gridColor = getToken('--outline-variant');
+      const monoFont = getToken('--font-label');
+
+      langChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: [`HTML`, `Python`, `JavaScript`, `Kotlin`, `Shell`, `TS / Other`],
+          datasets: [{
+            label: `Repository Share (%)`,
+            data: [74.6, 11.6, 7.2, 4.9, 1.4, 0.3],
+            backgroundColor: [data1, data2, data3, data4, dataCtx, dataCtx],
+            borderWidth: 0,
+            barPercentage: 0.72
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: getToken('--background'),
+              titleColor: ink,
+              bodyColor: ink,
+              borderColor: gridColor,
+              borderWidth: 1,
+              cornerRadius: 0
+            }
+          },
+          scales: {
+            x: {
+              max: 85,
+              grid: { color: gridColor },
+              ticks: {
+                color: inkVar,
+                font: { family: monoFont, size: 11 },
+                callback: function(v) { return v + `%`; }
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                color: ink,
+                font: { family: monoFont, size: 12 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function applySavedState(s) {
+      if (!s || typeof s !== 'object') return;
+      appState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), s);
+
+      const probeComp = document.getElementById('probe-component');
+      const probeCond = document.getElementById('probe-condition');
+      if (probeComp && appState.probeComp) probeComp.value = appState.probeComp;
+      if (probeCond && appState.probeCond) probeCond.value = appState.probeCond;
+
+      const ntFilter = document.getElementById('nt-filter');
+      if (ntFilter && appState.ntFilter) ntFilter.value = appState.ntFilter;
+
+      const ergoB = document.getElementById('ergo-b');
+      const ergoD = document.getElementById('ergo-d');
+      const ergoG = document.getElementById('ergo-gate');
+      if (ergoB) ergoB.value = appState.ergoB;
+      if (ergoD) ergoD.value = appState.ergoD;
+      if (ergoG) ergoG.value = appState.ergoGate;
+
+      const acctW = document.getElementById('acct-win');
+      const acctE = document.getElementById('acct-open');
+      if (acctW) acctW.value = appState.acctWin;
+      if (acctE) acctE.value = appState.acctOpen;
+
+      if (appState.attrib) {
+        const b = document.getElementById('chk-bearer');
+        const r = document.getElementById('chk-req');
+        const i = document.getElementById('chk-imposer');
+        const sc = document.getElementById('chk-secs');
+        const sb = document.getElementById('chk-subst');
+        if (b) b.checked = Boolean(appState.attrib.bearer);
+        if (r) r.checked = Boolean(appState.attrib.req);
+        if (i) i.checked = Boolean(appState.attrib.imposer);
+        if (sc) sc.checked = Boolean(appState.attrib.secs);
+        if (sb) sb.checked = Boolean(appState.attrib.subst);
+      }
+
+      if (appState.admission) {
+        const zs = document.getElementById('chk-zs');
+        const zr1 = document.getElementById('chk-zr1');
+        const zr2 = document.getElementById('chk-zr2');
+        const zr3 = document.getElementById('chk-zr3');
+        const p15 = document.getElementById('chk-p15');
+        if (zs) zs.checked = Boolean(appState.admission.zs);
+        if (zr1) zr1.checked = Boolean(appState.admission.zr1);
+        if (zr2) zr2.checked = Boolean(appState.admission.zr2);
+        if (zr3) zr3.checked = Boolean(appState.admission.zr3);
+        if (p15) p15.checked = Boolean(appState.admission.p15);
+      }
+
+      selectEvidenceTier(appState.evidenceTier || `SOURCE`);
+      selectStackLayer(appState.stackLayer || `L0`);
+      updateProbeSimulator();
+      renderNtTable();
+      selectChainStep(Number(appState.chainStep) || 0);
+      evaluateAttribution();
+      calcErgonomic();
+      calcAccounting();
+      filterCapabilities(appState.capFilter || `ALL`);
+      toggleAdmissionCheck();
+    }
+
+    let isInitializing = true;
+    async function saveState() {
+      if (isInitializing) return;
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          /* Ignore persistence errors in non-host previews */
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            applySavedState(saved);
+          } else {
+            applySavedState(DEFAULT_STATE);
+          }
+        } catch (err) {
+          applySavedState(DEFAULT_STATE);
+        }
+      } else {
+        applySavedState(DEFAULT_STATE);
+      }
+
+      initLanguageChart();
+      isInitializing = false;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

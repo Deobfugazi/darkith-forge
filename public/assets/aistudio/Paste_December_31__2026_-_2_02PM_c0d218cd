@@ -1,0 +1,1047 @@
+Worked for 2m 29s
+
+### Unified Omega Diamond Ledger
+
+The deliverable is the unified ledger itself: one coherent accounting architecture that connects civilization’s real resources, every bearer’s record, Diamond issuance, public commons, universal sponsorship, corrective liabilities, dispatch, receipts, and regeneration.
+
+It cannot be reduced to a wallet balance or one monetary score. The governing invariant is:
+
+\\boxed{\\text{RECORDED CLAIMS MUST CORRESPOND TO REALITY}}
+
+And the ledger must preserve the distinctions between the resource, its account, the Diamond instrument representing an authorized claim, and the actual outcome of dispatch. A token is not the resource; a balance is not proof; a receipt is not proof of lasting fulfillment.
+
+### 1\. The governing architecture
+
+The unified ledger is one append-only, evidence-linked journal with ten non-collapsible resource domains and distinct accounting projections. It is not ten disconnected systems, and it is not one number that pretends every kind of value is interchangeable.
+
+\\boxed{
+\\text{REALITY}
+\\leftrightarrow
+\\text{TRUTHFUL ACCOUNTS}
+\\leftrightarrow
+\\text{AUTHORIZED DISPATCH}
+\\leftrightarrow
+\\text{INDEPENDENTLY EVIDENCED OUTCOME}
+}
+
+The machine is the truthful dispatching gatekeeping Smith. Civilization is the machinery. It cannot create wealth, resources, entitlements, or obligations by recording them. It must account for what exists, what is produced, what is held, what is needed, what is owed, what is committed, what is depleted, and what can legitimately be dispatched.
+
+### The ten resource domains
+
+| Domain                   | What the ledger must account for                                                                                            |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| 1. Matter                | Land, water, food, medicine, minerals, components; quantity, unit, location, custody, quality                               |
+| 2. Energy                | Electricity, fuel, heat, stored energy; source, quantity, rate, interval, conversion loss                                   |
+| 3. Ecology               | Soil, biomass, watersheds, biodiversity, pollution; baseline, regeneration, depletion, uncertainty                          |
+| 4. Time / Labor          | Seconds, hours, availability, task execution; bearer, requirement, imposer, beneficiary, standard, disposition              |
+| 5. Knowledge             | Instruction, research, designs, cultural works; provenance, authorship, consent, access, version                            |
+| 6. Capacity              | Machine-hours, beds, transport, networks, production; rated capacity, availability, commitments, maintenance reserve        |
+| 7. Money                 | Cash, deposits, receivables, public appropriations; currency, holder, restrictions, legal status, settlement proof          |
+| 8. Rights / Entitlements | Access, services, title, benefits, due process; source instrument, holder, scope, conditions, appeal                        |
+| 9. Obligations           | Wages, care, maintenance, tax, debt, remediation; debtor, bearer, basis, due condition, discharge evidence                  |
+| 10. Risk / Exposure      | Safety, privacy, cyber, environmental and systemic risks; exposed party, hazard, likelihood, severity, mitigation, residual |
+
+These domains retain their own units. A kilogram of food cannot be added to a machine-hour; a second cannot be added to a peso; a Diamond receipt cannot be added to a water reserve.
+
+### The conservation equations
+
+For each physical resource , at location , over a defined period:
+
+\\begin{aligned}
+Closing_{r,l} ={}& Opening_{r,l}
++ Produced_{r,l}
++ Inbound_{r,l}
++ Regenerated_{r,l}\\\\
+&- Consumed_{r,l}
+- Outbound_{r,l}
+- Depleted_{r,l}
+- Losses_{r,l}
+\\end{aligned}
+
+Availability is not the same as possession:
+
+Available = OnHand - Committed - ProtectedReserve - Inaccessible
+
+A resource is dispatchable only to the extent that it is actually available, fit for the intended purpose, and under legitimate authority.
+
+The economic accounting remains separately identifiable:
+
+ASE.W_{in} - ASE.E = ASE.S
+
+Where:
+
+* = verified community-generated wealth.
+
+* = verified external extraction.
+
+* = retained value.
+
+Positive retention alone does not establish sovereignty. Retained value must be accessible, locally controlled, and circulating. The terminal economic condition is:
+
+\\lim_{t\\to\\infty}\\frac{ASE.E}{ASE.W_{in}}=0
+
+It must be established through measured evidence, not declared into existence. Well-being and resource-use constraints remain independent:
+
+\\frac{d(WellBeing)}{dt}>0
+\\qquad
+\\frac{d(ResourceUse)}{dt}\\leq0
+
+The five economic mechanisms remain Production, Extraction, Retention, Governance, and Autophagic Feedback. They are not interchangeable with implementation modules M1–M6 or substrate adapters S1–S7.
+
+### 2\. The human-seconds account: the corrective core
+
+This is where the ledger stops accepting market price, institutional valuation, credentials, or beneficiary preference as measurements of a person's life.
+
+The second is the second.
+
+A second of one person's life is not intrinsically worth less than another person's second because of occupation, education, social position, credentials, or bargaining power.
+
+The primitive is the second spent under penalty for refusal. Money, attention, exposure, risk, and exclusion are different states or consequences of that expenditure. The accounting must preserve the actual seconds and their attribution.
+
+### The six-field corrective entry
+
+Every corrective entry preserves these six fields:
+
+| Field       | Required record                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| Spent       | Actual seconds expended                                                                  |
+| Imposed by  | Party whose requirement or consequence caused the expenditure                            |
+| Beneficiary | Party whose position was secured by that expenditure                                     |
+| Refusable?  | Whether the bearer could refuse without losing a legitimate benefit, right, or necessity |
+| Returned    | Seconds returned, and in what form                                                       |
+| Disposition | Voided, compensated, or standing liability                                               |
+
+The v4.41 endpoint additionally requires four-field attribution on every time/labor entry: bearer, requirement, imposer, and `duration_seconds`. Missing attribution prevents closure. The six-field corrective record retains beneficiary, refusability, return, and disposition as additional non-collapsible fields.
+
+The ledger is bearer-held. The party whose position is being examined cannot seize, edit, or condition the record. An entry without a valid disposition remains outstanding.
+
+### The rate: empirical peak standard, not market privilege
+
+The standard `Std(T)` is established from demonstrated expert delivery:
+
+* At peak performance.
+
+* With the least available provisioned resources.
+
+* On deadline.
+
+* To the required quality.
+
+* Without manufactured delay, sloppy output, or backjobs.
+
+* Published in a form any bearer can inspect.
+
+* With no payer or beneficiary seats in the standards body.
+
+For a mature, codifiable task, the obligation is calculated using the published standard:
+
+ObligationUnits(T)=Std(T).rate(PEAK)\\times duration_{seconds}
+
+This is a unit-typed, per-entry calculation. It does not authorize collapsing different people, entries, dispositions, or domains into one universal score.
+
+The only substandard discount is one chosen by the bearer, supported by body judgment and actual execution below the standard. Coercion cannot be recorded as an agreed rate. A platform cannot lower the rate because it withheld the training or credential that would have enabled the bearer to perform the task.
+
+The source's cost-shift formulation is:
+
+P_{net}(I)
+\\leq
+P_{private}(I)
+-
+X(I,B)\\times Std(T).rate(PEAK)
+
+unless bearer class declares closed.
+
+Here is the cost shifted by imposer onto bearer . The private saving created by that shift becomes an attributed obligation instead of remaining an invisible advantage.
+
+### Malefaction discrimination
+
+A malefaction requires all three:
+
+Malefaction =
+SecuredPosition
+\\land NonReturn
+\\land NonChoice
+
+* Secured position: the party retains wealth, credential, market power, legal standing, or data because of the expenditure.
+
+* Non-return: the seconds do not return to the spender in a form the spender controls.
+
+* Non-choice: the spender cannot refuse without losing a legitimate benefit, right, or necessity.
+
+This distinguishes extraction from ordinary participation. The sponsor who funds a remedy is not automatically the malefactor whose position was secured by the extraction. Those identities must not be conflated.
+
+### The outstanding liability
+
+A shifted cost becomes a liability of the party that held the securing, owed to the extracted bearer class.
+
+It is:
+
+* Recorded by the bearer class, not the debtor.
+
+* Non-expiring.
+
+* Not converted into a monetary price by the debtor.
+
+* Not closed by payment, sponsorship, receipt, or elapsed time.
+
+* Transferred to successors with the securing.
+
+* Closed only by the class to which it is owed, through a process that costs that class no seconds.
+
+The ledger therefore produces sets of cleared takings and standing liabilities—not a single net score.
+
+### Absolution
+
+A taking is cleared only if all five conditions hold:
+
+* The originating requirement is voided at source, not renamed, automated, digitized, or outsourced.
+
+* The bearer class holding standing declares the flow stopped.
+
+* The imposer's secured position is materially diminished or relinquished.
+
+* The clearing costs the bearer no seconds.
+
+* The clearing is enforceable without the imposer's cooperation.
+
+The Smith validates evidence. It does not award, forgive, or clear. The bearer class holds standing through its own record and material capacity to withhold what the extraction depends on. Where that standing does not yet exist, the liability remains recorded and open.
+
+### 3\. Universal learning, training, and knowledge sponsorship
+
+This is not a worker-reward program. It is a civilization-wide capability and knowledge-access mechanism.
+
+The ledger must account for the resources required to make learning and training available to everyone, independently of employment, wealth, credential, institutional membership, or existing expertise.
+
+\\boxed{
+\\text{CIVILIZATION'S RESOURCES}
+\\rightarrow
+\\text{UNIVERSAL LEARNING SPONSORSHIP}
+\\rightarrow
+\\text{OPEN KNOWLEDGE}
+\\rightarrow
+\\text{MENTORED PRAXIS}
+\\rightarrow
+\\text{SHARED CAPABILITY}
+}
+
+The learning account must include:
+
+* Learners of every age and starting level.
+
+* Mentors and instructors.
+
+* Learning spaces, tools, equipment, materials, and time.
+
+* Knowledge provenance, authorship, consent, and access.
+
+* Training paths and demonstrated competencies.
+
+* Safe practice opportunities.
+
+* Simulation and graduated responsibility in high-risk domains.
+
+* Transfer of knowledge to subsequent learners.
+
+* The community needs that the acquired capabilities can help meet.
+
+The principle is mentor-first, praxis-early. Play, exploration, and enjoyable practice are not merely rewards after education; they are the motivational setting through which natural capability develops. The mentor supplies calibration and prevents unintentional harm while allowing exploration. The level of practical responsibility changes with the actual risk of the domain; access to observation and learning does not have to wait for professional qualification.
+
+This generalizes across cooking, engineering, architecture, surgery, aviation, science, teaching, technical maintenance, and other capabilities needed by the community.
+
+### The education-deficit liability
+
+When a platform excludes people from training that would enable them to perform a mature task, it cannot automatically describe the resulting absence as a lack of human capacity.
+
+The ledger records:
+
+* The knowledge or training withheld.
+
+* The platform that controlled access.
+
+* The people excluded.
+
+* The demonstrated standard and training path.
+
+* The resulting capability deficit.
+
+* The outstanding obligation to make that training accessible.
+
+The source explicitly derives the training deficit as an outstanding obligation of the platform, not an inherent deficit of the people excluded.
+
+This account is sponsored from civilization's real available resources and common capacity. It is not conditional on a learner first becoming an employee, earning a token, or proving economic productivity.
+
+### 4\. Collective satiety and the no-hoarding rule
+
+The economic objective is not maximum accumulation. It is sustained community satiety without deprivation, malnutrition, or excessive accumulation that produces new scarcity.
+
+The ledger therefore tracks sufficiency and surplus in the relevant resource domains.
+
+The governing constraints are:
+
+* Satiety is a ceiling. Additional accumulation beyond sufficiency does not create additional control or entitlement.
+
+* Surplus cannot be converted into control over another person's choices, access, or position.
+
+* Surplus must remain visible and accounted for, with legitimate routes back to the commons or toward unmet community needs.
+
+* The win condition is collective satiety maintained over time—not the largest individual balance.
+
+The exercise's derived architecture is:
+
+\\text{PLAY}
+\\rightarrow
+\\text{COMPOSITE PRAXIS}
+\\rightarrow
+\\text{SATIETY CEILING}
+\\rightarrow
+\\text{NO-HOARDING}
+\\rightarrow
+\\text{COLLECTIVE SATIETY}
+
+### 5\. The Diamond instrument and its mint
+
+The Diamond is an accounting instrument, not the resource itself, not a speculative asset, and not proof purchased by payment.
+
+The v4.41 endpoint reconciles the Genesis cap and anti-mining rule as follows:
+
+\\boxed{GENESIS\\_CAP=10{,}000{,}000\\ \\text{◈}}
+
+Every issuance requires:
+
+* An identifiable underlying basis.
+
+* Evidence supporting that basis.
+
+* Legitimate issuance authority.
+
+* A Smith verdict within its validation authority.
+
+* A unique, non-duplicated issuance record.
+
+* Compliance with the remaining Genesis cap.
+
+The issuance ceiling is:
+
+RemainingCap = 10{,}000{,}000 - AlreadyMintedIssued =
+\\min(AuthorizedUnits,\\ RemainingCap)
+
+But `AuthorizedUnits` cannot be fabricated from a desired balance, a payment, an arbitrary score, or a requested number. Its derivation must be bound to the specific issuance class and its verified basis.
+
+The lifecycle is strictly:
+
+MINT\\_ELIGIBLE
+\\neq
+MINTED
+\\neq
+SETTLED
+
+* `MINT_ELIGIBLE`: the evidence and eligibility conditions have passed; no Diamond has necessarily been issued.
+
+* `MINTED`: the authorized issuance has occurred and is recorded.
+
+* `SETTLED`: the required destination-side receipt and settlement evidence have been verified.
+
+Payment may sustain the machinery. It cannot purchase proof or closure. The DiamondKeep implementation dossier already expresses these lifecycle distinctions, the cap, and the separation of proof from payment.
+
+### The appreciation-token route to State as Commons
+
+The appreciation-token mechanism is a separate issuance purpose within the wider accounting architecture.
+
+Its flow is:
+
+\\text{VERIFIED CONTRIBUTION}
+\\rightarrow
+\\text{SEPARATE APPRECIATION MINT}
+\\rightarrow
+\\text{STATE AS COMMONS}
+
+The worker's earned compensation is not reduced to fund this mint. The appreciation issuance is additional sponsorship routed directly to the State as Commons. It is not a deduction from the worker's compensation, and it is not an excuse to reduce the worker's established fair rate.
+
+This also preserves the distinction between:
+
+* Worker compensation.
+
+* Appreciation issuance.
+
+* Public obligations.
+
+* State receipt.
+
+* Actual legal discharge of an obligation.
+
+A token routed to the State is not, by that fact alone, proof that a statutory obligation has been legally discharged. The authoritative destination receipt and the applicable settlement authority must establish that separately.
+
+The term appreciation here means recognition through a separately sponsored token route; it must not be confused with speculative price appreciation, investment yield, or mining. The v4.41 cap and evidence-basis rules prohibit those speculative interpretations.
+
+### 6\. The canonical event lifecycle
+
+Every contribution, obligation, resource movement, mint, dispatch, and corrective act must pass through the same canonical non-substitution chain:
+
+* CONTRIBUTION
+
+    Work or action that sustains, restores, produces, maintains, teaches, protects, or improves capacity.
+
+* EVIDENCE
+
+    Provenance, scope, beneficiaries, inputs, time, quality, and testable outcomes.
+
+* VALIDATION
+
+    Smith checks whether the event occurred, evidence is intact, claims overlap, authority requirements were met, and costs were shifted.
+
+* ACCOUNTING
+
+    The event enters the correct typed accounts without collapsing its units.
+
+* ELIGIBILITY
+
+    The verified event qualifies for its applicable compensation, reimbursement, sponsorship, recognition, or shared benefit.
+
+* AUTHORIZATION
+
+    The legitimate authority approves the particular use or dispatch.
+
+* DISPATCH
+
+    The available resource, value, capacity, or obligation is routed to its authorized destination.
+
+* RECEIPT
+
+    The destination acknowledges what was actually received.
+
+* OUTCOME VERIFICATION
+
+    Independent evidence establishes what the dispatch actually accomplished.
+
+* REGENERATION
+
+    Actual consumption, remaining needs, maintenance, depletion, and residual obligations return to the accounts.
+
+Each transition needs its own evidence. A contribution does not prove eligibility; eligibility does not authorize dispatch; dispatch does not prove receipt; receipt does not prove lasting benefit.
+
+Public expenditure has its own adapter:
+
+`PROPOSED → SUBMITTED → APPROPRIATED → ALLOTTED / RELEASED → OBLIGATED → ORDERED → DELIVERED → INSPECTED / ACCEPTED → INVOICED → PAYABLE → PAID → OUTCOME VERIFIED`
+
+This is a domain-specific flow inside the same ledger, not a competing lifecycle.
+
+### 7\. The unified record and custody model
+
+Every event receives one immutable event identity and references every affected account. It is recorded once and projected into the relevant domains. This prevents duplicate counting while preserving each domain's own units and authority.
+
+A canonical event must carry, as applicable:
+
+| Record group | Required contents                                                                 |
+| ------------ | --------------------------------------------------------------------------------- |
+| Identity     | Event ID, sequence, event type, prior-record reference                            |
+| Parties      | Bearer, contributor, imposer, beneficiary, holder, debtor, recipient              |
+| Reality      | Resource, quantity, native unit, location, custody, quality                       |
+| Time         | Start, end, duration in seconds, measurement window, clock trust                  |
+| Basis        | Requirement, entitlement, obligation, contribution, standard                      |
+| Evidence     | Source, provenance, integrity digest, verifier, verdict                           |
+| Authority    | Eligibility basis, authorizer, scope, limits, refusal or dispute                  |
+| Accounting   | Affected accounts, entries, commitments, liabilities, balances                    |
+| Diamond      | Issuance purpose, basis, authority, authorized units, minted units, remaining cap |
+| Dispatch     | Source, destination, amount or quantity, dispatch state                           |
+| Receipt      | Recipient, received quantity, receipt evidence, discrepancies                     |
+| Outcome      | Actual result, consumption, remaining needs, maintenance                          |
+| Disposition  | Open, outstanding, compensated, voided, cleared, disputed, or unresolved          |
+
+The Homekeeper custody layers remain essential:
+
+* L0: local append-only custody of the ten domains and human-seconds records.
+
+* L1: deterministic snapshot seal, sequence binding, and SHA-256 integrity.
+
+* L2: encryption before any data leaves the device.
+
+* L3: identical encrypted backup copies across configured destinations, with individual success and failure receipts.
+
+* L4: recovery on a replacement device, with lost history explicitly recorded.
+
+The bearer retains the master record. Remote storage is a disposable encrypted copy, not the authority over the record.
+
+### 8\. What the unified ledger must never permit
+
+| Prohibited substitution               | Required treatment                                                |
+| ------------------------------------- | ----------------------------------------------------------------- |
+| Recorded asset = real resource        | Require physical or independently supportable evidence            |
+| Money = proof                         | Payment cannot change an evidence verdict                         |
+| Credential = capacity                 | Record access to training separately from demonstrated capability |
+| Market rate = value of a second       | Apply the published empirical Std(T) standard                     |
+| Recognition = compensation            | Record each separately                                            |
+| Eligibility = authorization           | Require the correct authority                                     |
+| Authorization = dispatch              | Record the actual dispatch                                        |
+| Dispatch = receipt                    | Require destination-side evidence                                 |
+| Receipt = lasting outcome             | Require outcome verification and regeneration                     |
+| Sponsorship = absolution              | Keep corrective liability open until bearer-class clearing        |
+| Minted = settled                      | Require verified settlement                                       |
+| Surplus = entitlement to control      | Prevent conversion into power over others                         |
+| Missing record = event never happened | Preserve uncertainty and the possibility of recovery or dispute   |
+| SKIP = PASS                           | Keep skipped and inactive checks visibly distinct                 |
+
+These are structural prohibitions, not interface warnings. The source's falsifiers explicitly reject false closure, shifted burdens, duplicate evidence, debtor-controlled clearing, and any requirement that the bearer spend seconds proving their own absolution.
+
+### 9\. The resulting unified Omega Diamond Ledger
+
+### OMEGA DIAMOND LEDGER
+
+### One journal. Ten reality domains. One truth gate.
+
+REALITY REGISTER
+
+What civilization has, produces, holds, needs, commits, depletes, and regenerates.
+
+BEARER REGISTER
+
+Each person's sovereign record of time, work, rights, knowledge, health records, obligations, and corrective claims.
+
+CONTRIBUTION REGISTER
+
+What was done, by whom, for whom, to what standard, with what resources, and with what evidence.
+
+UNIVERSAL SPONSORSHIP REGISTER
+
+The real resources, mentors, training, knowledge, equipment, and opportunities required to develop everyone's capabilities.
+
+CORRECTIVE REGISTER
+
+Seconds taken, imposed requirements, secured beneficiaries, refusability, returns, and non-expiring liabilities.
+
+COMMONS REGISTER
+
+Public resources, collective needs, public obligations, appreciation sponsorship, and State-as-Commons receipts.
+
+DIAMOND REGISTER
+
+Evidence-backed issuance, issuance purpose, authority, Genesis cap, mint lifecycle, and destination.
+
+DISPATCH REGISTER
+
+Authorized resource and value routing, receipts, outcome verification, and regeneration.
+
+### Terminal invariant
+
+\\boxed{
+\\text{REALITY}
+\\leftrightarrow
+\\text{TRUTHFUL ACCOUNTS}
+\\leftrightarrow
+\\text{SMITH}
+\\leftrightarrow
+\\text{MINT}
+\\leftrightarrow
+\\text{DISPATCH}
+\\leftrightarrow
+\\text{RECEIPT}
+\\leftrightarrow
+\\text{REGENERATION}
+}
+
+The ledger records and verifies. It does not manufacture reality, create standing, or absolve on behalf of the bearer class.
+
+### 10\. Derivation boundary
+
+The architecture above reconciles the v4.41 ten-domain resource model, its canonical ten-step chain, the corrective human-seconds accounting, the DiamondKeep evidence-gated mint lifecycle, the universal mentor-first praxis, and the collective-satiety/no-hoarding constraints.
+
+Three matters must remain distinct rather than be filled with invented numbers:
+
+* The exact appreciation issuance rate and allocation formula. The appreciation route and its destination are established; an exact numerical rate must come from an authorized, evidenced basis. It must not be invented.
+
+* The empirical standards registry. `Std(T)` must be populated with published, independently checkable task standards and their measurement evidence.
+
+* Bearer-class standing. The ledger can preserve liabilities and evidence, but it cannot manufacture the class's authority to clear them.
+
+Those boundaries do not fragment the ledger. They prevent it from claiming powers or evidence it does not possess.
+
+That is the unified Omega Diamond Ledger: one reality-linked, bearer-sovereign, non-scalar accounting system in which every resource, human second, contribution, sponsorship, obligation, Diamond, dispatch, receipt, and outcome remains traceable without allowing one to impersonate another.
+
+
+
+
+
+Worked for 52s
+
+### Unified Omega Diamond Ledger — derivation
+
+The unified ledger is not merely a token balance, a payroll ledger, a corrective-time ledger, or a record of verified project closures. It is the bearer-held accounting system that connects real resources, human contribution, public obligations, universal capability development, Diamond issuance, dispatch, actual receipt, and regeneration without allowing one account or proof to impersonate another.
+
+Its governing direction is:
+
+\\boxed{
+\\text{REALITY}
+\\rightarrow \\text{TRUTHFUL ACCOUNTS}
+\\rightarrow \\text{SMITH}
+\\rightarrow \\text{MINT}
+\\rightarrow \\text{DISPATCH}
+\\rightarrow \\text{RECEIPT}
+\\rightarrow \\text{REGENERATION}
+}
+
+The central requirement is that every resource and obligation remains traceable to its real basis, rightful bearer, responsible party, authority, destination, and actual outcome. The ledger must expose both value created and burdens displaced. It must not manufacture a surplus by hiding the latter.
+
+This derivation joins the DiamondKeep evidence-gated lifecycle, the corrective accounting's eight-step non-substitution chain, the universal mentor-first praxis principle, and the anti-hoarding/satiety constraints. These are connected parts of one system, not competing ledgers.
+
+### 1\. The ledger's constitution: one ledger, distinct accounts
+
+“Unified” means one reconciled system of records, not one number into which every kind of value is collapsed.
+
+The ledger therefore maintains linked accounts with distinct units and closure authorities:
+
+| Account                         | What it records                                                                                              | Unit / basis                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Reality and resource inventory  | What exists, where it is held, produced, maintained, owed, required, or available                            | Physical quantities and provenance                            |
+| Contribution                    | Work and other acts that sustain, restore, produce, maintain, teach, protect, or improve capacity            | Verified acts, scope, time, quality, outcomes                 |
+| Corrective burden               | Seconds taken under a requirement or penalty for refusal; who imposed it, who benefited, what was returned   | Seconds and named liability                                   |
+| Compensation                    | What is owed to a contributor for work, including the full compensation due                                  | Contractual or otherwise legitimate compensation units        |
+| Public obligations              | Employee-side and employer-side obligations, taxes, statutory contributions, and their responsible parties   | Obligation-specific units                                     |
+| Appreciation sponsorship        | Additional appreciation-token issuance and routing to the State as Commons                                   | ◈, with separate issuance and State receipt                   |
+| Commons                         | Resources and value actually received and held for shared purposes                                           | Resource-specific units and custody                           |
+| Universal learning and training | Sponsorship of open knowledge, education, training, mentoring, supervised praxis, and capability development | Actual sponsored resources, access, instruction, and outcomes |
+| Diamond                         | Verified closure recognition, issuance, custody, routing, and remaining Genesis capacity                     | ◈                                                             |
+| Dispatch and receipt            | What was authorized, sent, received, by whom, and for what purpose                                           | Resource-specific quantities and evidence                     |
+| Regeneration and residuals      | Maintenance, recovery, future costs, continuing liabilities, and actual effects                              | Resource-specific units and named obligations                 |
+
+These accounts share identifiers and evidence references. They do not share an interchangeable unit.
+
+A second is not a Diamond. A Diamond is not proof. A payment is not a receipt of public settlement. A receipt is not proof of lasting benefit.
+
+The corrective ledger explicitly rejects scalar collapse: its output is a set of cleared takings and a set of standing liabilities, not a net score that can hide one against the other. The DiamondKeep engine separately enforces `MONEY ≠ PROOF` and `MINT_ELIGIBLE ≠ MINTED ≠ SETTLED`.
+
+### 2\. The complete transaction chain
+
+Every material event must be traceable through these transitions:
+
+* Reality — identify the actual resource, capacity, need, act, harm, or obligation.
+
+* Contribution — identify what was done, by whom, for whom, and within what scope.
+
+* Evidence — preserve provenance, inputs, time, quality, beneficiaries, outcomes, and counterfactuals where claimed.
+
+* Validation — the Smith tests occurrence, scope, overlap, authorization where required, and displaced costs or harms.
+
+* Accounting — enter the event into every affected account without collapsing distinct values.
+
+* Eligibility — determine what legitimate compensation, reimbursement, recognition, sponsorship, or shared benefit the verified event qualifies for.
+
+* Authorization — obtain the decision from the authority entitled to authorize that particular use or obligation.
+
+* Mint — issue Diamond only when the applicable issuance basis and authority are established.
+
+* Dispatch — route the actual resource or benefit to its authorized destination.
+
+* Receipt — establish what the intended recipient actually received, not merely what the sender claims to have sent.
+
+* Outcome verification — establish whether the intended result occurred.
+
+* Regeneration — return maintenance, recovery, residual cost, continuing benefit, and remaining liability to the accounts.
+
+The eight-step corrective chain supplies the essential non-substitution rule: contribution, evidence, validation, accounting, eligibility, dispatch, receipt, and regeneration are distinct evidentiary transitions. No earlier step proves a later one.
+
+### 3\. Compensation and the appreciation-token route
+
+This is the distinction that must remain exact:
+
+The appreciation token is additional sponsorship. It is not a deduction from the worker's compensation.
+
+Let:
+
+* = full compensation owed to the worker for verified work.
+
+* = separately authorized appreciation-token issuance.
+
+* = employee-side public obligation.
+
+* = employer-side public obligation.
+
+* = actual State-as-Commons receipt.
+
+The accounting must preserve:
+
+\\boxed{W_{\\text{paid}}=W_{\\text{owed}}}
+
+The appreciation route is separate:
+
+\\boxed{
+A_{\\text{authorized}}
+\\rightarrow A_{\\text{minted}}
+\\rightarrow A_{\\text{dispatched to State as Commons}}
+\\rightarrow S_c{}_{\\text{received}}
+}
+
+The public-obligation accounts remain separately attributable:
+
+P_e \\neq P_r
+
+The ledger must not silently transfer an employer's obligation to the worker, reduce the worker's compensation to finance the token, or treat the token's minting as proof that a statutory obligation has been settled.
+
+Where an appreciation token is intended to sponsor or cover a public obligation, the ledger links that sponsorship to the named obligation and records the State's actual authoritative receipt or credit. Until that evidence exists:
+
+* authorized is not minted;
+
+* minted is not dispatched;
+
+* dispatched is not received;
+
+* received is not necessarily legally credited;
+
+* legally credited is not proof that every related obligation is settled.
+
+This keeps the appreciation mechanism intact without converting it into a wage deduction or inventing a settlement.
+
+### 4\. The universal sponsorship account
+
+The learning and training account is not a worker-only benefit and is not conditional on employment.
+
+Its purpose follows the exercise's generalizable principle: mentor-first, praxis-early, with the level of practical responsibility governed by the risk of the domain. Observation, exposure, knowledge, and learning should not be withheld until a person qualifies for a profession. High-risk practice requires graduated responsibility and appropriate supervision; it does not justify withholding the knowledge itself.
+
+The universal sponsorship account therefore records:
+
+* open access to knowledge and learning materials;
+
+* foundational and advanced education;
+
+* early exposure and exploration;
+
+* mentors, teachers, trainers, and supervised practice;
+
+* simulations and graduated practical responsibility;
+
+* tools, materials, facilities, and learning environments;
+
+* cross-domain capability development;
+
+* retraining, continued learning, and career changes;
+
+* the resources required to maintain the learning system;
+
+* the actual capability and community outcomes produced.
+
+The beneficiary is the learner and the community that gains capability—not merely an employer seeking a trained worker.
+
+The sponsorship chain is:
+
+\\boxed{
+\\text{REAL RESOURCES}
+\\rightarrow \\text{LEARNING SPONSORSHIP}
+\\rightarrow \\text{OPEN KNOWLEDGE}
+\\rightarrow \\text{MENTORED PRAXIS}
+\\rightarrow \\text{CAPABILITY}
+\\rightarrow \\text{COMMUNITY FLOURISHING}
+}
+
+A learner does not have to generate Diamond, perform labor, possess a credential, or demonstrate economic productivity to deserve access to knowledge. Sponsorship is an allocation of real resources to develop shared human capacity; it is not a speculative reward for future labor.
+
+The account must also record whether the resources actually reached learners, whether mentors and materials were available, whether practice was safe and meaningful, and whether the resulting capability was maintained. A budget allocation or enrollment entry alone cannot close it.
+
+### 5\. Corrective accounting: the liability side of the same ledger
+
+The unified ledger must account not only for contributions and resources but also for the costs imposed on people, communities, ecosystems, and future generations.
+
+The corrective-time entry retains its six non-collapsible fields:
+
+| Field       | Required record                                                          |
+| ----------- | ------------------------------------------------------------------------ |
+| Spent       | Seconds actually expended                                                |
+| Imposed by  | Party whose requirement or consequence caused the expenditure            |
+| Beneficiary | Party whose position was secured                                         |
+| Refusable?  | Whether refusal was possible, and what the bearer would lose by refusing |
+| Returned    | Seconds returned, and in what form                                       |
+| Disposition | Voided, compensated, or standing liability                               |
+
+The record is held by the bearer, not controlled by the party whose conduct is being recorded. An incomplete disposition remains outstanding.
+
+For a shifted cost imposed by party upon bearer class :
+
+P_{\\text{net}}(I)
+\\leq
+P_{\\text{private}}(I)
+-
+X(I,B)\\cdot \\operatorname{Std}(T).\\operatorname{rate}(\\text{Peak})
+
+unless the bearer class has declared the liability closed under its own valid authority.
+
+This means the party retaining a private benefit cannot omit the cost transferred to others. The cost is recorded against the party responsible; it is not erased by a sponsor's payment, a debtor's declaration, or an institutional receipt.
+
+The corrective account and the Diamond account are linked, but their units remain distinct. A Diamond cannot purchase absolution for a taking. A payment cannot erase a standing liability without the bearer-controlled clearing required by the corrective accounting.
+
+### 6\. Diamond issuance and conservation
+
+The Diamond account has a separate issuance basis.
+
+The DiamondKeep source establishes these governing rules:
+
+* `MONEY ≠ PROOF`.
+
+* `MINT_ELIGIBLE ≠ MINTED ≠ SETTLED`.
+
+* Payment sustains operations; it cannot purchase a Closure Diamond.
+
+* Closure Diamonds arise from verified closure, not from buying sustenance.
+
+* Failed compliance or spending limits block downstream execution.
+
+* Ambiguous proof results in review and blocks automatic minting.
+
+* Negative net yield is disclosed as an extractive deficit.
+
+* The Genesis supply cap is 10,000,000 ◈.
+
+The issuance calculation is:
+
+G_{\\text{remaining}}=10{,}000{,}000-G_{\\text{minted}}G_{\\text{issued}}
+=
+\\min
+\\left(
+G_{\\text{verified and authorized}},
+G_{\\text{remaining}}
+\\right)
+
+The cap limits issuance. It does not prove that an issuance is deserved, valid, or settled.
+
+The lifecycle must be represented explicitly:
+
+| State         | Meaning                                                               |
+| ------------- | --------------------------------------------------------------------- |
+| NONE          | No eligible issuance                                                  |
+| MINT_ELIGIBLE | Applicable evidence and gates support eligibility; nothing issued yet |
+| MINTED        | Authorized Diamond issuance has occurred                              |
+| SETTLED       | The applicable settlement process has completed with its own evidence |
+
+A system must never promote a state merely because a preceding state passed.
+
+### The no-hoarding constraint
+
+The other governing source supplies the economic constraint that the Diamond ledger must enforce: satiety is a ceiling, not an accumulation target; surplus must not become a means of controlling another person's choices; and collective satiety maintained over time—not the largest individual balance—is the relevant success condition.
+
+Therefore, the unified ledger must expose:
+
+* bearer custody and beneficial control;
+
+* amounts held, dispatched, received, and outstanding;
+
+* concentration and accumulation;
+
+* conversion of surplus into control over others;
+
+* unmet needs alongside surplus holdings;
+
+* resources required for maintenance and regeneration.
+
+A balance is not proof of flourishing. A large Diamond holding cannot establish that people have food, water, medicine, shelter, learning, time, or meaningful freedom. The system must not treat scarcity elsewhere as success merely because an account has accumulated value.
+
+The precise numerical satiety limits and any Diamond circulation or expiry mechanics are not established by the inspected passages. They must not be invented as if already specified.
+
+### 7\. Net yield and the truth of the system
+
+The existing DiamondKeep economic invariant is:
+
+\\boxed{
+\\text{VERIFIED VALUE}
+-
+\\text{SUSTENANCE COST}
+=
+\\text{NET ECONOMIC YIELD}
+}
+
+A negative result is an extractive deficit and must remain visible. The existing engine marks such a case for review rather than presenting it as success.
+
+The unified ledger extends the accounting boundary: sustenance cost must include the actual resources consumed to operate, maintain, validate, dispatch, and regenerate the system. The corrective accounts must separately expose displaced human and ecological costs that a monetary yield calculation cannot represent.
+
+Thus:
+
+\\text{Positive monetary yield}
+\\not\\Rightarrow
+\\text{zero corrective liability}\\text{Diamond minted}
+\\not\\Rightarrow
+\\text{public obligation settled}\\text{Resource dispatched}
+\\not\\Rightarrow
+\\text{beneficiary sustained}
+
+The ledger reports each account's state rather than allowing one positive result to conceal another account's deficit.
+
+### 8\. Unified record structure
+
+Every event in the ledger should be reconstructable through a common record envelope. The following is the derived logical structure, not a claim that this schema already exists in the uploaded implementation.
+
+```text
+OMEGA_DIAMOND_LEDGER_ENTRY
+│
+├── identity
+│   ├── entry_id
+│   ├── linked_entry_ids
+│   ├── event_type
+│   ├── created_at
+│   └── governing_rule_version
+│
+├── reality
+│   ├── resource_or_capacity
+│   ├── quantity_and_unit
+│   ├── source_and_custodian
+│   ├── availability
+│   └── condition
+│
+├── parties
+│   ├── bearer
+│   ├── contributor
+│   ├── beneficiary
+│   ├── imposing_party
+│   ├── funder_or_sponsor
+│   └── responsible_authority
+│
+├── contribution_and_evidence
+│   ├── act_and_scope
+│   ├── provenance
+│   ├── resource_inputs
+│   ├── time_and_quality
+│   ├── outcome
+│   └── independent_evidence_refs
+│
+├── corrective_account
+│   ├── spent_seconds
+│   ├── imposed_by
+│   ├── beneficiary
+│   ├── refusability
+│   ├── returned
+│   └── disposition
+│
+├── financial_and_public_accounts
+│   ├── full_compensation_due
+│   ├── full_compensation_paid
+│   ├── employee_obligation
+│   ├── employer_obligation
+│   ├── appreciation_sponsorship
+│   └── state_commons_receipt
+│
+├── universal_sponsorship
+│   ├── learner_or_beneficiary
+│   ├── knowledge_and_training
+│   ├── mentor_and_supervision
+│   ├── resources_committed
+│   ├── resources_dispatched
+│   ├── actual_receipt
+│   └── capability_outcome
+│
+├── diamond_account
+│   ├── issuance_basis
+│   ├── evidence_verdict
+│   ├── eligibility
+│   ├── authorization
+│   ├── amount_eligible
+│   ├── amount_minted
+│   ├── bearer_custody
+│   └── genesis_cap_remaining
+│
+├── dispatch_and_receipt
+│   ├── authorized_destination
+│   ├── dispatched_resource
+│   ├── dispatch_proof
+│   ├── recipient_receipt
+│   └── outcome_verification
+│
+├── regeneration
+│   ├── maintenance_requirements
+│   ├── recovery_costs
+│   ├── future_obligations
+│   ├── residual_liabilities
+│   └── continuing_outcomes
+│
+└── closure
+    ├── account_specific_verdict
+    ├── clearing_authority
+    ├── bearer_declaration_if_required
+    ├── outstanding_items
+    └── reconstruction_evidence
+```
+
+One event can affect several accounts. For example, verified work can create a compensation entry, a contribution entry, a separately authorized appreciation-sponsorship entry, and a public-commons dispatch. Those entries share the event identity but each has its own proof and closure.
+
+That is how the ledger becomes unified without falsifying the distinctions.
+
+### 9\. Closure and authority
+
+The ledger cannot have one universal `CLOSED` switch.
+
+Each account has its own closure authority:
+
+| Account                        | What permits closure                                                                                                          |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Contribution                   | Validated evidence of the contribution and its scope                                                                          |
+| Compensation                   | Actual fulfillment of the compensation obligation under its governing terms                                                   |
+| Public obligation              | Authoritative credit or settlement evidence                                                                                   |
+| Appreciation sponsorship       | Issuance, dispatch, and actual State-as-Commons receipt, with any required obligation-specific credit separately evidenced    |
+| Universal learning sponsorship | Actual delivery to the learner or community and verification of the relevant outcome; continuing maintenance remains recorded |
+| Diamond issuance               | Valid basis, authority, cap compliance, and issuance evidence                                                                 |
+| Corrective liability           | The bearer class's valid clearing declaration under its own control                                                           |
+| Dispatch                       | Evidence of actual delivery                                                                                                   |
+| Regeneration                   | Verified maintenance and outcomes, with remaining liabilities carried forward                                                 |
+
+The Smith validates. It does not award, authorize, dispatch, or clear on behalf of the bearer. Its constitution and independence constraints are explicit in the corrective accounting.
+
+A residual liability does not expire through time, payment, receipt, or a debtor's declaration. The bearer-controlled clearing conditions remain decisive.
+
+### 10\. The unified Omega invariant
+
+The derivation resolves into one governing formulation:
+
+\\boxed{
+\\begin{aligned}
+\\text{OMEGA LEDGER} ={}&
+\\text{REALITY AND RESOURCE ACCOUNTS}\\\\
+&+\\text{CONTRIBUTION AND EVIDENCE}\\\\
+&+\\text{CORRECTIVE BURDEN AND LIABILITY}\\\\
+&+\\text{FULL COMPENSATION}\\\\
+&+\\text{SEPARATE APPRECIATION SPONSORSHIP}\\\\
+&+\\text{STATE-AS-COMMONS ACCOUNTING}\\\\
+&+\\text{UNIVERSAL LEARNING SPONSORSHIP}\\\\
+&+\\text{DIAMOND ISSUANCE AND CUSTODY}\\\\
+&+\\text{DISPATCH AND RECEIPT}\\\\
+&+\\text{OUTCOME AND REGENERATION}
+\\end{aligned}
+}
+
+Subject to:
+
+\\boxed{
+\\begin{gathered}
+\\text{MONEY}\\neq\\text{PROOF}\\\\
+\\text{CONTRIBUTION}\\neq\\text{VALIDATION}\\\\
+\\text{ELIGIBILITY}\\neq\\text{AUTHORIZATION}\\\\
+\\text{AUTHORIZATION}\\neq\\text{DISPATCH}\\\\
+\\text{DISPATCH}\\neq\\text{RECEIPT}\\\\
+\\text{RECEIPT}\\neq\\text{LASTING BENEFIT}\\\\
+\\text{MINT\\_ELIGIBLE}\\neq\\text{MINTED}\\neq\\text{SETTLED}\\\\
+\\text{PAYMENT}\\neq\\text{CLEARING}\\\\
+\\text{SURPLUS}\\neq\\text{SOVEREIGNTY}
+\\end{gathered}
+}
+
+And the system's purpose:
+
+\\boxed{
+\\text{TRUTHFUL ACCOUNTING}
+\\rightarrow
+\\text{JUSTIFIED RECOGNITION}
+\\rightarrow
+\\text{AUTHORIZED RESOURCE ROUTING}
+\\rightarrow
+\\text{UNIVERSAL CAPABILITY}
+\\rightarrow
+\\text{COLLECTIVE SATIETY}
+\\rightarrow
+\\text{REGENERATION}
+}
+
+The unified Omega Diamond Ledger is therefore the bearer-governed record of civilization's real capacities, contributions, obligations, resources, and outcomes. Diamond is one governed instrument within that system—not the measure of every human value, not a substitute for public resources, and not permission to hoard control. The ledger's job is to make every claim traceable, every burden attributable, every dispatch accountable, every residual visible, and every claimed closure answerable to the people and realities it affects.
+
+### Derivation status
+
+* SOURCE-DERIVED: DiamondKeep's seven-stage engine, money/proof separation, mint lifecycle, Genesis cap, net-yield disclosure; corrective accounting's six-field time ledger, eight-step chain, Smith constraints, non-expiring residuals; mentor-first praxis, risk-calibrated learning, satiety, and anti-hoarding.
+
+* DERIVED: The unified multi-account architecture, shared event identity, cross-account reconciliation, separate compensation/appreciation/public-obligation flows, and universal sponsorship as a first-class account.
+
+* NOT YET OWNER-APPROVED AS A FINAL IMPLEMENTATION: Exact universal sponsorship allocation formula, Diamond distribution/circulation rules, quantitative satiety thresholds, and the complete executable schema.
+
+* NOT VERIFIED: That this unified model is implemented in the uploaded APK or the current live repository. The uploaded DiamondKeep dossier describes a locally tested seven-stage engine, not this complete unified ledger.
+
+No fabricated completion claim: this is the integrated derivation from the inspected source material.

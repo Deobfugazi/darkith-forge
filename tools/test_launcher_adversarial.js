@@ -160,50 +160,66 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
   });
   ok(redirFile.kind === "doc" && !redirFile.anyDkFrame, "dk: legacy DiamondKeep ?file= redirects to Sovereign Browser doc", JSON.stringify(redirFile));
 
-  // 2. Task strip fills full width (no black corner notch) while keeping #task-scroll & clipped chips clear of #sphere-wrap
+  // 2. Band separation (64721f2): #task-strip is ONLY Home/Drawer/tabs; #dock owns band above it inside #view-home;
+  //    #pager/#dots stop above #dock; #sphere-wrap and #ergo-back live strictly ABOVE #task-strip and never collide.
   await pg.evaluate(() => { App.openSuiteApp("files"); App.openSuiteApp("termkit"); App.openSuiteApp("clinic"); });
   await pg.waitForTimeout(500);
   const clearance64 = await pg.evaluate(() => {
     const tsEl = document.getElementById("task-strip");
     const scEl = document.getElementById("task-scroll");
     const spEl = document.getElementById("sphere-wrap");
-    const spacerEl = tsEl.querySelector(".task-spacer");
+    const dkEl = document.getElementById("dock-container");
+    const pgEl = document.getElementById("pager");
+    const dtEl = document.getElementById("dots");
+    const bkEl = document.getElementById("ergo-back");
     const ts = tsEl.getBoundingClientRect();
     const sc = scEl.getBoundingClientRect();
     const sp = spEl.getBoundingClientRect();
-    const spacerW = spacerEl ? spacerEl.getBoundingClientRect().width : 0;
-    const tabs = [...scEl.querySelectorAll(".task-tab")];
-    const clippedTabRight = tabs.reduce((m, el) => Math.max(m, Math.min(el.getBoundingClientRect().right, sc.right)), 0);
+    const dk = dkEl.getBoundingClientRect();
+    const pgR = pgEl.getBoundingClientRect();
+    const dt = dtEl.getBoundingClientRect();
     const sphereBg = getComputedStyle(spEl).backgroundColor;
+    const wasActive = bkEl.classList.contains("active");
+    bkEl.classList.add("active");
+    const bk = bkEl.getBoundingClientRect();
+    if (!wasActive) bkEl.classList.remove("active");
+    return {
+      vw: window.innerWidth,
+      tsTop: ts.top, tsRight: ts.right, scRight: sc.right,
+      spLeft: sp.left, spRight: sp.right, spBottom: sp.bottom,
+      bkLeft: bk.left, bkRight: bk.right, bkBottom: bk.bottom,
+      dkTop: dk.top, dkRight: dk.right, dkBottom: dk.bottom,
+      pgBottom: pgR.bottom, dtBottom: dt.bottom,
+      sphereBg,
+      tabCount: scEl.querySelectorAll(".task-tab").length
+    };
+  });
+  ok(clearance64.tsRight >= clearance64.vw - 1 && clearance64.sphereBg === "rgba(0, 0, 0, 0)",
+     "ergo: full-width task bar with transparent orb halo", JSON.stringify(clearance64));
+  ok(clearance64.spBottom <= clearance64.tsTop + 1 && clearance64.bkBottom <= clearance64.tsTop + 1 && clearance64.dkBottom <= clearance64.tsTop + 1,
+     "ergo: #sphere-wrap, #ergo-back, and #dock stay strictly above #task-strip", JSON.stringify(clearance64));
+  ok(clearance64.dkRight <= clearance64.spLeft + 1 && clearance64.bkRight <= clearance64.spLeft + 1,
+     "ergo: #dock and #ergo-back clear #sphere-wrap horizontally at 390x844", JSON.stringify(clearance64));
+  ok(clearance64.pgBottom <= clearance64.dkTop + 1 && clearance64.dtBottom <= clearance64.dkTop + 1,
+     "ergo: #pager and #dots stop cleanly above #dock top", JSON.stringify(clearance64));
+
+  const clearance96 = await pg.evaluate(() => {
+    App.set("sphereSize", 96);
+    const scEl = document.getElementById("task-scroll");
+    const ts = document.getElementById("task-strip").getBoundingClientRect();
+    const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
+    const dk = document.getElementById("dock-container").getBoundingClientRect();
     const bkEl = document.getElementById("ergo-back");
     const wasActive = bkEl.classList.contains("active");
     bkEl.classList.add("active");
     const bk = bkEl.getBoundingClientRect();
     if (!wasActive) bkEl.classList.remove("active");
-    return { tsRight: ts.right, scRight: sc.right, vw: window.innerWidth, clippedTabRight, spacerW, spLeft: sp.left, spRight: sp.right, bkLeft: bk.left, sphereBg, tabCount: tabs.length };
-  });
-  ok(clearance64.tsRight >= clearance64.vw - 1 && clearance64.sphereBg === "rgba(0, 0, 0, 0)",
-     "ergo: full-width glass dock eliminates bottom-right black notch", JSON.stringify(clearance64));
-  ok(clearance64.scRight <= clearance64.spLeft + 1 && clearance64.clippedTabRight <= clearance64.spLeft + 1 && clearance64.spacerW >= (clearance64.vw - clearance64.spLeft) + 2,
-     "ergo: #task-scroll, clipped tabs (incl. TermKit/Clinic/Files) & spacer clear #sphere-wrap at sphereSize=64", JSON.stringify(clearance64));
-  ok(clearance64.spRight <= clearance64.bkLeft + 2, "ergo: #sphere-wrap clears #ergo-back at 390x844", JSON.stringify(clearance64));
-
-  const clearance96 = await pg.evaluate(() => {
-    App.set("sphereSize", 96);
-    const scEl = document.getElementById("task-scroll");
-    const tsEl = document.getElementById("task-strip");
-    scEl.scrollLeft = scEl.scrollWidth;
-    const ts = tsEl.getBoundingClientRect();
-    const sc = scEl.getBoundingClientRect();
-    const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
-    const clippedTabRight = [...scEl.querySelectorAll(".task-tab")].reduce((m, el) => Math.max(m, Math.min(el.getBoundingClientRect().right, sc.right)), 0);
-    const out = { tsRight: ts.right, scRight: sc.right, vw: window.innerWidth, clippedTabRight, spLeft: sp.left, scrollLeft: scEl.scrollLeft };
+    const out = { tsTop: ts.top, spLeft: sp.left, spBottom: sp.bottom, dkRight: dk.right, bkRight: bk.right, bkBottom: bk.bottom, scRight: scEl.getBoundingClientRect().right };
     App.set("sphereSize", 64);
-    scEl.scrollLeft = 0;
     return out;
   });
-  ok(clearance96.scRight <= clearance96.spLeft + 1 && clearance96.clippedTabRight <= clearance96.spLeft + 1,
-     "ergo: #task-scroll scrolled right edge & clipped tabs clear #sphere-wrap at sphereSize=96", JSON.stringify(clearance96));
+  ok(clearance96.spBottom <= clearance96.tsTop + 1 && clearance96.bkBottom <= clearance96.tsTop + 1 && clearance96.dkRight <= clearance96.spLeft + 1 && clearance96.bkRight <= clearance96.spLeft + 1,
+     "ergo: bands stay strictly separated above #task-strip even at sphereSize=96", JSON.stringify(clearance96));
 
   // Close windows & return to Home
   await pg.evaluate(() => {
@@ -341,14 +357,13 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
   await pg.evaluate(() => { App.closeDrawer(); App.openSuiteApp("files"); });
   await pg.waitForTimeout(400);
   const desktopClear = await pg.evaluate(() => {
-    const tsEl = document.getElementById("task-strip");
-    const ts = tsEl.getBoundingClientRect();
+    const ts = document.getElementById("task-strip").getBoundingClientRect();
     const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
-    const maxTabRight = [...tsEl.querySelectorAll(".task-tab")].reduce((m, el) => Math.max(m, el.getBoundingClientRect().right), 0);
-    return { tsRight: ts.right, vw: window.innerWidth, maxTabRight, spLeft: sp.left };
+    const dk = document.getElementById("dock-container").getBoundingClientRect();
+    return { tsTop: ts.top, tsRight: ts.right, vw: window.innerWidth, spBottom: sp.bottom, spLeft: sp.left, dkRight: dk.right, dkBottom: dk.bottom };
   });
-  ok(desktopClear.tsRight >= desktopClear.vw - 1 && desktopClear.maxTabRight <= desktopClear.spLeft + 1,
-     "ergo: task-strip full-width & chips clear #sphere-wrap at 1280x800", JSON.stringify(desktopClear));
+  ok(desktopClear.tsRight >= desktopClear.vw - 1 && desktopClear.spBottom <= desktopClear.tsTop + 1 && desktopClear.dkRight <= desktopClear.spLeft + 1,
+     "ergo: task-strip full-width & dock/orb strictly above #task-strip at 1280x800", JSON.stringify(desktopClear));
 
   // 9. Sovereign Browser OAuth recovery bar & formulary functions
   const browserUpgrade = await pg.evaluate(() => {
@@ -567,6 +582,68 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
      "v8-auth: clearAuthHint hides stuck banner & Reset Auto-Tab toggles Stay/Reset cleanly", JSON.stringify({ barOnBeforeClear: v8Checks.barOnBeforeClear, barHiddenAfterClear: v8Checks.barHiddenAfterClear, afterStay: v8Checks.afterStay, afterReset: v8Checks.afterReset }));
   ok(v8Checks.shapeAttr === "circle" && v8Checks.dockRadius === "50%" && v8Checks.labelHidden && v8Checks.freqEmptyWhenOff && v8Checks.transAttr === "windmill" && v8Checks.accNoTint === "#e8c268" && v8Checks.lockOk && !v8Checks.draggedWhileLocked,
      "v8-hios: iconShape, hideLabels, freqOn, trans, wpTint, and lockLayout work live", JSON.stringify(v8Checks));
+
+  // 12. Omni Aegis Enteric Floating Clipboard: exact fixed-spot drag + persistence + reset + suspended sticky notes
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(200);
+  const startBox = await pg.locator("#sphere-wrap").boundingBox();
+  const targetX = 148, targetY = 290;
+  await pg.mouse.move(startBox.x + startBox.width / 2, startBox.y + startBox.height / 2);
+  await pg.mouse.down();
+  await pg.mouse.move(targetX, targetY, { steps: 10 });
+  await pg.mouse.up();
+  await pg.waitForTimeout(450); // allow debounced save()
+
+  const dropped = await pg.evaluate(() => {
+    const r = document.getElementById("sphere-wrap").getBoundingClientRect();
+    return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), sphere: App.sphere, pinned: document.getElementById("sphere").classList.contains("pinned") };
+  });
+  ok(Math.abs(dropped.cx - targetX) <= 6 && Math.abs(dropped.cy - targetY) <= 6 && dropped.sphere.locked === true && dropped.pinned,
+     "enteric: node sticks EXACTLY where dropped (no edge-snap or corner-lock)", JSON.stringify(dropped));
+
+  // Verify suspended sticky notes + 1..N counters + pin/copy/route/delete + badge
+  const clipRes = await pg.evaluate(() => {
+    App.toggleOmni(true);
+    const inp = document.getElementById("omni-input");
+    inp.value = "Thought snippet: wire enteric transporter";
+    App.suspendInputAsNote();
+    inp.value = "https://example.com/synthesis";
+    App.suspendInputAsNote();
+    const firstId = App.clips[0].id;
+    App.pinClip(firstId);
+    const badgeTxt = document.getElementById("sphere-cnt").textContent;
+    const badgeOn = document.getElementById("sphere-cnt").classList.contains("on");
+    const indices = [...document.querySelectorAll("#omni-clips .omni-clip-idx")].map(n => Number(n.textContent));
+    const kinds = [...document.querySelectorAll("#omni-clips .omni-clip-kind")].map(n => n.textContent.trim());
+    const topPinned = App.clips[0].pinned === true;
+    App.copyClip(firstId);
+    const copied = window.__copied.includes("https://example.com/synthesis");
+    App.toggleOmni(false);
+    return { count: App.clips.length, badgeTxt, badgeOn, indices, kinds, topPinned, copied };
+  });
+  ok(clipRes.count === 2 && clipRes.badgeOn && clipRes.badgeTxt === "2" && JSON.stringify(clipRes.indices) === "[1,2]" && clipRes.topPinned && clipRes.copied,
+     "enteric: suspended sticky notes persist with 1..N counters, pin, copy & live node badge", JSON.stringify(clipRes));
+
+  // Reload and verify BOTH fixed drop position AND suspended clips survive reload
+  await pg.reload();
+  await pg.waitForTimeout(700);
+  const afterClipReload = await pg.evaluate(() => {
+    const r = document.getElementById("sphere-wrap").getBoundingClientRect();
+    return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), clipCount: (App.clips || []).length, badgeTxt: document.getElementById("sphere-cnt").textContent };
+  });
+  ok(Math.abs(afterClipReload.cx - targetX) <= 6 && Math.abs(afterClipReload.cy - targetY) <= 6 && afterClipReload.clipCount === 2 && afterClipReload.badgeTxt === "2",
+     "enteric: exact parked spot & suspended clips survive reload", JSON.stringify(afterClipReload));
+
+  // Reset node back to resting dock slot & clear clips
+  const afterReset = await pg.evaluate(() => {
+    App.resetSphere();
+    App.clearUnpinnedClips();
+    const stillPinned = App.clips.length;
+    App.deleteClip(App.clips[0].id);
+    return { fx: App.sphere.fx, fy: App.sphere.fy, stillPinned, finalClips: App.clips.length };
+  });
+  ok(afterReset.fx === null && afterReset.fy === null && afterReset.stillPinned === 1 && afterReset.finalClips === 0,
+     "enteric: resetSphere returns to dock slot & Clear unpinned keeps pinned notes", JSON.stringify(afterReset));
 
   ok(errs.length === 0, "runtime: zero uncaught page errors", errs.join(" | "));
 

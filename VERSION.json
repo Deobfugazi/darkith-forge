@@ -20,5 +20,5 @@
   ],
   "apk_url": "https://work-1-tzezyjthckczgvil.prod-runtime.all-hands.dev/darkith-forge.apk",
   "oneshot_url": "https://work-1-tzezyjthckczgvil.prod-runtime.all-hands.dev/darkith-one-shot.sh",
-  "notes": "VersionCode 8 (2.1.0-omega): Fix Chrome Custom Tab Google HTTP 400 (resolve initiating/continue URL instead of /v3/signin/rejected, omit FLAG_ACTIVITY_NEW_TASK, suppress return bounce loop, clear stale auth banner, add Reset Auto-Tab), plus HiOS-grade launcher customization (page turn effects, icon shape, wallpaper tint toggle, hide labels, lock layout, frequent row toggle)."
+  "notes": "VersionCode 8 (2.1.0-omega): Fix Chrome Custom Tab Google HTTP 400 (resolve initiating/continue URL instead of /v3/signin/rejected, omit FLAG_ACTIVITY_NEW_TASK, suppress return bounce loop, clear stale auth banner, add Reset Auto-Tab), integrate 64721f2 launcher band separation (clean task bar for Home/Drawer/tabs only, dedicated dock band above it inside Home, orb & back clear of task bar and dock, home pager/dots stop above dock, compact 800x360 landscape bands), plus HiOS launcher customization (page turn effects, icon shape, wallpaper tint toggle, hide labels, lock layout, frequent row toggle)."
 }

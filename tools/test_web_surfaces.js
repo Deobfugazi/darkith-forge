@@ -48,7 +48,9 @@ async function boot(b, withSurface) {
   // 3. bounds equal the placeholder rectangle and the surface is visible
   const geo = await pg.evaluate(() => { const r = document.querySelector("#viewer-frames .wsurf.show").getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   const bd = s.bounds[t.id];
-  ck("surface is shown at exactly the placeholder's rectangle", bd && bd.v === true && Math.abs(bd.x - geo.x) < 1 && Math.abs(bd.y - geo.y) < 1 && Math.abs(bd.w - geo.w) < 1 && Math.abs(bd.h - geo.h) < 1, JSON.stringify([bd, geo]));
+  const sphRest = await pg.evaluate(() => { const r = document.getElementById("sphere-wrap").getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
+  const restHit = bd && !(bd.x + bd.w <= sphRest.l || bd.x >= sphRest.r || bd.y + bd.h <= sphRest.t || bd.y >= sphRest.b);
+  ck("surface stays within the placeholder and clears the resting node", bd && bd.v === true && Math.abs(bd.x - geo.x) < 1 && Math.abs(bd.y - geo.y) < 1 && !restHit && bd.w * bd.h >= 0.4 * geo.w * geo.h, JSON.stringify([bd, geo, sphRest]));
   ck("the rectangle sits below the compact tab/address chrome without 3-bar bloat", bd && bd.y >= 32 && bd.y < 110, JSON.stringify(bd));
 
   // 4. overlays hide the surface; closing them brings it back
@@ -63,9 +65,10 @@ async function boot(b, withSurface) {
   const bb = s.bounds[t.id], full = geo.w * geo.h;
   const hit = bb && !(bb.x + bb.w <= sph.l || bb.x >= sph.r || bb.y + bb.h <= sph.t || bb.y >= sph.b);
   ck("a sphere dragged onto the page does not get buried: the surface shrinks clear of it", bb && bb.v === true && !hit && bb.w * bb.h >= 0.4 * full, JSON.stringify([bb, sph]));
-  await pg.evaluate(() => { document.documentElement.style.removeProperty("--sphere-x"); document.documentElement.style.removeProperty("--sphere-y"); });
+  await pg.evaluate(() => { document.documentElement.style.setProperty("--sphere-x", "195px"); document.documentElement.style.setProperty("--sphere-y", "40px"); });
   await settle(); s = await S();
   ck("moving the sphere away restores the full rectangle", Math.abs(s.bounds[t.id].w - geo.w) < 1 && Math.abs(s.bounds[t.id].h - geo.h) < 1, JSON.stringify(s.bounds[t.id]));
+  await pg.evaluate(() => { document.documentElement.style.removeProperty("--sphere-x"); document.documentElement.style.removeProperty("--sphere-y"); });
   await pg.evaluate(() => App.toggleVault(true)); ck("the task vault hides the surface", await hid(), "still visible");
   await pg.evaluate(() => App.toggleVault(false)); ck("closing the vault brings it back", await vis(), "stayed hidden");
   await pg.evaluate(() => { const d = document.createElement("div"); d.id = "probe-ov"; d.style.cssText = "position:fixed;left:150px;top:420px;width:60px;height:44px;z-index:9999;background:red"; document.body.appendChild(d); });
