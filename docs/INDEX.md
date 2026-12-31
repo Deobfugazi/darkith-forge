@@ -24,13 +24,13 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `AGENTS.md` | 105,961 | `8717cd1ba9e7` | AGENTS.md — Darkith |
 | `Claude limited interrupted.md` | 126,286 | `a2c7882541d1` | I told you to fucking fix the browser!! I had your cut off work contin |
 | `Claude linit.md` | 141,656 | `909e64728826` | Fucking fix everything already!!! Check my live main repo too! |
-| `DARKITH.md` | 206,141 | `bbbe5a484fe0` | DARKITH — THE SINGLE SOURCE OF TRUTH |
+| `DARKITH.md` | 205,110 | `5b2727cfdb91` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
-| `README.md` | 99,495 | `900b5ed2c415` | DARKITH — The Forge of Verifiable Sovereignty |
-| `RESUME.md` | 12,134 | `2efcd92db913` | RESUME — read this first in any new session |
+| `README.md` | 100,337 | `ebf47c3ffa6b` | DARKITH — The Forge of Verifiable Sovereignty |
+| `RESUME.md` | 12,380 | `72b4c21f6e22` | RESUME — read this first in any new session |
 | `SKILLSET.md` | 34,944 | `7f1695e165cd` | DIAMOND ARKITH HOMEKEEPER — SOVEREIGN SKILLSET & INVARIANT FORMULARY ( |
 | `Standing Progress Prime Directive.md` | 46,269 | `ba7e40f5f983` | Standing Progress Prime Directive — Omega Adversarial Gate, Diagnostic |
-| `TASKS.md` | 20,026 | `e644dd79aba8` | TASKS — the durable board |
+| `TASKS.md` | 20,382 | `94a50babc55f` | TASKS — the durable board |
 | `termkit alpine fuckery.txt` | 143,709 | `c8dcdb34d7b8` | The Alpine wall is finally closed. Here is the chain, in order. |
 
 ## B-knowledge — Corpus — the human-readable knowledge base
@@ -55,7 +55,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/GITHUB-CICD-AGENTS-KB.md` | 70,065 | `759522f608b4` | GITHUB, CI/CD, AGENTS.md & THE DARKITH REPO — A KNOWLEDGE BASE FROM ZE |
 | `docs/GITHUB-STUDIO-MANUAL.md` | 18,292 | `fbf7d5d0f43a` | GITHUB STUDIO — the uncut operator manual |
 | `docs/HANDOFF-AND-PRONOUNCEMENT-20261210.md` | 5,539 | `0713170fbbb6` | HANDOFF AND PRONOUNCEMENT — 2026-12-10 |
-| `docs/HANDOFF-prime-directive-20261216.md` | 15,648 | `3aba55f84260` | HANDOFF — prime directive + tasker for the next Claude account (2026-1 |
+| `docs/HANDOFF-prime-directive-20261216.md` | 16,316 | `73d423021350` | HANDOFF — prime directive + tasker for the next Claude account (2026-1 |
 | `docs/KEYBOARD-DK-SIC-001.md` | 4,345 | `d96b8ee1ec3a` | Darkith Keyboard — DK-SIC-001 merge record |
 | `docs/MISCOMMUNICATION-AND-WAR.html` | 20,400 | `470be611110b` | Why Wars Start — and the One Thing That Would Stop Them |
 | `docs/NT-XII-IN-THE-OPEN.md` | 11,254 | `dbf7a79f1821` | NT XII IN THE OPEN — a contribution ledger that mints re-runnable clos |
@@ -135,7 +135,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `app/src/main/assets/darkith-omega-termkit.html` | 213,119 | `5837f8e89f4f` | TermKit 3.1 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,731,589 | `07148d6e208d` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,731,589 | `1f84e4bc3666` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
@@ -203,6 +203,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 `.agents/skills/comparative-field-report.md` == `.plugin/skills/comparative-field-report.md` == `public/assets/aistudio/SKILL_3af4db91.md`
 `app/src/main/assets/darkith_ui.html` == `darkith-inscriber.html` == `public/assets/aistudio/darkith-inscriber_76052ecf.html`
 `public/assets/aistudio/savf_e3783791.html` == `savf.html`
+`docs/PRIME-DIRECTIVE-BLUEPRINT.md` == `public/assets/aistudio/The-Prime-Directive-Blueprint-One-Loop-One-Gate-One-Currency_0fec3c1b.md`
 
 ## The laws this index enforces
 

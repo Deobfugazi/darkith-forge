@@ -5,7 +5,13 @@
 // On-device RoleManager dialogs, real calls, real SMS, and assistant triggers still need a target-device run.
 const fs = require("fs");
 const path = require("path");
-const { chromium } = require("playwright");
+let chromium;
+try {
+  ({ chromium } = require("playwright"));
+} catch (e) {
+  console.log("SKIP: playwright not installed — test_defaults_bridge NOT run");
+  process.exit(3);
+}
 
 const CHROME_CANDIDATES = [
   process.env.PLAYWRIGHT_CHROME,

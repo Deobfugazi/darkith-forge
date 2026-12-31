@@ -465,6 +465,13 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args(argv[1:])
 
+    if args.selftest:
+        return selftest()
+
+    if not HK_PATH.is_file() or not KT_PATH.is_file():
+        print("bridge_map_gate: SKIP — required source file missing (SPI-31)")
+        return 3
+
     hk_src = HK_PATH.read_text(encoding="utf-8")
     kt_src = KT_PATH.read_text(encoding="utf-8")
 
@@ -477,9 +484,6 @@ def main(argv: list[str]) -> int:
             TREE_PATH.relative_to(ROOT), doc["leaf_count"], doc["BRIDGE_ROOT"], doc["counts"]))
         return 0
 
-    if args.selftest:
-        return selftest()
-
     tree_doc = json.loads(TREE_PATH.read_text(encoding="utf-8")) if TREE_PATH.is_file() else None
     errs = audit_all(hk_src, kt_src, tree_doc)
     if errs:
@@ -487,7 +491,7 @@ def main(argv: list[str]) -> int:
         for e in errs:
             print("  - " + e)
         return 1
-    print("bridge_map_gate: PASS — 111 leaves, BRIDGE_ROOT=%s, zero phantoms, zero SKIP, all recipes/adapters bound" % PINNED_ROOT)
+    print("bridge_map_gate: PASS — 111 leaves, BRIDGE_ROOT=%s, zero phantoms, zero skip-literals, all recipes/adapters bound" % PINNED_ROOT)
     return 0
 
 

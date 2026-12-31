@@ -38,5 +38,15 @@
       "expect": "EXPOSED: owner_gate=PENDING",
       "external": true
     }
+  },
+  {
+    "id": "C-PUB-AUTHORITY-SCOPE",
+    "resolved_as": "EXPOSABLE",
+    "resolution": "Exposed honestly: proof/authority_registry.json (CONFLICT-PUB-01) scopes external push/publication/P15 strictly under O-00 explicit Owner approval while preserving legacy NEVER #21 local anti-stall sentinels until Owner-approved text unification.",
+    "evidence": {
+      "cmd": "python3 -c \"import json;d=json.load(open('proof/authority_registry.json'));c={x['id']:x for x in d['conflict_resolutions']}['CONFLICT-PUB-01'];assert c['resolution_status']=='SCOPED_WITH_OWNER_DECISION_PENDING';print('EXPOSED: pub_conflict=SCOPED_OWNER_PENDING')\"",
+      "expect": "EXPOSED: pub_conflict=SCOPED_OWNER_PENDING",
+      "external": true
+    }
   }
 ]

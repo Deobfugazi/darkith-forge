@@ -1,5 +1,5 @@
 {
-  "count": 101,
+  "count": 115,
   "criteria": [
     {
       "acceptance": "absent build.gradle",
@@ -505,8 +505,78 @@
       "acceptance": "gate exits zero",
       "gate": "tools/boot_integrity_gate.py",
       "id": "MUST #51"
+    },
+    {
+      "acceptance": "gate exits zero",
+      "gate": "tools/display_coupling_gate.py",
+      "id": "NEVER #33"
+    },
+    {
+      "acceptance": "gate exits zero",
+      "gate": "tools/display_coupling_gate.py",
+      "id": "MUST #52"
+    },
+    {
+      "acceptance": "gate exits zero",
+      "gate": "tools/ui_stability_gate.py",
+      "id": "NEVER #34"
+    },
+    {
+      "acceptance": "gate exits zero",
+      "gate": "tools/ui_stability_gate.py",
+      "id": "MUST #53"
+    },
+    {
+      "acceptance": "runs python3 tools/absolution_admission.py --doc docs/FAILURE-MODE-LEDGER.md --claims proof/session_omega_claims.json --recon proof/session_omega_reconciliation.json",
+      "gate": "tools/absolution_admission.py",
+      "id": "NEVER #35"
+    },
+    {
+      "acceptance": "runs python3 tools/delivery_law_gate.py",
+      "gate": "tools/absolution_admission.py",
+      "id": "MUST #54"
+    },
+    {
+      "acceptance": "runs node tools/test_defaults_bridge.js",
+      "gate": "tools/test_defaults_bridge.js",
+      "id": "NEVER #36"
+    },
+    {
+      "acceptance": "runs node tools/test_defaults_bridge.js",
+      "gate": "tools/test_defaults_bridge.js",
+      "id": "MUST #55"
+    },
+    {
+      "acceptance": "runs python3 tools/orphan_asset_gate.py",
+      "gate": "tools/orphan_asset_gate.py",
+      "id": "NEVER #37"
+    },
+    {
+      "acceptance": "runs python3 tools/orphan_asset_gate.py --selftest",
+      "gate": "tools/orphan_asset_gate.py",
+      "id": "MUST #56"
+    },
+    {
+      "acceptance": "runs node tools/test_nav_gestures.js",
+      "gate": "tools/test_nav_gestures.js",
+      "id": "NEVER #38"
+    },
+    {
+      "acceptance": "runs node --test tools/test_counters.js",
+      "gate": "tools/test_nav_gestures.js",
+      "id": "MUST #57"
+    },
+    {
+      "acceptance": "runs python3 tools/prime_directive_gate.py",
+      "gate": "tools/prime_directive_gate.py",
+      "id": "NEVER #39"
+    },
+    {
+      "acceptance": "runs python3 tools/absolution_admission.py --doc docs/PRIME-DIRECTIVE-BLUEPRINT.md --roman PRIME --claims proof/prime_directive_claims.json --recon proof/prime_directive_reconciliation.json",
+      "gate": "tools/prime_directive_gate.py",
+      "id": "MUST #58"
     }
   ],
   "schema": "darkith-acceptance-set",
-  "sha256": "a313ab7e683701042c50a87b55e65c9c65865ce8d2b0242243bd1159982b454e"
+  "sha256": "2e7f85ea5f5af4d3b88308c52d4a4f2ed90ef5e7facc16bf1628fcd66fb87992"
 }

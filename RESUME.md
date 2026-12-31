@@ -14,7 +14,9 @@ promote `COMPILED`/`SANDBOX_RAN`/`SKIP`/`LIED`/`NO-PTY`/`RESTRICTED`/`DRIFT` to
 `DEVICE_RAN / PASS`. In partial snapshots missing `proof/ci_last.log` or `tools/ci.sh`
 scripts, expose the exact absence honestly (`C-MISSING-CI-TOOLS`) — never fabricate stubs.
 
-## 0b. 2026-12-10 — current Homekeeper delivery boundary
+## 0b. 2026-12-10 — historical Homekeeper delivery boundary snapshot
+
+> **Historical snapshot (2026-12-10):** Preserved for provenance; live authority precedence, current version (`VERSION.json`), and unresolved conflicts live in `proof/authority_registry.json` and `proof/prime_directive_ledger.json`.
 
 Current `main` head at handoff: `15772de0e4b98debace1b46e07cfcc183001aef3`.
 

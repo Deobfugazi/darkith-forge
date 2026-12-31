@@ -64,10 +64,18 @@ CONTINUATION = re.compile(_LEAD + r"\*{0,2}" + _ID + r"\*{0,2}\s*[),;.]")
 
 
 def tracked_files() -> list[str]:
-    out = subprocess.run(
-        ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True
-    ).stdout
-    return [p for p in out.decode().split("\0") if p]
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True
+        ).stdout
+        return [p for p in out.decode().split("\0") if p]
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        ignored = {".git", "node_modules", ".aistudio", "public", ".playwright-cli", "__pycache__"}
+        return sorted(
+            str(p.relative_to(ROOT))
+            for p in ROOT.rglob("*")
+            if p.is_file() and not any(part in p.parts for part in ignored)
+        )
 
 
 def classify(path: str) -> str:
@@ -112,9 +120,10 @@ def law_occurrences(text: str) -> list[dict]:
 
 
 def build() -> dict:
-    head = subprocess.run(
+    r = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True
-    ).stdout.strip()
+    )
+    head = r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else "no-git-checkout"
     files = tracked_files()
     entries = []
     for rel in files:

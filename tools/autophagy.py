@@ -269,6 +269,13 @@ CLASSES = [
            "ungated CI artifact/APK publication (D-29/D-29b/D-30), undated ledger entries (F10), "
            "or counterfeit CLOSED claims without receipt SHA defeat independent arbitration"),
 
+    Class_("authority & precedence registry",
+           "python3 tools/authority_precedence_gate.py",
+           "python3 tools/authority_precedence_gate.py --selftest",
+           "ci: authority & precedence gate",
+           "competing directives, broken filenames, stale doc snapshots, or version drift "
+           "between VERSION.json, AndroidManifest.xml, and homekeeper.html cannot go silent"),
+
 ]
 
 

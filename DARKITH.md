@@ -11,7 +11,7 @@
 ```yaml
 schema: darkith-policy
 schema_version: 1
-source_sha256: bfb5fd3254f497a59dfaf0bedb436033d69505b3c5cd6876663602e5ffd34dd5
+source_sha256: 5ad37709c92ea46e1f9d7ba6f0ddea7e92ac24e14e99026b9b8daf0001d1898a
 law_count: 115
 laws:
   - id: "SPI-1"
@@ -860,7 +860,7 @@ laws:
     precedence: 106
     gate: "tools/absolution_admission.py"
     failure: "gate tools/absolution_admission.py exits non-zero"
-    acceptance: "savf.py ledger --run reports 0 problem(s) with zero downgraded witnesses, every C contradiction is reconciled 1:1 with a green EXPOSABLE evidence command, docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md is carried verbatim, and DARKITH.md policy_block.py source_sha256 matches the live law headings"
+    acceptance: "runs python3 tools/absolution_admission.py --doc docs/FAILURE-MODE-LEDGER.md --claims proof/session_omega_claims.json --recon proof/session_omega_reconciliation.json"
     status: active
   - id: "MUST #54"
     title: "EVERY GATE, HARNESS, LAW, AND BOUNDARY BINDS TO THE SAVF SPINE WITH REASONED STAKES \u2014 THE SPINE-AND-JUSTICE LAW"
@@ -868,7 +868,7 @@ laws:
     precedence: 107
     gate: "tools/absolution_admission.py"
     failure: "gate tools/absolution_admission.py exits non-zero"
-    acceptance: "proof/session_omega_claims.json passes tools/absolution_admission.py against docs/FAILURE-MODE-LEDGER.md with 0 ledger problems, 0 downgraded witnesses, 1:1 EXPOSABLE reconciliations for every C claim, and docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md carried verbatim"
+    acceptance: "runs python3 tools/delivery_law_gate.py"
     status: active
   - id: "NEVER #36"
     title: "NO DRY-RUN CONTROL-FLOW FORKS, NO HEAP-BUFFERED TARBALL OOM, AND NO SILENT ROLE HIBERNATION \u2014 THE PROBE-INDEPENDENCE LAW"
@@ -876,7 +876,7 @@ laws:
     precedence: 108
     gate: "tools/test_defaults_bridge.js"
     failure: "gate tools/test_defaults_bridge.js exits non-zero"
-    acceptance: "zero DryRun.on() control-flow branches remain in app/src/main/java; GitSync.tarball streams bounded chunks via disk with finally cleanup; DefaultsBridge exposes API 30+ exempt/hibernationState/roleSig and openAutoRevokeSettings()"
+    acceptance: "runs node tools/test_defaults_bridge.js"
     status: active
   - id: "MUST #55"
     title: "PROBE INDEPENDENCE, BOUNDED DISK STREAMING, AND HIBERNATION VISIBILITY"
@@ -884,7 +884,7 @@ laws:
     precedence: 109
     gate: "tools/test_defaults_bridge.js"
     failure: "gate tools/test_defaults_bridge.js exits non-zero"
-    acceptance: "tools/test_defaults_bridge.js exits 0 (36/36 PASS) proving DryRun probe-independence, openExternal exclusion, DefaultsBridge hibernation + App info wiring, and Manifest/role hosts"
+    acceptance: "runs node tools/test_defaults_bridge.js"
     status: active
   - id: "NEVER #37"
     title: "NO SHIPPED ORPHAN HTML ASSETS, NO SILENT MISSING-CORE CLI RETURNS, AND NO SILENT CI BUILD LAG \u2014 THE REACHABILITY-AND-UPGRADE LAW"
@@ -892,7 +892,7 @@ laws:
     precedence: 110
     gate: "tools/orphan_asset_gate.py"
     failure: "gate tools/orphan_asset_gate.py exits non-zero"
-    acceptance: "tools/orphan_asset_gate.py --selftest and live run exit 0; savf_core.html is registered in APP_ASSETS, App.apps, CORE_BOOKMARKS, resolve(), and Browser launchpad without broken redirects; TermKit sync --check reports CI_FAILED/CI_LAG/CI_PARITY; versionCode bumped on APK updates"
+    acceptance: "runs python3 tools/orphan_asset_gate.py"
     status: active
   - id: "MUST #56"
     title: "ZERO ORPHAN ASSETS, HONEST CLI FAULTS, AND VISIBLE CI/VERSION PARITY"
@@ -900,7 +900,7 @@ laws:
     precedence: 111
     gate: "tools/orphan_asset_gate.py"
     failure: "gate tools/orphan_asset_gate.py exits non-zero"
-    acceptance: "orphan_asset_gate.py verifies every shipped HTML asset is accounted for, savf_core.html is wired end-to-end without redirect, TermKit sync --check flags CI state, and APK versionCode advances"
+    acceptance: "runs python3 tools/orphan_asset_gate.py --selftest"
     status: active
   - id: "NEVER #38"
     title: "NO RIGHT-EDGE BACK DUPLICATION, NO NATIVE ECHO DOUBLE-POP, NO UNREQUESTED TOPOLOGY BLOAT, AND NO DOUBLE-OFFSET LANDSCAPE COLLISION \u2014 THE ERGONOMIC-TRUTH LAW"
@@ -908,7 +908,7 @@ laws:
     precedence: 112
     gate: "tools/test_nav_gestures.js"
     failure: "gate tools/test_nav_gestures.js exits non-zero"
-    acceptance: "tools/test_nav_gestures.js exits 0 (5/5 PASS) proving left back(), right forward() shrinking fwdStack, echo singularity without blocking hkHome(); tools/test_counters.js exits 0 (5/5 PASS) proving Excel-style 1..N numbering, single-source counts, and strict binary Triad proof; 360x800 and 800x360 viewports render with zero horizontal overflow or dock overlap"
+    acceptance: "runs node tools/test_nav_gestures.js"
     status: active
   - id: "MUST #57"
     title: "GESTURE SINGULARITY, SEQUENTIAL COUNTERS, STRICT BINARY TRUTH, AND MEASURED LANDSCAPE FIT"
@@ -916,7 +916,7 @@ laws:
     precedence: 113
     gate: "tools/test_nav_gestures.js"
     failure: "gate tools/test_nav_gestures.js exits non-zero"
-    acceptance: "gesture tests pass 5/5, vendor/counters.js passes 5/5 node:test cases, .vault-tabs .vtab is scoped, unrequested topology ranking/overlays are deleted, and headless Chromium captures confirm clean 360x800 and 800x360 layout with zero console pageerrors"
+    acceptance: "runs node --test tools/test_counters.js"
     status: active
   - id: "NEVER #39"
     title: "NO UNGATED WORKFLOW PUBLICATION, NO UNDATED OR COUNTERFEIT CLOSURE, AND NO SELF-ISSUED OWNER WEIGHTS \u2014 THE PRIME-DIRECTIVE RATE LAW"
@@ -924,7 +924,7 @@ laws:
     precedence: 114
     gate: "tools/prime_directive_gate.py"
     failure: "gate tools/prime_directive_gate.py exits non-zero"
-    acceptance: "tools/prime_directive_gate.py --selftest exits 0 (2 positive + 9 negative controls) and live run exits 0 verifying D-29/D-29b/D-30 workflow seals, F10 ISO-8601 UTC timestamps, R1-R4 ontology, separate gate_failures, ZR V01 DEVICE_RAN honesty, and Owner-gated P15/lambda_weighted"
+    acceptance: "runs python3 tools/prime_directive_gate.py"
     status: active
   - id: "MUST #58"
     title: "SEALED WORKFLOW GATES, TIMESTAMPED ONTOLOGY, CENSORED LAMBDA_FORGE, AND OWNER-GATED WEIGHTS"
@@ -932,7 +932,7 @@ laws:
     precedence: 115
     gate: "tools/prime_directive_gate.py"
     failure: "gate tools/prime_directive_gate.py exits non-zero"
-    acceptance: "docs/PRIME-DIRECTIVE-BLUEPRINT.md passes blueprint_gate.py and absolution_admission.py against proof/prime_directive_claims.json; prime_directive_gate.py verifies workflow seals, F10 timestamps, ZS-10 sub-defect enumeration, separate gate_failures, grinding tripwire, stationarity status, and MUST #92 trend honesty"
+    acceptance: "runs python3 tools/absolution_admission.py --doc docs/PRIME-DIRECTIVE-BLUEPRINT.md --roman PRIME --claims proof/prime_directive_claims.json --recon proof/prime_directive_reconciliation.json"
     status: active
 ```
 <!-- END MACHINE-READABLE POLICY -->
@@ -3430,7 +3430,8 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 
 ─── NEVER #35 (NO BYPASSING SAVF, NO PARALLEL VERIFICATION SILOS, NO UNREASONED LAWS, AND NO UNDER-NAMED VIOLATIONS — THE SAVF-SPINE LAW) ───
   GATE: tools/absolution_admission.py
-  PREDICATE: savf.py ledger --run reports 0 problem(s) with zero downgraded witnesses, every C contradiction is reconciled 1:1 with a green EXPOSABLE evidence command, docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md is carried verbatim, and DARKITH.md policy_block.py source_sha256 matches the live law headings
+  PREDICATE: runs python3 tools/absolution_admission.py --doc docs/FAILURE-MODE-LEDGER.md --claims proof/session_omega_claims.json --recon proof/session_omega_reconciliation.json
+  Acceptance criterion: savf.py ledger --run reports 0 problem(s) with zero downgraded witnesses, every C contradiction is reconciled 1:1 with a green EXPOSABLE evidence command, docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md is carried verbatim, and DARKITH.md policy_block.py source_sha256 matches the live law headings
 
   THE CRIME THAT CREATED THIS LAW (FM-13):
   A prior agent built and executed standalone gates and harnesses (`tools/ui_stability_gate.py`,
@@ -3474,7 +3475,8 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 
 ─── MUST #54 (EVERY GATE, HARNESS, LAW, AND BOUNDARY BINDS TO THE SAVF SPINE WITH REASONED STAKES — THE SPINE-AND-JUSTICE LAW) ───
   GATE: tools/absolution_admission.py
-  PREDICATE: proof/session_omega_claims.json passes tools/absolution_admission.py against docs/FAILURE-MODE-LEDGER.md with 0 ledger problems, 0 downgraded witnesses, 1:1 EXPOSABLE reconciliations for every C claim, and docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md carried verbatim
+  PREDICATE: runs python3 tools/delivery_law_gate.py
+  Acceptance criterion: proof/session_omega_claims.json passes tools/absolution_admission.py against docs/FAILURE-MODE-LEDGER.md with 0 ledger problems, 0 downgraded witnesses, 1:1 EXPOSABLE reconciliations for every C claim, and docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md carried verbatim
 
   The structural half of NEVER #35 — universal operating law for EVERY fresh instance:
     1. ANCHOR TO SAVF FIRST (ONE SPINE). Every gate, harness, and invariant MUST be registered
@@ -3508,7 +3510,8 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 ─── NEVER #36 (NO DRY-RUN CONTROL-FLOW FORKS, NO HEAP-BUFFERED TARBALL OOM, AND NO SILENT ROLE HIBERNATION — THE PROBE-INDEPENDENCE LAW) ───
 
   GATE: tools/test_defaults_bridge.js
-  PREDICATE: zero DryRun.on() control-flow branches remain in app/src/main/java; GitSync.tarball streams bounded chunks via disk with finally cleanup; DefaultsBridge exposes API 30+ exempt/hibernationState/roleSig and openAutoRevokeSettings()
+  PREDICATE: runs node tools/test_defaults_bridge.js
+  Acceptance criterion: zero DryRun.on() control-flow branches remain in app/src/main/java; GitSync.tarball streams bounded chunks via disk with finally cleanup; DefaultsBridge exposes API 30+ exempt/hibernationState/roleSig and openAutoRevokeSettings()
 
   THE FAILURE THAT CREATED THIS LAW (FM-14): Bridge methods (`HardwareBridge.permRequest`,
   `HomekeeperBridge.openExternal`) branched behavior on `if (DryRun.on())`, `GitSync.tarball()`
@@ -3530,7 +3533,8 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 ─── MUST #55 (PROBE INDEPENDENCE, BOUNDED DISK STREAMING, AND HIBERNATION VISIBILITY) ───
 
   GATE: tools/test_defaults_bridge.js
-  PREDICATE: tools/test_defaults_bridge.js exits 0 (36/36 PASS) proving DryRun probe-independence, openExternal exclusion, DefaultsBridge hibernation + App info wiring, and Manifest/role hosts
+  PREDICATE: runs node tools/test_defaults_bridge.js
+  Acceptance criterion: tools/test_defaults_bridge.js exits 0 (36/36 PASS) proving DryRun probe-independence, openExternal exclusion, DefaultsBridge hibernation + App info wiring, and Manifest/role hosts
 
   Paired structural enforcement for NEVER #36:
     1. Keep every Kotlin `@JavascriptInterface` probe-independent: call `DryRun.hit(...)` uniformly
@@ -3545,7 +3549,8 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 ─── NEVER #37 (NO SHIPPED ORPHAN HTML ASSETS, NO SILENT MISSING-CORE CLI RETURNS, AND NO SILENT CI BUILD LAG — THE REACHABILITY-AND-UPGRADE LAW) ───
 
   GATE: tools/orphan_asset_gate.py
-  PREDICATE: tools/orphan_asset_gate.py --selftest and live run exit 0; savf_core.html is registered in APP_ASSETS, App.apps, CORE_BOOKMARKS, resolve(), and Browser launchpad without broken redirects; TermKit sync --check reports CI_FAILED/CI_LAG/CI_PARITY; versionCode bumped on APK updates
+  PREDICATE: runs python3 tools/orphan_asset_gate.py
+  Acceptance criterion: tools/orphan_asset_gate.py --selftest and live run exit 0; savf_core.html is registered in APP_ASSETS, App.apps, CORE_BOOKMARKS, resolve(), and Browser launchpad without broken redirects; TermKit sync --check reports CI_FAILED/CI_LAG/CI_PARITY; versionCode bumped on APK updates
 
   THE FAILURE THAT CREATED THIS LAW (FM-15): `savf_core.html` shipped inside `app/src/main/assets/`
   without launcher/allowlist/launchpad reachability, TermKit `savf` exited 0 when `SavfTruth` was
@@ -3564,7 +3569,8 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 ─── MUST #56 (ZERO ORPHAN ASSETS, HONEST CLI FAULTS, AND VISIBLE CI/VERSION PARITY) ───
 
   GATE: tools/orphan_asset_gate.py
-  PREDICATE: orphan_asset_gate.py verifies every shipped HTML asset is accounted for, savf_core.html is wired end-to-end without redirect, TermKit sync --check flags CI state, and APK versionCode advances
+  PREDICATE: runs python3 tools/orphan_asset_gate.py --selftest
+  Acceptance criterion: orphan_asset_gate.py verifies every shipped HTML asset is accounted for, savf_core.html is wired end-to-end without redirect, TermKit sync --check flags CI state, and APK versionCode advances
 
   Paired structural enforcement for NEVER #37:
     1. Keep every active `app/src/main/assets/*.html` wired into `APP_ASSETS`, drawer tiles, and
@@ -3579,7 +3585,8 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 ─── NEVER #38 (NO RIGHT-EDGE BACK DUPLICATION, NO NATIVE ECHO DOUBLE-POP, NO UNREQUESTED TOPOLOGY BLOAT, AND NO DOUBLE-OFFSET LANDSCAPE COLLISION — THE ERGONOMIC-TRUTH LAW) ───
 
   GATE: tools/test_nav_gestures.js
-  PREDICATE: tools/test_nav_gestures.js exits 0 (5/5 PASS) proving left back(), right forward() shrinking fwdStack, echo singularity without blocking hkHome(); tools/test_counters.js exits 0 (5/5 PASS) proving Excel-style 1..N numbering, single-source counts, and strict binary Triad proof; 360x800 and 800x360 viewports render with zero horizontal overflow or dock overlap
+  PREDICATE: runs node tools/test_nav_gestures.js
+  Acceptance criterion: tools/test_nav_gestures.js exits 0 (5/5 PASS) proving left back(), right forward() shrinking fwdStack, echo singularity without blocking hkHome(); tools/test_counters.js exits 0 (5/5 PASS) proving Excel-style 1..N numbering, single-source counts, and strict binary Triad proof; 360x800 and 800x360 viewports render with zero horizontal overflow or dock overlap
 
   THE FAILURE THAT CREATED THIS LAW (FM-16): Right-edge swipes previously lacked PointerEvent
   proof that `fwdStack` shrinks (not duplicate `back()`), Android native `popstate`/`hkBack` could
@@ -3602,7 +3609,8 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 ─── MUST #57 (GESTURE SINGULARITY, SEQUENTIAL COUNTERS, STRICT BINARY TRUTH, AND MEASURED LANDSCAPE FIT) ───
 
   GATE: tools/test_nav_gestures.js
-  PREDICATE: gesture tests pass 5/5, vendor/counters.js passes 5/5 node:test cases, .vault-tabs .vtab is scoped, unrequested topology ranking/overlays are deleted, and headless Chromium captures confirm clean 360x800 and 800x360 layout with zero console pageerrors
+  PREDICATE: runs node --test tools/test_counters.js
+  Acceptance criterion: gesture tests pass 5/5, vendor/counters.js passes 5/5 node:test cases, .vault-tabs .vtab is scoped, unrequested topology ranking/overlays are deleted, and headless Chromium captures confirm clean 360x800 and 800x360 layout with zero console pageerrors
 
   Paired structural enforcement for NEVER #38:
     1. Track `_lastEdgeGestureAt` and `_lastEdgeDir` with `handleSystemBackEcho()` guarding
@@ -3618,7 +3626,8 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 ─── NEVER #39 (NO UNGATED WORKFLOW PUBLICATION, NO UNDATED OR COUNTERFEIT CLOSURE, AND NO SELF-ISSUED OWNER WEIGHTS — THE PRIME-DIRECTIVE RATE LAW) ───
 
   GATE: tools/prime_directive_gate.py
-  PREDICATE: tools/prime_directive_gate.py --selftest exits 0 (2 positive + 9 negative controls) and live run exits 0 verifying D-29/D-29b/D-30 workflow seals, F10 ISO-8601 UTC timestamps, R1-R4 ontology, separate gate_failures, ZR V01 DEVICE_RAN honesty, and Owner-gated P15/lambda_weighted
+  PREDICATE: runs python3 tools/prime_directive_gate.py
+  Acceptance criterion: tools/prime_directive_gate.py --selftest exits 0 (2 positive + 9 negative controls) and live run exits 0 verifying D-29/D-29b/D-30 workflow seals, F10 ISO-8601 UTC timestamps, R1-R4 ontology, separate gate_failures, ZR V01 DEVICE_RAN honesty, and Owner-gated P15/lambda_weighted
 
   THE FAILURE THAT CREATED THIS LAW (FM-17): Upstream blueprint audit identified three workflow
   bypasses (D-29 missing fetch-depth: 0 and npm install, D-29b missing needs: tests, D-30 build-apk
@@ -3638,7 +3647,8 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 ─── MUST #58 (SEALED WORKFLOW GATES, TIMESTAMPED ONTOLOGY, CENSORED LAMBDA_FORGE, AND OWNER-GATED WEIGHTS) ───
 
   GATE: tools/prime_directive_gate.py
-  PREDICATE: docs/PRIME-DIRECTIVE-BLUEPRINT.md passes blueprint_gate.py and absolution_admission.py against proof/prime_directive_claims.json; prime_directive_gate.py verifies workflow seals, F10 timestamps, ZS-10 sub-defect enumeration, separate gate_failures, grinding tripwire, stationarity status, and MUST #92 trend honesty
+  PREDICATE: runs python3 tools/absolution_admission.py --doc docs/PRIME-DIRECTIVE-BLUEPRINT.md --roman PRIME --claims proof/prime_directive_claims.json --recon proof/prime_directive_reconciliation.json
+  Acceptance criterion: docs/PRIME-DIRECTIVE-BLUEPRINT.md passes blueprint_gate.py and absolution_admission.py against proof/prime_directive_claims.json; prime_directive_gate.py verifies workflow seals, F10 timestamps, ZS-10 sub-defect enumeration, separate gate_failures, grinding tripwire, stationarity status, and MUST #92 trend honesty
 
   Paired structural enforcement for NEVER #39 (reconciling upstream blueprint IDs D-29/D-29b/D-30/
   D-35/NEVER #36/#37/#42/MUST #88/#92/#97/#98 without overwriting frozen DARKITH.md #36-#38):

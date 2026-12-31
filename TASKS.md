@@ -52,10 +52,9 @@
 
 <!-- PRAXIS:END -->
 
-## ⟐ LIVE STATE — what is done, what is open (regenerated each cycle)
+## ⟐ LIVE STATE — snapshot at board cut `31c2550` (`git log` + machine ledgers win)
 
-**As of:** HEAD `31c2550`. This block replaces the stale handoff that still claimed
-`9fcdd53` and listed finished work as unstarted. If it disagrees with `git log`, the log wins.
+**As of board cut:** HEAD `31c2550` (historical cut preserved on the durable board). This block replaced the older `9fcdd53` handoff; live runtime state, authority precedence, version parity, and workflow receipts are governed by `git log`, [`VERSION.json`](VERSION.json), [`proof/authority_registry.json`](proof/authority_registry.json), and [`proof/prime_directive_ledger.json`](proof/prime_directive_ledger.json). If prose here disagrees with `git log` or those machine ledgers, `git log` and the machine ledgers win.
 
 **Omega roadmap:** The canonical implementation sequence is
 [`docs/OMEGA-BLUEPRINT-ROADMAP.md`](docs/OMEGA-BLUEPRINT-ROADMAP.md), with the

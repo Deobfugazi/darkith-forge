@@ -6,7 +6,13 @@
 //      while hkHome() still unwinds multi-layer state cleanly.
 const fs = require("fs");
 const path = require("path");
-const { JSDOM, VirtualConsole } = require("jsdom");
+let JSDOM, VirtualConsole;
+try {
+  ({ JSDOM, VirtualConsole } = require("jsdom"));
+} catch (e) {
+  console.log("SKIP: jsdom not installed — test_nav_gestures NOT run");
+  process.exit(3);
+}
 
 const ROOT = path.resolve(__dirname, "..");
 const HK = path.join(ROOT, "app/src/main/assets/homekeeper.html");

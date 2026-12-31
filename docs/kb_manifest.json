@@ -57,10 +57,10 @@
       "sha256": "909e64728826f094d75848b8014fae1e04681d941a4f87d9d133fd42a9f240ae"
     },
     {
-      "bytes": 206141,
+      "bytes": 205110,
       "path": "DARKITH.md",
       "register": "A-apparatus",
-      "sha256": "bbbe5a484fe08e79560d2c117a05b6df8f28f7174219daa1825e9ffaa4d6a520"
+      "sha256": "5b2727cfdb91f1102cf2f658e77dfd32ad5dec039f6147ad390526a201346bcf"
     },
     {
       "bytes": 4315,
@@ -69,16 +69,16 @@
       "sha256": "fbe543b1d22e2afb56342cc048b0a3108481ed49cdc09fab4abbc944185c30a2"
     },
     {
-      "bytes": 99495,
+      "bytes": 100337,
       "path": "README.md",
       "register": "A-apparatus",
-      "sha256": "900b5ed2c415341830bb464841c16aaa62605be51e65f2f5b9253b9421785fc3"
+      "sha256": "ebf47c3ffa6b0f0eb6d45c67ef14f07a0a83fec7174924292289926caf5b7d0b"
     },
     {
-      "bytes": 12134,
+      "bytes": 12380,
       "path": "RESUME.md",
       "register": "A-apparatus",
-      "sha256": "2efcd92db9139116cc448ae7d73a3cdf521772191685fbb250464bfc5af12605"
+      "sha256": "72b4c21f6e22390c3003b686bb03bed20f1b7cb6624c0ac8a48502f38f698555"
     },
     {
       "bytes": 34944,
@@ -93,10 +93,10 @@
       "sha256": "ba7e40f5f983ff846eddad682dbd9bca0918e73f93de74a781791a72cfb7e73d"
     },
     {
-      "bytes": 20026,
+      "bytes": 20382,
       "path": "TASKS.md",
       "register": "A-apparatus",
-      "sha256": "e644dd79aba812e66b8cc14f4c26bcf5384c4913dff647534b7e1d12ff2987a5"
+      "sha256": "94a50babc55f13ee498a47e22b9e08c327ea7909a4129cbe47e34ca0345329be"
     },
     {
       "bytes": 143709,
@@ -213,10 +213,10 @@
       "sha256": "0713170fbbb6ea2c21d4984af9fcc713162284ffd12ea72f6652b558d74eeaf1"
     },
     {
-      "bytes": 15648,
+      "bytes": 16316,
       "path": "docs/HANDOFF-prime-directive-20261216.md",
       "register": "B-knowledge",
-      "sha256": "3aba55f84260fdd8374ecc83d0936050fb8402f91389cb86c428c59206785462"
+      "sha256": "73d4230213502ee34a566ffb7a26b5d8405eafa8d3891e1586ea167d06713c52"
     },
     {
       "bytes": 4345,
@@ -636,7 +636,7 @@
       "bytes": 1731589,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "07148d6e208d19bade006aceb11b1f1c0288f3621e8a4f93e4e80361fe32d72c"
+      "sha256": "1f84e4bc36669fb49c8fb54c0b39b5276cd636d921c39955d15132d03ea88626"
     },
     {
       "bytes": 96790,
@@ -889,6 +889,10 @@
     {
       "a": "public/assets/aistudio/savf_e3783791.html",
       "b": "savf.html"
+    },
+    {
+      "a": "docs/PRIME-DIRECTIVE-BLUEPRINT.md",
+      "b": "public/assets/aistudio/The-Prime-Directive-Blueprint-One-Loop-One-Gate-One-Currency_0fec3c1b.md"
     }
   ],
   "registers": {

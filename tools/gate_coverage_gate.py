@@ -156,17 +156,18 @@ def main(argv: list) -> int:
         declared = declared_gates()
         all_declared_text = "".join(f"run x python3 {g}\n" for _, g in declared)
         blind_spot = uncalled_declared(full_text)
+        empty_uncalled = len(uncalled_declared("# nothing is called here\n"))
         declared_ok = (
             bool(declared)
             and bool(blind_spot)
             and any(gate == "tools/kt_comment_scan.py" for _, gate in blind_spot)
             and not uncalled_declared(all_declared_text)
-            and len(uncalled_declared("# nothing is called here\n")) >= len(blind_spot)
+            and empty_uncalled >= len(blind_spot)
         )
         print(f"gate_coverage_gate selftest: {'ok' if ok and declared_ok else 'FAIL'} — "
               f"empty ci orphans {len(empty)}, full ci orphans {len(full)}, "
               f"declared gates {len(declared)}, "
-              f"declared-and-uncalled under empty ci {len(uncalled_declared('# nothing is called here\n'))}")
+              f"declared-and-uncalled under empty ci {empty_uncalled}")
         return 0 if (ok and declared_ok) else 1
 
     bad = orphans(ci_text)

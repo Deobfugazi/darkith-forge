@@ -304,9 +304,11 @@ def main():
 
     print("== bridge call gate (NT XXI-A / NT XXII): %d bridge methods ==" % len(have))
     failures = 0
+    skipped = 0
     for rel in PAGES:
         p = os.path.join(ROOT, rel)
         if not os.path.isfile(p):
+            skipped += 1
             print("  SKIP  %-42s (absent)" % rel)
             continue
         with open(p, encoding="utf-8", errors="replace") as f:
@@ -347,12 +349,17 @@ def main():
     print("  %-5s classes*.dex presence                 %s" % (dex_st, dex_msg))
     if dex_st == "FAIL":
         failures += 1
+    elif dex_st == "SKIP":
+        skipped += 1
 
     print()
     if failures:
         print("BRIDGE CALL GATE: FAIL")
         return 1
-    print("BRIDGE CALL GATE: PASS (note: dex=SKIP is never DEVICE_RAN)")
+    if skipped:
+        print("BRIDGE CALL GATE: SKIP — static JS/Kotlin calls checked, %d artifact check(s) skipped (SPI-31)" % skipped)
+        return 3
+    print("BRIDGE CALL GATE: PASS — all pages + classes*.dex verified")
     return 0
 
 

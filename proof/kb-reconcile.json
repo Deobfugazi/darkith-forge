@@ -1,5 +1,5 @@
 {
-  "declared_count": 139,
+  "declared_count": 140,
   "drifted": [
     {
       "bytes_declared": 20026,
@@ -8,7 +8,7 @@
       "path": "TASKS.md"
     }
   ],
-  "entries": 139,
+  "entries": 140,
   "matched": [
     ".agents/skills/bridge-contract-law.md",
     ".agents/skills/comparative-field-report.md",
@@ -52,6 +52,7 @@
     "docs/OMEGA-CONVERGE-APPENDIX.md",
     "docs/OMEGA-CONVERGE.md",
     "docs/ONLINE-SYNC-DK-OMEGA-009.md",
+    "docs/PRIME-DIRECTIVE-BLUEPRINT.md",
     "docs/RECOVERY_MANIFEST.md",
     "docs/SECURITY_REMEDIATION.md",
     "docs/TEN-BURDENS-THREE-TONGUES.html",

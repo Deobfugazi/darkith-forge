@@ -1,8 +1,10 @@
 # HANDOFF — prime directive + tasker for the next Claude account (2026-12-16, 19:40 Manila)
 
+> **[HISTORICAL HANDOFF SNAPSHOT — 2026-12-16]:** Archived session-handoff record preserved for provenance and technical context. It is **non-normative** where superseded; live document precedence, publication authority reconciliation (`CONFLICT-PUB-01`), and current state live in [`proof/authority_registry.json`](../proof/authority_registry.json), [`DARKITH.md`](../DARKITH.md), [`VERSION.json`](../VERSION.json), and [`proof/prime_directive_ledger.json`](../proof/prime_directive_ledger.json).
+
 For: the next Claude instance, any account. Operator: Deo (TECNO KM4k, 4 GB, Android 15, arm64-v8a, unrooted, no pty). Package `com.darkith.transliaison`.
 Repo: https://github.com/Deobfugazi/darkith-forge. Base at the time of writing: `origin/main` = `35d2a26` (author `openhands`, history was force-updated from `a94a31a`).
-This file supersedes `HANDOFF-prime-directive-20261203.md`. Where they disagree, this one is newer. The NEVERS, MUSTS and invariants live in **`Standing_Progress_Prime_Directive.md`** (the operator's file). Read it, follow it, do not paraphrase it.
+This file supersedes the prior retired Dec. 3 handoff note (`2026-12-03`, untracked in this tree). Where older handoffs disagree, this snapshot is newer, and `proof/authority_registry.json` governs precedence against current normative law. The NEVERS, MUSTS and invariants live in **`Standing Progress Prime Directive.md`** (the operator's file) and **`DARKITH.md`**. Read them, follow them, do not paraphrase them.
 
 ## 0. How to start (in this order)
 1. Fetch the real date and time with the runtime tool. Do not assume it. (Project instructions, Constraints 15 and 17.)

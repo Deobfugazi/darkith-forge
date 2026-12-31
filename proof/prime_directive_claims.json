@@ -44,15 +44,87 @@
     "note": "FM-17 and NEVER #39 / MUST #58 are paired cleanly in DARKITH.md without clobbering frozen NEVER #36-#38 IDs."
   },
   {
+    "id": "AUTHORITY-PREC-SELFTEST-W",
+    "kind": "W",
+    "referent": "tools/authority_precedence_gate.py --selftest (1 positive + 6 negative controls)",
+    "evidence": {
+      "cmd": "python3 tools/authority_precedence_gate.py --selftest",
+      "expect": "AUTHORITY_PRECEDENCE_GATE SELFTEST: PASS",
+      "external": true
+    },
+    "note": "Precedence gate proves it refuses tied ranks, broken underscore refs, version drift, missing CONFLICT-PUB-01, stripped snapshot banners, and blueprint mirror drift."
+  },
+  {
+    "id": "AUTHORITY-PREC-LIVE-W",
+    "kind": "W",
+    "referent": "tools/authority_precedence_gate.py against proof/authority_registry.json, VERSION.json, AndroidManifest.xml, homekeeper.html, and governance docs",
+    "evidence": {
+      "cmd": "python3 tools/authority_precedence_gate.py",
+      "expect": "AUTHORITY_PRECEDENCE_GATE: PASS",
+      "external": true
+    },
+    "note": "Total precedence order, conflict resolutions, snapshot framing, blueprint mirror parity, and version parity (8 / 2.1.0-omega) pass."
+  },
+  {
+    "id": "LOOPHOLE-CLOSURE-W",
+    "kind": "W",
+    "referent": "tools/loophole_gate.py across all *_gate.py gates (SPI-31/32)",
+    "evidence": {
+      "cmd": "python3 tools/loophole_gate.py",
+      "expect": "loophole_gate: PASS",
+      "external": true
+    },
+    "note": "Zero skip-as-pass and zero vacuous-pass loopholes across all inspected gates."
+  },
+  {
+    "id": "GATE-COVERAGE-W",
+    "kind": "W",
+    "referent": "tools/gate_coverage_gate.py against tools/ci.sh and DARKITH.md law gates",
+    "evidence": {
+      "cmd": "python3 tools/gate_coverage_gate.py",
+      "expect": "gate_coverage_gate: PASS",
+      "external": true
+    },
+    "note": "Every gate script and every law-declared gate (including test_defaults_bridge.js and authority_precedence_gate.py) has an active caller in tools/ci.sh."
+  },
+  {
+    "id": "AUTHORITY-INVENTORY-W",
+    "kind": "W",
+    "referent": "tools/authority_inventory.py --check",
+    "evidence": {
+      "cmd": "python3 tools/authority_inventory.py --check",
+      "expect": "authority_inventory: PASS",
+      "external": true
+    },
+    "note": "No secondary prose document defines normative law; DARKITH.md remains the sole normative law source."
+  },
+  {
+    "id": "DIRECTIVE-CORE-GEN-W",
+    "kind": "W",
+    "referent": "tools/directive_core.py --selftest and newly coupled NEVER-35..39 / MUST-54..58 gates",
+    "evidence": {
+      "cmd": "python3 tools/directive_core.py --selftest",
+      "expect": "directive_core selftest: PASS",
+      "external": true
+    },
+    "note": "Directive engine compiles and verifies all newly coupled laws (NEVER-35..39, MUST-54..58)."
+  },
+  {
     "id": "PD-SPINE-R",
     "kind": "R",
     "derived_from": [
       "PD-BP-CARRIED-W",
       "PD-GATE-SELFTEST-W",
       "PD-GATE-LIVE-W",
-      "PD-LAW-PAIR-W"
+      "PD-LAW-PAIR-W",
+      "AUTHORITY-PREC-SELFTEST-W",
+      "AUTHORITY-PREC-LIVE-W",
+      "LOOPHOLE-CLOSURE-W",
+      "GATE-COVERAGE-W",
+      "AUTHORITY-INVENTORY-W",
+      "DIRECTIVE-CORE-GEN-W"
     ],
-    "note": "The Prime Directive Blueprint is carried, workflow-sealed locally, timestamped, ontology-tagged, negative-control tested, and bound to the SAVF spine."
+    "note": "The Prime Directive Blueprint and corpus authority registry are carried, workflow-sealed locally, loophole-free, CI-covered, negative-control tested, and bound to the SAVF spine."
   },
   {
     "id": "PD-ASSUMPTION-A",
@@ -78,5 +150,10 @@
     "id": "C-OWNER-WEIGHTS-P15",
     "kind": "C",
     "note": "CONTRADICTION: Normative cost weights for lambda_weighted and final P15 admission belong exclusively to the Owner decision gate (MUST #56 / GAMBIT #25) and remain OWNER_DECISION_PENDING."
+  },
+  {
+    "id": "C-PUB-AUTHORITY-SCOPE",
+    "kind": "C",
+    "note": "CONTRADICTION: Legacy NEVER #21 push-without-asking sentinels in operational boards conflict with Standing Progress Prime Directive.md §2.A.3.9 and docs/AGENT-PORTAL.md requiring explicit Owner authorization for external publication; scoped in proof/authority_registry.json (CONFLICT-PUB-01) pending Owner-approved text unification."
   }
 ]

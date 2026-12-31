@@ -100,6 +100,7 @@ MIRRORS = [
     (".agents/skills/comparative-field-report.md", ".plugin/skills/comparative-field-report.md", "public/assets/aistudio/SKILL_3af4db91.md"),
     ("app/src/main/assets/darkith_ui.html", "darkith-inscriber.html", "public/assets/aistudio/darkith-inscriber_76052ecf.html"),
     ("public/assets/aistudio/savf_e3783791.html", "savf.html"),
+    ("docs/PRIME-DIRECTIVE-BLUEPRINT.md", "public/assets/aistudio/The-Prime-Directive-Blueprint-One-Loop-One-Gate-One-Currency_0fec3c1b.md"),
 ]
 
 REGISTERS = [
