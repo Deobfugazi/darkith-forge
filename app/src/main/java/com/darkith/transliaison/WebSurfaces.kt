@@ -178,6 +178,45 @@ class WebSurfaces(
         /** A 4 GB phone cannot hold many live WebViews. The page bins older tabs; this is the hard stop. */
         const val MAX_SURFACES = 6
         private const val PREF_PERMS = "darkith_web_perms"
+        private const val AUTO_SSO_COOLDOWN_MS = 30_000L
+
+        /** True when URL is a dead Google rejection/mid-flow page that returns HTTP 400 if opened directly in Chrome. */
+        fun isRejectedGoogleAuthUrl(rawUrl: String?): Boolean {
+            if (rawUrl.isNullOrBlank()) return false
+            return try {
+                val u = Uri.parse(rawUrl)
+                val h = (u.host ?: "").lowercase()
+                if (h != "accounts.google.com" && !h.endsWith(".accounts.google.com")) return false
+                val p = (u.path ?: "").lowercase()
+                if (p.contains("/rejected") || p.contains("/v3/signin/challenge") || p.contains("/v3/signin/identifier") || p.contains("/signin/v2/sl")) return true
+                val q = (u.query ?: "").lowercase()
+                q.contains("dsh=") || q.contains("rart=") || q.contains("&tl=") || q.startsWith("tl=") || q.contains("ifkv=")
+            } catch (_: Throwable) { false }
+        }
+
+        /** Extract a clean, Chrome-safe http(s) URL (never a rejected or WebView-bound Google challenge URL). */
+        fun resolveExternalAuthUrl(rawUrl: String?, fallbackUrl: String?): String {
+            val raw = (rawUrl ?: "").trim()
+            val fb = (fallbackUrl ?: "").trim()
+            if (raw.isEmpty()) return fb
+            if (!isRejectedGoogleAuthUrl(raw)) return raw
+            try {
+                val u = Uri.parse(raw)
+                for (key in listOf("continue", "followup", "service_url", "redirect_uri")) {
+                    val candidate = u.getQueryParameter(key)?.trim() ?: ""
+                    if (candidate.startsWith("https://") || candidate.startsWith("http://")) {
+                        if (!isRejectedGoogleAuthUrl(candidate)) {
+                            val ch = (Uri.parse(candidate).host ?: "").lowercase()
+                            if (ch != "accounts.google.com") return candidate
+                        }
+                    }
+                }
+            } catch (_: Throwable) {}
+            if (fb.startsWith("https://") || fb.startsWith("http://")) {
+                if (!isRejectedGoogleAuthUrl(fb)) return fb
+            }
+            return ""
+        }
     }
 
     private class Surface(val id: String, val view: WebView, val isDataDoc: Boolean = false) {
@@ -185,6 +224,10 @@ class WebSurfaces(
         var defaultUa = ""
         var readerOn = false
         var allowEmbeddedAuth = false
+        var lastNonAuthUrl = ""
+        var lastAutoSsoKey = ""
+        var lastAutoSsoAt = 0L
+        var suppressAutoSsoUntil = 0L
     }
 
     private class PendingPerm(
@@ -268,6 +311,7 @@ class WebSurfaces(
         val wv = build(id, false)
         val s = Surface(id, wv, false)
         s.defaultUa = cleanUa(wv.settings.userAgentString)
+        if (!isGoogleAuthUrl(url) && !isThirdPartyAuthUrl(url)) s.lastNonAuthUrl = url
         applySettings(s)
         surfaces[id] = s
         wv.visibility = View.INVISIBLE
@@ -306,6 +350,7 @@ class WebSurfaces(
         val s = surfaces[id] ?: return "ERROR: no such tab"
         if (s.isDataDoc) return "ERROR: cannot navigate sandboxed document"
         SurfaceGuard.refusal(url)?.let { return "ERROR: $it" }
+        if (!isGoogleAuthUrl(url) && !isThirdPartyAuthUrl(url)) s.lastNonAuthUrl = url
         loadWithHeaders(s.view, url)
         return "OK"
     }
@@ -377,7 +422,16 @@ class WebSurfaces(
         if (o.has("stayInWebViewTabId")) {
             val tid = o.optString("stayInWebViewTabId")
             val stay = o.optBoolean("stayInWebView", true)
-            surfaces[tid]?.allowEmbeddedAuth = stay
+            surfaces[tid]?.let { s ->
+                s.allowEmbeddedAuth = stay
+                if (!stay) {
+                    s.lastAutoSsoKey = ""
+                    s.lastAutoSsoAt = 0L
+                    s.suppressAutoSsoUntil = 0L
+                } else if (isRejectedGoogleAuthUrl(s.view.url) && s.lastNonAuthUrl.isNotBlank()) {
+                    loadWithHeaders(s.view, s.lastNonAuthUrl)
+                }
+            }
         }
         return "OK"
     }
@@ -542,6 +596,20 @@ class WebSurfaces(
     fun pauseAll() { surfaces.values.forEach { it.view.onPause() } }
     fun resumeAll() { surfaces.values.forEach { it.view.onResume() } }
 
+    fun suppressAutoSso(durationMs: Long = 10_000L) {
+        val until = System.currentTimeMillis() + durationMs
+        surfaces.values.forEach { if (until > it.suppressAutoSsoUntil) it.suppressAutoSsoUntil = until }
+    }
+
+    fun onHostResume() {
+        val now = System.currentTimeMillis()
+        surfaces.values.forEach { s ->
+            if (s.lastAutoSsoAt > 0L && now - s.lastAutoSsoAt < 60_000L) {
+                s.suppressAutoSsoUntil = maxOf(s.suppressAutoSsoUntil, now + 10_000L)
+            }
+        }
+    }
+
     private fun destroy(s: Surface) {
         try { s.view.stopLoading() } catch (_: Throwable) {}
         try { parent.removeView(s.view) } catch (_: Throwable) {}
@@ -583,22 +651,42 @@ class WebSurfaces(
         handoff: Boolean = false
     ) {
         if (s.isDataDoc || url.isNullOrBlank()) return
+        val handoffUrl = resolveExternalAuthUrl(url, s.lastNonAuthUrl)
         val ah = JSONObject()
             .put("provider", provider)
             .put("url", url)
+            .put("handoffUrl", handoffUrl)
             .put("reason", reason)
             .put("handoff", handoff)
             .put("stayAllowed", s.allowEmbeddedAuth)
         push(JSONObject().put("id", s.id).put("authHint", ah))
     }
 
+    private fun clearAuthHint(s: Surface) {
+        if (s.isDataDoc) return
+        push(JSONObject().put("id", s.id).put("clearAuthHint", true))
+    }
+
     private fun maybeHandoffGoogleSso(s: Surface, url: String?): Boolean {
         if (s.isDataDoc || !cfgAutoExternalSso || s.allowEmbeddedAuth || !isGoogleAuthUrl(url)) return false
-        val launched = try { (activity as? HomekeeperActivity)?.openAuthCustomTab(url) == true } catch (_: Throwable) { false }
+        val targetUrl = resolveExternalAuthUrl(url, s.lastNonAuthUrl)
+        if (targetUrl.isBlank() || isRejectedGoogleAuthUrl(targetUrl)) {
+            emitAuthHint(s, url, "Google blocks sign-in in embedded WebViews — open site in Custom Tab", "google", false)
+            return false
+        }
+        val now = System.currentTimeMillis()
+        val key = try { (Uri.parse(targetUrl).host ?: "").lowercase() } catch (_: Throwable) { targetUrl }
+        if (now < s.suppressAutoSsoUntil || (s.lastAutoSsoKey == key && now - s.lastAutoSsoAt < AUTO_SSO_COOLDOWN_MS)) {
+            emitAuthHint(s, url, "Google blocks sign-in in embedded WebViews — tap to open $key in Custom Tab", "google", false)
+            return false
+        }
+        s.lastAutoSsoKey = key
+        s.lastAutoSsoAt = now
+        val launched = try { (activity as? HomekeeperActivity)?.openAuthCustomTab(targetUrl, s.lastNonAuthUrl) == true } catch (_: Throwable) { false }
         emitAuthHint(
             s,
             url,
-            if (launched) "Opened Google Sign-In in Custom Tab" else "Google blocks sign-in inside embedded WebViews",
+            if (launched) "Opened $key in Custom Tab" else "Google blocks sign-in inside embedded WebViews",
             "google",
             launched
         )
@@ -763,6 +851,10 @@ class WebSurfaces(
 
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 surface()?.let { s ->
+                    if (!url.isNullOrBlank() && (url.startsWith("https://") || url.startsWith("http://")) &&
+                        !isGoogleAuthUrl(url) && !isThirdPartyAuthUrl(url)) {
+                        s.lastNonAuthUrl = url
+                    }
                     state(s) { it.put("loading", true) }
                     if (isGoogleAuthUrl(url)) {
                         if (maybeHandoffGoogleSso(s, url)) {
@@ -784,6 +876,9 @@ class WebSurfaces(
                     val t = (view.title ?: "").lowercase()
                     if (isGoogleAuthUrl(url) || t.contains("couldn't sign you in") || t.contains("couldn\u2019t sign you in")) {
                         emitAuthHint(s, url, "Google blocks sign-in inside embedded WebViews")
+                    } else if (!url.isNullOrBlank() && (url.startsWith("https://") || url.startsWith("http://")) && !isThirdPartyAuthUrl(url)) {
+                        s.lastNonAuthUrl = url
+                        clearAuthHint(s)
                     }
                 }
             }
@@ -832,10 +927,14 @@ class WebSurfaces(
                     if (!handed && !u.isNullOrEmpty() && u != "about:blank") {
                         handed = true
                         val cur = surface()
-                        val didSso = cur != null && cfgAutoExternalSso && !cur.allowEmbeddedAuth &&
+                        val safeU = WebSurfaces.resolveExternalAuthUrl(u, cur?.lastNonAuthUrl)
+                        val canAuto = cur != null && cfgAutoExternalSso && !cur.allowEmbeddedAuth &&
                             (isGoogleAuthUrl(u) || isThirdPartyAuthUrl(u)) &&
-                            ((activity as? HomekeeperActivity)?.openAuthCustomTab(u) == true)
+                            safeU.isNotBlank() && !WebSurfaces.isRejectedGoogleAuthUrl(safeU) &&
+                            System.currentTimeMillis() >= cur.suppressAutoSsoUntil
+                        val didSso = canAuto && ((activity as? HomekeeperActivity)?.openAuthCustomTab(safeU, cur?.lastNonAuthUrl) == true)
                         if (didSso && cur != null) {
+                            cur.lastAutoSsoAt = System.currentTimeMillis()
                             emitAuthHint(cur, u, "Opened sign-in popup in Custom Tab", if (isGoogleAuthUrl(u)) "google" else "oauth", true)
                         } else {
                             handToPage(u)

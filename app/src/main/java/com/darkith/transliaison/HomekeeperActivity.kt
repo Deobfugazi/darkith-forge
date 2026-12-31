@@ -450,7 +450,7 @@ class HomekeeperActivity : Activity() {
     override fun onPause() { super.onPause(); try { surfaces.pauseAll() } catch (_: Throwable) {} }
     override fun onResume() {
         super.onResume()
-        try { surfaces.resumeAll() } catch (_: Throwable) {}
+        try { surfaces.resumeAll(); surfaces.onHostResume() } catch (_: Throwable) {}
         try { webView.evaluateJavascript("(window.hkDefaultsChanged?window.hkDefaultsChanged():false)", null) } catch (_: Throwable) {}
     }
 
@@ -461,11 +461,16 @@ class HomekeeperActivity : Activity() {
         r?.activityInfo?.packageName == packageName
     } catch (_: Throwable) { false }
 
-    /** Build an external Custom Tab / real-browser Intent that excludes HomekeeperActivity (prevents ROLE_BROWSER self-loop). */
-    fun buildExternalBrowserIntent(rawUrl: String?): Pair<Intent?, String?> {
-        val raw = (rawUrl ?: "").trim()
-        if (raw.isEmpty()) return null to "ERROR: empty url"
-        val uri = try { Uri.parse(raw) } catch (_: Throwable) { return null to "ERROR: invalid url" }
+    /**
+     * Build an external Custom Tab / real-browser Intent that excludes HomekeeperActivity (prevents ROLE_BROWSER self-loop)
+     * and normalizes dead/WebView-bound Google sign-in URLs so Chrome never hits HTTP 400.
+     * Note: launching a Custom Tab from an Activity intentionally omits FLAG_ACTIVITY_NEW_TASK so Back returns
+     * cleanly to Homekeeper instead of stranding a separate Chrome task in Recents.
+     */
+    fun buildExternalBrowserIntent(rawUrl: String?, useNewTask: Boolean = false): Pair<Intent?, String?> {
+        val cleaned = WebSurfaces.resolveExternalAuthUrl(rawUrl, null).ifBlank { (rawUrl ?: "").trim() }
+        if (cleaned.isEmpty()) return null to "ERROR: empty url"
+        val uri = try { Uri.parse(cleaned) } catch (_: Throwable) { return null to "ERROR: invalid url" }
         val scheme = (uri.scheme ?: "").lowercase()
         if (scheme != "http" && scheme != "https") return null to "ERROR: unsupported url scheme"
         val view = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
@@ -484,8 +489,10 @@ class HomekeeperActivity : Activity() {
                 .putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", Color.parseColor("#0A0C13"))
                 .putExtra("android.support.customtabs.extra.ENABLE_URLBAR_HIDING", true)
                 .putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .apply { if (!pkg.isNullOrBlank()) `package` = pkg }
+                .apply {
+                    if (useNewTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (!pkg.isNullOrBlank()) `package` = pkg
+                }
         }
 
         val preferred = listOf(
@@ -516,21 +523,25 @@ class HomekeeperActivity : Activity() {
             ctPkg != null -> makeCustomTab(ctPkg)
             others.size == 1 -> {
                 val ai = others[0].activityInfo
-                Intent(view).setClassName(ai.packageName, ai.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                Intent(view).setClassName(ai.packageName, ai.name).apply {
+                    if (useNewTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
             }
             else -> {
                 val me = android.content.ComponentName(this, HomekeeperActivity::class.java)
                 Intent.createChooser(makeCustomTab(null), "Open with")
                     .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(me))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .apply { if (useNewTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
             }
         }
         return target to null
     }
 
     /** Launch an external Custom Tab directly from UI/WebSurfaces for Google/OAuth SSO flows. */
-    fun openAuthCustomTab(rawUrl: String?): Boolean {
-        val (target, _) = buildExternalBrowserIntent(rawUrl)
+    fun openAuthCustomTab(rawUrl: String?, fallbackUrl: String? = null): Boolean {
+        val safeUrl = WebSurfaces.resolveExternalAuthUrl(rawUrl, fallbackUrl)
+        if (safeUrl.isBlank() || WebSurfaces.isRejectedGoogleAuthUrl(safeUrl)) return false
+        val (target, _) = buildExternalBrowserIntent(safeUrl, useNewTask = false)
         if (target == null) return false
         return try {
             runOnUiThread {
@@ -547,6 +558,8 @@ class HomekeeperActivity : Activity() {
         val url = DefaultsBridge.webUrlOf(intent)
         if (url != null) {
             DefaultsBridge.pendingUrl = null
+            // Prevent Chrome Custom Tab's "Open in Darkith browser" from bouncing straight back into Chrome.
+            try { surfaces.suppressAutoSso(15_000L) } catch (_: Throwable) {}
             webView.evaluateJavascript("(window.hkOpenUrl?window.hkOpenUrl(" + org.json.JSONObject.quote(url) + "):false)", null)
         } else if (intent != null && intent.hasCategory(Intent.CATEGORY_HOME)) {
             webView.evaluateJavascript("(window.hkHome?window.hkHome():false)", null)

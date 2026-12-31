@@ -962,7 +962,7 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         return try {
             val raw = (url ?: "").trim()
             if (raw.isEmpty()) return "ERROR: empty url"
-            val (ctTarget, ctErr) = host.buildExternalBrowserIntent(raw)
+            val (ctTarget, ctErr) = host.buildExternalBrowserIntent(raw, useNewTask = false)
             val target = ctTarget ?: run {
                 if (ctErr != null && ctErr.contains("no other browser installed")) {
                     return "ERROR: no other browser installed to open this link"

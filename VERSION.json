@@ -1,7 +1,7 @@
 {
   "app": "darkith-forge",
   "name": "DARKITH Forge",
-  "versionCode": 7,
+  "versionCode": 8,
   "versionName": "2.1.0-omega",
   "surfaceVersion": "v5.3.1",
   "released": "2026-12-30T00:00:00Z",
@@ -20,5 +20,5 @@
   ],
   "apk_url": "https://work-1-tzezyjthckczgvil.prod-runtime.all-hands.dev/darkith-forge.apk",
   "oneshot_url": "https://work-1-tzezyjthckczgvil.prod-runtime.all-hands.dev/darkith-one-shot.sh",
-  "notes": "VersionCode 7 (2.1.0-omega): Custom Tabs Google/OAuth SSO handoff, strict binary verification (anti-fake-OK), DevCheck hardware/ZRAM/SoC telemetry parity, launcher drag-and-drop contextmenu fix, A-Z drawer scrub rail, categorized APK 1..N counters, unified Most Used row, wallpaper accent tint, and Recent Apps window toggling."
+  "notes": "VersionCode 8 (2.1.0-omega): Fix Chrome Custom Tab Google HTTP 400 (resolve initiating/continue URL instead of /v3/signin/rejected, omit FLAG_ACTIVITY_NEW_TASK, suppress return bounce loop, clear stale auth banner, add Reset Auto-Tab), plus HiOS-grade launcher customization (page turn effects, icon shape, wallpaper tint toggle, hide labels, lock layout, frequent row toggle)."
 }

@@ -478,6 +478,96 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
        winMinAfterToggle: overhaulChecks.winMinAfterToggle
      }));
 
+  // 11. Auth handoff safety (no rejected Google URL -> HTTP 400, clearAuthHint, Reset Auto-Tab) + HiOS customization controls
+  const v8Checks = await pg.evaluate(async () => {
+    // 11a. cleanAuthHandoffUrl extracts ?continue= or falls back to lastNonAuthUrl (never forwards /rejected)
+    const tabId = App.openTab({ uri: "https://aistudio.google.com/", title: "AI Studio", content: "https://aistudio.google.com/", isUrl: true });
+    const t = App.tabs.find((x) => x.id === tabId);
+    if (t) t.native = true;
+    App.surfaceEvent({
+      id: tabId,
+      url: "https://accounts.google.com/v3/signin/rejected?dsh=abc&continue=https%3A%2F%2Faistudio.google.com%2F",
+      title: "Couldn\u2019t sign you in",
+      authHint: { provider: "google", url: "https://accounts.google.com/v3/signin/rejected?dsh=abc", reason: "Google blocks sign-in in embedded WebViews." }
+    });
+    const handoffContinue = App.cleanAuthHandoffUrl(t);
+    const extLblWithHost = (document.querySelector('#viewer-auth-bar [data-act="viewer-ext"]') || {}).textContent || "";
+    const barOnBeforeClear = document.getElementById("viewer-auth-bar").classList.contains("on");
+
+    // 11b. Stay in WebView hides Stay & shows Reset Auto-Tab; Reset restores Stay
+    const stayBtn = document.querySelector('#viewer-auth-bar [data-act="viewer-auth-stay"]');
+    const rstBtn = document.querySelector('#viewer-auth-bar [data-act="viewer-auth-reset"]');
+    if (stayBtn) stayBtn.click();
+    const afterStay = { allow: !!t.allowEmbeddedAuth, stayHidden: stayBtn.style.display === "none", rstShown: rstBtn.style.display !== "none" };
+    if (rstBtn) rstBtn.click();
+    const afterReset = { allow: !!t.allowEmbeddedAuth, stayShown: stayBtn.style.display !== "none", rstHidden: rstBtn.style.display === "none" };
+
+    // 11c. Rejected URL without continue param falls back to lastNonAuthUrl
+    t.lastNonAuthUrl = "https://aistudio.google.com/prompts/new_chat";
+    t.authHint = { provider: "google", url: "https://accounts.google.com/v3/signin/rejected?rart=xyz", reason: "Blocked" };
+    const handoffFallback = App.cleanAuthHandoffUrl(t);
+
+    // 11d. clearAuthHint hides stuck auth bar
+    App.surfaceEvent({ id: tabId, clearAuthHint: true });
+    // also move current URL off rejected so isGoogleAuthUrl doesn't re-trigger
+    t.cur = "https://aistudio.google.com/";
+    t.title = "AI Studio";
+    App.updateAuthBar();
+    const barHiddenAfterClear = !document.getElementById("viewer-auth-bar").classList.contains("on");
+    App.closeTab(tabId);
+    App.minimizeViewer();
+
+    // 11e. HiOS launcher customization prefs
+    App.set("iconShape", "circle");
+    const shapeAttr = document.documentElement.dataset.iconShape;
+    const dockRadius = getComputedStyle(document.querySelector(".dock-icon")).borderRadius;
+    App.set("iconShape", "squircle");
+
+    App.set("hideLabels", true);
+    const labelHidden = document.body.classList.contains("hide-labels");
+    App.set("hideLabels", false);
+
+    App.set("freqOn", false);
+    const freqEmptyWhenOff = (document.getElementById("omega-freq").innerHTML || "") === "";
+    App.set("freqOn", true);
+
+    App.set("trans", "windmill");
+    const transAttr = document.getElementById("pager").dataset.trans;
+    App.set("trans", "spring");
+
+    App.previewCssBg("linear-gradient(135deg, #2563eb, #0ea5e9)", true);
+    App.set("wpTint", false);
+    const accNoTint = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    App.set("wpTint", true);
+    App.applyWpAccent("");
+
+    // 11f. lockLayout blocks drag initiation
+    App.set("lockLayout", true);
+    const lockOk = App.settings.lockLayout === true;
+    const homeTile = document.querySelector('#home-apps [data-act="app"]');
+    let draggedWhileLocked = false;
+    if (homeTile) {
+      Press.st = { n: homeTile, x: 100, y: 100, id: 99, lifted: true, moved: false, kind: "app", dx: 0, dy: 0 };
+      Press.move({ pointerId: 99, clientX: 180, clientY: 180 });
+      draggedWhileLocked = !!Press.ghost || Press.st.moved;
+      Press.cleanup();
+    }
+    App.set("lockLayout", false);
+
+    return {
+      handoffContinue, extLblWithHost, barOnBeforeClear, afterStay, afterReset,
+      handoffFallback, barHiddenAfterClear,
+      shapeAttr, dockRadius, labelHidden, freqEmptyWhenOff, transAttr, accNoTint, lockOk, draggedWhileLocked
+    };
+  });
+
+  ok(v8Checks.handoffContinue === "https://aistudio.google.com/" && v8Checks.handoffFallback === "https://aistudio.google.com/prompts/new_chat" && /aistudio\.google\.com/i.test(v8Checks.extLblWithHost),
+     "v8-auth: cleanAuthHandoffUrl resolves ?continue= / lastNonAuthUrl & labels Custom Tab host", JSON.stringify({ handoffContinue: v8Checks.handoffContinue, handoffFallback: v8Checks.handoffFallback, extLblWithHost: v8Checks.extLblWithHost }));
+  ok(v8Checks.barOnBeforeClear && v8Checks.barHiddenAfterClear && v8Checks.afterStay.allow && v8Checks.afterStay.stayHidden && v8Checks.afterStay.rstShown && !v8Checks.afterReset.allow && v8Checks.afterReset.stayShown && v8Checks.afterReset.rstHidden,
+     "v8-auth: clearAuthHint hides stuck banner & Reset Auto-Tab toggles Stay/Reset cleanly", JSON.stringify({ barOnBeforeClear: v8Checks.barOnBeforeClear, barHiddenAfterClear: v8Checks.barHiddenAfterClear, afterStay: v8Checks.afterStay, afterReset: v8Checks.afterReset }));
+  ok(v8Checks.shapeAttr === "circle" && v8Checks.dockRadius === "50%" && v8Checks.labelHidden && v8Checks.freqEmptyWhenOff && v8Checks.transAttr === "windmill" && v8Checks.accNoTint === "#e8c268" && v8Checks.lockOk && !v8Checks.draggedWhileLocked,
+     "v8-hios: iconShape, hideLabels, freqOn, trans, wpTint, and lockLayout work live", JSON.stringify(v8Checks));
+
   ok(errs.length === 0, "runtime: zero uncaught page errors", errs.join(" | "));
 
   await br.close();
