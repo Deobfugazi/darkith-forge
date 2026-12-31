@@ -114,6 +114,34 @@ authority, and UID 2000 is read-only unless separate ADB/Shizuku grants prove ot
 `CP-12` may set `DEVICE_RECORDED` only with a target-device receipt attached to the exact APK
 SHA-256. Screenshots and source/gate receipts alone remain `SANDBOX_RAN`.
 
+**RC-01 — RC-08 · Round-robin Omega convergence (design only, no build).**
+The supplied converged/spine artifact and contribution directive are unverified design inputs.
+They must not advance source, APK, role, or device claims until the evidence matrix is replayed.
+
+| id | phase | task | status | evidence |
+|---|---|---|---|---|
+| RC-01 | ROUND-ROBIN | Reconcile the final eight-invariant spine with repository codification and mark every extra claim as implemented, proposed, or residual. | todo | `docs/DARKITH-OMEGA-ROUND-ROBIN-DESIGN.md` |
+| RC-02 | ROUND-ROBIN | Diff the eight contribution invariants `INV-C-01` through `INV-C-08` against existing source, UI, gates, and native bridges. | todo | `proof/rc02_convergence_diff.json` |
+| RC-03 | ROUND-ROBIN | Inventory the eleven named hidden frictions only from exact screenshot/log/file evidence or label as inferred. | todo | `proof/rc03_friction_evidence.json` |
+| RC-04 | ROUND-ROBIN | Select and land only one canonical local topology/rank model; retain pinned owner, reset, explainability, and no-hidden-app rules. | todo | `proof/rc04_topology_receipt.json` |
+| RC-05 | ROUND-ROBIN | Convert the automation/background contract into explicit trigger, receipt, visible indicator, halt/quarantine, and failure-label entries. | todo | `proof/rc05_automation_contract.json` |
+| RC-06 | ROUND-ROBIN | Extend V-21 through V-35 only after assigning a source harness and a TECNO KM4k device action. | todo | `proof/rc06_harness_matrix.json` |
+| RC-07 | ROUND-ROBIN | Re-run all convergence claims against exact commit and APK SHA-256; invalidate receipts on any source or artifact byte drift. | todo | `proof/rc07_drift_reconciliation.json` |
+| RC-08 | ROUND-ROBIN | Publish the design artifact only after independent replay and owner admission; no build authorization is implied by this section. | blocked | `proof/rc08_admission_receipt.json` |
+
+Dependency order:
+`RC-01 -> RC-02 -> RC-03 -> RC-04 -> RC-05 -> RC-06 -> RC-07 -> RC-08`.
+
+For this cycle:
+
+- The eight final invariants are locked design only; they are not new `DEVICE_RAN` evidence.
+- `INV-C-*` entries are proposed contributions, not repository implementation.
+- The 49/49, bridge live count, role-holder state, and physical-device facts require current
+  receipts from the exact installed APK; prior or inferred screenshots do not establish them.
+- No role bypass, root/Shizuku role write, `WRITE_SECURE_SETTINGS`, auto-install, auto-commit,
+  cloud ranking, or hidden telemetry is authorized by this design cycle.
+- SKIP, NOT_RUN, LIED, NO-PTY, RESTRICTED, DRIFT, and INDETERMINATE remain named residuals.
+
 **T-A1. `pre-commit` mirror.** Every gate needs an agent harness. Bare `git` in Termux
 fires none of them. Build `tools/orchestration/install_precommit.sh`: refuse Gradle
 artefacts and signing material, run `apk_parity.py` only when `app/src/main/assets`
