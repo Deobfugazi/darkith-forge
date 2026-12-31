@@ -297,6 +297,7 @@ one defect into N red lines and a hunt for a culprit.
 | FM-14 | **Probe-dependent `DryRun.on()` forks & OOM tarball buffering**: bridge methods branching behavior on `DryRun.on()`, `GitSync.tarball()` buffering full archives into heap RAM, missing API 30+ auto-revoke/hibernation & role signature state | NEVER #36 + MUST #55 (`tools/test_defaults_bridge.js`, `HardwareBridge.kt`, `HomekeeperBridge.kt`, `GitSync.kt`, `DefaultsBridge.kt`) | **closed** |
 | FM-15 | **Shipped orphan asset & silent CI/CLI failures**: `savf_core.html` unindexed in `APP_ASSETS`/drawer, TermKit `savf` CLI emitting misleading OK when headless, `sync --check` hiding stalled `build-apk` lag, stale `versionCode` blocking upgrades | NEVER #37 + MUST #56 (`tools/orphan_asset_gate.py`, `homekeeper.html`, `darkith-omega-termkit.html`, `VERSION.json`, `AndroidManifest.xml`) | **closed** |
 | FM-16 | **Nav gesture echo / duplicate back, unrequested Topology bloat, & landscape `800×360` collision**: right-edge swipe duplicating `back()`, native `popstate`/`hkBack` double-popping, unrequested Topology ranking/`?` overlays obscuring counts, double `--ergo-dock` overlap | NEVER #38 + MUST #57 (`tools/test_nav_gestures.js`, `tools/test_counters.js`, `vendor/counters.js`, `homekeeper.html`) | **closed** |
+| FM-17 | **Ungated CI publication bypasses & undated/rate-less ledger (Prime Directive Blueprint D-29/D-29b/D-30/F10)**: `auto-merge.yml` missing `fetch-depth: 0`, `npm ci/install`, and `needs: tests`; `build-apk.yml` publishing without same-commit CI-success admission; undated ledger without censored `λ_forge`, grinding tripwire, or Owner-gated `λ_weighted` | NEVER #39 + MUST #58 (`tools/prime_directive_gate.py`, `proof/prime_directive_ledger.json`, `docs/PRIME-DIRECTIVE-BLUEPRINT.md`) | **patched-unverified (remote CI/V01 open)** |
 
 A failure not in this file is a defect in this file. Add it.
 
@@ -529,5 +530,18 @@ at `360×800` and `800×360`. Unrequested `vendor/topology.js` and `?` overlays 
 swipes track `_lastEdgeGestureAt` + `_lastEdgeDir` with `handleSystemBackEcho()` and unthrottled
 `hkHome()`, `.vault-tabs .vtab` is scoped, and landscape CSS places `#dock` flush above `#task-strip`
 with `#home-apps` on one clean 8-column row.
+
+---
+
+## FM-17 — Ungated CI publication bypasses, undated ledger (F10), and rate-less progress claims
+
+**What happened (upstream blueprint IDs reconciled without overwriting frozen `DARKITH.md` `NEVER #36–#38`).**
+1. In `.github/workflows/auto-merge.yml`, the `tests` job lacked `fetch-depth: 0` and Node dependency provisioning (`npm ci` / `npm install` + `npx playwright install chromium`), risking silent skips and shallow-history failures (blueprint **D-29 / NEVER #36 / MUST #97**).
+2. In `.github/workflows/auto-merge.yml`, `gameplay_blueprint_delivery` lacked `needs: tests`, permitting artifact publication even on a red `tests` job (blueprint **D-29b / NEVER #42 / MUST #98**).
+3. In `.github/workflows/build-apk.yml`, APK builds and release uploads ran with no fail-closed same-commit unified CI-success admission check, violating F8 independent arbitration at the dispatch boundary (blueprint **D-30 / NEVER #31 / #37 / MUST #88**).
+4. The ledger lacked `stall_onset` / `closure_receipt` timestamps (**F10**), constraint-strength ontology tags, `R1–R4` grinding classification, censored survival `λ_forge`, separate `gate_failures`, and explicit `ZS-10` timestamped sub-defect episode enumeration.
+
+**The guard.** Coupled under **NEVER #39 / MUST #58** and enforced by `tools/prime_directive_gate.py` (`--selftest`: 2 positive + 9 negative controls; wired into `tools/ci.sh` and `tools/autophagy.py`) and admitted onto the SAVF spine via `tools/absolution_admission.py` against `docs/PRIME-DIRECTIVE-BLUEPRINT.md`, `proof/prime_directive_claims.json`, and `proof/prime_directive_reconciliation.json`. Status stays strictly **PATCHED-UNVERIFIED** for D-29/D-29b/D-30 and `λ_forge` stationarity (tier C/D), **OPEN / NOT_DEVICE_RAN** for `ZR = 3` (`TECNO KM4k · V01`), and **OWNER_DECISION_PENDING** for `P15` and `λ_weighted` weights.
+
 
 

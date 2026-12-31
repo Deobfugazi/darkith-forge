@@ -354,7 +354,7 @@
     "referent": "tools/test_launcher_adversarial.js against homekeeper.html",
     "evidence": {
       "cmd": "node tools/test_launcher_adversarial.js",
-      "expect": "LAUNCHER ADVERSARIAL: 25 passed, 0 failed",
+      "expect": "LAUNCHER ADVERSARIAL: 40 passed, 0 failed",
       "external": true
     },
     "note": "Adversarial launcher DnD, context sheets, sphere ergonomics, and retired-asset purge pass."

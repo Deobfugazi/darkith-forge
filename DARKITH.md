@@ -11,8 +11,8 @@
 ```yaml
 schema: darkith-policy
 schema_version: 1
-source_sha256: 3e373854c4d56170ab825af78d3c68d4afa7830aafc47d35d6c00d58ebcf322a
-law_count: 113
+source_sha256: bfb5fd3254f497a59dfaf0bedb436033d69505b3c5cd6876663602e5ffd34dd5
+law_count: 115
 laws:
   - id: "SPI-1"
     title: "NO GRADLE"
@@ -917,6 +917,22 @@ laws:
     gate: "tools/test_nav_gestures.js"
     failure: "gate tools/test_nav_gestures.js exits non-zero"
     acceptance: "gesture tests pass 5/5, vendor/counters.js passes 5/5 node:test cases, .vault-tabs .vtab is scoped, unrequested topology ranking/overlays are deleted, and headless Chromium captures confirm clean 360x800 and 800x360 layout with zero console pageerrors"
+    status: active
+  - id: "NEVER #39"
+    title: "NO UNGATED WORKFLOW PUBLICATION, NO UNDATED OR COUNTERFEIT CLOSURE, AND NO SELF-ISSUED OWNER WEIGHTS \u2014 THE PRIME-DIRECTIVE RATE LAW"
+    scope: "document-order-114"
+    precedence: 114
+    gate: "tools/prime_directive_gate.py"
+    failure: "gate tools/prime_directive_gate.py exits non-zero"
+    acceptance: "tools/prime_directive_gate.py --selftest exits 0 (2 positive + 9 negative controls) and live run exits 0 verifying D-29/D-29b/D-30 workflow seals, F10 ISO-8601 UTC timestamps, R1-R4 ontology, separate gate_failures, ZR V01 DEVICE_RAN honesty, and Owner-gated P15/lambda_weighted"
+    status: active
+  - id: "MUST #58"
+    title: "SEALED WORKFLOW GATES, TIMESTAMPED ONTOLOGY, CENSORED LAMBDA_FORGE, AND OWNER-GATED WEIGHTS"
+    scope: "document-order-115"
+    precedence: 115
+    gate: "tools/prime_directive_gate.py"
+    failure: "gate tools/prime_directive_gate.py exits non-zero"
+    acceptance: "docs/PRIME-DIRECTIVE-BLUEPRINT.md passes blueprint_gate.py and absolution_admission.py against proof/prime_directive_claims.json; prime_directive_gate.py verifies workflow seals, F10 timestamps, ZS-10 sub-defect enumeration, separate gate_failures, grinding tripwire, stationarity status, and MUST #92 trend honesty"
     status: active
 ```
 <!-- END MACHINE-READABLE POLICY -->
@@ -3599,6 +3615,44 @@ NEVER and still pass CI, the pair is defective and the gate must change, not the
 
 ---
 
+─── NEVER #39 (NO UNGATED WORKFLOW PUBLICATION, NO UNDATED OR COUNTERFEIT CLOSURE, AND NO SELF-ISSUED OWNER WEIGHTS — THE PRIME-DIRECTIVE RATE LAW) ───
+
+  GATE: tools/prime_directive_gate.py
+  PREDICATE: tools/prime_directive_gate.py --selftest exits 0 (2 positive + 9 negative controls) and live run exits 0 verifying D-29/D-29b/D-30 workflow seals, F10 ISO-8601 UTC timestamps, R1-R4 ontology, separate gate_failures, ZR V01 DEVICE_RAN honesty, and Owner-gated P15/lambda_weighted
+
+  THE FAILURE THAT CREATED THIS LAW (FM-17): Upstream blueprint audit identified three workflow
+  bypasses (D-29 missing fetch-depth: 0 and npm install, D-29b missing needs: tests, D-30 build-apk
+  without same-commit CI-success admission) and an undated, rate-less ledger unable to separate R4
+  grinding from real constraint reclassification or verify MUST #92 across runs.
+
+  - NEVER publish workflow artifacts or APKs without same-commit CI admission (blueprint D-29 /
+    D-29b / D-30), and NEVER record CLOSED without `closure_receipt`, `receipt_sha`, and `gate`
+    (or close a `V01` hardware residual without `DEVICE_RAN`).
+    *Why (the stake):* Bypassing the gate turns the actor into the arbiter of its own survival (F8),
+    and undated or receipt-less closures make a ratchet impossible to verify (F10).
+  - NEVER build a standalone `lambda_forge` dashboard silo outside the SAVF spine, and NEVER
+    self-compute normative `lambda_weighted` weights or self-issue `P15` admission.
+    *Why (the stake):* Standalone silos violate NEVER #35 / INV-01, and self-issued weights replace
+    Owner judgment with machine assumption.
+
+─── MUST #58 (SEALED WORKFLOW GATES, TIMESTAMPED ONTOLOGY, CENSORED LAMBDA_FORGE, AND OWNER-GATED WEIGHTS) ───
+
+  GATE: tools/prime_directive_gate.py
+  PREDICATE: docs/PRIME-DIRECTIVE-BLUEPRINT.md passes blueprint_gate.py and absolution_admission.py against proof/prime_directive_claims.json; prime_directive_gate.py verifies workflow seals, F10 timestamps, ZS-10 sub-defect enumeration, separate gate_failures, grinding tripwire, stationarity status, and MUST #92 trend honesty
+
+  Paired structural enforcement for NEVER #39 (reconciling upstream blueprint IDs D-29/D-29b/D-30/
+  D-35/NEVER #36/#37/#42/MUST #88/#92/#97/#98 without overwriting frozen DARKITH.md #36-#38):
+    1. Keep `auto-merge.yml` sealed (`fetch-depth: 0`, `npm ci`/`npm install`, `needs: tests`) and
+       `build-apk.yml` sealed behind `permissions.actions: read` + fail-closed `gh run list --commit`.
+    2. Track every stall episode in `proof/prime_directive_ledger.json` with UTC `stall_onset`,
+       `closure_receipt`, constraint class, `R1-R4` code, separate `gate_failures`, and `ZS-10`
+       timestamped sub-defect enumeration.
+    3. Compute censored `lambda_forge`, grinding tripwire, stationarity (`PATCHED-UNVERIFIED` tier
+       C/D until `>= 4` receipted closes), and `MUST #92` trend inside the SAVF spine, leaving
+       `ZR = 3` (`V01`) `OPEN` and `P15` / `lambda_weighted` `OWNER_DECISION_PENDING`.
+
+---
+
 ## THE PAIRING TABLE
 
 Every NEVER in this part, its coupled MUST, and the gate that binds both. A row missing any
@@ -3619,6 +3673,7 @@ of the three columns is an orphan and `tools/delivery_law_gate.py` fails on it.
 | #36 | `DryRun.on()` control-flow forks, heap-buffered tarballs on 4 GB RAM, or hidden role auto-revoke state | #55 | uniform probe-independent bridge calls with `DryRun.hit()`, bounded disk-streamed tarballs, and API 30+ `exempt`/`roleSig` hibernation surfacing | `tools/test_defaults_bridge.js` |
 | #37 | shipping orphan HTML assets, silent missing-core CLI returns, or hidden CI lag / stale `versionCode` | #56 | `savf_core.html` wired across allowlist/drawer/Browser, non-zero TermKit `savf` faults, `[CI_FAILED]`/`[CI_LAG]` diagnostics, and bumped `versionCode` | `tools/orphan_asset_gate.py` |
 | #38 | right-edge `back()` clones, gesture echo double-pops, unrequested topology bloat, unscoped `.vtab` chrome bloat, or double-offset landscape collisions | #57 | verified left-back vs right-forward shrinking `fwdStack`, echo singularity with instant `hkHome()`, Excel-style `1..N` numbering + single-source counts via `vendor/counters.js`, and verified `800×360` fit | `tools/test_nav_gestures.js` |
+| #39 | ungated workflow/APK publication (D-29/D-29b/D-30), undated/counterfeit closures (F10), standalone `lambda_forge` silos, or self-issued Owner weights | #58 | sealed `auto-merge.yml`/`build-apk.yml`, timestamped ontology/`R1-R4` ledger, censored `lambda_forge` + grinding/stationarity/trend checks in SAVF spine, and Owner-gated `P15`/`lambda_weighted` | `tools/prime_directive_gate.py` |
 | #30 | a cross-domain transplant | #49 | every carrier closes independently before any sum | `tools/domain_bridge_gate.py` |
 | #31 | apparatus in place of the thesis | #50 | every delivery names its thesis and the gate counts thesis advance | `tools/thesis_gate.py` |
 

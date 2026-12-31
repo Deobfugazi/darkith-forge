@@ -1,0 +1,42 @@
+[
+  {
+    "id": "C-NO-REMOTE-CI-RUN",
+    "resolved_as": "EXPOSABLE",
+    "resolution": "Exposed honestly: remote push and GitHub Actions execution are unavailable here; D-29/D-29b/D-30 stay PATCHED-UNVERIFIED and MUST #92 stays PATCHED-UNVERIFIED until dated green remote SHA runs land.",
+    "evidence": {
+      "cmd": "python3 -c \"import json;d=json.load(open('proof/prime_directive_ledger.json'));s={e['id']:e['status'] for e in d['entries']};assert s['D-29']=='PATCHED-UNVERIFIED' and s['D-29b']=='PATCHED-UNVERIFIED' and s['D-30']=='PATCHED-UNVERIFIED' and len(d['must_92_trend']['runs'])==0;print('EXPOSED: remote_ci=PATCHED-UNVERIFIED')\"",
+      "expect": "EXPOSED: remote_ci=PATCHED-UNVERIFIED",
+      "external": true
+    }
+  },
+  {
+    "id": "C-NO-DEVICE-V01",
+    "resolved_as": "EXPOSABLE",
+    "resolution": "Exposed honestly: all 3 V01 hardware residuals (ZR-1..ZR-3) remain OPEN with venue_evidence=NOT_DEVICE_RAN per NEVER #18.",
+    "evidence": {
+      "cmd": "python3 -c \"import json;d=json.load(open('proof/prime_directive_ledger.json'));zr=[e for e in d['entries'] if e.get('venue')=='V01'];assert len(zr)==3 and all(e['status']=='OPEN' and e['venue_evidence']=='NOT_DEVICE_RAN' for e in zr);print('EXPOSED: zr_v01_open=3')\"",
+      "expect": "EXPOSED: zr_v01_open=3",
+      "external": true
+    }
+  },
+  {
+    "id": "C-STATIONARITY-PENDING",
+    "resolved_as": "EXPOSABLE",
+    "resolution": "Exposed honestly: lambda_forge stationarity reports PATCHED-UNVERIFIED (tier C/D) until >= 4 receipted CLOSED events exist.",
+    "evidence": {
+      "cmd": "python3 -c \"import subprocess,json,sys;o=subprocess.check_output([sys.executable,'tools/prime_directive_gate.py','--report'],text=True);m=json.loads(o);assert m['stationarity_state']=='PATCHED-UNVERIFIED';print('EXPOSED: stationarity=PATCHED-UNVERIFIED')\"",
+      "expect": "EXPOSED: stationarity=PATCHED-UNVERIFIED",
+      "external": true
+    }
+  },
+  {
+    "id": "C-OWNER-WEIGHTS-P15",
+    "resolved_as": "EXPOSABLE",
+    "resolution": "Exposed honestly: P15 admission remains OPEN and lambda_weighted weights remain null / OWNER_DECISION_PENDING; never self-computed by the apparatus.",
+    "evidence": {
+      "cmd": "python3 -c \"import json;d=json.load(open('proof/prime_directive_ledger.json'));og=d['owner_decision_gate'];assert og['p15_status']=='OPEN' and og['p15_owner_signed'] is False and og['lambda_weighted']['status']=='OWNER_DECISION_PENDING' and og['lambda_weighted']['weights'] is None;print('EXPOSED: owner_gate=PENDING')\"",
+      "expect": "EXPOSED: owner_gate=PENDING",
+      "external": true
+    }
+  }
+]

@@ -738,6 +738,21 @@ fi
         --recon proof/session_omega_reconciliation.json
   fi
 
+  # Prime Directive Blueprint: workflow bypass seals (D-29/D-29b/D-30), F10 timestamps,
+  # ontology/R1-R4 schema, censored lambda_forge, grinding tripwire, stationarity, and SAVF admission.
+  if [ -f tools/prime_directive_gate.py ]; then
+    run "prime directive gate selftest (D-29/D-29b/D-30, F10, lambda_forge)" python3 tools/prime_directive_gate.py --selftest
+    run "prime directive gate (workflow seals + timestamped ledger)" python3 tools/prime_directive_gate.py
+  fi
+  if [ -f tools/absolution_admission.py ] && [ -f docs/PRIME-DIRECTIVE-BLUEPRINT.md ] && [ -f proof/prime_directive_claims.json ]; then
+    run "SAVF spine admission (Prime Directive Blueprint)" \
+      python3 tools/absolution_admission.py \
+        --doc docs/PRIME-DIRECTIVE-BLUEPRINT.md \
+        --roman PRIME \
+        --claims proof/prime_directive_claims.json \
+        --recon proof/prime_directive_reconciliation.json
+  fi
+
   # App windows are apps, not web pages. Refreshing a suite window used to push its own
   # file:///android_asset/<app>.html into a search engine (and spawn https://file:///...).
   # Driven in real Chromium; fails on the unpatched shell.

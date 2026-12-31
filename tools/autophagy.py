@@ -262,6 +262,13 @@ CLASSES = [
            "hashes the tree; the rewrite leaves the system without returning to git and I9 "
            "chases its own tail forever"),
 
+    Class_("prime directive workflow & timestamped ledger",
+           "python3 tools/prime_directive_gate.py",
+           "python3 tools/prime_directive_gate.py",
+           "ci: prime directive gate (workflow seals + timestamped ledger)",
+           "ungated CI artifact/APK publication (D-29/D-29b/D-30), undated ledger entries (F10), "
+           "or counterfeit CLOSED claims without receipt SHA defeat independent arbitration"),
+
 ]
 
 

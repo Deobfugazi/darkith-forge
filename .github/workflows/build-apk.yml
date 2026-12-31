@@ -15,6 +15,7 @@ on:
       - '.github/workflows/build-apk.yml'
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: build-apk
   cancel-in-progress: true
@@ -24,6 +25,47 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      - name: Require same-commit unified CI success (D-30 / fail-closed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Same-commit CI admission gate (closes F8 at the dispatch boundary).
+          # Polls briefly while a concurrent unified CI run on this exact SHA finishes,
+          # then fails closed unless conclusion == "success" for headSha == SHA.
+          deadline=$(( $(date +%s) + 900 ))
+          while true; do
+            result="$(gh run list --repo "$REPO" --workflow "Darkith unified CI/CD" --commit "$SHA" --json databaseId,status,conclusion,headSha 2>/dev/null || echo '[]')"
+            verdict="$(python3 - "$SHA" "$result" <<'PY'
+          import json, sys
+          sha = sys.argv[1]
+          runs = [r for r in json.loads(sys.argv[2] or "[]") if r.get("headSha") == sha]
+          if any(r.get("status") == "completed" and r.get("conclusion") == "success" for r in runs):
+              print("PASS")
+          elif any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in runs):
+              print("WAIT")
+          elif runs:
+              print("FAIL:" + ",".join(str(r.get("conclusion") or r.get("status")) for r in runs))
+          else:
+              print("MISSING")
+          PY
+          )"
+            echo "CI admission for $SHA: $verdict"
+            case "$verdict" in
+              PASS) exit 0 ;;
+              FAIL:*) echo "Refusing APK build: unified CI did not succeed for $SHA ($verdict)"; exit 1 ;;
+              WAIT|MISSING)
+                if [ "$(date +%s)" -ge "$deadline" ]; then
+                  echo "Refusing APK build: timed out waiting for same-commit unified CI success on $SHA ($verdict)"
+                  exit 1
+                fi
+                sleep 20
+                ;;
+            esac
+          done
 
       - name: Pin Temurin 17 (fetch_toolchain skips its own download when java is 17.x)
         uses: actions/setup-java@v4

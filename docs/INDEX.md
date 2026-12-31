@@ -9,7 +9,7 @@ The registers are the repo's own invariant (A∧B∧C∧D — see
 `docs/DARKITH-OMEGA-repo.txt`) applied to the filesystem: apparatus separated from
 content (B), one retrieval surface (C), one canonical copy (D).
 
-**139 readable files across 9 registers.**
+**140 readable files across 9 registers.**
 
 ## A-apparatus — Governance — the machine+human laws (read first)
 
@@ -24,7 +24,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `AGENTS.md` | 105,961 | `8717cd1ba9e7` | AGENTS.md — Darkith |
 | `Claude limited interrupted.md` | 126,286 | `a2c7882541d1` | I told you to fucking fix the browser!! I had your cut off work contin |
 | `Claude linit.md` | 141,656 | `909e64728826` | Fucking fix everything already!!! Check my live main repo too! |
-| `DARKITH.md` | 201,418 | `cad79f3d8c66` | DARKITH — THE SINGLE SOURCE OF TRUTH |
+| `DARKITH.md` | 206,141 | `bbbe5a484fe0` | DARKITH — THE SINGLE SOURCE OF TRUTH |
 | `DEFICITS.json` | 4,315 | `fbe543b1d22e` | NEVER #17 (NO STALLED DEFICIENCY) / MUST #19 (IMPLEMENT OR DESCope, WI |
 | `README.md` | 99,495 | `900b5ed2c415` | DARKITH — The Forge of Verifiable Sovereignty |
 | `RESUME.md` | 12,134 | `2efcd92db913` | RESUME — read this first in any new session |
@@ -48,7 +48,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/DARKITH-OMEGA-INVARIANT-ARTIFACT.md` | 38,980 | `098ab10a9e42` | DARKITH OMEGA — FINAL INTEGRATED INVARIANT ARTIFACT |
 | `docs/DARKITH-OMEGA-README.html` | 68,526 | `bd13537fb359` | The Invariant — A Constant Parameter Formulary |
 | `docs/DARKITH-OMEGA-repo.txt` | 120,500 | `40e583a08a9c` | Repository: An Invariant Decomposition Across Eleven Attested Senses a |
-| `docs/FAILURE-MODE-LEDGER.md` | 31,678 | `d83554e7f949` | DARKITH — FAILURE MODE LEDGER |
+| `docs/FAILURE-MODE-LEDGER.md` | 34,076 | `6e04f874dcf8` | DARKITH — FAILURE MODE LEDGER |
 | `docs/FOREMAN-DELEGATION-SPI40-2026-11-23.md` | 5,542 | `6244c12d14d8` | FOREMAN DELEGATION — SPI-40 WORK QUEUE (2026-11-23) |
 | `docs/FOREMAN-DISPATCH-2026-11-23.md` | 2,999 | `fe95975a5dcd` | FOREMAN DISPATCH — 2026-11-23 |
 | `docs/FORMULARY-CONVERGENCE-EVIDENCE.md` | 2,661 | `6c6734d30629` | FORMULARY Convergence Evidence (Cross-Instance Record) |
@@ -63,6 +63,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `docs/OMEGA-CONVERGE-APPENDIX.md` | 2,443 | `e5fef6b0b8dd` | Verification Appendix — Omega Converge |
 | `docs/OMEGA-CONVERGE.md` | 3,762 | `7f2c7aa0bb66` | Omega Converge — Terminal Closure Operator (specification as supplied) |
 | `docs/ONLINE-SYNC-DK-OMEGA-009.md` | 6,856 | `a5354a745286` | Online terminal, GitHub sync, download bridge, keyboard layout — DK-OM |
+| `docs/PRIME-DIRECTIVE-BLUEPRINT.md` | 27,955 | `0fec3c1b2fe6` | The Prime Directive Blueprint |
 | `docs/RECOVERY_MANIFEST.md` | 1,423 | `0cc6e23164c8` | Recovery manifest — reconstructed from the conversation event store |
 | `docs/SECURITY_REMEDIATION.md` | 3,960 | `714045540aa6` | SECURITY REMEDIATION — committed-credential class (MUST #31) |
 | `docs/TEN-BURDENS-THREE-TONGUES.html` | 41,117 | `289c22857e81` | Darkith — Ten Burdens, Three Tongues |
@@ -122,7 +123,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 |---|---|---|---|
 | `app/src/main/assets/darkith-omega-camera.html` | 14,408 | `df105012ee67` | DARKITH Ω — camera |
 | `app/src/main/assets/darkith-omega-clearvest.html` | 424,913 | `75433f11ebb6` | Darkith Omega — DiamondKeep-Styled Gate Console |
-| `app/src/main/assets/darkith-omega-clinic.html` | 188,464 | `58efb3b1b88e` | ArchDev Phone Clinic — Sovereign Device Telemetry, Cleaner &amp; Omega |
+| `app/src/main/assets/darkith-omega-clinic.html` | 196,629 | `07dfa6738464` | ArchDev Phone Clinic — Sovereign Device Telemetry, Cleaner &amp; Omega |
 | `app/src/main/assets/darkith-omega-clock.html` | 18,082 | `36855cd22a42` | DARKITH Ω — clock |
 | `app/src/main/assets/darkith-omega-contacts.html` | 14,256 | `c6d386c47677` | DARKITH Ω — contacts |
 | `app/src/main/assets/darkith-omega-diamondkeep-ledger.html` | 605,842 | `6d22b4af2320` | Darkith Omega — DiamondKeep-Styled Gate Console |
@@ -134,7 +135,7 @@ content (B), one retrieval surface (C), one canonical copy (D).
 | `app/src/main/assets/darkith-omega-termkit.html` | 213,119 | `5837f8e89f4f` | TermKit 3.1 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,692,534 | `013bc0554f7d` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,731,589 | `07148d6e208d` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |

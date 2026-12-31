@@ -1,0 +1,82 @@
+[
+  {
+    "id": "PD-BP-CARRIED-W",
+    "kind": "W",
+    "referent": "docs/PRIME-DIRECTIVE-BLUEPRINT.md verified clean by tools/blueprint_gate.py",
+    "evidence": {
+      "cmd": "python3 tools/blueprint_gate.py docs/PRIME-DIRECTIVE-BLUEPRINT.md",
+      "expect": "blueprint_gate: PASS",
+      "external": true
+    },
+    "note": "The Prime Directive Blueprint is carried verbatim under docs/ and passes blueprint_gate.py with zero injection or duplicate blocks."
+  },
+  {
+    "id": "PD-GATE-SELFTEST-W",
+    "kind": "W",
+    "referent": "tools/prime_directive_gate.py --selftest (2 positive + 9 negative controls)",
+    "evidence": {
+      "cmd": "python3 tools/prime_directive_gate.py --selftest",
+      "expect": "PRIME_DIRECTIVE_GATE SELFTEST: PASS (2 positive + 9 negative controls)",
+      "external": true
+    },
+    "note": "Gate proves it refuses missing timestamps (F10), counterfeit CLOSED without receipt_sha, backward timestamps, R4 grinding, D-29b/D-30 workflow tampering, and unreceipted V01 hardware closure."
+  },
+  {
+    "id": "PD-GATE-LIVE-W",
+    "kind": "W",
+    "referent": "tools/prime_directive_gate.py against auto-merge.yml, build-apk.yml, and proof/prime_directive_ledger.json",
+    "evidence": {
+      "cmd": "python3 tools/prime_directive_gate.py",
+      "expect": "PRIME_DIRECTIVE_GATE: PASS",
+      "external": true
+    },
+    "note": "Live workflow seals (D-29, D-29b, D-30), F10 timestamps, ZS-10 sub-defect enumeration, ontology/R1-R4 schema, separate gate-failure rate, and Owner decision gate pass."
+  },
+  {
+    "id": "PD-LAW-PAIR-W",
+    "kind": "W",
+    "referent": "tools/delivery_law_gate.py against DARKITH.md (including NEVER #39 / MUST #58) and docs/FAILURE-MODE-LEDGER.md (FM-17)",
+    "evidence": {
+      "cmd": "python3 tools/delivery_law_gate.py",
+      "expect": "VERDICT: PAIRED_AND_LIVE",
+      "external": true
+    },
+    "note": "FM-17 and NEVER #39 / MUST #58 are paired cleanly in DARKITH.md without clobbering frozen NEVER #36-#38 IDs."
+  },
+  {
+    "id": "PD-SPINE-R",
+    "kind": "R",
+    "derived_from": [
+      "PD-BP-CARRIED-W",
+      "PD-GATE-SELFTEST-W",
+      "PD-GATE-LIVE-W",
+      "PD-LAW-PAIR-W"
+    ],
+    "note": "The Prime Directive Blueprint is carried, workflow-sealed locally, timestamped, ontology-tagged, negative-control tested, and bound to the SAVF spine."
+  },
+  {
+    "id": "PD-ASSUMPTION-A",
+    "kind": "A",
+    "note": "INFERRED: Censored survival hazard lambda_forge is modeled as constant-hazard Poisson exposure (events / stalled_hours) until >= 4 receipted CLOSED events permit the stationarity test."
+  },
+  {
+    "id": "C-NO-REMOTE-CI-RUN",
+    "kind": "C",
+    "note": "CONTRADICTION: D-29, D-29b, and D-30 are patched in local workflow files only; this container has no .git remote push, so zero remote GitHub Actions SHA receipts exist and MUST #92 trend remains PATCHED-UNVERIFIED."
+  },
+  {
+    "id": "C-NO-DEVICE-V01",
+    "kind": "C",
+    "note": "CONTRADICTION: ZR=3 hardware residuals (IME/clipboard, native WebView sensors/downloads/Alpine self-repack, signer custody/Doze) require physical TECNO KM4k Android 15 (V01) receipts and remain OPEN / NOT_DEVICE_RAN."
+  },
+  {
+    "id": "C-STATIONARITY-PENDING",
+    "kind": "C",
+    "note": "CONTRADICTION: Zero CLOSED entries carry remote SHA receipts in proof/prime_directive_ledger.json, so lambda_forge stationarity cannot yet be tested and stays PATCHED-UNVERIFIED (tier C/D)."
+  },
+  {
+    "id": "C-OWNER-WEIGHTS-P15",
+    "kind": "C",
+    "note": "CONTRADICTION: Normative cost weights for lambda_weighted and final P15 admission belong exclusively to the Owner decision gate (MUST #56 / GAMBIT #25) and remain OWNER_DECISION_PENDING."
+  }
+]
