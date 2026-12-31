@@ -41,6 +41,7 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -70,37 +71,37 @@ MAX_PASSES = 5
 
 
 def run(cmd: tuple) -> tuple:
+    """Run with live output while retaining text for exact verdict parsing."""
     try:
-        cp = subprocess.run(list(cmd), cwd=str(ROOT), capture_output=True, text=True)
+        proc = subprocess.Popen(list(cmd), cwd=str(ROOT), stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, bufsize=1)
+        chunks = []
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            print(line, end="", flush=True)
+            chunks.append(line)
+        return proc.wait(), "".join(chunks).strip()
     except OSError as exc:
         return 127, f"{type(exc).__name__}: {exc}"
-    return cp.returncode, (cp.stdout + cp.stderr).strip()
 
 
-def residue() -> tuple:
-    """(code, dirty class names) — code 0 clean, 1 dirty, 3 registry absent."""
-    if os.environ.get("AUTOPHAGY_PROBE"):
-        # autophagy is probing this class right now. Re-entering it would recurse forever,
-        # and a detector that hangs is not a detector. Inside a probe the honest answer is
-        # "nothing to say here" — the ORDER check below is what the class actually asserts.
-        return 3, []
-    code, out = run(("python3", "tools/autophagy.py", "--check"))
-    # Exit 3 is NOT one fact. autophagy uses it both for "there is no registry at all" and
-    # for "the registry ran, found residue 0, but some classes were unexaminable" (a skipped
-    # probe needs a toolchain this machine lacks). Collapsing those two into "absent" made
-    # this phase report an indefinite verdict on a tree whose residue was provably zero, and
-    # the selftest - correctly - refused to call that a definite answer. The summary line is
-    # the ground truth; read it instead of trusting the exit code.
-    residue_zero = any(l.strip().startswith("residue: 0")
-                       or "residue: 0 " in l or l.strip().endswith("residue: 0")
-                       for l in out.splitlines())
+def parse_probe_result(code: int, out: str) -> tuple:
+    """Return (0 clean, 1 dirty, 3 incomplete, 2 internal fault); SKIP is never clean."""
     if code == 3 and not out.strip():
-        return 3, []
-    if code == 3 and residue_zero:
-        return 0, []
-    # autophagy prints residue under "remaining:" as "    - <class>: <why>". Read the class
-    # name from that block rather than from the summary line, so the refusal can name what
-    # it refused — an unnamed refusal is indistinguishable from a crash.
+        return 3, ["autophagy registry unavailable"]
+    if code not in (0, 1, 3):
+        return 2, [f"autophagy exited unexpectedly with {code}"]
+    summary = re.search(r"residue:\s*(\d+).*?skipped:\s*(\d+)", out)
+    if not summary:
+        return 2, ["autophagy output has no parseable residue/skipped summary"]
+    skipped_count = int(summary.group(2))
+    skipped = []
+    for line in out.splitlines():
+        match = re.match(r"^\s*SKIP\s+(.+?)\s+skipped(?:\s|$)", line)
+        if match:
+            skipped.append(match.group(1).strip())
+    if skipped_count and not skipped:
+        skipped = [f"{skipped_count} unlabelled class(es) skipped"]
     dirty, in_block = [], False
     for line in out.splitlines():
         if line.strip().startswith("remaining:"):
@@ -112,7 +113,23 @@ def residue() -> tuple:
                 break
             if stripped.startswith("- "):
                 dirty.append(stripped[2:].split(":", 1)[0].strip())
-    return (0 if code == 0 else 1), dirty
+    residue_count = int(summary.group(1))
+    if code == 3 or skipped_count:
+        return 3, skipped or ["Autophagy returned incomplete"]
+    if code == 0 and residue_count == 0:
+        return 0, []
+    if code == 1:
+        return 1, dirty or [f"{residue_count} residual class(es) not named"]
+    return 2, ["Autophagy exit status contradicts its summary"]
+
+
+def residue() -> tuple:
+    """(code, names): 0 clean, 1 dirty, 3 incomplete, 2 internal fault."""
+    if os.environ.get("AUTOPHAGY_PROBE"):
+        return 3, ["recursive Autophagy probe guard"]
+    code, out = run(("python3", "tools/autophagy.py", "--check"))
+    return parse_probe_result(code, out)
+
 
 
 def order_violations() -> list:
@@ -141,12 +158,23 @@ def order_violations() -> list:
     return bad
 
 
-def heal_once() -> None:
+def heal_once() -> bool:
+    """Run ordered ingestion and repair; never swallow a failed command."""
     for name, cmd in INGEST:
         code, out = run(cmd)
-        print(f"  ingest  {name:<24} exit {code}")
-    print("  repair  autophagy --repair")
-    run(("python3", "tools/autophagy.py", "--repair"))
+        print(f"  ingest  {name:<24} exit {code}", flush=True)
+        if code != 0:
+            print(f"  ingest FAILED: {name} (exit {code})", flush=True)
+            if out: print(out, flush=True)
+            return False
+    print("  repair  autophagy --repair", flush=True)
+    code, out = run(("python3", "tools/autophagy.py", "--repair"))
+    if code != 0:
+        print(f"  repair FAILED: autophagy --repair (exit {code})", flush=True)
+        if out: print(out, flush=True)
+        return False
+    return True
+
 
 
 def main(argv: list) -> int:
@@ -168,44 +196,69 @@ def main(argv: list) -> int:
         return 0
 
     if args.selftest:
-        # The phase must be able to REFUSE. A healer that always reports zero is the blind
-        # bot again, so the test proves the refusal path is reachable and named.
-        code, dirty = residue()
-        refuses = (code == 1 and bool(dirty)) or code == 0
-        print(f"absolution_phase selftest: {'ok' if refuses else 'FAIL'} — "
-              f"residue probe returns a definite verdict (code {code}, "
-              f"{len(dirty)} named)")
-        return 0 if refuses else 1
+        fixtures = [
+            ("complete zero residue is clean",
+             parse_probe_result(0, "passes: 1 classes: 4 residue: 0 skipped: 0") == (0, [])),
+            ("zero residue with skipped class is incomplete",
+             parse_probe_result(3, "SKIP compiler absent skipped\npasses: 1 classes: 4 residue: 0 skipped: 1")[0] == 3),
+            ("dirty residue remains dirty",
+             parse_probe_result(1, "passes: 1 classes: 4 residue: 1 skipped: 0\nremaining:\n - index: stale") == (1, ["index"])),
+            ("missing registry is incomplete", parse_probe_result(3, "")[0] == 3),
+            ("unparseable output is an internal fault", parse_probe_result(0, "no summary")[0] == 2),
+        ]
+        for name, ok in fixtures:
+            print(f"  {'ok  ' if ok else 'FAIL'} {name}")
+        good = all(ok for _, ok in fixtures)
+        print(f"absolution_phase selftest: {'PASS' if good else 'FAIL'} ({sum(ok for _,ok in fixtures)}/{len(fixtures)})")
+        return 0 if good else 1
 
     if args.check:
-        code, dirty = residue()
+        code, names = residue()
         if code == 3:
-            print("absolution_phase: SKIP — no defect-class registry to absolve")
+            print("absolution_phase: INCOMPLETE — required detector(s) were not examined:")
+            for name in names: print(f"  - {name}")
             return 3
+        if code == 2:
+            print("absolution_phase: INTERNAL FAULT — probe result cannot be trusted:")
+            for name in names: print(f"  - {name}")
+            return 2
         if code == 0:
-            print("absolution_phase: CLEAN — residue 0, the tree is safe to hash")
+            print("absolution_phase: CLEAN — every registered class examined; residue 0")
             return 0
-        print(f"absolution_phase: DIRTY — {len(dirty)} class(es) would block hashing:")
-        for name in dirty:
-            print(f"  - {name}")
+        print(f"absolution_phase: DIRTY — {len(names)} class(es) block hashing:")
+        for name in names: print(f"  - {name}")
         return 1
 
     for attempt in range(1, MAX_PASSES + 1):
         code, dirty = residue()
         if code == 3:
-            print("absolution_phase: SKIP — no defect-class registry to absolve")
+            print("absolution_phase: INCOMPLETE — required detector(s) were not examined:")
+            for name in dirty: print(f"  - {name}")
             return 3
+        if code == 2:
+            print("absolution_phase: INTERNAL FAULT — refusing to hash:")
+            for name in dirty: print(f"  - {name}")
+            return 2
         if code == 0:
-            print(f"absolution_phase: ABSOLVED — residue 0 after {attempt - 1} pass(es); "
-                  f"the tree is consistent and may now be hashed")
+            print(f"absolution_phase: ABSOLVED — every registered class examined; residue 0 after {attempt - 1} pass(es)")
             return 0
         print(f"  pass {attempt}: {len(dirty)} dirty class(es) — healing")
-        heal_once()
+        if not heal_once():
+            print("absolution_phase: REFUSED — an ingest or repair command failed")
+            return 1
 
     code, dirty = residue()
     if code == 0:
-        print(f"absolution_phase: ABSOLVED — residue 0 after {MAX_PASSES} pass(es)")
+        print(f"absolution_phase: ABSOLVED — every registered class examined; residue 0 after {MAX_PASSES} passes")
         return 0
+    if code == 3:
+        print("absolution_phase: INCOMPLETE — required detector(s) were not examined:")
+        for name in dirty: print(f"  - {name}")
+        return 3
+    if code == 2:
+        print("absolution_phase: INTERNAL FAULT — refusing to hash:")
+        for name in dirty: print(f"  - {name}")
+        return 2
 
     # Refuse. Downstream hashing gates must not run: an inconsistent tree cannot be sealed,
     # and sealing it is exactly how a green run attests a lie.
