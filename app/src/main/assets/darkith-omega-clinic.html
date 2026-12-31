@@ -941,6 +941,7 @@
               <span class="kv-k">WebView PSS</span><span id="ram-pss" class="kv-v mono">—</span>
               <span class="kv-k">Low-Mem Flag</span><span id="ram-low" class="kv-v mono">—</span>
               <span class="kv-k">Kernel Cached</span><span id="ram-cached" class="kv-v mono">—</span>
+              <span class="kv-k">ZRAM / Swap</span><span id="ram-zram" class="kv-v mono">—</span>
             </div>
             <div class="actions-row">
               <button id="btn-dash-boost" type="button" class="btn btn-sm">Boost Background RAM</button>
@@ -966,6 +967,7 @@
             </div>
             <div class="kv-list">
               <span class="kv-k">Mount</span><span id="stor-mount" class="kv-v mono">—</span>
+              <span class="kv-k">SD Card</span><span id="stor-sd" class="kv-v mono">—</span>
               <span class="kv-k">Disposable Junk</span><span id="stor-junk" class="kv-v mono">—</span>
               <span class="kv-k">Kept APKs</span><span id="stor-kept" class="kv-v mono">—</span>
             </div>
@@ -982,6 +984,7 @@
               <span class="kv-k">Power Source</span><span id="bat-plug" class="kv-v mono">—</span>
               <span class="kv-k">Temperature</span><span id="bat-temp" class="kv-v mono">—</span>
               <span class="kv-k">Voltage / Draw</span><span id="bat-volt" class="kv-v mono">—</span>
+              <span class="kv-k">Health / Tech</span><span id="bat-health" class="kv-v mono">—</span>
               <span class="kv-k">Peak Thermal Zone</span><span id="bat-zone-peak" class="kv-v mono">—</span>
               <span class="kv-k">Runtime Duty</span><span id="bat-doze" class="kv-v mono">No background daemon · Foreground only</span>
             </div>
@@ -1097,7 +1100,7 @@
         <article class="card">
           <div class="card-head">
             <h2 class="card-title">Sovereign Android Sandbox Boundary · Native Optimization</h2>
-            <span class="st-pass mono" style="font-size:11px">100% SELF-CONTAINED BRIDGE</span>
+            <span class="mono" style="font-size:11px">NATIVE BRIDGE (description, not a test result)</span>
           </div>
           <p class="card-subtitle" style="margin:0">
             Uses Darkith's native Kotlin Android APIs directly—zero external helper apps or desktop shells required. Background processes reclaim via <code>ActivityManager</code>, and per-app private caches open cleanly in Android App Info.
@@ -1703,8 +1706,12 @@
       return procs;
     }
 
-    function parseMemInfo(bridgeJson, procText) {
-      var res = { total: 0, avail: 0, cached: 0, pssKb: 0, low: false, source: "ABSENT" };
+    function parseMemInfo(bridgeJson, procText, capsMemory) {
+      var res = {
+        total: 0, avail: 0, cached: 0, buffers: 0, pssKb: 0, low: false, source: "ABSENT",
+        swapTotalBytes: 0, swapFreeBytes: 0, zramOrigBytes: 0, zramCompBytes: 0,
+        zramUsedBytes: 0, zramTotalBytes: 0, zramState: "", sdCard: null
+      };
       if (bridgeJson && typeof bridgeJson === "string" && bridgeJson.trim().startsWith("{")) {
         try {
           var j = JSON.parse(bridgeJson);
@@ -1712,8 +1719,29 @@
           res.avail = Number(j.avail) || 0;
           res.pssKb = Number(j.pssKb) || 0;
           res.low = !!j.low;
+          if (Number(j.swapTotalBytes) > 0) res.swapTotalBytes = Number(j.swapTotalBytes);
+          if (Number(j.swapFreeBytes) >= 0 && j.swapFreeBytes !== undefined) res.swapFreeBytes = Number(j.swapFreeBytes);
+          if (Number(j.zramTotalBytes) > 0) res.zramTotalBytes = Number(j.zramTotalBytes);
+          if (Number(j.zramUsedBytes) > 0) res.zramUsedBytes = Number(j.zramUsedBytes);
+          if (Number(j.zramOrigBytes) > 0) res.zramOrigBytes = Number(j.zramOrigBytes);
+          if (Number(j.zramCompBytes) > 0) res.zramCompBytes = Number(j.zramCompBytes);
+          if (j.zramState) res.zramState = String(j.zramState);
+          if (j.sdCard && typeof j.sdCard === "object") res.sdCard = j.sdCard;
           res.source = "BRIDGE";
         } catch (e) {}
+      }
+      if (capsMemory && typeof capsMemory === "object") {
+        if (!res.total && Number(capsMemory.ramTotalBytes) > 0) res.total = Number(capsMemory.ramTotalBytes);
+        if (!res.avail && Number(capsMemory.ramAvailBytes) > 0) res.avail = Number(capsMemory.ramAvailBytes);
+        if (!res.cached && Number(capsMemory.cachedBytes) > 0) res.cached = Number(capsMemory.cachedBytes);
+        if (!res.swapTotalBytes && Number(capsMemory.swapTotalBytes) > 0) res.swapTotalBytes = Number(capsMemory.swapTotalBytes);
+        if (!res.swapFreeBytes && capsMemory.swapFreeBytes !== undefined) res.swapFreeBytes = Number(capsMemory.swapFreeBytes) || 0;
+        if (!res.zramTotalBytes && Number(capsMemory.zramTotalBytes) > 0) res.zramTotalBytes = Number(capsMemory.zramTotalBytes);
+        if (!res.zramUsedBytes && Number(capsMemory.zramUsedBytes) > 0) res.zramUsedBytes = Number(capsMemory.zramUsedBytes);
+        if (!res.zramOrigBytes && Number(capsMemory.zramOrigBytes) > 0) res.zramOrigBytes = Number(capsMemory.zramOrigBytes);
+        if (!res.zramCompBytes && Number(capsMemory.zramCompBytes) > 0) res.zramCompBytes = Number(capsMemory.zramCompBytes);
+        if (!res.zramState && capsMemory.zramState) res.zramState = String(capsMemory.zramState);
+        if (!res.sdCard && capsMemory.sdCard && typeof capsMemory.sdCard === "object") res.sdCard = capsMemory.sdCard;
       }
       if (procText && typeof procText === "string") {
         var map = {};
@@ -1724,6 +1752,9 @@
         if (!res.total && map.MemTotal) res.total = map.MemTotal;
         if (!res.avail && (map.MemAvailable || map.MemFree)) res.avail = map.MemAvailable || map.MemFree;
         if (map.Cached) res.cached = map.Cached;
+        if (map.Buffers) res.buffers = map.Buffers;
+        if (!res.swapTotalBytes && map.SwapTotal) res.swapTotalBytes = map.SwapTotal;
+        if (!res.swapFreeBytes && map.SwapFree !== undefined) res.swapFreeBytes = map.SwapFree;
         if (res.source === "ABSENT" && res.total > 0) res.source = "PROC_MEMINFO";
       }
       return res;
@@ -1768,13 +1799,15 @@
     }
 
     function parseBatteryDump(text) {
-      var out = { level: null, tempC: null, voltageMv: null, currentMa: null, status: "UNKNOWN" };
+      var out = { level: null, tempC: null, voltageMv: null, currentMa: null, status: "UNKNOWN", health: "", technology: "" };
       if (!text || typeof text !== "string") return out;
       var lv = /(?:level|capacity)[:=]\s*(\d+)/i.exec(text);
       var tp = /(?:temperature|temp)[:=]\s*(-?\d+)/i.exec(text);
       var vt = /(?:voltage|voltage_now)[:=]\s*(\d+)/i.exec(text);
       var cu = /(?:current_now)[:=]\s*(-?\d+)/i.exec(text);
       var st = /(?:status)[:=]\s*([^\r\n]+)/i.exec(text);
+      var hl = /(?:health)[:=]\s*([^\r\n]+)/i.exec(text);
+      var tc = /(?:technology)[:=]\s*([^\r\n]+)/i.exec(text);
       if (lv) out.level = Number(lv[1]);
       if (tp) out.tempC = Math.round((Number(tp[1]) / 10) * 10) / 10;
       if (vt) {
@@ -1790,6 +1823,12 @@
         var sv = st[1].trim();
         out.status = map[sv] || (/^\d+$/.test(sv) ? ("Code " + sv) : sv);
       }
+      if (hl) {
+        var hmap = { "2": "Good", "3": "Overheat", "4": "Dead", "5": "Over Voltage", "6": "Unspecified Failure", "7": "Cold" };
+        var hv = hl[1].trim();
+        out.health = hmap[hv] || hv;
+      }
+      if (tc) out.technology = tc[1].trim();
       return out;
     }
 
@@ -2645,14 +2684,20 @@
 
       var sysRes = HKB.call("sysInfo");
       var memRes = HKB.call("memInfo");
+      var capsRes = HKB.has("hwCaps") ? HKB.call("hwCaps") : { ok: false, v: "" };
+      var capsObj = null;
+      if (capsRes.ok) { try { capsObj = JSON.parse(capsRes.v); } catch (e) {} }
+      var sysObj = null;
       var hasBridge = !!HKB.bridge();
 
       if (sysRes.ok) {
         try {
           var s = JSON.parse(sysRes.v);
+          sysObj = s;
           state.selfPkg = s.package || "";
-          $("hdr-meta").textContent = "DK-SG-4.41 · " + (s.manufacturer || "") + " " + (s.model || s.device || "Android") + " · SDK " + s.sdk + " · " + (s.abi || "");
-          $("sys-model").textContent = (s.manufacturer || "") + " " + (s.model || "—");
+          var socTag = (capsObj && (capsObj.socModel || capsObj.hardware)) ? (" · " + (capsObj.socModel || capsObj.hardware)) : "";
+          $("hdr-meta").textContent = "DK-SG-4.41 · " + (s.manufacturer || "") + " " + (s.model || s.device || "Android") + " · SDK " + s.sdk + " · " + (s.abi || "") + socTag;
+          $("sys-model").textContent = (s.manufacturer || "") + " " + (s.model || "—") + socTag;
           $("sys-sdk").textContent = "Android " + (s.release || "?") + " (SDK " + (s.sdk || "?") + ")";
           $("sys-pkg").textContent = s.package || "—";
           $("sys-status").textContent = "VERIFIED";
@@ -2674,8 +2719,8 @@
       }
 
       /* Memory probe */
-      var procMem = hasBridge ? HKB.sh("cat /proc/meminfo 2>/dev/null | head -n 12", 5) : { ok: false, v: "" };
-      var mem = C.parseMemInfo(memRes.ok ? memRes.v : "", procMem.ok ? procMem.v : "");
+      var procMem = hasBridge ? HKB.sh("cat /proc/meminfo 2>/dev/null | head -n 16", 5) : { ok: false, v: "" };
+      var mem = C.parseMemInfo(memRes.ok ? memRes.v : "", procMem.ok ? procMem.v : "", capsObj && capsObj.memory);
       if (mem.total > 0) {
         var used = Math.max(0, mem.total - mem.avail);
         var pct = Math.round((used / mem.total) * 100);
@@ -2685,12 +2730,24 @@
         $("ram-pss").textContent = mem.pssKb ? (Math.round(mem.pssKb / 1024) + " MB") : "—";
         $("ram-low").textContent = mem.low ? "LOW_MEMORY" : "NOMINAL";
         $("ram-cached").textContent = mem.cached ? C.formatBytes(mem.cached) : "—";
+        if ($("ram-zram")) {
+          if (mem.zramTotalBytes > 0) {
+            var zUsed = mem.zramUsedBytes || mem.zramCompBytes || mem.zramOrigBytes || 0;
+            $("ram-zram").textContent = C.formatBytes(zUsed) + " / " + C.formatBytes(mem.zramTotalBytes) + " (" + (mem.zramState || "ZRAM") + ")";
+          } else if (mem.swapTotalBytes > 0) {
+            var sUsed = Math.max(0, mem.swapTotalBytes - (mem.swapFreeBytes || 0));
+            $("ram-zram").textContent = C.formatBytes(sUsed) + " / " + C.formatBytes(mem.swapTotalBytes) + " (" + (mem.zramState || "SWAP") + ")";
+          } else {
+            $("ram-zram").textContent = mem.zramState || (hasBridge ? "SELINUX_RESTRICTED" : "BRIDGE_ABSENT");
+          }
+        }
         $("ram-status").textContent = mem.source;
         $("ram-status").className = "card-subtitle st-pass";
       } else {
         setRing("ram-ring", 0);
         $("ram-headline").textContent = navigator.deviceMemory ? (navigator.deviceMemory + " GB (hint)") : "UNAVAILABLE";
         $("ram-sub").textContent = "Requires APK bridge memInfo()";
+        if ($("ram-zram")) $("ram-zram").textContent = hasBridge ? "UNAVAILABLE" : "BRIDGE_ABSENT";
         $("ram-status").textContent = hasBridge ? "UNAVAILABLE" : "BRIDGE_ABSENT";
         $("ram-status").className = "card-subtitle st-warn";
       }
@@ -2734,7 +2791,16 @@
 
       $("cpu-cores").textContent = (navigator.hardwareConcurrency || "?") + " logical" + (loadAvg ? (" · " + loadAvg.totalEntities + " tasks") : "");
       var freqInfo = C.parseCpuFreqs(cpuFreqRaw.ok ? cpuFreqRaw.v : "");
-      $("cpu-freqs").textContent = hasBridge ? freqInfo.formatted : "BRIDGE_ABSENT";
+      var freqDisp = freqInfo.formatted;
+      if ((!freqInfo.mhz || !freqInfo.mhz.length) && capsObj && Array.isArray(capsObj.cpuFreqsKhz)) {
+        var posKhz = capsObj.cpuFreqsKhz.filter(function (k) { return Number(k) > 0; });
+        if (posKhz.length) {
+          freqDisp = posKhz.slice(0, 4).map(function (k) { return Math.round(Number(k) / 1000) + "M"; }).join(" · ");
+        } else if (capsObj.cpuFreqState) {
+          freqDisp = String(capsObj.cpuFreqState);
+        }
+      }
+      $("cpu-freqs").textContent = hasBridge ? freqDisp : "BRIDGE_ABSENT";
       drawCpuSparkline();
 
       /* Storage */
@@ -2756,13 +2822,18 @@
         $("stor-status").textContent = hasBridge ? "UNAVAILABLE" : "BRIDGE_ABSENT";
         $("stor-status").className = "card-subtitle st-warn";
       }
+      if ($("stor-sd")) {
+        $("stor-sd").textContent = (mem.sdCard && Number(mem.sdCard.totalBytes) > 0)
+          ? (C.formatBytes(mem.sdCard.freeBytes || 0) + " free / " + C.formatBytes(mem.sdCard.totalBytes))
+          : (hasBridge ? "NOT_MOUNTED" : "BRIDGE_ABSENT");
+      }
 
       /* Battery + Thermal Zones */
       var batRes = hasBridge ? HKB.sh("dumpsys battery 2>/dev/null", 5) : { ok: false, v: "" };
       var bat = batRes.ok ? C.parseBatteryDump(batRes.v) : null;
       if ((!bat || bat.level === null) && hasBridge) {
         var sysBat = HKB.sh(
-          'for k in capacity status temp voltage_now current_now; do v=$(cat /sys/class/power_supply/battery/$k 2>/dev/null); [ -n "$v" ] && echo "$k=$v"; done',
+          'for k in capacity status health technology temp voltage_now current_now; do v=$(cat /sys/class/power_supply/battery/$k 2>/dev/null); [ -n "$v" ] && echo "$k=$v"; done',
           4
         );
         if (sysBat.ok && sysBat.v.trim()) bat = C.parseBatteryDump(sysBat.v);
@@ -2770,6 +2841,12 @@
 
       var zones = hasBridge ? await probeThermalZones() : [];
       $("bat-zone-peak").textContent = zones.length ? (zones[0].type + ": " + zones[0].tempC + " °C") : (hasBridge ? "SELINUX_RESTRICTED" : "BRIDGE_ABSENT");
+      var batExtra = [];
+      if (bat && bat.health) batExtra.push(bat.health);
+      if (bat && bat.technology) batExtra.push(bat.technology);
+      else if (sysObj && sysObj.batTechnology) batExtra.push(sysObj.batTechnology);
+      if (sysObj && Number(sysObj.batCycles) > 0) batExtra.push(sysObj.batCycles + " cyc");
+      if ($("bat-health")) $("bat-health").textContent = batExtra.length ? batExtra.join(" · ") : (hasBridge ? "UNAVAILABLE" : "BRIDGE_ABSENT");
 
       if (bat && bat.level !== null) {
         $("bat-level").textContent = bat.level + "%";
@@ -3430,8 +3507,42 @@
       }
       try {
         var j = JSON.parse(r.v);
+        var socStr = [j.socModel, j.hardware, j.board].filter(Boolean).join(" · ") || j.abi || "UNAVAILABLE";
+        var dispStr = (j.display && j.display.widthPx)
+          ? (j.display.widthPx + "×" + j.display.heightPx + " (" + j.display.widthDp + "×" + j.display.heightDp + "dp) · " + (j.display.refreshHz || "?") + "Hz · " + (j.display.ppi || j.display.densityDpi || "?") + "dpi" + (j.display.physicalInches ? (" · " + j.display.physicalInches + "\"") : ""))
+          : "UNAVAILABLE";
+        var posCpu = Array.isArray(j.cpuFreqsKhz) ? j.cpuFreqsKhz.filter(function (x) { return Number(x) > 0; }) : [];
+        var cpuClockStr = posCpu.length
+          ? ((j.cores || posCpu.length) + " cores · " + posCpu.slice(0, 4).map(function (x) { return Math.round(Number(x) / 1000) + "M"; }).join(" · "))
+          : ((j.cores || "?") + " cores (" + (j.cpuFreqState || "SELINUX_RESTRICTED") + ")");
+        var mem = j.memory || {};
+        var zramStr = mem.zramTotalBytes
+          ? (C.formatBytes(mem.zramUsedBytes || mem.zramCompBytes || 0) + " / " + C.formatBytes(mem.zramTotalBytes) + " (" + (mem.zramState || "OK") + ")")
+          : (mem.swapTotalBytes
+            ? ("Swap " + C.formatBytes(mem.swapTotalBytes) + " (" + (mem.zramState || "MEMINFO_SWAP_ONLY") + ")")
+            : (mem.zramState || "SELINUX_RESTRICTED"));
+        var sdStr = (mem.sdCard && Number(mem.sdCard.totalBytes) > 0)
+          ? (C.formatBytes(mem.sdCard.freeBytes || 0) + " free / " + C.formatBytes(mem.sdCard.totalBytes))
+          : "NOT_MOUNTED";
+        var audStr = (j.audio && j.audio.sampleRateHz)
+          ? (j.audio.sampleRateHz + " Hz · buf " + (j.audio.framesPerBuffer || "?") + (j.audio.lowLatency ? " · low-latency" : ""))
+          : "UNAVAILABLE";
+        var hwVids = [];
+        if (j.codecs && j.codecs.video && typeof j.codecs.video === "object") {
+          Object.keys(j.codecs.video).forEach(function (k) {
+            var st = j.codecs.video[k] || {};
+            if (st.hwDec || st.hwEnc) hwVids.push(k.toUpperCase() + (st.hwDec && st.hwEnc ? "(D/E)" : (st.hwDec ? "(Dec)" : "(Enc)")));
+          });
+        }
         var pairs = [
           ["SDK", String(j.sdk)],
+          ["SoC / Hardware", socStr],
+          ["CPU Clocks", cpuClockStr],
+          ["ZRAM / Swap", zramStr],
+          ["SD Card", sdStr],
+          ["Display", dispStr],
+          ["Audio", audStr],
+          ["HW Video Codecs", hwVids.length ? hwVids.join(" · ") : "UNAVAILABLE"],
           ["Sensors", String(j.sensorCount)],
           ["Bluetooth", j.bluetoothEnabled ? "ON" : "OFF"],
           ["Wi-Fi", j.wifiEnabled ? "ON" : "OFF"],

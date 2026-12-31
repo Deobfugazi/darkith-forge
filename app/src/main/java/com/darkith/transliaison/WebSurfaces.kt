@@ -184,6 +184,7 @@ class WebSurfaces(
         var lastProgress = -1
         var defaultUa = ""
         var readerOn = false
+        var allowEmbeddedAuth = false
     }
 
     private class PendingPerm(
@@ -219,6 +220,7 @@ class WebSurfaces(
     private var cfgPermGeo = "ask"
     private var cfgPermFiles = "ask"
     private var cfgPermDownloads = "ask"
+    private var cfgAutoExternalSso = true
     private var immPill: android.widget.TextView? = null
     private var immPillOn: Boolean = false
 
@@ -365,11 +367,17 @@ class WebSurfaces(
         if (o.has("permGeo")) cfgPermGeo = o.optString("permGeo", "ask")
         if (o.has("permFiles")) cfgPermFiles = o.optString("permFiles", "ask")
         if (o.has("permDownloads")) cfgPermDownloads = o.optString("permDownloads", "ask")
+        if (o.has("autoExternalSso")) cfgAutoExternalSso = o.optBoolean("autoExternalSso", true)
         surfaces.values.forEach { applySettings(it) }
         if (o.has("readerTabId")) {
             val tid = o.optString("readerTabId")
             val on = o.optBoolean("reader", false)
             surfaces[tid]?.let { toggleReaderCss(it, on) }
+        }
+        if (o.has("stayInWebViewTabId")) {
+            val tid = o.optString("stayInWebViewTabId")
+            val stay = o.optBoolean("stayInWebView", true)
+            surfaces[tid]?.allowEmbeddedAuth = stay
         }
         return "OK"
     }
@@ -551,17 +559,50 @@ class WebSurfaces(
             val p = (u.path ?: "").lowercase()
             h == "accounts.google.com" || h.endsWith(".accounts.google.com") ||
                 h == "accounts.youtube.com" ||
-                (h.endsWith("google.com") && (p.contains("/o/oauth2") || p.contains("/signin/")))
+                (h.endsWith("google.com") && (p.contains("/o/oauth2") || p.contains("/signin/") || p.contains("/v3/signin") || p.contains("/servicelogin") || p.contains("/accountchooser")))
         } catch (_: Throwable) { false }
     }
 
-    private fun emitAuthHint(s: Surface, url: String?, reason: String) {
+    private fun isThirdPartyAuthUrl(url: String?): Boolean {
+        if (url.isNullOrBlank()) return false
+        return try {
+            val u = Uri.parse(url)
+            val h = (u.host ?: "").lowercase()
+            val p = (u.path ?: "").lowercase()
+            h == "appleid.apple.com" || h == "login.microsoftonline.com" ||
+                (h == "github.com" && (p.startsWith("/login") || p.startsWith("/sessions"))) ||
+                p.contains("/oauth/authorize") || p.contains("/oauth2/authorize")
+        } catch (_: Throwable) { false }
+    }
+
+    private fun emitAuthHint(
+        s: Surface,
+        url: String?,
+        reason: String,
+        provider: String = "google",
+        handoff: Boolean = false
+    ) {
         if (s.isDataDoc || url.isNullOrBlank()) return
         val ah = JSONObject()
-            .put("provider", "google")
+            .put("provider", provider)
             .put("url", url)
             .put("reason", reason)
+            .put("handoff", handoff)
+            .put("stayAllowed", s.allowEmbeddedAuth)
         push(JSONObject().put("id", s.id).put("authHint", ah))
+    }
+
+    private fun maybeHandoffGoogleSso(s: Surface, url: String?): Boolean {
+        if (s.isDataDoc || !cfgAutoExternalSso || s.allowEmbeddedAuth || !isGoogleAuthUrl(url)) return false
+        val launched = try { (activity as? HomekeeperActivity)?.openAuthCustomTab(url) == true } catch (_: Throwable) { false }
+        emitAuthHint(
+            s,
+            url,
+            if (launched) "Opened Google Sign-In in Custom Tab" else "Google blocks sign-in inside embedded WebViews",
+            "google",
+            launched
+        )
+        return launched
     }
 
     private fun applySettings(s: Surface) {
@@ -690,6 +731,9 @@ class WebSurfaces(
                         handToPage(target)
                         return true
                     }
+                    if (request.isForMainFrame && maybeHandoffGoogleSso(s, target)) {
+                        return true
+                    }
                     return false
                 }
                 if (request.isForMainFrame) blocked(s, why)
@@ -721,7 +765,13 @@ class WebSurfaces(
                 surface()?.let { s ->
                     state(s) { it.put("loading", true) }
                     if (isGoogleAuthUrl(url)) {
-                        emitAuthHint(s, url, "Google blocks sign-in inside embedded WebViews")
+                        if (maybeHandoffGoogleSso(s, url)) {
+                            try { view.stopLoading() } catch (_: Throwable) {}
+                        } else {
+                            emitAuthHint(s, url, "Google blocks sign-in inside embedded WebViews")
+                        }
+                    } else if (isThirdPartyAuthUrl(url)) {
+                        emitAuthHint(s, url, "OAuth sign-in detected — open in Custom Tab if blocked", "oauth", false)
                     }
                 }
             }
@@ -781,7 +831,15 @@ class WebSurfaces(
                 val hand = { u: String? ->
                     if (!handed && !u.isNullOrEmpty() && u != "about:blank") {
                         handed = true
-                        handToPage(u)
+                        val cur = surface()
+                        val didSso = cur != null && cfgAutoExternalSso && !cur.allowEmbeddedAuth &&
+                            (isGoogleAuthUrl(u) || isThirdPartyAuthUrl(u)) &&
+                            ((activity as? HomekeeperActivity)?.openAuthCustomTab(u) == true)
+                        if (didSso && cur != null) {
+                            emitAuthHint(cur, u, "Opened sign-in popup in Custom Tab", if (isGoogleAuthUrl(u)) "google" else "oauth", true)
+                        } else {
+                            handToPage(u)
+                        }
                         tmp.post { try { tmp.destroy() } catch (_: Throwable) {} }
                     }
                 }

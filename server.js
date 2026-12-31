@@ -18,9 +18,8 @@ const rootHtmlFiles = new Set(
     .map((entry) => entry.name)
 );
 
-// Cache base homekeeper.html with browser-safe asset URL rewriting so Android's
+// Cache base homekeeper.html with browser-safe asset URL rewriting (mtime-checked) so Android's
 // file:///android_asset/ stays untouched on disk while loading cleanly over HTTP.
-let homekeeperHtml = null;
 const APK_PATH = path.join(ROOT_DIR, 'app-signed.apk');
 const crypto = require('node:crypto');
 let cachedApkSha = null;
@@ -141,8 +140,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 setTimeout(mount,400);
 })();</script></body>`;
 
+let homekeeperHtml = null;
+let homekeeperHtmlKey = null;
 function getHomekeeperHtml() {
-  if (homekeeperHtml === null) {
+  const st = fs.statSync(HOMEKEEPER_PATH);
+  const key = `${st.size}:${st.mtimeMs}`;
+  if (homekeeperHtml === null || homekeeperHtmlKey !== key) {
     const raw = fs
       .readFileSync(HOMEKEEPER_PATH, 'utf8')
       .replace("const uri='file:///android_asset/'+file+query;", "const uri='/assets/'+file+query;");
@@ -150,6 +153,7 @@ function getHomekeeperHtml() {
     homekeeperHtml = idx >= 0
       ? raw.slice(0, idx) + WEB_APK_INJECT + raw.slice(idx + 7)
       : raw + WEB_APK_INJECT;
+    homekeeperHtmlKey = key;
   }
   return homekeeperHtml;
 }

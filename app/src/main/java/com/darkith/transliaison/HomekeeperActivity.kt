@@ -461,6 +461,85 @@ class HomekeeperActivity : Activity() {
         r?.activityInfo?.packageName == packageName
     } catch (_: Throwable) { false }
 
+    /** Build an external Custom Tab / real-browser Intent that excludes HomekeeperActivity (prevents ROLE_BROWSER self-loop). */
+    fun buildExternalBrowserIntent(rawUrl: String?): Pair<Intent?, String?> {
+        val raw = (rawUrl ?: "").trim()
+        if (raw.isEmpty()) return null to "ERROR: empty url"
+        val uri = try { Uri.parse(raw) } catch (_: Throwable) { return null to "ERROR: invalid url" }
+        val scheme = (uri.scheme ?: "").lowercase()
+        if (scheme != "http" && scheme != "https") return null to "ERROR: unsupported url scheme"
+        val view = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+        val others = try {
+            packageManager.queryIntentActivities(view, android.content.pm.PackageManager.MATCH_ALL)
+                .filter { it.activityInfo != null && it.activityInfo.packageName != packageName }
+        } catch (_: Throwable) { emptyList() }
+        if (others.isEmpty()) return null to "ERROR: no other browser installed to open this link"
+
+        fun makeCustomTab(pkg: String?): Intent {
+            val extras = Bundle()
+            extras.putBinder("android.support.customtabs.extra.SESSION", null)
+            return Intent(Intent.ACTION_VIEW, uri)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .putExtras(extras)
+                .putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", Color.parseColor("#0A0C13"))
+                .putExtra("android.support.customtabs.extra.ENABLE_URLBAR_HIDING", true)
+                .putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .apply { if (!pkg.isNullOrBlank()) `package` = pkg }
+        }
+
+        val preferred = listOf(
+            "com.android.chrome",
+            "com.chrome.beta",
+            "com.chrome.dev",
+            "com.brave.browser",
+            "com.opera.browser",
+            "org.mozilla.firefox",
+            "mark.via.gp"
+        )
+        val pkgs = others.mapNotNull { it.activityInfo?.packageName }.distinct()
+        val ctPkg = preferred.firstOrNull { pkg ->
+            pkgs.contains(pkg) && try {
+                packageManager.resolveService(
+                    Intent("android.support.customtabs.action.CustomTabsService").setPackage(pkg), 0
+                ) != null
+            } catch (_: Throwable) { false }
+        } ?: pkgs.firstOrNull { pkg ->
+            try {
+                packageManager.resolveService(
+                    Intent("android.support.customtabs.action.CustomTabsService").setPackage(pkg), 0
+                ) != null
+            } catch (_: Throwable) { false }
+        }
+
+        val target: Intent = when {
+            ctPkg != null -> makeCustomTab(ctPkg)
+            others.size == 1 -> {
+                val ai = others[0].activityInfo
+                Intent(view).setClassName(ai.packageName, ai.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            else -> {
+                val me = android.content.ComponentName(this, HomekeeperActivity::class.java)
+                Intent.createChooser(makeCustomTab(null), "Open with")
+                    .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(me))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        }
+        return target to null
+    }
+
+    /** Launch an external Custom Tab directly from UI/WebSurfaces for Google/OAuth SSO flows. */
+    fun openAuthCustomTab(rawUrl: String?): Boolean {
+        val (target, _) = buildExternalBrowserIntent(rawUrl)
+        if (target == null) return false
+        return try {
+            runOnUiThread {
+                try { startActivity(target) } catch (_: Throwable) {}
+            }
+            true
+        } catch (_: Throwable) { false }
+    }
+
     /** HOME key while already running: unwind to the home screen. A web link from another app: open it in the Homekeeper browser. */
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)

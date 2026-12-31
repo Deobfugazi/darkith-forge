@@ -14,13 +14,13 @@ class DarkithContentStore(private val context: android.content.Context) {
 
     fun isAvailable(): Boolean = lib.exists()
 
-    fun status(): String = if (isAvailable()) "ready at ${lib.absolutePath}" else "not installed"
+    fun status(): String = if (isAvailable()) "library present, pin not implemented" else "not installed"
 
     fun pin(path: String): String {
         if (!isAvailable()) return "ERROR: content-store library missing"
         val f = File(path)
         if (!f.exists()) return "ERROR: file not found: $path"
-        return "OK queued pin for $path (${f.length()} B)"
+        return "ERROR: pin not implemented, nothing was queued"
     }
 
     fun gateway(): String = "http://127.0.0.1:8080/ipfs/"

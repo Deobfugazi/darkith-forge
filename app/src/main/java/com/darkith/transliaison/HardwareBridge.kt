@@ -228,6 +228,30 @@ class HardwareBridge(private val host: HomekeeperActivity) {
         return JSONObject().apply { put("video", video); put("audio", audio) }
     }
 
+    private fun readTextTrim(path: String): String? = try {
+        val f = java.io.File(path)
+        if (!f.exists() || !f.canRead()) null else f.readText().trim()
+    } catch (_: Throwable) { null }
+
+    private fun cpuFreqTelemetry(cores: Int): Pair<JSONArray, String> {
+        val freqs = JSONArray()
+        var readable = 0
+        for (i in 0 until cores) {
+            val raw = readTextTrim("/sys/devices/system/cpu/cpu$i/cpufreq/scaling_cur_freq")
+                ?: readTextTrim("/sys/devices/system/cpu/cpu$i/cpufreq/cpuinfo_cur_freq")
+                ?: readTextTrim("/sys/devices/system/cpu/cpu$i/cpufreq/cpuinfo_max_freq")
+            val khz = raw?.toLongOrNull()
+            if (khz != null && khz > 0L) {
+                freqs.put(khz)
+                readable++
+            } else {
+                freqs.put(0L)
+            }
+        }
+        val state = if (readable > 0) "OK" else "SELINUX_RESTRICTED"
+        return freqs to state
+    }
+
     private fun memoryStorageTelemetry(): JSONObject {
         val out = JSONObject()
         try {
@@ -244,6 +268,58 @@ class HardwareBridge(private val host: HomekeeperActivity) {
             val sf = StatFs(Environment.getDataDirectory().path)
             out.put("dataTotalBytes", sf.totalBytes)
             out.put("dataFreeBytes", sf.availableBytes)
+        } catch (_: Throwable) {}
+        try {
+            val memLines = java.io.File("/proc/meminfo").takeIf { it.canRead() }?.readLines() ?: emptyList()
+            memLines.forEach { line ->
+                val parts = line.split(':', limit = 2)
+                if (parts.size == 2) {
+                    val key = parts[0].trim()
+                    val numKb = parts[1].trim().split(Regex("\\s+")).firstOrNull()?.toLongOrNull()
+                    if (numKb != null) {
+                        when (key) {
+                            "MemAvailable" -> out.put("memAvailableBytes", numKb * 1024L)
+                            "SwapTotal" -> out.put("swapTotalBytes", numKb * 1024L)
+                            "SwapFree" -> out.put("swapFreeBytes", numKb * 1024L)
+                            "Cached" -> out.put("cachedBytes", numKb * 1024L)
+                            "Buffers" -> out.put("buffersBytes", numKb * 1024L)
+                        }
+                    }
+                }
+            }
+        } catch (_: Throwable) {}
+        val zramStat = readTextTrim("/sys/block/zram0/mm_stat")
+        val zramDisk = readTextTrim("/sys/block/zram0/disksize")?.toLongOrNull()
+        if (zramStat != null) {
+            val cols = zramStat.split(Regex("\\s+")).mapNotNull { it.toLongOrNull() }
+            if (cols.size >= 3) {
+                out.put("zramOrigBytes", cols[0])
+                out.put("zramCompBytes", cols[1])
+                out.put("zramUsedBytes", cols[2])
+            }
+            if (zramDisk != null && zramDisk > 0L) out.put("zramTotalBytes", zramDisk)
+            out.put("zramState", "OK")
+        } else if (zramDisk != null && zramDisk > 0L) {
+            out.put("zramTotalBytes", zramDisk)
+            out.put("zramState", "PARTIAL")
+        } else if (out.has("swapTotalBytes")) {
+            out.put("zramState", "MEMINFO_SWAP_ONLY")
+        } else {
+            out.put("zramState", "SELINUX_RESTRICTED")
+        }
+        try {
+            val extDirs = host.getExternalFilesDirs(null)
+            val sd = extDirs.drop(1).firstOrNull {
+                it != null && Environment.getExternalStorageState(it) == Environment.MEDIA_MOUNTED
+            }
+            if (sd != null) {
+                val sfSd = StatFs(sd.path)
+                out.put("sdCard", JSONObject().apply {
+                    put("totalBytes", sfSd.totalBytes)
+                    put("freeBytes", sfSd.availableBytes)
+                    put("path", sd.absolutePath)
+                })
+            }
         } catch (_: Throwable) {}
         return out
     }
@@ -271,11 +347,19 @@ class HardwareBridge(private val host: HomekeeperActivity) {
         val aud = try { audioTelemetry() } catch (_: Throwable) { JSONObject() }
         val codecs = try { codecTelemetry() } catch (_: Throwable) { JSONObject() }
         val memStore = try { memoryStorageTelemetry() } catch (_: Throwable) { JSONObject() }
+        val cores = Runtime.getRuntime().availableProcessors()
+        val (cpuFreqs, cpuFreqState) = cpuFreqTelemetry(cores)
+        val soc = if (Build.VERSION.SDK_INT >= 31) (Build.SOC_MODEL ?: "") else ""
         JSONObject().apply {
             put("bridge", VERSION)
             put("sdk", Build.VERSION.SDK_INT)
             put("abi", Build.SUPPORTED_ABIS.firstOrNull() ?: "")
-            put("cores", Runtime.getRuntime().availableProcessors())
+            put("hardware", Build.HARDWARE ?: "")
+            put("board", Build.BOARD ?: "")
+            put("socModel", soc)
+            put("cores", cores)
+            put("cpuFreqsKhz", cpuFreqs)
+            put("cpuFreqState", cpuFreqState)
             put("features", feats)
             put("display", disp)
             put("audio", aud)

@@ -956,27 +956,34 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
 
     // "Open outside" must never hand the link back to this app: once Homekeeper holds the Browser role a plain
     // ACTION_VIEW resolves to ourselves, so Google sign-in (which refuses embedded WebViews) looped forever.
-    // The chooser excludes our own activity, so Chrome / Via / any other real browser is what the owner picks.
+    // Prefers a real CustomTabsService browser outside our package; falls back to an Intent chooser excluding
+    // HomekeeperActivity::class.java via EXTRA_EXCLUDE_COMPONENTS so the owner never loops back into Homekeeper.
     @JavascriptInterface fun openExternal(url: String?): String {
         return try {
             val raw = (url ?: "").trim()
             if (raw.isEmpty()) return "ERROR: empty url"
-            val view = Intent(Intent.ACTION_VIEW, Uri.parse(raw)).addCategory(Intent.CATEGORY_BROWSABLE)
-            val me = android.content.ComponentName(host, HomekeeperActivity::class.java)
-            val chooser = Intent.createChooser(view, "Open with")
-                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(me))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            val others = try {
-                host.packageManager.queryIntentActivities(view, 0)
-                    .filter { it.activityInfo?.packageName != host.packageName }
-            } catch (_: Throwable) { emptyList() }
-            val target = when (others.size) {
-                0 -> return "ERROR: no other browser installed to open this link"
-                1 -> {
-                    val ai = others[0].activityInfo
-                    Intent(view).setClassName(ai.packageName, ai.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val (ctTarget, ctErr) = host.buildExternalBrowserIntent(raw)
+            val target = ctTarget ?: run {
+                if (ctErr != null && ctErr.contains("no other browser installed")) {
+                    return "ERROR: no other browser installed to open this link"
                 }
-                else -> chooser
+                val view = Intent(Intent.ACTION_VIEW, Uri.parse(raw)).addCategory(Intent.CATEGORY_BROWSABLE)
+                val me = android.content.ComponentName(host, HomekeeperActivity::class.java)
+                val chooser = Intent.createChooser(view, "Open with")
+                    .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(me))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val others = try {
+                    host.packageManager.queryIntentActivities(view, 0)
+                        .filter { it.activityInfo?.packageName != host.packageName }
+                } catch (_: Throwable) { emptyList() }
+                when (others.size) {
+                    0 -> return "ERROR: no other browser installed to open this link"
+                    1 -> {
+                        val ai = others[0].activityInfo
+                        Intent(view).setClassName(ai.packageName, ai.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    else -> chooser
+                }
             }
             DryRun.start(host, target, "openExternal")
             "OK"

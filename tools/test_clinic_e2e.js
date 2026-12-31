@@ -115,7 +115,26 @@ function fakeClinicBridge(opts) {
     },
     hwCaps() {
       window.__calls.push(["hwCaps"]);
-      return JSON.stringify({ sdk: 35, sensorCount: 12, bluetoothEnabled: true, wifiEnabled: true, nfcPresent: true, nfcEnabled: false, btScanGranted: true });
+      return JSON.stringify({
+        sdk: 35,
+        abi: "arm64-v8a",
+        hardware: "mt6768",
+        board: "KM4k",
+        socModel: "Helio G81-Ultra",
+        cores: 8,
+        cpuFreqsKhz: [2000000, 1800000, 1500000, 1200000],
+        cpuFreqState: "OK",
+        display: { widthPx: 720, heightPx: 1600, widthDp: 360, heightDp: 800, refreshHz: 90, ppi: 263, densityDpi: 320, physicalInches: 6.67 },
+        audio: { sampleRateHz: 48000, framesPerBuffer: 192, lowLatency: true },
+        codecs: { video: { avc: { hwDec: true, hwEnc: true }, hevc: { hwDec: true, hwEnc: false } } },
+        memory: { zramUsedBytes: 536870912, zramTotalBytes: 2147483648, zramState: "OK", sdCard: { totalBytes: 64000000000, freeBytes: 32000000000, path: "/storage/XXXX/Android/data/com.darkith.transliaison/files" } },
+        sensorCount: 12,
+        bluetoothEnabled: true,
+        wifiEnabled: true,
+        nfcPresent: true,
+        nfcEnabled: false,
+        btScanGranted: true
+      });
     },
     hwSensors() {
       window.__calls.push(["hwSensors"]);
@@ -482,6 +501,29 @@ function fakeClinicBridge(opts) {
       shellCheck.hasDrawerTile && shellCheck.wins.some((u) => /darkith-omega-clinic\.html/.test(u)) &&
       embedCheck.hasClass && embedCheck.navDisplay === "none",
       JSON.stringify({ shellCheck, embedCheck }));
+
+    // 8. DevCheck Hardware Parity & Strict Non-Fake Sanitizer Badge
+    await pg.click('button[data-tab="sanitizer"]');
+    await pg.waitForTimeout(150);
+    const sanTxt = await pg.textContent("#panel-sanitizer");
+    await pg.click('button[data-tab="dashboard"]');
+    await pg.waitForTimeout(150);
+    const devDash = await pg.evaluate(() => ({
+      ramZram: document.getElementById("ram-zram").textContent,
+      storSd: document.getElementById("stor-sd").textContent,
+      sysModel: document.getElementById("sys-model").textContent,
+      hwCaps: document.getElementById("hw-caps-kv").textContent
+    }));
+    ck("DevCheck ZRAM, SD card, SoC/Display/Audio/Codec parity & honest Sanitizer label",
+      !/100% SELF-CONTAINED BRIDGE/.test(sanTxt) &&
+      /NATIVE BRIDGE \(description, not a test result\)/.test(sanTxt) &&
+      /OK\)$/.test(devDash.ramZram) &&
+      /free \//.test(devDash.storSd) &&
+      /Helio G81-Ultra/.test(devDash.hwCaps) &&
+      /90Hz/.test(devDash.hwCaps) &&
+      /48000 Hz/.test(devDash.hwCaps) &&
+      /AVC\(D\/E\)/.test(devDash.hwCaps),
+      JSON.stringify({ devDash }));
 
     ck("zero uncaught page errors across Clinic and Homekeeper shell", errs.length === 0, errs.join(" | "));
   } finally {

@@ -388,6 +388,96 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
   ok(browserUpgrade.authOn && browserUpgrade.cleaned === "https://example.com/a?keep=1" && browserUpgrade.closedCount >= 1 && browserUpgrade.reopened && browserUpgrade.desk && browserUpgrade.c3 && browserUpgrade.z110 === 110 && browserUpgrade.priv && browserUpgrade.tsShown,
      "browser: OAuth recovery bar, cleanUrl, reopenClosed, desktopUa, 3P cookies, zoom, private mode, & tab switcher work", JSON.stringify(browserUpgrade));
 
+  // 10. Custom Tab SSO bar + Stay in WebView + Obsidian theme + Categorized 1..N APKs + A-Z rail + #omega-freq + Task strip toggle
+  const overhaulChecks = await pg.evaluate(async () => {
+    // 10a. Obsidian dark theme & scrollable .page
+    const darkBg = getComputedStyle(document.body).getPropertyValue("--bg").trim();
+    const pgOverflow = getComputedStyle(document.querySelector(".page")).overflowY;
+
+    // 10b. Categorized APKs with 1..N idx-badge counters + #az-rail
+    App.groupMode = true;
+    App.openDrawer();
+    const grpLabels = [...document.querySelectorAll("#drawer-body .group-label")].map((n) => n.textContent);
+    const apkBadges = [...document.querySelectorAll('#drawer-body [data-act="android"] .idx-badge')].map((n) => Number(n.textContent));
+    const azKeys = [...document.querySelectorAll("#az-rail span[data-ch]")].map((n) => n.dataset.ch);
+    const hasDevGrp = grpLabels.some((t) => /Dev & files/i.test(t));
+    const azJump = document.querySelector('#az-rail span[data-ch="T"]');
+    if (azJump) azJump.dispatchEvent(new PointerEvent("pointerdown", { clientY: azJump.getBoundingClientRect().top + 2, pointerId: 1 }));
+    App.closeDrawer();
+
+    // 10c. contextmenu while pointerdown active lifts instead of aborting
+    const firstTile = document.querySelector('#home-apps [data-act="app"]');
+    let ctxLifted = false;
+    if (firstTile) {
+      firstTile.dispatchEvent(new PointerEvent("pointerdown", { clientX: 50, clientY: 50, isPrimary: true, pointerId: 7, button: 0, bubbles: true }));
+      firstTile.dispatchEvent(new MouseEvent("contextmenu", { clientX: 50, clientY: 50, bubbles: true, cancelable: true }));
+      ctxLifted = firstTile.classList.contains("lifted");
+      firstTile.dispatchEvent(new PointerEvent("pointerup", { clientX: 50, clientY: 50, isPrimary: true, pointerId: 7, bubbles: true }));
+      if (Press.cleanup) Press.cleanup();
+      if (App.closeMenu) App.closeMenu();
+    }
+
+    // 10d. Unified #omega-freq Most used row on #pg1
+    App.recordAppUsage("apk_org_termux", { label: "Termux", pkg: "org.termux" });
+    App.renderHome();
+    const freqLabels = [...document.querySelectorAll("#omega-freq .label")].map((n) => n.textContent);
+    const freqBadges = [...document.querySelectorAll("#omega-freq .idx-badge")].map((n) => Number(n.textContent));
+
+    // 10e. Wallpaper accent tint & clear reset
+    App.previewCssBg("linear-gradient(135deg, #2563eb, #0ea5e9)", true);
+    const blueAcc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    App.applyWpAccent("");
+    const resetAcc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+
+    // 10f. SSO Custom Tab button & Stay in WebView action
+    const authId = App.openTab({ uri: "https://accounts.google.com/o/oauth2/v2/auth", title: "Sign in", content: "https://accounts.google.com/o/oauth2/v2/auth", isUrl: true });
+    const stayBtn = document.querySelector('#viewer-auth-bar [data-act="viewer-auth-stay"]');
+    const extBtnTxt = (document.querySelector('#viewer-auth-bar [data-act="viewer-ext"]') || {}).textContent || "";
+    if (stayBtn) stayBtn.click();
+    const authTab = App.tabs.find((t) => t.id === authId);
+    const stayOk = !!(authTab && authTab.allowEmbeddedAuth) && /Custom Tab/i.test(extBtnTxt) && App.DEFAULT_BROWSER_CFG.autoExternalSso === true;
+
+    // 10g. #task-strip toggle minimize/restore + _hideViewerForWin
+    App.showTab(authId);
+    const viewerOnBefore = App.viewerOpen();
+    const browserChip1 = document.querySelector('#task-strip [data-act="browser-show"]');
+    if (browserChip1) browserChip1.click();
+    const viewerAfterToggle = App.viewerOpen();
+    const browserChip2 = document.querySelector('#task-strip [data-act="browser-show"]');
+    if (browserChip2) browserChip2.click();
+    const viewerRestored = App.viewerOpen();
+    const winId = App.winOpen({ title: "Forge Probe", uri: "forge://probe", kind: "html", content: "<h1>Probe</h1>", key: "forge:probe" });
+    const viewerHiddenByWin = !App.viewerOpen();
+    const winChip = winId && document.querySelector(`#task-strip [data-act="win-open"][data-id="${winId}"]`);
+    if (winChip) winChip.click();
+    const winMinAfterToggle = !!(winId && App.winGet(winId) && App.winGet(winId).min);
+    if (winId) App.winClose(winId);
+
+    return {
+      darkBg, pgOverflow, hasDevGrp, apkBadges, azKeys, ctxLifted,
+      freqLabels, freqBadges, blueAcc, resetAcc, stayOk,
+      viewerOnBefore, viewerAfterToggle, viewerRestored, viewerHiddenByWin, winMinAfterToggle
+    };
+  });
+  ok(overhaulChecks.darkBg === "#000" && overhaulChecks.pgOverflow === "auto",
+     "theme: Obsidian #000 dark surface & scrollable .page", JSON.stringify({ darkBg: overhaulChecks.darkBg, pgOverflow: overhaulChecks.pgOverflow }));
+  ok(overhaulChecks.hasDevGrp && JSON.stringify(overhaulChecks.apkBadges) === JSON.stringify([1, 2, 3, 4]) && overhaulChecks.azKeys.length >= 3,
+     "drawer: categorized APK grid with 1..N Excel counters & A-Z scrub rail", JSON.stringify({ hasDevGrp: overhaulChecks.hasDevGrp, apkBadges: overhaulChecks.apkBadges, azKeys: overhaulChecks.azKeys }));
+  ok(overhaulChecks.ctxLifted, "dnd: contextmenu during touch hold lifts tile instead of cancelling drag");
+  ok(overhaulChecks.freqLabels.includes("Termux") && overhaulChecks.freqBadges[0] === 1,
+     "home: unified #omega-freq Most used row on pg1 with 1..N counters", JSON.stringify({ freqLabels: overhaulChecks.freqLabels, freqBadges: overhaulChecks.freqBadges }));
+  ok(overhaulChecks.blueAcc !== overhaulChecks.resetAcc && overhaulChecks.blueAcc.startsWith("rgb("),
+     "theme: wallpaper accent tint shifts & clears cleanly", JSON.stringify({ blueAcc: overhaulChecks.blueAcc, resetAcc: overhaulChecks.resetAcc }));
+  ok(overhaulChecks.stayOk, "sso: Custom Tab label, Stay in WebView, and autoExternalSso default enabled");
+  ok(overhaulChecks.viewerOnBefore && !overhaulChecks.viewerAfterToggle && overhaulChecks.viewerRestored && overhaulChecks.viewerHiddenByWin && overhaulChecks.winMinAfterToggle,
+     "tasks: #task-strip toggles active chips & yields #viewer when restoring .win", JSON.stringify({
+       viewerOnBefore: overhaulChecks.viewerOnBefore,
+       viewerAfterToggle: overhaulChecks.viewerAfterToggle,
+       viewerRestored: overhaulChecks.viewerRestored,
+       viewerHiddenByWin: overhaulChecks.viewerHiddenByWin,
+       winMinAfterToggle: overhaulChecks.winMinAfterToggle
+     }));
+
   ok(errs.length === 0, "runtime: zero uncaught page errors", errs.join(" | "));
 
   await br.close();
