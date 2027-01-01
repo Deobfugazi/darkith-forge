@@ -1036,7 +1036,11 @@ if have python3 && [ -f tools/forge_admission_gate.py ]; then
   run "forge admission gate"          python3 tools/forge_admission_gate.py
 fi
 if have node && [ -f tools/test_forge_admission.js ]; then
-  run "forge admission browser test"  node tools/test_forge_admission.js
+  if node -e 'require("playwright")' >/dev/null 2>&1; then
+    run "forge admission browser test"  node tools/test_forge_admission.js
+  else
+    skip "playwright not installed — forge admission browser test NOT run"
+  fi
 fi
 
 printf '\n=== exec core (the shipped ExecCore.kt, compiled and run on a plain JVM) ===\n'

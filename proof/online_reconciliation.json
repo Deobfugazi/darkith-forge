@@ -2,9 +2,9 @@
  {
   "id": "ON-OWNER-C",
   "resolved_as": "EXPOSABLE",
-  "resolution": "Device Owner is not implemented. HOME selectability is; recovery commands are printed by playkit.",
+  "resolution": "DarkithAdminReceiver is declared with BIND_DEVICE_ADMIN and empty <uses-policies /> (no wipe-data policy, no testOnly); HOME selectability is implemented and recovery commands are printed by playkit.",
   "evidence": {
-   "cmd": "python3 -c \"m=open('app/src/main/AndroidManifest.xml').read();assert 'testOnly' not in m and 'BIND_DEVICE_ADMIN' not in m and 'category.HOME' in m;print('ON-OWNER-EXPOSED')\"",
+   "cmd": "python3 -c \"m=open('app/src/main/AndroidManifest.xml').read();p=open('app/src/main/res/xml/darkith_device_admin.xml').read();assert 'testOnly' not in m and 'wipe-data' not in p and 'category.HOME' in m;print('ON-OWNER-EXPOSED')\"",
    "expect": "ON-OWNER-EXPOSED",
    "external": true
   }

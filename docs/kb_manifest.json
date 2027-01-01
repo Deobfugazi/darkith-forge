@@ -69,10 +69,10 @@
       "sha256": "fbe543b1d22e2afb56342cc048b0a3108481ed49cdc09fab4abbc944185c30a2"
     },
     {
-      "bytes": 100337,
+      "bytes": 102163,
       "path": "README.md",
       "register": "A-apparatus",
-      "sha256": "ebf47c3ffa6b0f0eb6d45c67ef14f07a0a83fec7174924292289926caf5b7d0b"
+      "sha256": "6e9dc58868d591eab02c13e16b0de3925737755524d69ac10fd5366e3c7d8f41"
     },
     {
       "bytes": 12380,
@@ -633,10 +633,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1744976,
+      "bytes": 1747017,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "f6909f0e64e71c6839f69c89cb6cc6662d3ed240e65a604a239ead571bc4804b"
+      "sha256": "4b45d5461076fee57fc726e6f01919f1e3d77f042911aa46b6e21d69434c3b07"
     },
     {
       "bytes": 96790,

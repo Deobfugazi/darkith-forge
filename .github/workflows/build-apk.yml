@@ -22,7 +22,7 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
 
@@ -34,9 +34,9 @@ jobs:
         run: |
           set -euo pipefail
           # Same-commit CI admission gate (closes F8 at the dispatch boundary).
-          # Polls briefly while a concurrent unified CI run on this exact SHA finishes,
+          # Polls while a concurrent unified CI run on this exact SHA finishes,
           # then fails closed unless conclusion == "success" for headSha == SHA.
-          deadline=$(( $(date +%s) + 900 ))
+          deadline=$(( $(date +%s) + 2400 ))
           while true; do
             result="$(gh run list --repo "$REPO" --workflow "Darkith unified CI/CD" --commit "$SHA" --json databaseId,status,conclusion,headSha 2>/dev/null || echo '[]')"
             verdict="$(python3 - "$SHA" "$result" <<'PY'
