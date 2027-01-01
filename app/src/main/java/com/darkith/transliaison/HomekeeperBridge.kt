@@ -545,15 +545,15 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
             obj.put("nativePssKb", nativePss)
             obj.put("dalvikPssKb", dalvikPss)
             obj.put("otherPssKb", otherPss)
-            if (procMap.containsKey("Cached")) obj.put("cachedKb", procMap["Cached"]!!)
-            if (procMap.containsKey("Buffers")) obj.put("buffersKb", procMap["Buffers"]!!)
-            if (procMap.containsKey("Slab")) obj.put("slabKb", procMap["Slab"]!!)
-            if (procMap.containsKey("SReclaimable")) obj.put("sReclaimableKb", procMap["SReclaimable"]!!)
-            if (procMap.containsKey("KernelStack")) obj.put("kernelStackKb", procMap["KernelStack"]!!)
-            if (procMap.containsKey("MemAvailable")) obj.put("memAvailableKb", procMap["MemAvailable"]!!)
-            if (procMap.containsKey("SwapTotal")) obj.put("swapTotalKb", procMap["SwapTotal"]!!)
-            if (procMap.containsKey("SwapFree")) obj.put("swapFreeKb", procMap["SwapFree"]!!)
-            if (procMap.containsKey("AnonPages")) obj.put("anonPagesKb", procMap["AnonPages"]!!)
+            procMap["Cached"]?.let { obj.put("cachedKb", it) }
+            procMap["Buffers"]?.let { obj.put("buffersKb", it) }
+            procMap["Slab"]?.let { obj.put("slabKb", it) }
+            procMap["SReclaimable"]?.let { obj.put("sReclaimableKb", it) }
+            procMap["KernelStack"]?.let { obj.put("kernelStackKb", it) }
+            procMap["MemAvailable"]?.let { obj.put("memAvailableKb", it) }
+            procMap["SwapTotal"]?.let { obj.put("swapTotalKb", it) }
+            procMap["SwapFree"]?.let { obj.put("swapFreeKb", it) }
+            procMap["AnonPages"]?.let { obj.put("anonPagesKb", it) }
             obj.toString()
         } catch (e: Exception) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
     }
@@ -1020,37 +1020,49 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
      * the id must be a page-minted tab id and the URL must pass SurfaceGuard (http/https, not a
      * private address). Validation runs here, synchronously, so the page gets the real reason. */
     @JavascriptInterface fun webSurfaceOpen(id: String?, url: String?): String = try {
-        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
-        else SurfaceGuard.refusal(url)?.let { "ERROR: $it" } ?: run {
-            DryRun.ui(host, "webSurfaceOpen", "id=$id") { try { host.surfaces.open(id!!, url!!) } catch (e: Throwable) { android.util.Log.w("Darkith", "webSurfaceOpen", e) } }
+        val tabId = id
+        val target = url
+        if (tabId == null || !SurfaceGuard.validId(tabId)) "ERROR: bad tab id"
+        else if (target == null) "ERROR: missing url"
+        else SurfaceGuard.refusal(target)?.let { "ERROR: $it" } ?: run {
+            DryRun.ui(host, "webSurfaceOpen", "id=$tabId") { try { host.surfaces.open(tabId, target) } catch (e: Throwable) { android.util.Log.w("Darkith", "webSurfaceOpen", e) } }
             "OK"
         }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceGoto(id: String?, url: String?): String = try {
-        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
-        else SurfaceGuard.refusal(url)?.let { "ERROR: $it" } ?: run {
-            DryRun.ui(host, "webSurfaceGoto", "id=$id") { try { host.surfaces.navigateTo(id!!, url!!) } catch (_: Throwable) {} }
+        val tabId = id
+        val target = url
+        if (tabId == null || !SurfaceGuard.validId(tabId)) "ERROR: bad tab id"
+        else if (target == null) "ERROR: missing url"
+        else SurfaceGuard.refusal(target)?.let { "ERROR: $it" } ?: run {
+            DryRun.ui(host, "webSurfaceGoto", "id=$tabId") { try { host.surfaces.navigateTo(tabId, target) } catch (_: Throwable) {} }
             "OK"
         }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceBounds(id: String?, x: Double, y: Double, w: Double, h: Double, visible: Boolean): String = try {
-        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
+        val tabId = id
+        if (tabId == null || !SurfaceGuard.validId(tabId)) "ERROR: bad tab id"
         else if (x.isNaN() || y.isNaN() || w.isNaN() || h.isNaN() || w > 10000 || h > 10000 || x < -10000 || y < -10000) "ERROR: bad rectangle"
-        else { DryRun.ui(host, "webSurfaceBounds", "id=$id vis=$visible") { try { host.surfaces.bounds(id!!, x, y, w, h, visible) } catch (_: Throwable) {} }; "OK" }
+        else { DryRun.ui(host, "webSurfaceBounds", "id=$tabId vis=$visible") { try { host.surfaces.bounds(tabId, x, y, w, h, visible) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceNav(id: String?, action: String?): String = try {
-        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
-        else if (action != "back" && action != "forward" && action != "reload" && action != "stop") "ERROR: unknown action"
-        else { DryRun.ui(host, "webSurfaceNav", "id=$id action=$action") { try { host.surfaces.nav(id!!, action!!) } catch (_: Throwable) {} }; "OK" }
+        val tabId = id
+        val act = action
+        if (tabId == null || !SurfaceGuard.validId(tabId)) "ERROR: bad tab id"
+        else if (act != "back" && act != "forward" && act != "reload" && act != "stop") "ERROR: unknown action"
+        else { DryRun.ui(host, "webSurfaceNav", "id=$tabId action=$act") { try { host.surfaces.nav(tabId, act) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceClose(id: String?): String = try {
-        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
-        else { DryRun.ui(host, "webSurfaceClose", "id=$id") { try { host.surfaces.close(id!!) } catch (_: Throwable) {} }; "OK" }
+        val tabId = id
+        if (tabId == null || !SurfaceGuard.validId(tabId)) "ERROR: bad tab id"
+        else { DryRun.ui(host, "webSurfaceClose", "id=$tabId") { try { host.surfaces.close(tabId) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceOpenData(id: String?, dataUri: String?, mime: String?): String = try {
-        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
-        else if (!SurfaceGuard.isSafeDataUri(dataUri)) "ERROR: unsupported data URI"
-        else { DryRun.ui(host, "webSurfaceOpenData", "id=$id mime=${mime ?: ""}") { try { host.surfaces.openData(id!!, dataUri!!, mime) } catch (_: Throwable) {} }; "OK" }
+        val tabId = id
+        val uri = dataUri
+        if (tabId == null || !SurfaceGuard.validId(tabId)) "ERROR: bad tab id"
+        else if (uri == null || !SurfaceGuard.isSafeDataUri(uri)) "ERROR: unsupported data URI"
+        else { DryRun.ui(host, "webSurfaceOpenData", "id=$tabId mime=${mime ?: ""}") { try { host.surfaces.openData(tabId, uri, mime) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceConfig(json: String?): String = try {
         val s = (json ?: "{}").take(16384)
@@ -1062,17 +1074,19 @@ class HomekeeperBridge(private val host: HomekeeperActivity) {
         else { DryRun.ui(host, "webSurfacePermReply", "id=$reqId allow=$allow") { try { host.surfaces.replyPermission(reqId, allow, remember) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceDownload(id: String?, url: String?, name: String?, mime: String?): String = try {
-        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
+        val tabId = id
+        if (tabId == null || !SurfaceGuard.validId(tabId)) "ERROR: bad tab id"
         else {
             val u = (url ?: "").trim()
             if (u.startsWith("data:", ignoreCase = true) && !SurfaceGuard.isSafeDataUri(u)) "ERROR: unsafe data download"
             else if (!u.startsWith("data:", ignoreCase = true) && SurfaceGuard.refusal(u) != null) "ERROR: ${SurfaceGuard.refusal(u)}"
-            else { DryRun.ui(host, "webSurfaceDownload", "id=$id mime=${mime ?: ""}") { try { host.surfaces.startDownload(id!!, u, name, mime) } catch (_: Throwable) {} }; "OK" }
+            else { DryRun.ui(host, "webSurfaceDownload", "id=$tabId mime=${mime ?: ""}") { try { host.surfaces.startDownload(tabId, u, name, mime) } catch (_: Throwable) {} }; "OK" }
         }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceFind(id: String?, query: String?, dir: Int): String = try {
-        if (!SurfaceGuard.validId(id)) "ERROR: bad tab id"
-        else { DryRun.ui(host, "webSurfaceFind", "id=$id qLen=${(query ?: "").length} dir=$dir") { try { host.surfaces.find(id!!, (query ?: "").take(200), dir.coerceIn(-1, 1)) } catch (_: Throwable) {} }; "OK" }
+        val tabId = id
+        if (tabId == null || !SurfaceGuard.validId(tabId)) "ERROR: bad tab id"
+        else { DryRun.ui(host, "webSurfaceFind", "id=$tabId qLen=${(query ?: "").length} dir=$dir") { try { host.surfaces.find(tabId, (query ?: "").take(200), dir.coerceIn(-1, 1)) } catch (_: Throwable) {} }; "OK" }
     } catch (e: Throwable) { err(e) }
     @JavascriptInterface fun webSurfaceClearData(scope: String?): String = try {
         val sc = (scope ?: "").trim()

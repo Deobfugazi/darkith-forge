@@ -1,4 +1,4 @@
-/* Adversarial tests for the four Ω suite apps and the shell that hosts them.
+/* Adversarial tests for the Ω suite apps and the shell that hosts them.
 
    Run: node tools/test_suite_apps.js
 
@@ -13,6 +13,8 @@
      3. the shell opens the right window, keeps the query handoff, and refuses
         every malformed or hostile message
      4. bridge calls match the Kotlin signatures, including argument order
+        (and Sovereign Browser routes http(s) through the single browser layer
+         while refusing dangerous schemes and keeping aegis:// in the shell)
      5. no duplicate element ids (a doubled clock overlay has shipped before)
 */
 "use strict";
@@ -24,11 +26,12 @@ const ROOT = path.join(__dirname, "..");
 const ASSETS = path.join(ROOT, "app", "src", "main", "assets");
 const APPS = [
   "darkith-omega-termkit",
-  "darkith-omega-diamondkeep",
   "darkith-omega-omni-player",
   "darkith-omega-file-commander",
+  "darkith-omega-clinic",
 ];
-const INSTALLED = ["files", "browser", "termkit", "media"];
+const SUITE_ASSETS = [...APPS, "savf_core"];
+const INSTALLED = ["files", "browser", "termkit", "media", "clinic", "code", "codebase", "savf", "vault"];
 
 let failed = 0;
 let total = 0;
@@ -108,7 +111,7 @@ function loadShell() {
 /* ---------------------------------------------------------------- 1. links */
 function testNoDeadLinks() {
   section("[1] no element references a file that does not ship");
-  for (const name of APPS) {
+  for (const name of SUITE_ASSETS) {
     const { dom, window } = loadApp(name);
     const dead = [];
     for (const el of window.document.querySelectorAll("[href],[src]")) {
@@ -116,6 +119,7 @@ function testNoDeadLinks() {
         const value = el.getAttribute(attr);
         if (!value) continue;
         if (/^(https?:|data:|javascript:|mailto:|tel:|#|blob:|about:)/.test(value)) continue;
+        if (value === "/download/Homekeeper_OMEGA.apk" && el.closest("#web-apk-panel")) continue;
         const target = value.split("?")[0].split("#")[0];
         if (!fs.existsSync(path.join(ASSETS, target))) dead.push(attr + '="' + value + '"');
       }
@@ -161,8 +165,8 @@ async function testNavControls() {
     );
     check(name + ": no control navigated the frame away", window.location.href.includes(name));
 
-    // The nav tiles are <a> elements without href, which are not focusable on
-    // their own. They must still be reachable and activatable from the keyboard.
+    // The nav tiles are <a>/<button> elements; <a> without href is not focusable on
+    // its own. They must still be reachable and activatable from the keyboard.
     const unfocusable = controls.filter((c) => c.getAttribute("tabindex") !== "0");
     check(name + ": every nav control is a tab stop", unfocusable.length === 0, String(unfocusable.length));
     const roleless = controls.filter((c) => c.getAttribute("role") !== "link");
@@ -179,14 +183,11 @@ async function testNavControls() {
         String(window.__sent.length)
       );
     } else {
-      // DiamondKeep is the router and reaches the suite through the shell, so it
-      // legitimately has no installed in-app nav target. Say so rather than pass
-      // this file by having nothing to test.
-      console.log("  note  " + name + ": no installed in-app nav target (router reaches suite via shell)");
+      console.log("  note  " + name + ": no installed in-app nav target");
     }
 
     // The status strings are what the UI shows, so they must be specific.
-    check(name + ": absent app reports not-installed", /^not-installed/.test(window.HKNav.go("code")));
+    check(name + ": absent app reports not-installed", /^not-installed/.test(window.HKNav.go("icons")));
     check(name + ": unknown key is reported", /^unknown/.test(window.HKNav.go("no-such-app")));
     dom.window.close();
   }
@@ -195,15 +196,7 @@ async function testNavControls() {
 /* ------------------------------------------------------- 3. shell behaviour */
 async function testShell() {
   section("[3] shell opens the right window and refuses hostile input");
-  const vc = new VirtualConsole();
-  vc.on("jsdomError", () => {});
-  const dom = new JSDOM(fs.readFileSync(path.join(ASSETS, "homekeeper.html"), "utf8"), {
-    runScripts: "dangerously",
-    virtualConsole: vc,
-    pretendToBeVisual: true,
-    url: "file:///android_asset/homekeeper.html",
-    beforeParse: stubCanvas,
-  });
+  const dom = loadShell();
   const window = dom.window;
   await new Promise((r) => setTimeout(r, 1800));
   const App = window.App;
@@ -244,7 +237,7 @@ async function testShell() {
     { __hk: "nav", key: "constructor" },
     { __hk: "nav", key: "__proto__" },
     { __hk: "nav", key: "toString" },
-    { __hk: "nav", key: "code" },
+    { __hk: "nav", key: "icons" },
     { __hk: "nav" },
     { __hk: "other", key: "files" },
     null,
@@ -269,21 +262,48 @@ async function testShell() {
     App.winList().map((w) => w.uri).join(" | ")
   );
 
-  /* The browser app asks the shell to open a page. The shell is the only place
-     that can reach the native WebView, and it must refuse anything that is not
-     http(s) or aegis, or a hostile frame could launch an intent. */
-  const webview = [];
-  window.darkith = { browserOpen: (u) => { webview.push(u); return "OK"; } };
+  /* The browser launcher asks the shell to open a URL. Sovereign Browser owns tabs
+     and routes http(s) through DK.openWeb -> webSurfaceOpen (never legacy browserOpen),
+     while refusing anything dangerous so a hostile frame cannot launch an intent. */
+  const surfaces = [];
+  const legacyOpen = [];
+  window.darkith = {
+    webSurfaceOpen: (id, u) => { surfaces.push([id, u]); return "OK"; },
+    webSurfaceBounds: () => "OK",
+    webSurfaceClose: () => "OK",
+    browserOpen: (u) => { legacyOpen.push(u); return "OK"; },
+  };
   send({ __hk: "open", url: "https://example.com/page" });
-  check("open: http(s) reaches the native browser", webview.length === 1 && webview[0] === "https://example.com/page", JSON.stringify(webview));
+  check(
+    "open: http(s) opens a Sovereign Browser surface tab",
+    surfaces.length === 1 && surfaces[0][1] === "https://example.com/page" &&
+      App.tabs.some((t) => !t.bin && t.uri === "https://example.com/page") &&
+      legacyOpen.length === 0,
+    JSON.stringify({ surfaces, legacyOpen, tabs: App.tabs.map((t) => t.uri) })
+  );
 
-  webview.length = 0;
-  for (const bad of ["javascript:alert(1)", "file:///sdcard/secret", "intent://x#Intent;end", "data:text/html,<script>", "", null, undefined]) {
+  surfaces.length = 0;
+  legacyOpen.length = 0;
+  const tabCountBeforeBad = App.tabs.length;
+  for (const bad of [
+    "javascript:alert(1)",
+    "file:///sdcard/secret",
+    "intent://x#Intent;end",
+    "data:application/x-msdownload,evil",
+    "http://127.0.0.1/admin",
+    "",
+    null,
+    undefined,
+  ]) {
     send({ __hk: "open", url: bad });
   }
   send({ __hk: "open" });
   send({ __hk: "open", url: 42 });
-  check("open: every hostile or empty url is refused", webview.length === 0, JSON.stringify(webview));
+  check(
+    "open: every hostile, private, or empty url is refused",
+    surfaces.length === 0 && legacyOpen.length === 0 && App.tabs.length === tabCountBeforeBad,
+    JSON.stringify({ surfaces, legacyOpen, tabDelta: App.tabs.length - tabCountBeforeBad })
+  );
   dom.window.close();
 }
 
@@ -324,61 +344,50 @@ function testBridgeCalls() {
     const args = call[1].split(",").map((s) => s.trim());
     check("openWith receives 3 arguments", args.length === 3, args.join("|"));
     check("openWith arg 2 is the mime type", /route\.mime/.test(args[1]), args[1]);
-    check("openWith arg 3 is the package", /appKey/.test(args[2]), args[2]);
+    check("openWith arg 3 is the package (or empty string for system chooser)", args[2] === '""' || /appKey/.test(args[2]), args[2]);
   }
 }
 
-/* --------------------------------------- 4b. the browser actually loads a page
-   A verdict banner is not a page. The browser app used to validate the URL,
-   paint PASS, and never call the native WebView, so nothing ever loaded. These
-   checks fail if that regression comes back. */
-function testBrowserLoadsPages() {
-  section("[4b] browser hands URLs to the native WebView");
-  const src = fs.readFileSync(path.join(ASSETS, "darkith-omega-diamondkeep.html"), "utf8");
+/* --------------------------------------- 4b. Sovereign Browser routes URLs cleanly
+   Sovereign Browser lives inside homekeeper.html (replacing retired DiamondKeep).
+   It must open http(s) in WebSurfaces / tab state, refuse dangerous/private URLs,
+   and keep aegis:// asset routes in the shell router. */
+async function testBrowserLoadsPages() {
+  section("[4b] Sovereign Browser routes URLs safely and excludes retired DiamondKeep");
+  const src = fs.readFileSync(path.join(ASSETS, "homekeeper.html"), "utf8");
+  check("shell declares RETIRED_ASSETS with diamondkeep", /RETIRED_ASSETS\s*=.*darkith-omega-diamondkeep\.html/.test(src));
+  check("shell uses DK.openWeb + webSurfaceOpen", /DK\.openWeb\s*=/.test(src) && /webSurfaceOpen/.test(src));
 
-  check("browser references browserOpen", /browserOpen/.test(src));
-  check("browser has a postMessage fallback for the shell", /__hk:\s*"open"/.test(src));
-  check("navigateTo calls openNative", /function navigateTo[\s\S]{0,900}?openNative\(/.test(src));
+  const dom = loadShell();
+  const window = dom.window;
+  await new Promise((r) => setTimeout(r, 1800));
+  const App = window.App;
+  const surfaces = [];
+  const legacyOpen = [];
+  window.darkith = {
+    webSurfaceOpen: (id, u) => { surfaces.push([id, u]); return "OK"; },
+    webSurfaceBounds: () => "OK",
+    webSurfaceClose: () => "OK",
+    browserOpen: (u) => { legacyOpen.push(u); return "OK"; },
+  };
 
-  const { dom, window } = loadApp("darkith-omega-diamondkeep");
-  const calls = [];
-  window.darkith = { browserOpen: (u) => { calls.push(u); return "OK"; } };
+  const pub = window.DK.openWeb("https://example.com");
+  check("DK.openWeb accepts public https:// and opens surface", pub.ok === true && surfaces.length === 1 && surfaces[0][1] === "https://example.com/", JSON.stringify({ pub, surfaces }));
 
-  const input = window.document.querySelector("#ambient-url");
-  check("browser has a URL bar", !!input);
-  if (input) {
-    input.value = "https://example.com";
-    window.eval("navigateTo('https://example.com')");
-    check("navigateTo reaches browserOpen", calls.length === 1, "calls=" + calls.length);
-    check("browserOpen gets the URL", calls[0] === "https://example.com", String(calls[0]));
+  surfaces.length = 0;
+  const jsRes = window.DK.openWeb("javascript:alert(1)");
+  const privRes = window.DK.openWeb("http://192.168.1.10/");
+  check("DK.openWeb refuses dangerous/private URLs before WebView", !jsRes.ok && !privRes.ok && surfaces.length === 0, JSON.stringify({ jsRes, privRes, surfaces }));
 
-    calls.length = 0;
-    window.eval("navigateTo('javascript:alert(1)')");
-    check("a dangerous URL never reaches the WebView", calls.length === 0, "calls=" + calls.length);
-  }
-
-  // Without a bridge the page must ask the shell rather than silently no-op.
-  window.__sent.length = 0;
-  delete window.darkith;
-  window.eval("navigateTo('https://example.org')");
-  const opened = window.__sent.filter((m) => m && m.__hk === "open");
-  check("no bridge: asks the shell to open", opened.length === 1, JSON.stringify(window.__sent));
-  dom.window.close();
-
-  /* aegis:// is this app's own router. It must never be handed to a WebView:
-     the native browser prefixed https:// and produced https://aegis://... */
-  const g = loadApp("darkith-omega-diamondkeep");
-  const gCalls = [];
-  g.window.darkith = { browserOpen: (u) => { gCalls.push(u); return "OK"; } };
-  g.window.eval("navigateTo('aegis://asset/darkith-omega-termkit.html')");
-  check("aegis:// never reaches the native WebView", gCalls.length === 0, JSON.stringify(gCalls));
-  const aegisSent = g.window.__sent.filter((m) => m && m.__hk === "open");
+  window.dispatchEvent(new window.MessageEvent("message", { data: { __hk: "open", url: "aegis://asset/darkith-omega-termkit.html" } }));
+  await new Promise((r) => setTimeout(r, 150));
+  check("aegis:// never reaches webSurfaceOpen or browserOpen", surfaces.length === 0 && legacyOpen.length === 0, JSON.stringify({ surfaces, legacyOpen }));
   check(
-    "aegis:// is handed to the shell router instead",
-    aegisSent.length === 1 && /^aegis:\/\//.test(aegisSent[0].url),
-    JSON.stringify(g.window.__sent)
+    "aegis:// is handled by shell window router instead",
+    App.winList().some((w) => /darkith-omega-termkit\.html/.test(w.uri || "")),
+    JSON.stringify(App.winList().map((w) => w.uri))
   );
-  g.dom.window.close();
+  dom.window.close();
 }
 
 /* ------------------------------------- 4c. the bridge is reachable from a frame
@@ -408,7 +417,8 @@ function testBridgeReachableFromFrame() {
 
     check(name + ": HKB sees a parent-only bridge", w.HKB.live() === true);
     const v = w.HKB.call("version");
-    check(name + ": a real call returns the device answer", v.ok && v.out === "9.9.9", JSON.stringify(v));
+    const ans = v.out !== undefined ? v.out : v.v;
+    check(name + ": a real call returns the device answer", v.ok && ans === "9.9.9", JSON.stringify(v));
     w.HKB.call("fileList", "/sdcard");
     check(name + ": the call actually reached the bridge", calls.length === 1 && calls[0] === "/sdcard", JSON.stringify(calls));
     dom.window.close();
@@ -418,7 +428,7 @@ function testBridgeReachableFromFrame() {
 /* ------------------------------------------------------------- 5. structure */
 function testStructure() {
   section("[5] no duplicate element ids");
-  for (const name of APPS) {
+  for (const name of SUITE_ASSETS) {
     const { dom, window, errors } = loadApp(name);
     const doc = window.document;
     const ids = [...doc.querySelectorAll("[id]")].map((e) => e.id);
@@ -430,21 +440,20 @@ function testStructure() {
   }
 }
 
-/* ------------------------------------------------- 6. generated-state gates */
 /* ------------------------------------------------- 7. shell wiring + gestures */
 async function testShellWiring() {
   section("[7] shell wiring: tiles, edge-swipe back, removal of fake duplicates");
 
-  const { window } = loadShell();
+  const dom = loadShell();
+  const window = dom.window;
   await new Promise((r) => setTimeout(r, 1800));
   const App = window.App;
   const doc = window.document;
   const W = window.innerWidth;
 
-  // The four suite apps must be reachable from the home screen. Before this
-  // wiring they existed on disk but no tile pointed at them.
+  // All suite apps must be reachable from the home screen, plus Sovereign Browser on aegis://browser.
   const tiles = (App.apps || []).filter((a) => /^aegis:\/\/asset\//.test(a.action || ""));
-  check("home exposes one tile per suite app", tiles.length === APPS.length, String(tiles.length));
+  check("home exposes one asset tile per suite app", tiles.length === SUITE_ASSETS.length, String(tiles.length) + " vs " + SUITE_ASSETS.length);
   const tileFiles = tiles.map((t) => t.action.split("/").pop());
   check(
     "every home tile names a file that ships",
@@ -453,13 +462,19 @@ async function testShellWiring() {
   );
   check(
     "every suite app has a home tile",
-    APPS.every((n) => tileFiles.includes(n + ".html")),
+    SUITE_ASSETS.every((n) => tileFiles.includes(n + ".html")),
     tileFiles.join(", ")
   );
+  check(
+    "home exposes Sovereign Browser tile (aegis://browser)",
+    (App.apps || []).some((a) => a.id === "app_webbrowser" && a.action === "aegis://browser")
+  );
+  check(
+    "retired DiamondKeep is absent from home tiles",
+    !(App.apps || []).some((a) => /diamondkeep/i.test(String(a.action || "") + " " + String(a.id || "")))
+  );
 
-  // These two tiles were fake duplicates of real apps: a Files tile on a bare
-  // aegis://fs/ and a Web tile on an external https:// url. Opening either left
-  // the shell rather than the app, so they were removed.
+  // Fake duplicate tiles must never return.
   check(
     "no tile points at a bare aegis://fs/",
     !(App.apps || []).some((a) => a.action === "aegis://fs/" || a.action === "aegis://fs")
@@ -473,7 +488,10 @@ async function testShellWiring() {
   // frame; a tap near the edge must pass through, not be eaten.
   const layer = doc.querySelector("#edge-layer");
   check("edge layer exists", !!layer);
-  if (!layer) return;
+  if (!layer) {
+    dom.window.close();
+    return;
+  }
 
   App.syncEdgeLayer();
   check("strips are inert on the home screen", layer.classList.contains("idle"));
@@ -491,8 +509,6 @@ async function testShellWiring() {
 
   const mk = (type, x, y) =>
     new window.PointerEvent(type, { clientX: x, clientY: y, pointerId: 1, bubbles: true, cancelable: true });
-  /* Returns which of the two the gesture drove, so a strip wired to the wrong
-     one is a failure rather than a pass: both counters must be read. */
   const swipe = (sel, x0, x1, dy) => {
     backs = 0;
     forwards = 0;
@@ -523,8 +539,10 @@ async function testShellWiring() {
   App.winList().slice().forEach((w) => App.winClose(w.id));
   App.syncEdgeLayer();
   check("strips go inert again after every window closes", layer.classList.contains("idle"));
+  dom.window.close();
 }
 
+/* ------------------------------------------------- 6. generated-state gates */
 async function testGeneratedState() {
   section("[6] generated state is current and single-valued");
   const { spawnSync } = require("child_process");
@@ -537,17 +555,9 @@ async function testGeneratedState() {
     (gen.stdout || gen.stderr || "").trim().split("\n").pop()
   );
 
-  // The shell's allow-list is the security boundary for nav: it is what stops
-  // "../../etc/passwd" from being resolved as an asset. Every entry must name a
-  // file that ships, and every suite app that ships should be reachable.
   const shell = fs.readFileSync(path.join(ASSETS, "homekeeper.html"), "utf8");
-  // Accept both the bare literal and the null-prototype form: the invariant is a
-  // declared allow-list, not the spelling that declares it.
   const table = shell.match(/const APP_ASSETS\s*=\s*(?:Object\.assign\(\s*Object\.create\(null\)\s*,\s*)?\{([^}]*)\}/);
   check("shell declares an app allow-list", !!table);
-  /* A plain object inherits from Object.prototype, so APP_ASSETS["__proto__"] is
-     an object rather than undefined and the key "resolves" to a route nobody
-     declared. The allow-list must own exactly its four keys and nothing else. */
   const nullProto = /const APP_ASSETS\s*=\s*Object\.assign\(\s*Object\.create\(null\)\s*,/.test(shell);
   check("allow-list inherits no keys (null prototype)", nullProto,
         nullProto ? "" : "APP_ASSETS is a plain object: __proto__/constructor resolve as apps");
@@ -555,18 +565,19 @@ async function testGeneratedState() {
     const entries = [...table[1].matchAll(/(\w+)\s*:\s*["']([^"']+)["']/g)].map((m) => [m[1], m[2]]);
     const missing = entries.filter(([, f]) => !fs.existsSync(path.join(ASSETS, f)));
     check("every allow-list entry ships", missing.length === 0, missing.map(([k, f]) => k + "->" + f).join(", "));
+    const expectedFiles = SUITE_ASSETS.map((n) => n + ".html").sort();
+    const actualFiles = entries.map(([, f]) => f).sort();
     check(
-      "allow-list covers exactly the suite apps",
-      entries.length === APPS.length,
-      entries.map(([k]) => k).join(",") + " vs " + APPS.length + " apps"
+      "allow-list covers exactly the shipped suite apps",
+      entries.length === SUITE_ASSETS.length && JSON.stringify(actualFiles) === JSON.stringify(expectedFiles),
+      actualFiles.join(",") + " vs " + expectedFiles.join(",")
     );
   }
 
-  // Opening a suite app with a handoff query must keep its human name. The title
-  // lookup compares the resolved file, not the full uri, or every ?file= handoff
-  // opens a tab titled "darkith-omega-file-commander.html".
+  // Opening a suite app with a handoff query must keep its human name.
   const shellDom = loadShell();
   const shellWin = shellDom.window;
+  await new Promise((r) => setTimeout(r, 1800));
   await shellWin.App.resolve("aegis://asset/darkith-omega-file-commander.html?file=%2Fsdcard%2Fx.txt");
   await new Promise((r) => setTimeout(r, 150));
   const opened = shellWin.App.winList().pop() || {};
@@ -576,24 +587,21 @@ async function testGeneratedState() {
     /\?file=%2Fsdcard%2Fx\.txt$/.test(opened.uri || ""),
     String(opened.uri)
   );
+  shellDom.window.close();
 
-  // The generator owns the clock. A second one means a stray was hand-stamped
-  // outside the markers, which is how two overlapping overlays shipped.
-  for (const name of APPS) {
+  // The generator owns the clock.
+  for (const name of SUITE_ASSETS) {
     const src = fs.readFileSync(path.join(ASSETS, name + ".html"), "utf8");
     const clocks = (src.match(/id="omega-clock"/g) || []).length;
     check(name + ": exactly one generated clock in source", clocks === 1, String(clocks));
   }
 }
 
-/* A tile that renders is not a tile that opens. The dock, conveyor and vertical
-   conveyor all emit `data-act="app" data-id=… data-action=…`, and the delegated
-   handler answers with `case'app': resolve(d.action)`. Nothing above this point
-   clicks one, so a tile could render with a dead or misdirected action and every
-   other check would stay green. This drives the real element instead. */
+/* ------------------------------------------- 8. tiles actually open apps */
 async function testTilesActuallyOpen() {
-  section("[6] tapping each tile opens its own app");
-  const { window } = loadShell();
+  section("[8] tapping each tile opens its own app");
+  const dom = loadShell();
+  const window = dom.window;
   const doc = window.document;
   const App = window.App;
   window.darkith = new Proxy({}, {
@@ -604,19 +612,18 @@ async function testTilesActuallyOpen() {
   await new Promise((r) => setTimeout(r, 250));
 
   const want = {
-    app_browser: "darkith-omega-diamondkeep.html",
-    app_omni: "darkith-omega-omni-player.html",
     app_files: "darkith-omega-file-commander.html",
     app_termkit: "darkith-omega-termkit.html",
+    app_clinic: "darkith-omega-clinic.html",
+    app_omni: "darkith-omega-omni-player.html",
+    app_savf: "savf_core.html",
   };
 
   for (const [id, file] of Object.entries(want)) {
-    App.winList().slice().forEach((w) => { try { App.winClose(w.id) } catch (_) {} });
+    App.winList().slice().forEach((w) => { try { App.winClose(w.id); } catch (_) {} });
     const tile = doc.querySelector('[data-act="app"][data-id="' + id + '"]');
     check("a real tile is rendered for " + id, !!tile);
     if (!tile) continue;
-    /* The element's own action attribute must name the app, or the click is a
-       lie even if some other path would have opened the right thing. */
     check(
       id + " tile carries its own action",
       String(tile.getAttribute("data-action")).indexOf(file) >= 0,
@@ -631,34 +638,32 @@ async function testTilesActuallyOpen() {
       JSON.stringify(opened.map((w) => w.uri))
     );
   }
+  dom.window.close();
 }
 
-/* Every suite app must open by every key a caller can pass, land in the in-frame
-   viewer (where window.darkith exists), and never be handed to the native WebView.
-   The Omni tile is app_omni while its asset key is "media"; a strict tile lookup
-   reported "not installed" for an app that ships in the APK. */
-async function testAllFourAppsOpen() {
-  section("all four suite apps open by every key form");
-  const { window } = loadShell();
+/* ------------------------------------------- 9. openSuiteApp + hostility */
+async function testAllSuiteAppsOpen() {
+  section("[9] all shipped suite apps open by every key form");
+  const dom = loadShell();
+  const window = dom.window;
   const App = window.App;
   const calls = [];
   window.darkith = new Proxy({}, {
-    get: (_t, name) => (...a) => { calls.push(String(name)); return { ok: true, v: "" }; },
+    get: (_t, name) => () => { calls.push(String(name)); return { ok: true, v: "" }; },
     has: () => true,
   });
   const keys = [
     ["termkit", "darkith-omega-termkit.html"],
-    ["browser", "darkith-omega-diamondkeep.html"],
     ["files", "darkith-omega-file-commander.html"],
+    ["clinic", "darkith-omega-clinic.html"],
     ["media", "darkith-omega-omni-player.html"],
     ["omni", "darkith-omega-omni-player.html"],
+    ["savf", "savf_core.html"],
   ];
   for (const [key, file] of keys) {
     calls.length = 0;
-    /* Apps open as floating windows (the v5.5.9 layer replaces openTab), so the
-       proof is a window whose uri names the asset, not a viewer tab. */
-    App.winList().slice().forEach((w) => { try { App.winClose(w.id) } catch (_) {} });
-    try { App.closeDrawer() } catch (_) {}
+    App.winList().slice().forEach((w) => { try { App.winClose(w.id); } catch (_) {} });
+    try { App.closeDrawer(); } catch (_) {}
     await App.openSuiteApp(key);
     const opened = App.winList().filter((w) => !w.bin);
     check(
@@ -673,17 +678,12 @@ async function testAllFourAppsOpen() {
     );
   }
 
-  /* The allow-list is a lookup table, and a plain object inherits from
-     Object.prototype: APP_ASSETS["__proto__"] is not undefined, it is an object,
-     so the key "resolved" and opened aegis://asset/[object Object]. An inherited
-     key is not an installed app. Non-strings are refused outright, so an object
-     with a hostile toString cannot smuggle a key either. */
   const hostile = ["__proto__", "constructor", "prototype", "toString", "valueOf",
                    "hasOwnProperty", "../../etc/passwd", "<script>x</script>",
                    { toString: () => "termkit" }, ["termkit"], null, undefined, 0, true];
   for (const bad of hostile) {
     calls.length = 0;
-    App.winList().slice().forEach((w) => { try { App.winClose(w.id) } catch (_) {} });
+    App.winList().slice().forEach((w) => { try { App.winClose(w.id); } catch (_) {} });
     let threw = null;
     try { await App.openSuiteApp(bad); } catch (e) { threw = e && e.message; }
     const opened = App.winList().filter((w) => !w.bin);
@@ -694,6 +694,7 @@ async function testAllFourAppsOpen() {
       (threw ? "threw " + threw : "") + " opened=" + JSON.stringify(opened.map((w) => w.uri))
     );
   }
+  dom.window.close();
 }
 
 /* ------------------------------------------------------------------- driver */
@@ -702,13 +703,13 @@ async function testAllFourAppsOpen() {
   await testNavControls();
   await testShell();
   testBridgeCalls();
-  testBrowserLoadsPages();
+  await testBrowserLoadsPages();
   testBridgeReachableFromFrame();
   testStructure();
   await testGeneratedState();
   await testShellWiring();
   await testTilesActuallyOpen();
-  await testAllFourAppsOpen();
+  await testAllSuiteAppsOpen();
 
   console.log("\n" + (failed ? failed + " FAILURES" : "ALL PASS") + " (" + total + " checks)");
   process.exit(failed ? 1 : 0);

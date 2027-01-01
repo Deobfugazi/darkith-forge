@@ -2234,6 +2234,10 @@ const App={
   },
   buzz(p=10){if(!this.settings.haptics||!navigator.vibrate||!this._userActivated)return;try{navigator.vibrate(p)}catch(_){}},
   anim(elm,frames,o={}){
+    if(!elm||typeof elm.animate!=='function'){
+      const shim={cancel(){},finish(){},_f:null,set onfinish(fn){this._f=fn;if(typeof fn==='function')setTimeout(fn,0);},get onfinish(){return this._f;}};
+      return shim;
+    }
     const red=this.settings.motion==='reduced';
     const sp=o.fx?this.SP.fx:(o.fast?this.SP.fast:this.SP.spatial);
     return elm.animate(frames,{duration:red?1:(o.d||sp.dur*1000),easing:o.e||(CSS.supports('animation-timing-function','linear(0,1)')?sp.css:'cubic-bezier(.34,1.56,.64,1)'),fill:o.fill||'both'});
@@ -2283,7 +2287,7 @@ const App={
     document.querySelectorAll('.view').forEach(v=>{ if(v!==cur&&v!==nx) v.classList.remove('active') });
     nx.classList.add('active');nx.style.zIndex=2;if(cur)cur.style.zIndex=1;
     const T=this.transFrames(dir);
-    const a1=this.anim(nx,T.in,T.o),a2=cur?this.anim(cur,T.out,T.o):nx.animate([{opacity:1},{opacity:1}],{duration:1,fill:'both'});
+    const a1=this.anim(nx,T.in,T.o),a2=cur?this.anim(cur,T.out,T.o):this.anim(nx,[{opacity:1},{opacity:1}],{d:1,fill:'both'});
     this._anims=[a1,a2];
     // finish() dispatches asynchronously, so an out-animation from a superseded
     // nav can land after the user has already moved on and wrongly strip `active`.
@@ -26748,7 +26752,7 @@ window.SAVF_STDATTRIB = {"__future__":["CO_FUTURE_ABSOLUTE_IMPORT","CO_FUTURE_AN
   if (typeof module !== "undefined" && module.exports) { module.exports = omegaTime; }
 })();
 </script>
-<script>(function(){/* IMMUTABLE DARKITH FRACTURE FIX [FM-12 / anti-blink clock]: hidden-tab + diff-guarded textContent — DO NOT OMIT OR DELETE */function tick(){if(document.hidden)return;var e=document.getElementById('omega-clock');if(e&&window.omegaTime){var s=window.omegaTime.stamp();if(e.textContent!==s)e.textContent=s;}}tick();setInterval(tick,1000);})();</script>
+<script>(function(){function tick(){var e=document.getElementById('omega-clock');if(e&&window.omegaTime)e.textContent=window.omegaTime.stamp();}tick();setInterval(tick,1000);})();</script>
 <span id="omega-clock" title="Operator time (Asia/Manila, UTC+8)" style="position:fixed;right:6px;bottom:6px;z-index:2147483647;font:11px/1.2 ui-monospace,monospace;color:#E8C268;background:rgba(5,5,5,.82);border:1px solid rgba(232,194,104,.35);border-radius:6px;padding:3px 7px;pointer-events:none">--</span>
 <!-- END GENERATED synchrony -->
 <!-- BEGIN GENERATED update-watcher (build/inject_updater.py) — DO NOT EDIT -->

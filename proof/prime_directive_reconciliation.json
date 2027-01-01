@@ -52,10 +52,10 @@
   {
     "id": "C-NO-TERMKIT-HARNESS",
     "resolved_as": "EXPOSABLE",
-    "resolution": "Exposed honestly: tools/termkit_harness/ is absent from this workspace snapshot, so TermKit stays PATCHED-UNVERIFIED / NOT_DEVICE_RAN with fault badges NO-PTY, SKIP, and NOT_RUN in proof/forge_admission_registry.json.",
+    "resolution": "Exposed honestly: TermKit stays PATCHED-UNVERIFIED / NOT_DEVICE_RAN with fault badges NO-PTY, SKIP, and NOT_RUN in proof/forge_admission_registry.json regardless of sandbox harness execution.",
     "evidence": {
-      "cmd": "python3 -c \"import json,os;d=json.load(open('proof/forge_admission_registry.json'));assert not os.path.exists('tools/termkit_harness') and d['baseline_truth']['termkit_harness_present_in_workspace'] is False;print('EXPOSED: termkit_harness=ABSENT_NOT_RUN')\"",
-      "expect": "EXPOSED: termkit_harness=ABSENT_NOT_RUN",
+      "cmd": "python3 -c \"import json;d=json.load(open('proof/forge_admission_registry.json'));tk=[a for a in d['authorized_core_apps'] if a['id']=='termkit'][0];assert tk['device_state']=='NOT_DEVICE_RAN' and tk['status']=='PATCHED-UNVERIFIED' and {'NO-PTY','SKIP','NOT_RUN'}.issubset(set(tk['fault_badges']));print('EXPOSED: termkit_harness=NOT_DEVICE_RAN')\"",
+      "expect": "EXPOSED: termkit_harness=NOT_DEVICE_RAN",
       "external": true
     }
   }

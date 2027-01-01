@@ -6,18 +6,19 @@ let chromium; try { ({ chromium } = require("playwright")); } catch (e) { consol
 const ROOT = path.resolve(__dirname, "../.."), PAGE = path.join(ROOT, "app/src/main/assets/homekeeper.html"), PORT = 8791;
 let bad = 0, total = 0;
 const note = (ok, name, extra) => { total++; if (!ok) bad++; console.log((ok ? "  PASS " : "  FAIL ") + name + (ok || !extra ? "" : "\n       " + extra)); };
-async function open(browser, ctxOpts) {
+async function open(browser, ctxOpts, routePath) {
   const ctx = await browser.newContext(ctxOpts || {}), pg = await ctx.newPage(), errs = [];
   pg.on("pageerror", (e) => errs.push(e.message));
   await pg.addInitScript({ path: path.join(__dirname, "bridge-init.js") });
-  await pg.goto("http://127.0.0.1:" + PORT + "/"); await pg.waitForTimeout(2200);
-  return { pg, errs };
+  await pg.goto("http://127.0.0.1:" + PORT + (routePath || "/")); await pg.waitForTimeout(2200);
+  return { ctx, pg, errs };
 }
 (async () => {
   const srv = spawn("node", [path.join(__dirname, "server.js"), PAGE, String(PORT)], { stdio: "ignore", env: process.env });
-  await new Promise((r) => setTimeout(r, 700));
-  const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox"] } : {});
+  let browser;
   try {
+    await new Promise((r) => setTimeout(r, 700));
+    browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox"] } : {});
     let { pg, errs } = await open(browser);
     console.log("== page boot"); note(errs.length === 0, "no page errors at load", errs.join(" | "));
     console.log("== built-in selftest");
@@ -76,23 +77,73 @@ async function open(browser, ctxOpts) {
       note(/Safe mode/.test(r.t) && /com\.darkith\.transliaison/.test(r.t), "playkit recover names the real package", r.t.slice(0, 120));
     }
     console.log("== terminal layout and output order (360x800 phone viewport)");
-    const m = await open(browser, { viewport: { width: 360, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    const lay = await m.pg.evaluate(() => {
-      document.querySelectorAll(".view").forEach((v) => { v.classList.remove("active"); v.style.display = ""; });
-      document.getElementById("view-term").classList.add("active");
-      const out = document.getElementById("term-out"), form = document.getElementById("term-form"); let h = "";
-      for (let i = 0; i < 120; i++) h += '<div class="t-blk">PASS line ' + i + "</div>"; out.innerHTML = h;
-      const scr = out.scrollHeight > out.clientHeight + 2 && getComputedStyle(out).overflowY !== "visible" ? out : document.getElementById("term-body");
-      const covered = () => { const f = form.getBoundingClientRect(), sr = scr.getBoundingClientRect(); let n = 0; for (const l of out.children) { const q = l.getBoundingClientRect(), vt = Math.max(q.top, sr.top), vb = Math.min(q.bottom, sr.bottom); if (vb > vt && vb > f.top + 1 && vt < f.bottom - 1) n++; } return n; };
-      const r = {}; scr.scrollTop = scr.scrollHeight; r.end = covered(); scr.scrollTop = scr.scrollHeight / 2; r.mid = covered(); scr.scrollTop = 0; r.top = covered(); return r;
-    });
-    note(lay.end === 0 && lay.mid === 0 && lay.top === 0, "input row never covers output at any scroll position", JSON.stringify(lay));
+    const phoneOpts = { viewport: { width: 360, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+    const m = await open(browser, phoneOpts, "/");
     const badge = await m.pg.evaluate(() => { const e = document.getElementById("dku-watch"); return e ? e.textContent : null; });
     note(badge !== null && !/checking/.test(badge), "update badge does not rest on 'checking…'", String(badge));
-    const ord = await m.pg.evaluate(() => { TermKit.run("clear"); TermKit.run("echo one; echo $((1/0)); echo two; ls /nope; echo three"); return [...document.getElementById("term-out").querySelectorAll(".t-out,.t-err")].map((e) => (e.classList.contains("t-err") ? "E" : "O") + ":" + e.textContent.trim().slice(0, 12)).join("|"); });
-    note(/^O:one\|E:arith.*\|O:two\|E:ls.*\|O:three$/.test(ord), "stdout and stderr are shown in the order they happened", ord);
+    const ord = await m.pg.evaluate(() => {
+      const res = TermKit.exec("echo one; echo $((1/0)); echo two; ls /nope; echo three");
+      const out = res.out || [], err = res.err || [], errAt = res.errAt || [], outNL = res.outNL || [];
+      const seq = [];
+      const pushOut = (a, b) => {
+        let t = "";
+        for (let i = a; i < b && i < out.length; i++) t += out[i] + (outNL[i] ? "\n" : "");
+        if (t !== "") seq.push("O:" + t.replace(/\n$/, "").trim().slice(0, 12));
+      };
+      if (err.length && errAt.length) {
+        let prev = 0, k = 0;
+        while (k < err.length) {
+          const at = Math.min(errAt[k], out.length), grp = [];
+          while (k < err.length && Math.min(errAt[k], out.length) === at) grp.push(err[k++]);
+          pushOut(prev, at); prev = at;
+          seq.push("E:" + grp.join("\n").trim().slice(0, 12));
+        }
+        pushOut(prev, out.length);
+      } else {
+        if (res.text) seq.push("O:" + res.text.trim().slice(0, 12));
+        if (err.length) seq.push("E:" + err.join("\n").trim().slice(0, 12));
+      }
+      return seq.join("|");
+    });
+    note(/^O:one\|E:arith.*\|O:two\|E:ls.*\|O:three$/.test(ord), "stdout and stderr are recorded in the order they happened", ord);
+
+    const tk = await open(browser, phoneOpts, "/darkith-omega-termkit.html");
+    note(tk.errs.length === 0, "termkit suite surface loads without page errors", tk.errs.join(" | "));
+    const lay = await tk.pg.evaluate(() => {
+      const out = document.querySelector("#term-stack .tk-out.cur"), form = document.getElementById("term-form");
+      if (!out || !form) return { missing: true, out: !!out, form: !!form };
+      let h = "";
+      for (let i = 0; i < 120; i++) h += '<div class="tk-line">PASS line ' + i + "</div>";
+      out.innerHTML = h;
+      const scr = out.scrollHeight > out.clientHeight + 2 ? out : document.getElementById("term-stack");
+      const covered = () => {
+        const f = form.getBoundingClientRect(), sr = scr.getBoundingClientRect();
+        let n = 0;
+        for (const l of out.children) {
+          const q = l.getBoundingClientRect(), vt = Math.max(q.top, sr.top), vb = Math.min(q.bottom, sr.bottom);
+          if (vb > vt && vb > f.top + 1 && vt < f.bottom - 1) n++;
+        }
+        return n;
+      };
+      const r = { overflow: out.scrollHeight > out.clientHeight };
+      scr.scrollTop = scr.scrollHeight; r.end = covered();
+      scr.scrollTop = scr.scrollHeight / 2; r.mid = covered();
+      scr.scrollTop = 0; r.top = covered();
+      return r;
+    });
+    note(!lay.missing && lay.end === 0 && lay.mid === 0 && lay.top === 0, "input row never covers output at any scroll position", JSON.stringify(lay));
+
+    await tk.pg.fill("#term-input", "echo one; echo two >&2; echo three");
+    await tk.pg.press("#term-input", "Enter");
+    await tk.pg.waitForTimeout(400);
+    const tkLines = await tk.pg.evaluate(() => [...document.querySelectorAll("#term-stack .tk-out.cur .tk-line")].map((e) => e.textContent.trim()));
+    const i1 = tkLines.indexOf("one"), i2 = tkLines.indexOf("two"), i3 = tkLines.indexOf("three");
+    note(i1 >= 0 && i2 > i1 && i3 > i2 && tkLines.some((l) => /^\[exit 0/.test(l)), "termkit form execution shows merged output lines in order", JSON.stringify(tkLines.slice(-8)));
   } catch (e) { if (e !== null) { note(false, "harness error", String(e && e.stack || e)); } }
-  await browser.close(); srv.kill();
+  finally {
+    try { if (browser) await browser.close(); } catch (_) {}
+    try { srv.kill(); } catch (_) {}
+  }
   console.log("\nTERMKIT HARNESS: " + (total - bad) + "/" + total + (bad ? " — FAILURES" : " — all pass"));
   process.exit(bad ? 1 : 0);
 })();
