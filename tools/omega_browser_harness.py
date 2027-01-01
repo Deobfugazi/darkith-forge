@@ -38,6 +38,14 @@ RECEIPT_PATH = ROOT / "proof" / "receipts" / "omega-browser-harness.json"
 LOG_DIR = ROOT / "proof" / "receipts" / "omega-browser-logs"
 SCHEMA_ID = "darkith.omega.browser.harness.receipt/v4.41-final"
 
+
+def _iso_utc() -> str:
+    tools_dir = str(ROOT / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import omega_time
+    return omega_time.now().astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
 SOURCE_FILES = [
     "app/src/main/assets/homekeeper.html",
     "app/src/main/java/com/darkith/transliaison/WebSurfaces.kt",
@@ -351,7 +359,7 @@ def run_harness() -> int:
         "schema": SCHEMA_ID,
         "standard_ids": ["DK-SG-4.41", "DK-OMEGA-ENDPOINT-FINAL"],
         "timestamp": {
-            "iso_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "iso_utc": _iso_utc(),
             "trust_state": "LOCAL_CLOCK_UNVERIFIED",
         },
         "environment": {
