@@ -1,7 +1,7 @@
 {
   "directive": "DIRECTIVE PRIME TASK \u2014 the Operator's orders, ingested from chat",
   "directive_sha256": "9c29489442cb3d904b3012b1769861af6a19aab34b869f6eea6c5dae218f6a01",
-  "board_sha256": "ea63fccf521ee7fd9c802c026e83e69fac38b55aaaabd41ef7866f1dacf051f0",
+  "board_sha256": "ccf116a925ea7084d6fc116335ec50fd54f73e69692018f17608ce4748e03ef6",
   "laws": {
     "declared": [
       "MUST #11",
@@ -43,7 +43,7 @@
   "targets": [
     {
       "target": "durable",
-      "path": "/root/copilot-worktrees/darkith-forge/TASKS.md",
+      "path": "/app/applet/TASKS.md",
       "status": "current",
       "detail": ""
     }
