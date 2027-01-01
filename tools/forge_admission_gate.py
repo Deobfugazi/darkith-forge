@@ -128,8 +128,9 @@ def check_all(
         errs.append("buildengine_missing_native_inheritance: BuildEngine does not copy lib/<abi>/*.so STORED and engine assets")
 
     # 6. Canonical version parity in homekeeper.html and suite files
-    if re.search(r'global\.__dkUpdate\s*=\s*\{\s*version:\s*"1\.0\.0"', hk):
-        errs.append("dkupdate_version_100: __dkUpdate.version is hardcoded '1.0.0'")
+    after_uw = hk.split("<!-- END GENERATED update-watcher -->", 1)[-1]
+    if "window.__dkUpdate.version=window.__dkUpdate.LOCAL.versionName" not in after_uw:
+        errs.append("dkupdate_version_100: __dkUpdate.version is not synced to LOCAL.versionName outside the generated update-watcher block")
     for name, text in suite_texts.items():
         if re.search(r'var\s+VERSION\s*=\s*"1\.0\.0"', text):
             errs.append(f"suite_version_100: {name} still defines VERSION = '1.0.0'")
@@ -204,7 +205,7 @@ def selftest() -> int:
     controls = [
         ("permkit_maxnow_fallback", hk.replace("const perms=await PermKit.sheet(scan,name);", "const perms=await PermKit.sheet(scan,name) || PermKit.maxNow();", 1), tpl, chimera, be, vdata, reg, suites),
         ("cb_actions_clipped", hk.replace("#cb-actions{display:flex!important;flex-wrap:wrap!important;", "#cb-actions{display:flex!important;flex-wrap:nowrap!important;", 1), tpl, chimera, be, vdata, reg, suites),
-        ("dkupdate_version_100", hk.replace("version: LOCAL.versionName,", 'version: "1.0.0",', 1), tpl, chimera, be, vdata, reg, suites),
+        ("dkupdate_version_100", hk.replace("window.__dkUpdate.version=window.__dkUpdate.LOCAL.versionName", "/* stripped */", 1), tpl, chimera, be, vdata, reg, suites),
         ("manifest_hardcoded_perm", hk, tpl.replace("<application", '<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n    <application', 1), chimera, be, vdata, reg, suites),
         ("chimera_version_100_fallback", hk, tpl, chimera + '\nval bad = try { "x" } catch (_: Throwable) { "1.0.0" }\n', be, vdata, reg, suites),
         ("chimera_missing_lineage", hk, tpl, chimera.replace("assets/LINEAGE_RECEIPT.json", "assets/MISSING.json"), be, vdata, reg, suites),
