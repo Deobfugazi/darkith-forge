@@ -11,9 +11,9 @@ let pass = 0, fail = 0; const bad = [];
 const ok = (c, n) => { if (c) pass++; else { fail++; bad.push(n); } console.log((c ? "PASS " : "FAIL ") + n); };
 
 (async () => {
-  const br = await chromium.launch({
-    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || "/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell",
-  });
+  const DEFAULT_CHROME = "/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell";
+  const EXEC = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || (fs.existsSync(DEFAULT_CHROME) ? DEFAULT_CHROME : undefined);
+  const br = await chromium.launch({ executablePath: EXEC });
   const pg = await (await br.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const errs = [];
   pg.on("pageerror", (e) => errs.push(String(e)));

@@ -615,10 +615,10 @@
       "sha256": "3327437e445b7a30f6ae0173f28b701a9126155616522dd2288303d5cbdde79f"
     },
     {
-      "bytes": 213119,
+      "bytes": 215403,
       "path": "app/src/main/assets/darkith-omega-termkit.html",
       "register": "D-asset",
-      "sha256": "5837f8e89f4f35b3f17a3b2b694469b4a19d6640f0e6ec029fb72387df1b81d0"
+      "sha256": "2d38c9a5dc6c68bba86df682e29d47129cff7ddd8afe3db70664ccbe234c14ec"
     },
     {
       "bytes": 279277,

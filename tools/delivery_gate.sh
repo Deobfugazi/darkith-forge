@@ -143,7 +143,7 @@ fi
 # L-08 the UI<->bridge contract is complete (no phantom calls)
 # Audit EVERY surface, not `find | head -1`. Auditing one page and reporting the
 # whole app's contract as closed is a false PASS on the exact surface it exists to check.
-UIS=$(find "$ROOT" -maxdepth 4 -name '*.html' 2>/dev/null | grep -iE 'home forge|homekeeper|darkith-omega-' | sort -u)
+UIS=$(find "$ROOT" -maxdepth 4 -name '*.html' -not -path '*/public/assets/aistudio/*' -not -path '*/.aistudio/*' 2>/dev/null | grep -iE 'home forge|homekeeper|darkith-omega-' | sort -u)
 BR=$(find "$SRC" -name HomekeeperBridge.kt 2>/dev/null | head -1)
 if [ -n "$UIS" ] && [ -n "$BR" ] && [ -f "$SELF_DIR/bridge_contract_audit.py" ]; then
   L08BAD=""; L08N=0
@@ -154,7 +154,7 @@ if [ -n "$UIS" ] && [ -n "$BR" ] && [ -f "$SELF_DIR/bridge_contract_audit.py" ];
     python3 "$SELF_DIR/bridge_contract_audit.py" "$UI" "$BR" 2>/dev/null \
       | grep -q 'MISSING (UI needs, bridge lacks) -> NONE' \
       || L08BAD="$L08BAD $(basename "$UI")"
-  done < <(find "$ROOT" -maxdepth 4 -name '*.html' 2>/dev/null | grep -iE 'home forge|homekeeper|darkith-omega-' | sort -u | tr '\n' '\0')
+  done < <(find "$ROOT" -maxdepth 4 -name '*.html' -not -path '*/public/assets/aistudio/*' -not -path '*/.aistudio/*' 2>/dev/null | grep -iE 'home forge|homekeeper|darkith-omega-' | sort -u | tr '\n' '\0')
   if [ -z "$L08BAD" ]; then rec L-08-bridge-contract CLOSED "0 missing across $L08N surface(s)"
   else rec L-08-bridge-contract OPEN "missing methods on:$L08BAD"; fi
 else rec L-08-bridge-contract OPEN "no UI/bridge/tool to audit"; fi

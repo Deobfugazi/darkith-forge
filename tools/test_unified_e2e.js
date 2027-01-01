@@ -3,8 +3,9 @@ const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
 
+const DEFAULT_CHROME = "/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell";
 const EXEC = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ||
-  "/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell";
+  (fs.existsSync(DEFAULT_CHROME) ? DEFAULT_CHROME : undefined);
 const ROOT = path.join(__dirname, "..");
 const HK_PAGE = path.join(ROOT, "app", "src", "main", "assets", "homekeeper.html");
 const CL_PAGE = path.join(ROOT, "app", "src", "main", "assets", "darkith-omega-clinic.html");

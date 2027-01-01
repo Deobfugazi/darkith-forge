@@ -8,7 +8,9 @@ const PAGE = process.argv[2] || path.join(__dirname, "..", "app", "src", "main",
 const APPS = ["darkith-omega-termkit.html", "darkith-omega-file-commander.html", "darkith-omega-omni-player.html", "darkith-omega-clinic.html"];
 const RETIRED_DK = "darkith-omega-diamondkeep.html";
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || "/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell" }); let pass = 0, fail = 0;
+  const DEFAULT_CHROME = "/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell";
+  const EXEC = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || (fs.existsSync(DEFAULT_CHROME) ? DEFAULT_CHROME : undefined);
+  const b = await chromium.launch({ executablePath: EXEC }); let pass = 0, fail = 0;
   const ck = (n, o, d) => { o ? pass++ : fail++; console.log((o ? "PASS " : "FAIL ") + n + (o ? "" : " :: " + d)); };
   const pg = await b.newPage({ viewport: { width: 390, height: 800 } });
   const errs = []; pg.on("pageerror", e => errs.push(String(e)));

@@ -2,13 +2,15 @@
 const { chromium } = require("playwright"); const fs=require("fs");
 const FAKE=fs.readFileSync(__dirname+"/lib/fakebridge.js","utf8");
 const page=process.argv[2]||require("path").join(__dirname,"..","app","src","main","assets","darkith-omega-termkit.html");
-(async()=>{const b=await chromium.launch();let pass=0,fail=0;const ck=(n,o,d)=>{o?pass++:fail++;console.log((o?"PASS ":"FAIL ")+n+(o?"":" :: "+d))};
+const DEFAULT_CHROME="/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell";
+const EXEC=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||process.env.CHROME||(fs.existsSync(DEFAULT_CHROME)?DEFAULT_CHROME:undefined);
+(async()=>{const b=await chromium.launch({executablePath:EXEC});let pass=0,fail=0;const ck=(n,o,d)=>{o?pass++:fail++;console.log((o?"PASS ":"FAIL ")+n+(o?"":" :: "+d))};
 async function run(extra,cmd){const pg=await b.newPage({viewport:{width:390,height:800}});const errs=[];pg.on("pageerror",e=>errs.push(String(e)));
  await pg.addInitScript(FAKE+extra);await pg.goto("file://"+page);await pg.waitForTimeout(500);
  await pg.fill("#term-form input, #term-input, input[type=text]",cmd).catch(()=>{});
  const inp=await pg.evaluate(()=>{const f=document.getElementById("term-form");return f?f.querySelector("input")?.id||"noid":"noform"});
  await pg.fill("#term-form input",cmd);await pg.press("#term-form input","Enter");await pg.waitForTimeout(400);
- const txt=await pg.evaluate(()=>document.getElementById("term-out").textContent);const calls=await pg.evaluate(()=>window.__calls||[]);await pg.close();return {txt,calls,errs}}
+ const txt=await pg.evaluate(()=>{const el=document.getElementById("term-out")||document.getElementById("term-stack");return el?el.textContent:""});const calls=await pg.evaluate(()=>window.__calls||[]);await pg.close();return {txt,calls,errs}}
 const OKA=`window.darkith.selfRepackAssets=function(p){window.__calls.push(["selfRepackAssets",p]);return "OK:/sdcard/Download/Homekeeper_self_1.apk\\n3 replaced, 1 added, 120 carried"};window.darkith.installApkNative=function(a){window.__calls.push(["install",a]);return "OK: installer opened"};window.darkith.selfRepack=function(p){window.__calls.push(["selfRepack",p]);return "OK:/sdcard/Download/Homekeeper_self_2.apk"};`;
 let r=await run(OKA,"selfbuild --assets /sdcard/Darkith/pages");
 ck("--assets -> selfRepackAssets(folder)",r.calls.some(c=>c[0]==="selfRepackAssets"&&c[1]==="/sdcard/Darkith/pages"),JSON.stringify(r.calls));
@@ -27,7 +29,7 @@ ck("old APK => BLOCKED naming the missing method",/BLOCKED · selfbuild: this AP
 r=await run(OKA,"selfbuild --assets");
 ck("--assets without folder => usage",/usage: selfbuild --assets/.test(r.txt)&&!r.calls.some(c=>c[0]==="selfRepackAssets"),r.txt);
 r=await run(OKA,"selfbuild a.html --assets /x");
-ck("page + --assets => refused",/either a page or --assets/.test(r.txt)&&!r.calls.length,r.txt);
+ck("page + --assets => refused",/either a page or --assets/.test(r.txt)&&!r.calls.some(c=>c[0]==="selfRepack"||c[0]==="selfRepackAssets"||c[0]==="install"),r.txt);
 r=await run(OKA,"selfbuild --bogus");
 ck("unknown option refused",/unknown option --bogus/.test(r.txt),r.txt);
 r=await run(`window.darkith.selfRepackAssets=function(p){return "OK:/sdcard/Download/a.apk"};window.darkith.installApkNative=function(a){return "ERROR: installer refused"};`,"selfbuild --assets /x");

@@ -2276,19 +2276,72 @@
             emitBody(s, r.out); return true;
           }
           case "selfbuild": {
-            const b = bridgeObj("selfRepack");
-            if (!b) { appendLine("selfbuild: this APK has no selfRepack. Open TermKit from the Homekeeper tile.", BLK); return true; }
-            let noInst = false, file = null;
-            args.split(/\s+/).filter(Boolean).forEach((x) => { if (x === "--no-install") noInst = true; else file = x; });
-            const path = file ? absPath(file, s.cwd) : "/sdcard/Download/homekeeper.html";
-            appendLine("selfbuild: repacking " + path + " (the screen pauses a few seconds)", MUTED);
-            let r; try { r = String(b.selfRepack(path)); } catch (e) { appendLine("selfbuild: " + ((e && e.message) || e), BLK); return true; }
-            if (r.indexOf("OK:") !== 0) { appendLine("selfbuild: " + r.replace(/^ERROR:\s*/, ""), BLK); return true; }
-            const apk = r.slice(3);
-            appendLine("built    : " + apk + "  (page verified byte-identical inside)", PASSC);
+            const toks = args.split(/\s+/).filter(Boolean);
+            let noInst = false, assetsDir = null, file = null;
+            for (let i = 0; i < toks.length; i++) {
+              const x = toks[i];
+              if (x === "--no-install") { noInst = true; }
+              else if (x === "--assets") {
+                const next = toks[++i];
+                if (!next || next.startsWith("-")) {
+                  appendLine("usage: selfbuild --assets <folder> [--no-install] | selfbuild [page.html] [--no-install]", BLK);
+                  return true;
+                }
+                assetsDir = next;
+              } else if (x.startsWith("-")) {
+                appendLine("selfbuild: unknown option " + x, BLK);
+                return true;
+              } else {
+                file = x;
+              }
+            }
+            if (file && assetsDir) {
+              appendLine("selfbuild: pass either a page or --assets <folder>, not both", BLK);
+              return true;
+            }
+            let r, target, mode;
+            if (assetsDir) {
+              const ab = bridgeObj("selfRepackAssets");
+              if (!ab) {
+                appendLine("BLOCKED · selfbuild: this APK has no selfRepackAssets. Upgrade once or open TermKit from the Homekeeper tile.", BLK);
+                return true;
+              }
+              target = absPath(assetsDir, s.cwd);
+              mode = "assets";
+              appendLine("selfbuild: repacking assets from " + target + " (the screen pauses a few seconds)", MUTED);
+              try { r = String(ab.selfRepackAssets(target)); } catch (e) { appendLine("BLOCKED · selfbuild: " + ((e && e.message) || e), BLK); return true; }
+            } else {
+              const b = bridgeObj("selfRepack");
+              if (!b) {
+                appendLine("BLOCKED · selfbuild: this APK has no selfRepack. Open TermKit from the Homekeeper tile.", BLK);
+                return true;
+              }
+              target = file ? absPath(file, s.cwd) : "/sdcard/Download/homekeeper.html";
+              mode = "page";
+              appendLine("selfbuild: repacking " + target + " (the screen pauses a few seconds)", MUTED);
+              try { r = String(b.selfRepack(target)); } catch (e) { appendLine("BLOCKED · selfbuild: " + ((e && e.message) || e), BLK); return true; }
+            }
+            if (r.indexOf("OK:") !== 0) {
+              appendLine("BLOCKED · selfbuild: " + r.replace(/^ERROR:\s*/, ""), BLK);
+              return true;
+            }
+            const lines = r.slice(3).split(/\r?\n/);
+            const apk = lines[0].trim();
+            const entries = lines.slice(1).join(" ").trim();
+            appendLine("built    : " + apk + (mode === "page" ? "  (page verified byte-identical inside)" : ""), PASSC);
+            if (entries) appendLine("entries  : " + entries, MUTED);
             const ib = bridgeObj("installApkNative");
-            if (noInst || !ib) { appendLine("not installed; open the APK from your file manager to install.", MUTED); return true; }
-            appendLine("install  : " + String(ib.installApkNative(apk)), MUTED);
+            if (noInst || !ib) {
+              appendLine("not installed; open the APK from your file manager to install.", MUTED);
+              return true;
+            }
+            let ir;
+            try { ir = String(ib.installApkNative(apk)); } catch (e) { appendLine("BLOCKED · install: " + ((e && e.message) || e), BLK); return true; }
+            if (/^ERROR:\s*/i.test(ir)) {
+              appendLine("BLOCKED · install: " + ir.replace(/^ERROR:\s*/i, ""), BLK);
+              return true;
+            }
+            appendLine("install  : " + ir, MUTED);
             appendLine("If Android reports a package conflict, the installed app was signed with a different key: uninstall it once (export your data first), then install " + apk, MUTED);
             return true;
           }
