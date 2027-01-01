@@ -910,7 +910,7 @@ body.hide-labels .app-icon .label{display:none}
 #tc-sheet .pk-go{width:100%;min-height:54px;font-weight:800;background:var(--accent,#5ac8fa)!important;color:#000!important;border-radius:100px!important}
 </style>
 <!-- OMEGA-ERGO: phone-size ergonomics (dock never covers content, badges off the dock, floating controls in the dock row, compact bars, editor strip) -->
-<style id="omega-ergo">:root{--ergo-dock:46px;--top-guard:22px}body::before{content:'';position:fixed;top:0;left:0;right:0;height:var(--top-guard);background:var(--bg);z-index:2147483645;pointer-events:none}#view-stack{top:var(--top-guard)!important;bottom:var(--ergo-dock)!important;height:auto!important}#drawer{top:var(--top-guard)!important}#viewer:not(.floating){top:var(--top-guard)!important}body.vk-immersive #viewer:not(.floating){top:0!important;bottom:0!important;padding-bottom:0!important}#viewer-nav{padding-top:max(4px,calc(var(--sat) - 14px))!important}#home-top{padding-top:6px!important}#task-strip{left:0!important;right:0!important;height:var(--ergo-dock)!important;min-height:0!important;padding:2px 0 calc(2px + var(--sab)) 8px!important;gap:0!important;overflow:hidden!important;box-sizing:border-box!important;background:#0a0c13!important;border-top:1px solid var(--line)!important;isolation:isolate!important;contain:layout style paint!important;transform:translateZ(0)!important;-webkit-transform:translateZ(0)!important;backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}#task-strip::before,#task-strip::after{display:none!important;content:none!important}body.light-mode #task-strip{background:#eef0f4!important}#task-scroll{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-right:8px}#task-scroll::-webkit-scrollbar{display:none}#task-strip .task-spacer{flex:0 0 calc(54px + var(--sphere-size) * .54);height:100%;pointer-events:none}#task-strip .task-tab{min-height:36px!important;height:36px!important;padding:0 10px!important;gap:6px!important;max-width:132px;font-size:12px!important}#task-strip button{min-height:36px!important;height:36px!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important}#omega-clock,#dku-watch{top:2px!important;bottom:auto!important;font-size:9.5px!important;padding:0 6px!important;opacity:.78!important;pointer-events:none!important;line-height:16px!important;height:16px!important}#dku-watch{pointer-events:auto!important}#ergo-back{width:36px!important;height:36px!important;right:4px!important;left:auto!important;top:auto!important;bottom:4px!important;opacity:.92!important}.view-header{padding-top:8px!important;padding-bottom:2px!important;min-height:0!important}.view-title{font-size:18px!important;line-height:24px!important;margin:0!important}.view-sub{display:none!important}.view-body{padding-top:2px!important}.fm-header{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}.fm-header button{padding:3px 10px!important;font-size:12px!important;min-height:26px!important;height:28px!important}.fm-actions{padding:3px 6px!important;gap:4px!important;min-height:0!important}.fm-actions button{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important}#tc-bar{padding:0!important}#tc-bar .tc-row{padding:2px 6px!important;gap:4px!important;min-height:0!important}#tc-bar .tc-b{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important}.cbhint,.cb-studio-note{display:none!important}#cb-studio-wrap{height:clamp(260px,54dvh,68vh)!important;min-height:240px!important;display:flex!important;flex-direction:column!important}#cb-studio-wrap #studio-frame,#cb-studio-wrap iframe{flex:1 1 auto!important;min-height:0!important;height:100%!important;width:100%!important;border:0!important;display:block!important;order:1!important}#view-codebase.zen .view-body{padding:0!important;overflow:hidden!important}#view-codebase.zen .cb-pane-tabs,#view-codebase.zen #cb-actions,#view-codebase.zen .cb-studio-bar,#view-codebase.zen #cb-apps,#view-codebase.zen #cb-chrome,#view-codebase.zen .view-header{display:none!important}#view-codebase.zen #cb-list,#view-codebase.zen #cb-split-host{flex:1 1 auto!important;height:100%!important;min-height:0!important}#view-codebase.zen #cb-studio-wrap{flex:1 1 auto!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;border-left:0!important;border-right:0!important}#view-codebase.zen #cb-zen-exit{display:inline-flex!important;top:6px!important;right:8px!important}#cb-actions .cb-actions-label{display:none!important}#cb-chrome .chip,#cb-actions .chip,.cb-studio-bar .chip{min-height:30px!important;height:32px!important;padding:0 10px!important;font-size:11.5px!important;white-space:nowrap!important;flex:0 0 auto!important}#cb-actions{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none!important;gap:6px!important;padding:2px 0 4px!important;margin:0 0 6px!important}#cb-actions::-webkit-scrollbar{display:none}#cb-chrome .chips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none!important;gap:6px!important;margin:2px 0!important}#cb-chrome .chips::-webkit-scrollbar{display:none}.cb-studio-bar{display:flex!important;align-items:center!important;gap:5px!important;overflow-x:auto!important;scrollbar-width:none!important;margin:2px 0 4px!important}.cb-studio-bar::-webkit-scrollbar{display:none}.cb-pane-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 6px}.cb-pane-tabs button{min-height:34px;border-radius:10px;border:1px solid var(--line-bright);background:var(--line);color:var(--dim);font:600 12px var(--mono);cursor:pointer}.cb-pane-tabs button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}#view-codebase[data-cb-tab="apps"] #cb-split-host,#view-codebase[data-cb-tab="apps"] #cb-actions,#view-codebase[data-cb-tab="apps"] .cb-studio-bar{display:none!important}#view-codebase[data-cb-tab="editor"] #cb-apps{display:none!important}.bm-sec-t{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:10px 2px 6px}.bm-core-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.bm-core{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:9px 12px;border-radius:14px;border:1px solid var(--line-bright);background:rgba(15,18,26,.92);color:var(--ink);font:600 12.5px var(--font);text-align:left;cursor:pointer;min-height:48px}.bm-core:active{border-color:var(--accent);background:var(--accent-dim)}.bm-core .bi{color:var(--accent);font-family:var(--mono);font-size:10px;letter-spacing:.08em;flex:none}.bm-core .bt{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>
+<style id="omega-ergo">:root{--ergo-dock:46px;--top-guard:22px}body::before{content:'';position:fixed;top:0;left:0;right:0;height:var(--top-guard);background:var(--bg);z-index:2147483645;pointer-events:none}#view-stack{top:var(--top-guard)!important;bottom:var(--ergo-dock)!important;height:auto!important}#drawer{top:var(--top-guard)!important}#viewer:not(.floating){top:var(--top-guard)!important}body.vk-immersive #viewer:not(.floating){top:0!important;bottom:0!important;padding-bottom:0!important}#viewer-nav{padding-top:max(4px,calc(var(--sat) - 14px))!important}#home-top{padding-top:6px!important}#task-strip{left:0!important;right:0!important;height:var(--ergo-dock)!important;min-height:0!important;padding:2px 0 calc(2px + var(--sab)) 8px!important;gap:0!important;overflow:hidden!important;box-sizing:border-box!important;background:#0a0c13!important;border-top:1px solid var(--line)!important;isolation:isolate!important;contain:layout style paint!important;transform:translateZ(0)!important;-webkit-transform:translateZ(0)!important;backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}#task-strip::before,#task-strip::after{display:none!important;content:none!important}body.light-mode #task-strip{background:#eef0f4!important}#task-scroll{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-right:8px}#task-scroll::-webkit-scrollbar{display:none}#task-strip .task-spacer{flex:0 0 calc(54px + var(--sphere-size) * .54);height:100%;pointer-events:none}#task-strip .task-tab{min-height:36px!important;height:36px!important;padding:0 10px!important;gap:6px!important;max-width:132px;font-size:12px!important}#task-strip button{min-height:36px!important;height:36px!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important}#omega-clock,#dku-watch{top:2px!important;bottom:auto!important;font-size:9.5px!important;padding:0 6px!important;opacity:.78!important;pointer-events:none!important;line-height:16px!important;height:16px!important}#dku-watch{pointer-events:auto!important}#ergo-back{width:36px!important;height:36px!important;right:4px!important;left:auto!important;top:auto!important;bottom:4px!important;opacity:.92!important}.view-header{padding-top:8px!important;padding-bottom:2px!important;min-height:0!important}.view-title{font-size:18px!important;line-height:24px!important;margin:0!important}.view-sub{display:none!important}.view-body{padding-top:2px!important}.fm-header{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}.fm-header button{padding:3px 10px!important;font-size:12px!important;min-height:26px!important;height:28px!important}.fm-actions{padding:3px 6px!important;gap:4px!important;min-height:0!important}.fm-actions button{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important}#tc-bar{padding:0!important}#tc-bar .tc-row{padding:2px 6px!important;gap:4px!important;min-height:0!important}#tc-bar .tc-b{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important}.cbhint,.cb-studio-note{display:none!important}#cb-studio-wrap{height:clamp(260px,54dvh,68vh)!important;min-height:240px!important;display:flex!important;flex-direction:column!important}#cb-studio-wrap #studio-frame,#cb-studio-wrap iframe{flex:1 1 auto!important;min-height:0!important;height:100%!important;width:100%!important;border:0!important;display:block!important;order:1!important}#view-codebase.zen .view-body{padding:0!important;overflow:hidden!important}#view-codebase.zen .cb-pane-tabs,#view-codebase.zen #cb-actions,#view-codebase.zen .cb-studio-bar,#view-codebase.zen #cb-apps,#view-codebase.zen #cb-chrome,#view-codebase.zen .view-header{display:none!important}#view-codebase.zen #cb-list,#view-codebase.zen #cb-split-host{flex:1 1 auto!important;height:100%!important;min-height:0!important}#view-codebase.zen #cb-studio-wrap{flex:1 1 auto!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;border-left:0!important;border-right:0!important}#view-codebase.zen #cb-zen-exit{display:inline-flex!important;top:6px!important;right:8px!important}#cb-actions .cb-actions-label{display:none!important}#cb-chrome .chip,#cb-actions .chip,.cb-studio-bar .chip{min-height:30px!important;height:32px!important;padding:0 10px!important;font-size:11.5px!important;white-space:nowrap!important;flex:0 0 auto!important}#cb-actions{display:flex!important;flex-wrap:wrap!important;overflow-x:visible!important;justify-content:flex-start!important;gap:6px!important;padding:2px 2px 4px!important;margin:0 0 6px!important;max-width:100%!important;box-sizing:border-box!important}#cb-actions::-webkit-scrollbar{display:none}#cb-chrome .chips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none!important;gap:6px!important;margin:2px 0!important}#cb-chrome .chips::-webkit-scrollbar{display:none}.cb-studio-bar{display:flex!important;align-items:center!important;gap:5px!important;overflow-x:auto!important;scrollbar-width:none!important;margin:2px 0 4px!important}.cb-studio-bar::-webkit-scrollbar{display:none}.cb-pane-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 6px}.cb-pane-tabs button{min-height:34px;border-radius:10px;border:1px solid var(--line-bright);background:var(--line);color:var(--dim);font:600 12px var(--mono);cursor:pointer}.cb-pane-tabs button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}#view-codebase[data-cb-tab="apps"] #cb-split-host,#view-codebase[data-cb-tab="apps"] #cb-actions,#view-codebase[data-cb-tab="apps"] .cb-studio-bar{display:none!important}#view-codebase[data-cb-tab="editor"] #cb-apps{display:none!important}.bm-sec-t{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:10px 2px 6px}.bm-core-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.bm-core{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:9px 12px;border-radius:14px;border:1px solid var(--line-bright);background:rgba(15,18,26,.92);color:var(--ink);font:600 12.5px var(--font);text-align:left;cursor:pointer;min-height:48px}.bm-core:active{border-color:var(--accent);background:var(--accent-dim)}.bm-core .bi{color:var(--accent);font-family:var(--mono);font-size:10px;letter-spacing:.08em;flex:none}.bm-core .bt{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>
 <style id="omega-launcher-band">
 /* Launcher bands (64721f2): The task bar is ONLY Home, Drawer, and window tabs.
    The dock owns its own band directly above it inside #view-home.
@@ -7303,45 +7303,178 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     `;
   },
 
+  async forgeHtmlSha256(text){
+    const s=String(text||'');
+    try{
+      if(typeof crypto!=='undefined'&&crypto.subtle&&crypto.subtle.digest&&typeof TextEncoder!=='undefined'){
+        const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+        return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+      }
+    }catch(_){}
+    // Deterministic pure-JS SHA-256 fallback for non-secure WebView contexts
+    const bytes=[];
+    for(let i=0;i<s.length;i++){
+      let c=s.charCodeAt(i);
+      if(c<0x80)bytes.push(c);
+      else if(c<0x800)bytes.push(0xc0|(c>>6),0x80|(c&0x3f));
+      else if(c<0xd800||c>=0xe000)bytes.push(0xe0|(c>>12),0x80|((c>>6)&0x3f),0x80|(c&0x3f));
+      else{i++;c=0x10000+(((c&0x3ff)<<10)|(s.charCodeAt(i)&0x3ff));bytes.push(0xf0|(c>>18),0x80|((c>>12)&0x3f),0x80|((c>>6)&0x3f),0x80|(c&0x3f));}
+    }
+    const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const r=(v,n)=>(v>>>n)|(v<<(32-n));
+    const bitLen=bytes.length*8;
+    bytes.push(0x80);
+    while((bytes.length%64)!==56)bytes.push(0);
+    const hi=Math.floor(bitLen/0x100000000),lo=bitLen>>>0;
+    for(let i=24;i>=0;i-=8)bytes.push((hi>>>i)&0xff);
+    for(let i=24;i>=0;i-=8)bytes.push((lo>>>i)&0xff);
+    const W=new Array(64);
+    for(let o=0;o<bytes.length;o+=64){
+      for(let i=0;i<16;i++)W[i]=(bytes[o+i*4]<<24)|(bytes[o+i*4+1]<<16)|(bytes[o+i*4+2]<<8)|bytes[o+i*4+3];
+      for(let i=16;i<64;i++){
+        const s0=r(W[i-15],7)^r(W[i-15],18)^(W[i-15]>>>3);
+        const s1=r(W[i-2],17)^r(W[i-2],19)^(W[i-2]>>>10);
+        W[i]=(W[i-16]+s0+W[i-7]+s1)|0;
+      }
+      let [a,b,c,d,e,f,g,h]=H;
+      for(let i=0;i<64;i++){
+        const S1=r(e,6)^r(e,11)^r(e,25);
+        const ch=(e&f)^(~e&g);
+        const t1=(h+S1+ch+K[i]+W[i])|0;
+        const S0=r(a,2)^r(a,13)^r(a,22);
+        const maj=(a&b)^(a&c)^(b&c);
+        const t2=(S0+maj)|0;
+        h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+      }
+      H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;
+      H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+    }
+    return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('');
+  },
+
+  evaluateForgeAdmission(opts){
+    const o=opts||{};
+    const missing=[];
+    const proven=[];
+    const build=o.buildMethod!==undefined?o.buildMethod:this.apkBuildMethod();
+    if(!build)missing.push('BLOCKED: missing prerequisite (native forgeChimera bridge absent)');
+    else proven.push('native bridge: '+build);
+    if(!o.code||!String(o.code).trim())missing.push('BLOCKED: missing prerequisite (empty HTML source)');
+    else proven.push('HTML payload: '+String(o.code).length+' chars');
+    if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(String(o.pkg||'')))missing.push('BLOCKED: invalid package identifier');
+    if(String(o.pkg||'').indexOf('com.darkith.transliaison')===0)missing.push('BLOCKED: collides with host package com.darkith.transliaison');
+    const perms=Array.isArray(o.perms)?o.perms:[];
+    const netCount=Number(o.netCount||0);
+    if(netCount>0&&perms.indexOf('internet')<0)missing.push('RESTRICTED: '+netCount+' network ref(s) without INTERNET permission');
+    missing.push('NO-PTY: native shell execution has no PTY');
+    missing.push('NOT_RUN: DEVICE_RAN receipt requires installed TECNO KM4k run');
+    const fullLen=(typeof PermKit!=='undefined'&&PermKit.CAT)?PermKit.CAT.length:25;
+    if(perms.length===0)proven.push('offline-only profile (0 permissions)');
+    else if(o.profile==='full-homekeeper'||perms.length>=fullLen)proven.push('full-homekeeper sovereign profile ('+perms.length+' permissions)');
+    else proven.push('adaptive capability profile ('+perms.length+' matched)');
+    const blocked=missing.some(m=>m.indexOf('BLOCKED:')===0);
+    const incEng=o.includeEngine!=null?!!o.includeEngine:(o.profile==='full-homekeeper'||perms.indexOf('install')>=0);
+    const incNat=o.includeNativeLibs!=null?!!o.includeNativeLibs:(incEng||perms.indexOf('storage')>=0||perms.indexOf('secure_settings')>=0);
+    return {
+      eligibility:blocked?'BLOCKED: missing prerequisite':'CAN FORGE',
+      blocked,
+      profile:o.profile||(perms.length===0?'offline-only':(perms.length>=fullLen?'full-homekeeper':'adaptive-subset')),
+      includeEngine:incEng,
+      includeNativeLibs:incNat,
+      proven,
+      missing,
+      inheritedAssets:'suite HTML & vendor JS/CSS'+(incEng?' + assets/engine/*':'')+(incNat?' + lib/<abi>/*.so (STORED)':''),
+      buildState:'SOURCE only'
+    };
+  },
+
   async cbApk(id){
     const a=this.cbApp(id);
     const ta=document.getElementById('unified-editor-'+id);
     let code=ta?ta.value:(this.cbBuf[id]!=null?this.cbBuf[id]:(a?await this.cbCode(a):null));
-    if(code==null||!String(code).trim())return UI.alert('Nothing to build: the source is empty.');
+    if(code==null||!String(code).trim())return UI.alert('BLOCKED: missing prerequisite\n\nNothing to build: the source is empty.');
     code=String(code);
     const b=bridge();
     const build=this.apkBuildMethod();
-    if(!b||!build)return UI.alert('The APK forge is not available in this build.\n\nThis host has no native toolchain bridge (forgeChimera). Use "⬇ Export .html" to ship this app as a standalone file instead.');
+    if(!b||!build)return UI.alert('BLOCKED: missing prerequisite\n\nThis host has no native toolchain bridge (forgeChimera). Use "⬇ Export .html" to ship this app as a standalone file instead.\n\nState: SOURCE only');
+    const localMeta=(window.__dkUpdate&&typeof window.__dkUpdate.probeLocal==='function')?window.__dkUpdate.probeLocal():{versionName:'2.1.0-omega',versionCode:8};
+    const canonVer=String(localMeta.versionName||'2.1.0-omega');
+    const canonCode=Number(localMeta.versionCode||8);
     const name0=await UI.dialog({title:'📲 Build APK',msg:'Name for the new app:',input:true,value:String((a&&a.label)||'My App').slice(0,40),ok:'Next'});
     if(name0==null||!String(name0).trim())return;
     const name=String(name0).trim().slice(0,40);
     const slug=name.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24)||'app';
-    const pkg0=await UI.dialog({title:'Package name',msg:'Using the same package name again updates the installed app. Forged apps are offline-only.',input:true,value:'com.darkith.shim.'+slug,ok:'Build'});
+    const pkg0=await UI.dialog({title:'Package name',msg:'Using the same package name again updates the installed app. Recommended prefix: com.darkith.shim.',input:true,value:'com.darkith.shim.'+slug,ok:'Permissions'});
     if(pkg0==null)return;
     const pkg=String(pkg0).trim().toLowerCase();
     if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg))return UI.alert('Invalid package name. Use lowercase letters, digits, underscores and at least one dot, e.g. com.darkith.shim.myapp');
     if(pkg.indexOf('com.darkith.transliaison')===0)return UI.alert('That package name belongs to Homekeeper itself. Choose another.');
+    if(pkg.indexOf('com.darkith.shim.')!==0){
+      const keep=await UI.dialog({title:'Custom package prefix',msg:'Package "'+pkg+'" is outside com.darkith.shim.*. Continue only if intentional.',ok:'Use custom package'});
+      if(!keep)return;
+    }
     const scan=PermKit.scan(code);
-    const perms=await PermKit.sheet(scan,name) || PermKit.maxNow();
+    const perms=await PermKit.sheet(scan,name);
     if(perms==null)return;
+    const manifestPerms=PermKit.manifestPerms(perms);
+    const net=(code.match(/(?:src|href)\s*=\s*["']https?:\/\/|@import\s+url\(\s*["']?https?:|url\(\s*["']?https?:/gi)||[]).length;
+    const htmlSha=await this.forgeHtmlSha256(code);
+    const effectiveProfile=perms.length===0?'offline-only':(perms.length>=PermKit.CAT.length?'full-homekeeper':(scan.profile==='full-homekeeper'?'adaptive-subset':scan.profile));
+    const admission=this.evaluateForgeAdmission({buildMethod:build,code,pkg,perms,netCount:net,profile:effectiveProfile});
+    const permSummary=manifestPerms.length?perms.join(', '):'none (offline-only)';
+    const decisionMsg=
+      'Eligibility: '+admission.eligibility+'\n'+
+      'Profile: '+admission.profile+'\n'+
+      'App: '+name+'\n'+
+      'Package: '+pkg+'\n'+
+      'Version: v'+canonVer+' (code '+canonCode+')\n'+
+      'Parent lineage: com.darkith.transliaison v'+canonVer+'\n'+
+      'HTML SHA-256: '+htmlSha.slice(0,16)+'…\n'+
+      'Permissions ('+manifestPerms.length+'): '+permSummary+'\n'+
+      'Inherited assets: '+admission.inheritedAssets+'\n'+
+      'Proven: '+admission.proven.join('; ')+'\n'+
+      'Missing/Restricted: '+admission.missing.join('; ')+'\n'+
+      'Current state: SOURCE only → COMPILED on build (NOT INSTALLED / NOT DEVICE_RAN)';
+    if(admission.blocked)return UI.alert(decisionMsg);
+    const approved=await UI.dialog({title:'Forge Admission Decision',msg:decisionMsg,ok:'CAN FORGE — Build APK'});
+    if(!approved)return;
     const gate=await Presence.gate();
     if(gate.state==='unusual'){const me=await UI.dialog({title:'Is this you?',msg:'Your taps and typing look different from usual (score '+gate.dist+'). Building an app is a sensitive action. Continue only if this is you.',ok:'It is me, continue'});if(!me){Presence.rec('forge_declined',{pkg:pkg,dist:gate.dist});return}}
-    Presence.rec('forge_request',{pkg:pkg,perms:perms,gate:gate.state});
-    const net=(code.match(/(?:src|href)\s*=\s*["']https?:\/\/|@import\s+url\(\s*["']?https?:|url\(\s*["']?https?:/gi)||[]).length;
-    this.toggleLogs(true);UI.toast('Building…');this.log('apk: building '+name+' · '+pkg+' · '+code.length+' chars','sys');
+    Presence.rec('forge_request',{pkg:pkg,perms:perms,profile:admission.profile,version:canonVer,htmlSha256:htmlSha,gate:gate.state});
+    this.toggleLogs(true);UI.toast('Building…');this.log('apk: building '+name+' · '+pkg+' · v'+canonVer+' · '+admission.profile+' · '+code.length+' chars · sha256='+htmlSha.slice(0,12)+' · perms='+manifestPerms.length,'sys');
     await new Promise(r=>setTimeout(r,80));
-    const opts=JSON.stringify({permissions:PermKit.manifestPerms(perms)});
+    const opts=JSON.stringify({
+      permissions:manifestPerms,
+      requestedPermissionIds:perms,
+      permissionProfile:admission.profile,
+      includeEngine:admission.includeEngine,
+      includeNativeLibs:admission.includeNativeLibs,
+      versionName:canonVer,
+      versionCode:canonCode,
+      parentPackage:'com.darkith.transliaison',
+      parentVersionName:canonVer,
+      parentVersionCode:canonCode,
+      htmlSha256:htmlSha,
+      eligibilityState:admission.eligibility,
+      provenCapabilities:admission.proven,
+      missingCapabilities:admission.missing,
+      offlineOnly:manifestPerms.length===0
+    });
     // forgeChimera(donorsJson, html, appName, pkgName) -> "OK:<apkPath>".
-    // donorsJson is the donor list; an empty array forges a clean standalone app.
+    // donorsJson carries adaptive permissions, canonical version, and lineage metadata.
     const r=bcall('forgeChimera',opts,code,name,pkg);
     const out=String(r.v||r.err||'');
     if(!out.startsWith('OK:')){Presence.rec('forge_fail',{pkg:pkg,err:out.slice(0,120)});this.log('apk: '+out,'err');UI.alert(out.slice(0,600));return}
-    const apk=out.slice(3);this.log('apk: built '+apk,'ok');Presence.rec('forge_ok',{pkg:pkg,perms:perms});
-    const go=await UI.dialog({title:'Install '+name+'?',msg:'Built '+apk+'\n\nPermissions: '+(PermKit.manifestPerms(perms).length?perms.filter(function(i){return PermKit.CAT.some(function(c){return c.id===i&&c.shell==='now'})}).join(', '):'none (offline-only)')+(net&&perms.indexOf('internet')<0?'\n\n⚠ This page references '+net+' internet resource(s). Forged apps have no internet permission, so those parts will not load.':'')+'\n\nAndroid will ask you to confirm the install.',ok:'Install'});
+    const apk=out.slice(3);
+    this.log('apk: COMPILED '+apk+' · v'+canonVer+' · perms='+manifestPerms.length+' · sha256='+htmlSha.slice(0,12)+' · lineage='+apk+'.lineage.json','ok');
+    Presence.rec('forge_ok',{pkg:pkg,perms:perms,version:canonVer,htmlSha256:htmlSha,state:'COMPILED'});
+    const go=await UI.dialog({title:'Install '+name+'?',msg:'State: COMPILED (not yet installed)\nBuilt: '+apk+'\nLineage receipt: '+apk+'.lineage.json\nVersion: v'+canonVer+' (code '+canonCode+')\nHTML SHA-256: '+htmlSha.slice(0,16)+'…\n\nPermissions ('+manifestPerms.length+'): '+permSummary+(net&&perms.indexOf('internet')<0?'\n\nRESTRICTED: This page references '+net+' internet resource(s). Without INTERNET permission, those parts will not load.':'')+'\n\nTapping Install sends a confirmation prompt to Android. State becomes INSTALL PROMPT REQUESTED (not INSTALLED or DEVICE_RAN).',ok:'Request Install Prompt'});
     if(!go)return;
-    Presence.rec('install_request',{pkg:pkg});
+    Presence.rec('install_request',{pkg:pkg,state:'INSTALL PROMPT REQUESTED'});
     const im=this.apkInstall(apk);
-    this.log('apk install: '+im,im.startsWith('OK')?'ok':'err');
+    const reqOk=im.startsWith('OK');
+    this.log('apk install ['+(reqOk?'INSTALL PROMPT REQUESTED':'FAILED')+']: '+im,reqOk?'ok':'err');
   },
 
   // The APK forge entry point. HomekeeperBridge.forgeChimera(donorsJson, html,
@@ -7915,65 +8048,113 @@ const Presence=(()=>{
   return{install,gate,rec,verify,status,reset,clearLedger,pause:v=>{paused=!!v},_push:push,_signal:signal,_derive:derive};
 })();
 
-/* HK-PERMKIT-PRESENCE v5.5.5 ANDROID 15 */
+/* HK-PERMKIT-ADAPTIVE v2.1.0-omega ANDROID 15 */
 const PermKit=(()=>{
   const CAT=[
-   {id:'internet',perm:'android.permission.INTERNET',icon:'🌐',label:'Internet',shell:'now'},
-   {id:'vibrate',perm:'android.permission.VIBRATE',icon:'📳',label:'Vibration',shell:'now'},
-   {id:'camera',perm:'android.permission.CAMERA',icon:'📷',label:'Camera',shell:'now'},
-   {id:'mic',perm:'android.permission.RECORD_AUDIO',icon:'🎙',label:'Microphone',shell:'now'},
-   {id:'location',perm:'android.permission.ACCESS_FINE_LOCATION',icon:'📍',label:'Precise location',shell:'now'},
-   {id:'bg_location',perm:'android.permission.ACCESS_BACKGROUND_LOCATION',icon:'🛰️',label:'Background Location',shell:'now'},
-   {id:'contacts',perm:'android.permission.READ_CONTACTS',icon:'👥',label:'Read Contacts',shell:'now'},
-   {id:'call_log',perm:'android.permission.READ_CALL_LOG',icon:'📞',label:'Read Call Logs',shell:'now'},
-   {id:'sensors',perm:'android.permission.BODY_SENSORS',icon:'🫀',label:'Body Sensors',shell:'now'},
-   {id:'sensors_bg',perm:'android.permission.BODY_SENSORS_BACKGROUND',icon:'🫀',label:'Background Sensors',shell:'now'},
-   {id:'storage',perm:'android.permission.MANAGE_EXTERNAL_STORAGE',icon:'💾',label:'All Files Access',shell:'now'},
-   {id:'install',perm:'android.permission.REQUEST_INSTALL_PACKAGES',icon:'📦',label:'Install Packages',shell:'now'},
-   {id:'overlay',perm:'android.permission.SYSTEM_ALERT_WINDOW',icon:'🪟',label:'Draw Over Apps',shell:'now'},
-   {id:'sms',perm:'android.permission.READ_SMS',icon:'✉️',label:'Read SMS',shell:'now'},
-   {id:'bluetooth',perm:'android.permission.BLUETOOTH_CONNECT',icon:'📶',label:'Bluetooth Connect',shell:'now'},
-   {id:'bluetooth_scan',perm:'android.permission.BLUETOOTH_SCAN',icon:'📡',label:'Bluetooth Scan',shell:'now'},
-   {id:'secure_settings',perm:'android.permission.WRITE_SECURE_SETTINGS',icon:'⚙️',label:'Secure Settings (ADB)',shell:'now'},
-   {id:'send_sms',perm:'android.permission.SEND_SMS',icon:'📤',label:'Send SMS',shell:'now'},
-   {id:'read_calendar',perm:'android.permission.READ_CALENDAR',icon:'📅',label:'Read Calendar',shell:'now'},
-   {id:'write_calendar',perm:'android.permission.WRITE_CALENDAR',icon:'📅',label:'Write Calendar',shell:'now'},
-   {id:'read_phone_state',perm:'android.permission.READ_PHONE_STATE',icon:'📱',label:'Phone State',shell:'now'},
-   {id:'post_notifications',perm:'android.permission.POST_NOTIFICATIONS',icon:'🔔',label:'Notifications',shell:'now'},
-   {id:'read_media_images',perm:'android.permission.READ_MEDIA_IMAGES',icon:'🖼️',label:'Read Images',shell:'now'},
-   {id:'read_media_video',perm:'android.permission.READ_MEDIA_VIDEO',icon:'🎥',label:'Read Video',shell:'now'},
-   {id:'read_media_audio',perm:'android.permission.READ_MEDIA_AUDIO',icon:'🎵',label:'Read Audio',shell:'now'}
+   {id:'internet',perm:'android.permission.INTERNET',icon:'🌐',label:'Internet',shell:'now',rx:/\b(?:fetch\s*\(|XMLHttpRequest\b|WebSocket\s*\(|EventSource\s*\(|(?:netRun|netGet|httpGet)\b)|(?:src|href)\s*=\s*["']https?:\/\/|@import\s+url\(\s*["']?https?:|url\(\s*["']?https?:/i,why:'network request or remote resource'},
+   {id:'vibrate',perm:'android.permission.VIBRATE',icon:'📳',label:'Vibration',shell:'now',rx:/\b(?:navigator\.vibrate|buzz)\s*\(/,why:'haptic vibration API'},
+   {id:'camera',perm:'android.permission.CAMERA',icon:'📷',label:'Camera',shell:'now',rx:/getUserMedia\s*\([^)]*video|\b(?:camCapture|cameraOpen|CAMERA)\b|capture\s*=\s*["']?(?:environment|user|camera)/i,why:'camera capture API'},
+   {id:'mic',perm:'android.permission.RECORD_AUDIO',icon:'🎙',label:'Microphone',shell:'now',rx:/getUserMedia\s*\([^)]*audio|\b(?:MediaRecorder|SpeechRecognition|webkitSpeechRecognition|micStart|audioRecord|RECORD_AUDIO)\b/i,why:'microphone recording API'},
+   {id:'location',perm:'android.permission.ACCESS_FINE_LOCATION',icon:'📍',label:'Precise location',shell:'now',rx:/\b(?:navigator\.geolocation|getLocation|locGet|ACCESS_FINE_LOCATION)\b/,why:'geolocation API'},
+   {id:'bg_location',perm:'android.permission.ACCESS_BACKGROUND_LOCATION',icon:'🛰️',label:'Background Location',shell:'now',elevated:true,rx:/\b(?:ACCESS_BACKGROUND_LOCATION|watchPosition)\b/,why:'background location reference'},
+   {id:'contacts',perm:'android.permission.READ_CONTACTS',icon:'👥',label:'Read Contacts',shell:'now',rx:/\b(?:contactsPick|contactsList|readContacts|READ_CONTACTS)\b/,why:'contacts bridge/API'},
+   {id:'call_log',perm:'android.permission.READ_CALL_LOG',icon:'📞',label:'Read Call Logs',shell:'now',elevated:true,rx:/\b(?:READ_CALL_LOG|callLog|callLogs)\b/,why:'call log bridge/API'},
+   {id:'sensors',perm:'android.permission.BODY_SENSORS',icon:'🫀',label:'Body Sensors',shell:'now',rx:/\b(?:BODY_SENSORS|DeviceMotionEvent|DeviceOrientationEvent|sensorList|sensorsRead)\b/,why:'sensor API/bridge'},
+   {id:'sensors_bg',perm:'android.permission.BODY_SENSORS_BACKGROUND',icon:'🫀',label:'Background Sensors',shell:'now',elevated:true,rx:/\bBODY_SENSORS_BACKGROUND\b/,why:'explicit background sensor reference'},
+   {id:'storage',perm:'android.permission.MANAGE_EXTERNAL_STORAGE',icon:'💾',label:'All Files Access',shell:'now',elevated:true,rx:/\b(?:MANAGE_EXTERNAL_STORAGE|fileRead|fileWrite|fileDelete|fileCopy|fileMove|fileMkdir|fileRename|dirList|fsList|fileStat)\b|\/sdcard\//,why:'filesystem / /sdcard bridge access'},
+   {id:'install',perm:'android.permission.REQUEST_INSTALL_PACKAGES',icon:'📦',label:'Install Packages',shell:'now',elevated:true,rx:/\b(?:REQUEST_INSTALL_PACKAGES|installApkNative|installApk|forgeChimera|forgeNative)\b/,why:'APK forge/installer bridge'},
+   {id:'overlay',perm:'android.permission.SYSTEM_ALERT_WINDOW',icon:'🪟',label:'Draw Over Apps',shell:'now',elevated:true,rx:/\b(?:SYSTEM_ALERT_WINDOW|overlayShow|floatBubble)\b/,why:'floating overlay API'},
+   {id:'sms',perm:'android.permission.READ_SMS',icon:'✉️',label:'Read SMS',shell:'now',elevated:true,rx:/\b(?:READ_SMS|smsList|smsRead|smsInbox)\b/,why:'SMS read bridge'},
+   {id:'bluetooth',perm:'android.permission.BLUETOOTH_CONNECT',icon:'📶',label:'Bluetooth Connect',shell:'now',rx:/\b(?:navigator\.bluetooth|BLUETOOTH_CONNECT|btList|btConnect|btState)\b/,why:'Bluetooth connect API/bridge'},
+   {id:'bluetooth_scan',perm:'android.permission.BLUETOOTH_SCAN',icon:'📡',label:'Bluetooth Scan',shell:'now',rx:/\b(?:BLUETOOTH_SCAN|btScan)\b/,why:'Bluetooth scan API/bridge'},
+   {id:'secure_settings',perm:'android.permission.WRITE_SECURE_SETTINGS',icon:'⚙️',label:'Secure Settings (ADB)',shell:'now',elevated:true,rx:/\b(?:WRITE_SECURE_SETTINGS|shellExec|execBegin)\b/,why:'native shell / secure settings bridge'},
+   {id:'send_sms',perm:'android.permission.SEND_SMS',icon:'📤',label:'Send SMS',shell:'now',elevated:true,rx:/\b(?:SEND_SMS|smsSend)\b/,why:'SMS send bridge'},
+   {id:'read_calendar',perm:'android.permission.READ_CALENDAR',icon:'📅',label:'Read Calendar',shell:'now',rx:/\b(?:READ_CALENDAR|calendarList|calList)\b/,why:'calendar read bridge'},
+   {id:'write_calendar',perm:'android.permission.WRITE_CALENDAR',icon:'📅',label:'Write Calendar',shell:'now',rx:/\b(?:WRITE_CALENDAR|calendarAdd|calAdd|calendarWrite)\b/,why:'calendar write bridge'},
+   {id:'read_phone_state',perm:'android.permission.READ_PHONE_STATE',icon:'📱',label:'Phone State',shell:'now',rx:/\b(?:READ_PHONE_STATE|phoneState|simInfo|phoneDial|callState)\b/,why:'telephony / dialer bridge'},
+   {id:'post_notifications',perm:'android.permission.POST_NOTIFICATIONS',icon:'🔔',label:'Notifications',shell:'now',rx:/\bnew\s+Notification\s*\(|\bNotification\.requestPermission\b|\b(?:POST_NOTIFICATIONS|notifyShow|notifSend)\b/,why:'notifications API/bridge'},
+   {id:'read_media_images',perm:'android.permission.READ_MEDIA_IMAGES',icon:'🖼️',label:'Read Images',shell:'now',rx:/\b(?:READ_MEDIA_IMAGES|galleryList|mediaList)\b/,why:'image media bridge'},
+   {id:'read_media_video',perm:'android.permission.READ_MEDIA_VIDEO',icon:'🎥',label:'Read Video',shell:'now',rx:/\b(?:READ_MEDIA_VIDEO|videoList|mediaList)\b/,why:'video media bridge'},
+   {id:'read_media_audio',perm:'android.permission.READ_MEDIA_AUDIO',icon:'🎵',label:'Read Audio',shell:'now',rx:/\b(?:READ_MEDIA_AUDIO|audioList|mediaPlay|mediaList)\b/,why:'audio media bridge'},
+   {id:'query_all_packages',perm:'android.permission.QUERY_ALL_PACKAGES',icon:'📚',label:'Query & Launch Apps',shell:'now',elevated:true,rx:/\b(?:QUERY_ALL_PACKAGES|getInstalledApps|getAppIcon|launchApp|pkgListDetailed)\b/,why:'installed app launcher/drawer bridge'},
+   {id:'network_state',perm:'android.permission.ACCESS_NETWORK_STATE',icon:'📶',label:'Network State',shell:'now',rx:/\b(?:ACCESS_NETWORK_STATE|netState|networkInfo)\b/,why:'network state check'},
+   {id:'wifi_state',perm:'android.permission.ACCESS_WIFI_STATE',icon:'📡',label:'Wi-Fi State',shell:'now',rx:/\b(?:ACCESS_WIFI_STATE|wifiInfo|wifiState)\b/,why:'Wi-Fi state check'},
+   {id:'wake_lock',perm:'android.permission.WAKE_LOCK',icon:'⚡',label:'Wake Lock',shell:'now',rx:/\b(?:WAKE_LOCK|wakeLock)\b/,why:'keep screen/CPU awake'},
+   {id:'call_phone',perm:'android.permission.CALL_PHONE',icon:'☎️',label:'Call Phone',shell:'now',elevated:true,rx:/\b(?:CALL_PHONE|callPlace|phoneCall)\b/,why:'direct phone call bridge'},
+   {id:'write_contacts',perm:'android.permission.WRITE_CONTACTS',icon:'📝',label:'Write Contacts',shell:'now',rx:/\b(?:WRITE_CONTACTS|contactsAdd|contactsSave)\b/,why:'contacts write bridge'},
+   {id:'foreground_service',perm:'android.permission.FOREGROUND_SERVICE',icon:'🛡️',label:'Foreground Service',shell:'now',rx:/\b(?:FOREGROUND_SERVICE|AegisReaper|startForeground)\b/,why:'background service host'}
   ];
-  const maxNow=()=>CAT.map(x=>x.id);
-  const manifestPerms=ids=>ids.map(i=>CAT.find(x=>x.id===i)).filter(x=>x).map(x=>x.perm);
+  const fullProfileIds=()=>CAT.map(x=>x.id);
+  function scan(code){
+    const src=String(code||'');
+    const found={};
+    const info=[];
+    CAT.forEach(x=>{
+      if(x.rx&&x.rx.test(src)){
+        found[x.id]=x.why||'detected in source';
+        info.push({id:x.id,label:x.label,perm:x.perm,why:found[x.id],elevated:!!x.elevated});
+      }
+    });
+    const hasHostBridge=/\b(?:HomekeeperBridge|window\.darkith|HKB\.call|bcall\s*\()/.test(src);
+    const hasForge=/\b(?:forgeChimera|forgeNative)\b/.test(src);
+    const hasFsOrShell=/\b(?:fileRead|dirList|shellExec|execBegin)\b/.test(src);
+    const isFullHomekeeper=(hasHostBridge&&hasForge&&hasFsOrShell)||info.length>=12;
+    const profile=isFullHomekeeper?'full-homekeeper':(info.length===0?'offline-only':'adaptive-subset');
+    return {found,info,profile,isFullHomekeeper,offlineOnly:profile==='offline-only'};
+  }
+  const recommended=sc=>{
+    if(sc&&sc.isFullHomekeeper)return fullProfileIds();
+    return Object.keys((sc&&sc.found)||{}).filter(id=>CAT.some(x=>x.id===id));
+  };
+  const manifestPerms=ids=>(Array.isArray(ids)?ids:[]).map(i=>CAT.find(x=>x.id===i)).filter(Boolean).map(x=>x.perm);
 
   function sheet(sc,appName){
     return new Promise(res=>{
       const root=document.getElementById('perm');
-      const sel=new Set(maxNow()); // Default to ALL
+      const recIds=recommended(sc);
+      const allIds=fullProfileIds();
+      const sel=new Set(recIds);
       const esc2=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+      function activeProfile(){
+        if(sel.size===0)return 'offline-only';
+        if(sel.size>=allIds.length)return 'full-homekeeper';
+        return 'adaptive-subset';
+      }
       function draw(){
         const rows=CAT.map(x=>{
           const on=sel.has(x.id);
-          return '<div class="pk-row"><div class="pk-top"><button class="pk-exp"><span class="pk-ic">'+x.icon+'</span>'+
-            '<span class="pk-tt"><span class="pk-nm">'+x.label+'</span></span></button>'+
+          const why=sc&&sc.found&&sc.found[x.id];
+          const badge=why?('Detected: '+esc2(why)):(sc&&sc.isFullHomekeeper?'Included by full-homekeeper profile':(x.elevated?'Elevated · off unless needed':'Not detected in source'));
+          return '<div class="pk-row"><div class="pk-top"><button type="button" class="pk-exp"><span class="pk-ic">'+x.icon+'</span>'+
+            '<span class="pk-tt"><span class="pk-nm">'+esc2(x.label)+'</span><span class="pk-sub">'+badge+'</span></span></button>'+
             '<label class="pk-sw"><input type="checkbox" data-sw="'+x.id+'"'+(on?' checked':'')+'><span></span></label></div></div>';
         }).join('');
-        root.innerHTML='<div class="sheet-h"><div class="sheet-t" style="color:var(--accent)">Absolute Sovereignty Permissions</div><button class="chip" id="pk-x">✕</button></div>'+
-          '<div class="sheet-b"><div class="pk-tipbox">All permissions are selected. The Forge will inject the full matrix into the manifest and demand them on boot.</div>'+rows+'</div>'+
-          '<div class="pk-f"><button class="chip pk-go" id="pk-go">Forge with ALL Permissions</button></div>';
+        const count=sel.size;
+        const prof=activeProfile();
+        const tip=prof==='offline-only'
+          ?'Profile: offline-only (0 permissions). Pure offline HTML detected — use "Full Homekeeper ('+allIds.length+')" if forging a full-capacity sovereign host app.'
+          :prof==='full-homekeeper'
+            ?'Profile: full-homekeeper ('+count+'/'+allIds.length+' sovereign permissions + inherited engine & native libs). All host capabilities pre-selected to prevent ungranted bridge/file/shell/app-drawer blockages.'
+            :'Profile: adaptive-subset ('+count+'/'+allIds.length+' matched for '+esc2(appName||'app')+'). Auto-selected from detected APIs & bridges; uncheck any unneeded capability or switch to Full Homekeeper ('+allIds.length+').';
+        root.innerHTML='<div class="sheet-h"><div class="sheet-t" style="color:var(--accent)">Adaptive Permissions</div><button type="button" class="chip" id="pk-x">✕</button></div>'+
+          '<div class="sheet-b"><div class="pk-tipbox">'+tip+'</div>'+
+          '<div class="pk-presets"><button type="button" class="chip'+(prof==='adaptive-subset'?' on':'')+'" id="pk-rec">Adaptive ('+recIds.length+')</button><button type="button" class="chip'+(prof==='full-homekeeper'?' on':'')+'" id="pk-full">Full Homekeeper ('+allIds.length+')</button><button type="button" class="chip'+(prof==='offline-only'?' on':'')+'" id="pk-none">Offline-Only (0)</button></div>'+rows+'</div>'+
+          '<div class="pk-f"><button type="button" class="chip pk-go" id="pk-go">Forge Selected Permissions ('+count+')</button></div>';
       }
       function close(v){root.classList.remove('on');root.onclick=null;root.onchange=null;res(v)}
       draw();root.classList.add('on');
-      root.onchange=e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sw){t.checked?sel.add(t.dataset.sw):sel.delete(t.dataset.sw);}};
-      root.onclick=async e=>{
+      root.onchange=e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sw){t.checked?sel.add(t.dataset.sw):sel.delete(t.dataset.sw);draw();}};
+      root.onclick=e=>{
         const t=e.target.closest('button');if(!t)return;
         if(t.id==='pk-x')return close(null);
+        if(t.id==='pk-rec'){sel.clear();recIds.forEach(i=>sel.add(i));draw();return;}
+        if(t.id==='pk-full'){sel.clear();allIds.forEach(i=>sel.add(i));draw();return;}
+        if(t.id==='pk-none'){sel.clear();draw();return;}
         if(t.id==='pk-go')return close(Array.from(sel));
       };
     });
   }
-  return {scan:()=>({found:{},info:[]}),sheet,CAT,recommended:maxNow,maxNow,manifestPerms};
+  return {scan,sheet,CAT,recommended,fullProfile:fullProfileIds,manifestPerms};
 })();
 
 
@@ -26894,7 +27075,7 @@ window.SAVF_STDATTRIB = {"__future__":["CO_FUTURE_ABSOLUTE_IMPORT","CO_FUTURE_AN
   }
 
   global.__dkUpdate = {
-    version: "1.0.0",
+    version: LOCAL.versionName,
     LOCAL: LOCAL,
     manifestUrl: DEFAULT_MANIFEST_URL,
     manifestUrls: DEFAULT_MANIFEST_URLS,

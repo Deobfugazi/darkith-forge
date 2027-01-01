@@ -110,6 +110,50 @@
     "note": "Directive engine compiles and verifies all newly coupled laws (NEVER-35..39, MUST-54..58)."
   },
   {
+    "id": "FORGE-ADMISSION-SELFTEST-W",
+    "kind": "W",
+    "referent": "tools/forge_admission_gate.py --selftest (1 positive + 7 negative controls)",
+    "evidence": {
+      "cmd": "python3 tools/forge_admission_gate.py --selftest",
+      "expect": "FORGE_ADMISSION_GATE SELFTEST: PASS",
+      "external": true
+    },
+    "note": "Proves Forge admission gate refuses maxNow() fallback, hardcoded manifest permissions, 1.0.0 version drift, missing LINEAGE_RECEIPT.json, clipped #cb-actions, and counterfeit DEVICE_RAN."
+  },
+  {
+    "id": "FORGE-ADMISSION-LIVE-W",
+    "kind": "W",
+    "referent": "tools/forge_admission_gate.py against homekeeper.html, AndroidManifest.tpl.xml, ChimeraBuilder.kt, BuildEngine.kt, suite HTMLs, VERSION.json, and proof/forge_admission_registry.json",
+    "evidence": {
+      "cmd": "python3 tools/forge_admission_gate.py",
+      "expect": "FORGE_ADMISSION_GATE: PASS",
+      "external": true
+    },
+    "note": "Least-privilege PermKit, clean manifest template, Chimera/BuildEngine lineage + SHA-256, v2.1.0-omega parity, wrapped #cb-actions, and honest registry pass."
+  },
+  {
+    "id": "FORGE-CHILD-GATE-W",
+    "kind": "W",
+    "referent": "tools/forge_child_gate.py (C2 self-forging child contract)",
+    "evidence": {
+      "cmd": "python3 tools/forge_child_gate.py",
+      "expect": "forge_child_gate: PASS",
+      "external": true
+    },
+    "note": "Child manifest template preserves extractNativeLibs=true and MAIN/LAUNCHER HomekeeperActivity; builders and template.dex remain valid."
+  },
+  {
+    "id": "FORGE-ADMISSION-UI-W",
+    "kind": "W",
+    "referent": "node tools/test_forge_admission.js in headless Chromium (360x800 and 390x844)",
+    "evidence": {
+      "cmd": "node tools/test_forge_admission.js",
+      "expect": "Forge admission browser tests: 11/11 PASS",
+      "external": true
+    },
+    "note": "Verifies offline 0-permission default, adaptive bridge subset matching, automatic full-homekeeper (25/25) profile detection, Full Homekeeper preset, cancel=null, CAN FORGE/BLOCKED/RESTRICTED states, exact SHA-256, v2.1.0-omega sync, and unclipped #cb-actions."
+  },
+  {
     "id": "PD-SPINE-R",
     "kind": "R",
     "derived_from": [
@@ -122,9 +166,13 @@
       "LOOPHOLE-CLOSURE-W",
       "GATE-COVERAGE-W",
       "AUTHORITY-INVENTORY-W",
-      "DIRECTIVE-CORE-GEN-W"
+      "DIRECTIVE-CORE-GEN-W",
+      "FORGE-ADMISSION-SELFTEST-W",
+      "FORGE-ADMISSION-LIVE-W",
+      "FORGE-CHILD-GATE-W",
+      "FORGE-ADMISSION-UI-W"
     ],
-    "note": "The Prime Directive Blueprint and corpus authority registry are carried, workflow-sealed locally, loophole-free, CI-covered, negative-control tested, and bound to the SAVF spine."
+    "note": "The Prime Directive Blueprint, corpus authority registry, and 2027-01-01 Forge Admission directive are carried, workflow-sealed locally, loophole-free, CI-covered, negative-control tested, and bound to the SAVF spine."
   },
   {
     "id": "PD-ASSUMPTION-A",
@@ -155,5 +203,10 @@
     "id": "C-PUB-AUTHORITY-SCOPE",
     "kind": "C",
     "note": "CONTRADICTION: Legacy NEVER #21 push-without-asking sentinels in operational boards conflict with Standing Progress Prime Directive.md §2.A.3.9 and docs/AGENT-PORTAL.md requiring explicit Owner authorization for external publication; scoped in proof/authority_registry.json (CONFLICT-PUB-01) pending Owner-approved text unification."
+  },
+  {
+    "id": "C-NO-TERMKIT-HARNESS",
+    "kind": "C",
+    "note": "CONTRADICTION: Reported TermKit harness score (123/133; session-limit, /sdcard fixtures, null classList) cannot be reproduced or verified here because tools/termkit_harness/ is absent from this workspace snapshot; marked NOT_RUN in proof/forge_admission_registry.json."
   }
 ]

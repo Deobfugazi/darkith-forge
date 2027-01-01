@@ -276,6 +276,14 @@ CLASSES = [
            "competing directives, broken filenames, stale doc snapshots, or version drift "
            "between VERSION.json, AndroidManifest.xml, and homekeeper.html cannot go silent"),
 
+    Class_("forge admission & least-privilege lineage",
+           "python3 tools/forge_admission_gate.py",
+           "python3 tools/forge_admission_gate.py --selftest",
+           "ci: forge admission gate",
+           "PermKit maxNow() defaults, hardcoded manifest INTERNET/storage permissions, "
+           "1.0.0 version fallbacks, missing LINEAGE_RECEIPT.json/SHA-256, clipped #cb-actions, "
+           "or unreceipted DEVICE_RAN claims defeat honest least-privilege forging"),
+
 ]
 
 

@@ -1031,6 +1031,13 @@ fi
 if have python3 && [ -f tools/forge_child_gate.py ]; then
   run "forge child gate (C2)" python3 tools/forge_child_gate.py
 fi
+if have python3 && [ -f tools/forge_admission_gate.py ]; then
+  run "forge admission gate selftest" python3 tools/forge_admission_gate.py --selftest
+  run "forge admission gate"          python3 tools/forge_admission_gate.py
+fi
+if have node && [ -f tools/test_forge_admission.js ]; then
+  run "forge admission browser test"  node tools/test_forge_admission.js
+fi
 
 printf '\n=== exec core (the shipped ExecCore.kt, compiled and run on a plain JVM) ===\n'
 # Real processes: deadline, output cap, streaming order, stdin, signals, UTF-8, session limit, honest caps.

@@ -34,17 +34,79 @@ class BuildEngine(private val context: Context) {
 
         val androidJar = File(workingDir, "android.jar")
         context.assets.open("engine/android.jar").use { input -> FileOutputStream(androidJar).use { output -> input.copyTo(output) } }
+        val hostPkgInfo = try { context.packageManager.getPackageInfo(context.packageName, 0) } catch (_: Throwable) { null }
+        val versionName = hostPkgInfo?.versionName?.takeIf { it.isNotBlank() } ?: "2.1.0-omega"
+        val versionCode = if (hostPkgInfo != null) {
+            if (android.os.Build.VERSION.SDK_INT >= 28) hostPkgInfo.longVersionCode.toInt()
+            else @Suppress("DEPRECATION") hostPkgInfo.versionCode
+        } else 8
         val baseApk = File(workingDir, "base.apk")
-        runProcess(listOf(aapt2.absolutePath, "link", "-o", baseApk.absolutePath, "-I", androidJar.absolutePath, "--manifest", manifestFile.absolutePath, "-R", resZip.absolutePath, "-0", "arsc", "--auto-add-overlay"))
+        runProcess(listOf(
+            aapt2.absolutePath, "link", "-o", baseApk.absolutePath,
+            "-I", androidJar.absolutePath, "--manifest", manifestFile.absolutePath,
+            "-R", resZip.absolutePath, "-0", "arsc", "--auto-add-overlay",
+            "--version-code", versionCode.toString(), "--version-name", versionName, "--replace-version"
+        ))
 
         val templateDex = File(workingDir, "classes.dex")
         context.assets.open("engine/template.dex").use { input -> FileOutputStream(templateDex).use { output -> input.copyTo(output) } }
+        val nativeDirFile = File(nativeDir)
+        val abi = when (nativeDirFile.name) {
+            "arm64", "arm64-v8a" -> "arm64-v8a"
+            "arm", "armeabi-v7a" -> "armeabi-v7a"
+            "x86_64" -> "x86_64"
+            "x86" -> "x86"
+            else -> android.os.Build.SUPPORTED_ABIS.firstOrNull()?.takeIf { it.isNotBlank() } ?: "arm64-v8a"
+        }
+        val nativeEntries = ArrayList<Pair<String, ByteArray>>()
+        val inheritedNativeLibs = ArrayList<String>()
+        nativeDirFile.listFiles()?.filter { it.isFile && it.name.endsWith(".so") }?.sortedBy { it.name }?.forEach { so ->
+            val en = "lib/$abi/${so.name}"
+            nativeEntries.add(en to so.readBytes())
+            inheritedNativeLibs.add(en)
+        }
+        val engineEntries = ArrayList<Pair<String, ByteArray>>()
+        val inheritedEngineFiles = ArrayList<String>()
+        context.assets.list("engine")?.sorted()?.forEach { fname ->
+            try {
+                val bytes = context.assets.open("engine/$fname").use { it.readBytes() }
+                val en = "assets/engine/$fname"
+                engineEntries.add(en to bytes)
+                inheritedEngineFiles.add(en)
+            } catch (_: Throwable) {}
+        }
+        val htmlBytes = injected.toByteArray(Charsets.UTF_8)
+        val htmlSha = java.security.MessageDigest.getInstance("SHA-256").digest(htmlBytes).joinToString("") { "%02x".format(it) }
+        val libsJson = inheritedNativeLibs.joinToString(",") { "\"$it\"" }
+        val engJson = inheritedEngineFiles.joinToString(",") { "\"$it\"" }
+        val lineageJson = """{
+  "schema": "darkith-forge-lineage/1",
+  "parentPackage": "${context.packageName}",
+  "parentVersionName": "$versionName",
+  "parentVersionCode": $versionCode,
+  "childPackage": "$pkgName",
+  "childAppName": "${appName.replace("\"", "\\\"")}",
+  "childVersionName": "$versionName",
+  "childVersionCode": $versionCode,
+  "htmlSha256": "$htmlSha",
+  "abi": "$abi",
+  "dexLineage": "assets/engine/template.dex",
+  "inheritedNativeLibs": [$libsJson],
+  "inheritedEngineFiles": [$engJson],
+  "permissions": [],
+  "offlineOnly": true,
+  "buildState": "COMPILED",
+  "deviceState": "NOT_RUN"
+}""".toByteArray(Charsets.UTF_8)
+        val extras = ArrayList<Pair<String, ByteArray>>()
+        extras.add("classes.dex" to templateDex.readBytes())
+        extras.add("assets/index.html" to htmlBytes)
+        extras.add("assets/vendor/darkith-rt.js" to File(vendorDir, "darkith-rt.js").readBytes())
+        extras.addAll(engineEntries)
+        extras.addAll(nativeEntries)
+        extras.add("assets/LINEAGE_RECEIPT.json" to lineageJson)
         val mergedApk = File(workingDir, "merged.apk")
-        mergeIntoApk(baseApk, mergedApk, listOf(
-            "classes.dex" to templateDex.readBytes(),
-            "assets/index.html" to injected.toByteArray(),
-            "assets/vendor/darkith-rt.js" to File(vendorDir, "darkith-rt.js").readBytes()
-        ))
+        mergeIntoApk(baseApk, mergedApk, extras)
 
         val signedApk = File(workingDir, "${sanitize(appName)}.apk")
         val aligned = File(workingDir, "aligned.apk")
@@ -85,7 +147,15 @@ class BuildEngine(private val context: Context) {
                 }
                 for ((name, data) in entries) {
                     if (seen.contains(name)) continue
-                    val e = ZipEntry(name); e.method = ZipEntry.DEFLATED
+                    val e = ZipEntry(name)
+                    // Native libs MUST stay STORED under lib/<abi>/ so extractNativeLibs works on Android 11+.
+                    if (name.startsWith("lib/") && name.endsWith(".so")) {
+                        val crc = java.util.zip.CRC32(); crc.update(data)
+                        e.method = ZipEntry.STORED; e.size = data.size.toLong()
+                        e.compressedSize = data.size.toLong(); e.crc = crc.value
+                    } else {
+                        e.method = ZipEntry.DEFLATED
+                    }
                     out.putNextEntry(e); out.write(data); out.closeEntry()
                 }
             }

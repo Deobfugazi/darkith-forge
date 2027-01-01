@@ -1,0 +1,282 @@
+{
+  "schema": "darkith-forge-admission/1",
+  "effective_date": "2027-01-01",
+  "scope": "Deobfugazi/darkith-forge",
+  "publication_authorized": false,
+  "canonical_version": {
+    "versionName": "2.1.0-omega",
+    "versionCode": 8,
+    "source": "VERSION.json"
+  },
+  "baseline_truth": {
+    "reported_origin_main": "b0dac6b2f40630a8b1c35485c62d537497057e12",
+    "git_remote_present_in_workspace": false,
+    "termkit_harness_present_in_workspace": false,
+    "reported_termkit_harness_score": "123/133",
+    "android_sdk_present_in_workspace": false,
+    "tecno_km4k_roles_reported": {
+      "Browser": "Darkith",
+      "Assistant": "Darkith",
+      "Phone": "Darkith",
+      "SMS": "Darkith",
+      "Home": "HiOS Launcher",
+      "evidence": "SCREENSHOT_ONLY_NOT_DEVICE_RAN"
+    }
+  },
+  "fault_badges": [
+    "RESTRICTED",
+    "NO-PTY",
+    "LIED",
+    "DRIFT",
+    "SKIP",
+    "NOT_RUN",
+    "INDETERMINATE"
+  ],
+  "forge_policy": {
+    "default_permissions": "adaptive_scanned_with_full_homekeeper_profile",
+    "offline_only_zero_permissions_supported": true,
+    "full_homekeeper_profile_supported": true,
+    "allowlist_enforced_in_kotlin": true,
+    "lineage_receipt_path": "assets/LINEAGE_RECEIPT.json",
+    "sidecar_receipt_suffix": ".lineage.json",
+    "state_progression": [
+      "SOURCE only",
+      "COMPILED",
+      "INSTALL PROMPT REQUESTED",
+      "INSTALLED",
+      "DEVICE_RAN",
+      "DEVICE_RECORDED"
+    ],
+    "never_promote_screenshot_or_build_to_device_ran": true
+  },
+  "benchmark_categories": [
+    "input",
+    "time",
+    "ergonomics",
+    "features",
+    "privacy",
+    "offline",
+    "recovery",
+    "accessibility",
+    "persistence",
+    "evidence"
+  ],
+  "authorized_core_apps": [
+    {
+      "id": "browser",
+      "name": "Omega Browser",
+      "surface": "app/src/main/assets/homekeeper.html",
+      "priority": "P2-CORE",
+      "status": "SOURCE_AND_SANDBOX_VERIFIED",
+      "device_state": "NOT_DEVICE_RAN",
+      "device_receipt_sha256": null,
+      "fault_badges": ["RESTRICTED", "NOT_RUN"],
+      "benchmarks": {
+        "input": "NOT_RUN",
+        "time": "NOT_RUN",
+        "ergonomics": "SANDBOX_RAN",
+        "features": "PARTIAL",
+        "privacy": "LOCAL_FIRST",
+        "offline": "SOURCE",
+        "recovery": "SOURCE",
+        "accessibility": "NOT_RUN",
+        "persistence": "SOURCE",
+        "evidence": "NOT_DEVICE_RAN"
+      },
+      "notes": "Google OAuth blocks embedded WebView sign-in; external browser handoff remains restricted."
+    },
+    {
+      "id": "launcher",
+      "name": "Home / Launcher",
+      "surface": "app/src/main/assets/homekeeper.html",
+      "priority": "P2-CORE",
+      "status": "SOURCE_AND_SANDBOX_VERIFIED",
+      "device_state": "NOT_DEVICE_RAN",
+      "device_receipt_sha256": null,
+      "fault_badges": ["NOT_RUN"],
+      "benchmarks": {
+        "input": "SANDBOX_RAN",
+        "time": "NOT_RUN",
+        "ergonomics": "SANDBOX_RAN",
+        "features": "PARTIAL",
+        "privacy": "LOCAL_FIRST",
+        "offline": "SOURCE",
+        "recovery": "SOURCE",
+        "accessibility": "NOT_RUN",
+        "persistence": "SOURCE",
+        "evidence": "NOT_DEVICE_RAN"
+      },
+      "notes": "HiOS remains default Home role on reported TECNO screenshot; band separation verified in Playwright."
+    },
+    {
+      "id": "file_commander",
+      "name": "File Commander",
+      "surface": "app/src/main/assets/darkith-omega-file-commander.html",
+      "priority": "P2-CORE",
+      "status": "SOURCE_AND_SANDBOX_VERIFIED",
+      "device_state": "NOT_DEVICE_RAN",
+      "device_receipt_sha256": null,
+      "fault_badges": ["DRIFT", "NOT_RUN"],
+      "benchmarks": {
+        "input": "SANDBOX_RAN",
+        "time": "NOT_RUN",
+        "ergonomics": "SANDBOX_RAN",
+        "features": "PARTIAL",
+        "privacy": "LOCAL_FIRST",
+        "offline": "SOURCE",
+        "recovery": "SOURCE",
+        "accessibility": "NOT_RUN",
+        "persistence": "SOURCE",
+        "evidence": "NOT_DEVICE_RAN"
+      },
+      "notes": "Screenshot 071801 showed v1.0.0 inside forged child APK caused by ChimeraBuilder fallback; fixed in ChimeraBuilder.kt + __dkUpdate.version."
+    },
+    {
+      "id": "termkit",
+      "name": "Omega TermKit",
+      "surface": "app/src/main/assets/darkith-omega-termkit.html",
+      "priority": "P2-CORE",
+      "status": "PATCHED-UNVERIFIED",
+      "device_state": "NOT_DEVICE_RAN",
+      "device_receipt_sha256": null,
+      "fault_badges": ["NO-PTY", "SKIP", "NOT_RUN"],
+      "benchmarks": {
+        "input": "NOT_RUN",
+        "time": "NOT_RUN",
+        "ergonomics": "NOT_RUN",
+        "features": "PARTIAL",
+        "privacy": "LOCAL_FIRST",
+        "offline": "SOURCE",
+        "recovery": "NOT_RUN",
+        "accessibility": "NOT_RUN",
+        "persistence": "NOT_RUN",
+        "evidence": "NOT_DEVICE_RAN"
+      },
+      "notes": "Reported harness score 123/133; tools/termkit_harness/ is absent from this workspace snapshot, so harness cannot be re-run here."
+    },
+    {
+      "id": "clinic",
+      "name": "Phone Clinic",
+      "surface": "app/src/main/assets/darkith-omega-clinic.html",
+      "priority": "P2-CORE",
+      "status": "SOURCE_ONLY",
+      "device_state": "NOT_DEVICE_RAN",
+      "device_receipt_sha256": null,
+      "fault_badges": ["NOT_RUN"],
+      "benchmarks": {
+        "input": "NOT_RUN",
+        "time": "NOT_RUN",
+        "ergonomics": "NOT_RUN",
+        "features": "SOURCE",
+        "privacy": "LOCAL_FIRST",
+        "offline": "SOURCE",
+        "recovery": "NOT_RUN",
+        "accessibility": "NOT_RUN",
+        "persistence": "NOT_RUN",
+        "evidence": "NOT_DEVICE_RAN"
+      },
+      "notes": "Sensor & hardware diagnostics require physical TECNO KM4k receipts."
+    },
+    {
+      "id": "omni_player",
+      "name": "Omni Player",
+      "surface": "app/src/main/assets/darkith-omega-omni-player.html",
+      "priority": "P2-CORE",
+      "status": "SOURCE_ONLY",
+      "device_state": "NOT_DEVICE_RAN",
+      "device_receipt_sha256": null,
+      "fault_badges": ["NOT_RUN"],
+      "benchmarks": {
+        "input": "NOT_RUN",
+        "time": "NOT_RUN",
+        "ergonomics": "NOT_RUN",
+        "features": "SOURCE",
+        "privacy": "LOCAL_FIRST",
+        "offline": "SOURCE",
+        "recovery": "NOT_RUN",
+        "accessibility": "NOT_RUN",
+        "persistence": "NOT_RUN",
+        "evidence": "NOT_DEVICE_RAN"
+      },
+      "notes": "Offline media playback surface; hardware audio/video verification pending."
+    },
+    {
+      "id": "savf_core",
+      "name": "SAVF Core",
+      "surface": "app/src/main/assets/savf_core.html",
+      "priority": "P2-CORE",
+      "status": "SOURCE_ONLY",
+      "device_state": "NOT_DEVICE_RAN",
+      "device_receipt_sha256": null,
+      "fault_badges": ["NOT_RUN"],
+      "benchmarks": {
+        "input": "NOT_RUN",
+        "time": "NOT_RUN",
+        "ergonomics": "NOT_RUN",
+        "features": "SOURCE",
+        "privacy": "LOCAL_FIRST",
+        "offline": "SOURCE",
+        "recovery": "NOT_RUN",
+        "accessibility": "NOT_RUN",
+        "persistence": "SOURCE",
+        "evidence": "NOT_DEVICE_RAN"
+      },
+      "notes": "Verification ledger & claim runner surface."
+    },
+    {
+      "id": "settings_capabilities",
+      "name": "Settings / Capability Surface",
+      "surface": "app/src/main/assets/homekeeper.html",
+      "priority": "P2-CORE",
+      "status": "SOURCE_AND_SANDBOX_VERIFIED",
+      "device_state": "NOT_DEVICE_RAN",
+      "device_receipt_sha256": null,
+      "fault_badges": ["NOT_RUN"],
+      "benchmarks": {
+        "input": "SANDBOX_RAN",
+        "time": "NOT_RUN",
+        "ergonomics": "SANDBOX_RAN",
+        "features": "PARTIAL",
+        "privacy": "LOCAL_FIRST",
+        "offline": "SOURCE",
+        "recovery": "SOURCE",
+        "accessibility": "NOT_RUN",
+        "persistence": "SOURCE",
+        "evidence": "NOT_DEVICE_RAN"
+      },
+      "notes": "Defaults bridge tested in tools/test_defaults_bridge.js; role prompts remain device-only."
+    },
+    {
+      "id": "receipts_ambient",
+      "name": "Receipts / Ambient Strip",
+      "surface": "app/src/main/assets/homekeeper.html",
+      "priority": "P2-CORE",
+      "status": "SOURCE_AND_SANDBOX_VERIFIED",
+      "device_state": "NOT_DEVICE_RAN",
+      "device_receipt_sha256": null,
+      "fault_badges": ["NOT_RUN"],
+      "benchmarks": {
+        "input": "SANDBOX_RAN",
+        "time": "NOT_RUN",
+        "ergonomics": "SANDBOX_RAN",
+        "features": "PARTIAL",
+        "privacy": "LOCAL_FIRST",
+        "offline": "SOURCE",
+        "recovery": "SOURCE",
+        "accessibility": "NOT_RUN",
+        "persistence": "SOURCE",
+        "evidence": "NOT_DEVICE_RAN"
+      },
+      "notes": "Forge lineage receipt emission wired in ChimeraBuilder.kt, BuildEngine.kt, and cbApk()."
+    }
+  ],
+  "deferred_apps": [
+    { "id": "clock", "name": "Clock", "surface": "app/src/main/assets/darkith-omega-clock.html", "status": "DEFERRED", "reason": "Excluded from P2 minimum scope until core parity closes." },
+    { "id": "contacts", "name": "Contacts", "surface": "app/src/main/assets/darkith-omega-contacts.html", "status": "DEFERRED", "reason": "Excluded from P2 minimum scope until core parity closes." },
+    { "id": "messages", "name": "Messages", "surface": "app/src/main/assets/darkith-omega-messages.html", "status": "DEFERRED", "reason": "Excluded from P2 minimum scope until core parity closes." },
+    { "id": "phone", "name": "Phone", "surface": "app/src/main/assets/darkith-omega-phone.html", "status": "DEFERRED", "reason": "Excluded from P2 minimum scope until core parity closes." },
+    { "id": "diamondkeep_ledger", "name": "DiamondKeep Ledger", "surface": "app/src/main/assets/darkith-omega-diamondkeep-ledger.html", "status": "DEFERRED", "reason": "Excluded from P2 minimum scope until core parity closes." },
+    { "id": "clearvest", "name": "ClearVest", "surface": "app/src/main/assets/darkith-omega-clearvest.html", "status": "DEFERRED", "reason": "Excluded from P2 minimum scope until core parity closes." },
+    { "id": "spinner", "name": "Spinner", "surface": "spinner", "status": "DEFERRED", "reason": "Excluded from P2 minimum scope until core parity closes." }
+  ]
+}

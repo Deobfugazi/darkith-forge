@@ -121,21 +121,21 @@ content (B), one retrieval surface (C), one canonical copy (D).
 
 | file | bytes | sha256 | what it is |
 |---|---|---|---|
-| `app/src/main/assets/darkith-omega-camera.html` | 14,408 | `df105012ee67` | DARKITH Ω — camera |
+| `app/src/main/assets/darkith-omega-camera.html` | 14,414 | `ecc21e543759` | DARKITH Ω — camera |
 | `app/src/main/assets/darkith-omega-clearvest.html` | 424,913 | `75433f11ebb6` | Darkith Omega — DiamondKeep-Styled Gate Console |
 | `app/src/main/assets/darkith-omega-clinic.html` | 196,629 | `07dfa6738464` | ArchDev Phone Clinic — Sovereign Device Telemetry, Cleaner &amp; Omega |
-| `app/src/main/assets/darkith-omega-clock.html` | 18,082 | `36855cd22a42` | DARKITH Ω — clock |
-| `app/src/main/assets/darkith-omega-contacts.html` | 14,256 | `c6d386c47677` | DARKITH Ω — contacts |
+| `app/src/main/assets/darkith-omega-clock.html` | 18,088 | `5f56a0b00e71` | DARKITH Ω — clock |
+| `app/src/main/assets/darkith-omega-contacts.html` | 14,262 | `3453cef1dc86` | DARKITH Ω — contacts |
 | `app/src/main/assets/darkith-omega-diamondkeep-ledger.html` | 605,842 | `6d22b4af2320` | Darkith Omega — DiamondKeep-Styled Gate Console |
 | `app/src/main/assets/darkith-omega-file-commander.html` | 123,591 | `c79b9fc0b1c2` | Files — Total Exec Commander |
 | `app/src/main/assets/darkith-omega-homekeeper.html` | 54,748 | `75fd1b922f18` | Homekeeper — Sovereign Launcher |
-| `app/src/main/assets/darkith-omega-messages.html` | 13,791 | `c43b0d8585ce` | DARKITH Ω — messages |
+| `app/src/main/assets/darkith-omega-messages.html` | 13,797 | `60473bd923a0` | DARKITH Ω — messages |
 | `app/src/main/assets/darkith-omega-omni-player.html` | 107,288 | `36b7177dc768` | OCP-1 Omniversal Media Player — Darkith Ω |
-| `app/src/main/assets/darkith-omega-phone.html` | 12,478 | `2bccb0ab5978` | DARKITH Ω — phone |
+| `app/src/main/assets/darkith-omega-phone.html` | 12,484 | `3327437e445b` | DARKITH Ω — phone |
 | `app/src/main/assets/darkith-omega-termkit.html` | 213,119 | `5837f8e89f4f` | TermKit 3.1 — Omega Shell &amp; Task Manager |
 | `app/src/main/assets/darkith_ui.html` | 279,277 | `76052ecf48e6` | Darkith Inscriber — SAVF Lite Studio |
 | `app/src/main/assets/games/garden-duel.html` | 16,390 | `0bd8aa2b32e7` | Darkith Genesis — Garden + Duel (DK-DHIG-005 Phase 1) |
-| `app/src/main/assets/homekeeper.html` | 1,731,589 | `1f84e4bc3666` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
+| `app/src/main/assets/homekeeper.html` | 1,744,976 | `f6909f0e64e7` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
 | `app/src/main/assets/savf_core.html` | 96,790 | `a37cd725501b` | SAVF-1 Universal Audit Engine |
 | `omega-app/src/main/assets/github_console.html` | 20,516 | `2d2333b818b4` | GitHub Console |
 | `omega-app/src/main/assets/omega_studio.html` | 1,320,579 | `ad4206e03c6f` | DARKITH · SOVEREIGN HOMEKEEPER · Ω v5.3.1 |
