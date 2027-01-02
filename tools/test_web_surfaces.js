@@ -246,6 +246,56 @@ async function boot(b, withSurface) {
   ck("fallback data: URI iframe is strictly sandboxed without allow-same-origin", !!sb && !/allow-same-origin/.test(sb), JSON.stringify(sb));
   await pd.close();
 
+  // 17. W1 unified auth router: multi-provider detection, zero embedded login iframe, remembered hosts, confirm before cookie wipe
+  const pw = await boot(b, false);
+  const w1 = await pw.evaluate(async () => {
+    window.__extCalls = [];
+    window.darkith.openExternal = (u) => { window.__extCalls.push(u); return "OK"; };
+    const providers = [
+      "https://accounts.google.com/v3/signin/identifier",
+      "https://github.com/login/oauth/authorize?client_id=1",
+      "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+      "https://appleid.apple.com/auth/authorize",
+      "https://auth.openai.com/authorize?client_id=x&redirect_uri=https%3A%2F%2Fchatgpt.com",
+      "https://claude.ai/login",
+      "https://dev-1.us.auth0.com/authorize",
+      "https://app.example.com/magic-link?token=abc"
+    ];
+    const allDetected = providers.every(u => App.isProviderAuthUrl(u));
+    const extRes = App.openWebUri("https://claude.ai/login", "Claude");
+    App.rememberAuthHost("https://chatgpt.com/chat");
+    const remHit = App.isRememberedAuthHost("https://chatgpt.com/");
+    App.openWebUri("https://chatgpt.com/", "ChatGPT");
+    App.openBrowserSettings(true);
+    const settingsHtml = document.getElementById("vset-body").innerHTML;
+    App.openBrowserSettings(false);
+    // Cancel confirm -> authHosts/history stay intact
+    App.history = [{ t: "x" }];
+    const origConfirm = UI.confirm;
+    UI.confirm = async () => false;
+    await App.clearBrowserData("all");
+    const keptAfterCancel = App.isRememberedAuthHost("https://chatgpt.com/");
+    UI.confirm = async () => true;
+    await App.clearBrowserData("all");
+    const clearedAfterConfirm = !App.isRememberedAuthHost("https://chatgpt.com/");
+    UI.confirm = origConfirm;
+    // Fallback without openExternal never mounts an external auth iframe
+    delete window.darkith.openExternal;
+    App.openTab({ uri: "https://github.com/login", title: "GitHub", content: "https://github.com/login", isUrl: true });
+    const hasLoginIframe = [...document.querySelectorAll("#viewer-frames iframe")].some(f => /github\.com\/login/.test(f.src || ""));
+    const noStayBtn = !document.querySelector('[data-act="viewer-auth-stay"]') && !document.querySelector('[data-act="viewer-auth-reset"]');
+    return {
+      allDetected, extCalls: window.__extCalls, extExternal: !!extRes.external, remHit,
+      hasRememberRow: /chatgpt\.com/.test(settingsHtml), keptAfterCancel, clearedAfterConfirm,
+      hasLoginIframe, noStayBtn
+    };
+  });
+  ck("W1 classifies Google/GitHub/Microsoft/Apple/OpenAI/Claude/Auth0/magic-link auth URLs", w1.allDetected, JSON.stringify(w1));
+  ck("W1 routes auth URLs & remembered hosts directly to Custom Tab via openExternal", w1.extExternal && w1.remHit && w1.extCalls.length === 2, JSON.stringify(w1.extCalls));
+  ck("W1 lists remembered auth sites in settings and requires confirm before wiping data", w1.hasRememberRow && w1.keptAfterCancel && w1.clearedAfterConfirm, JSON.stringify(w1));
+  ck("W1 never mounts embedded login iframe and removes Stay in WebView", !w1.hasLoginIframe && w1.noStayBtn, JSON.stringify(w1));
+  await pw.close();
+
   await b.close();
   console.log("\n" + pass + " passed, " + fail + " failed  [SANDBOX_RAN · Chromium + fake surface bridge · Kotlin half is SOURCE · not DEVICE_RAN]");
   process.exit(fail ? 1 : 0);

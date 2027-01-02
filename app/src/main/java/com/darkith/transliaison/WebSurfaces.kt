@@ -194,6 +194,63 @@ class WebSurfaces(
             } catch (_: Throwable) { false }
         }
 
+        private val AUTH_PATH_SEG_RE = Regex("(?:^|/)(?:oauth2?|auth|signin|sign-in|sign_in|login|log-in|sso|saml|magic-?link|connect/authorize)(?:/|$)")
+
+        /** Identify sign-in / OAuth provider id or "" if URL is not a provider auth endpoint. */
+        fun authProviderOf(rawUrl: String?): String {
+            if (rawUrl.isNullOrBlank()) return ""
+            return try {
+                val u = Uri.parse(rawUrl)
+                val sc = (u.scheme ?: "").lowercase()
+                if (sc != "http" && sc != "https") return ""
+                val h = (u.host ?: "").lowercase()
+                val p = (u.path ?: "").lowercase()
+                val q = (u.query ?: "").lowercase()
+                when {
+                    h == "accounts.google.com" || h.endsWith(".accounts.google.com") || h == "accounts.youtube.com" ||
+                        ((h == "google.com" || h.endsWith(".google.com")) && (p.contains("/o/oauth2") || p.contains("/signin/") || p.contains("/v3/signin") || p.contains("/servicelogin") || p.contains("/accountchooser"))) -> "google"
+                    h == "github.com" && (p.startsWith("/login") || p.startsWith("/sessions") || p.startsWith("/session") || p.startsWith("/signup")) -> "github"
+                    h == "login.microsoftonline.com" || h == "login.live.com" || h == "login.windows.net" || h == "account.live.com" || h.endsWith(".b2clogin.com") -> "microsoft"
+                    h == "appleid.apple.com" || h == "idmsa.apple.com" -> "apple"
+                    h == "auth.openai.com" || h == "auth0.openai.com" ||
+                        ((h == "chatgpt.com" || h == "chat.openai.com" || h == "platform.openai.com") && (p.contains("/auth") || p.contains("/login"))) -> "openai"
+                    (h == "claude.ai" || h == "console.anthropic.com") && (p.contains("/login") || p.contains("/oauth") || p.contains("/auth")) -> "claude"
+                    h.endsWith(".auth0.com") || h.endsWith(".okta.com") || h.endsWith(".oktapreview.com") ||
+                        h.endsWith(".okta-emea.com") || h.endsWith(".amazoncognito.com") || h == "login.yahoo.com" -> "oauth"
+                    h == "discord.com" && p.startsWith("/oauth2") -> "oauth"
+                    (h == "x.com" || h == "twitter.com" || h == "api.twitter.com") && (p.startsWith("/i/oauth2") || p.startsWith("/oauth")) -> "oauth"
+                    (h == "facebook.com" || h == "www.facebook.com" || h == "m.facebook.com") && (p.startsWith("/login") || p.contains("/dialog/oauth")) -> "oauth"
+                    AUTH_PATH_SEG_RE.containsMatchIn(p) -> "oauth"
+                    (q.contains("client_id=") && q.contains("redirect_uri=")) || q.contains("samlrequest=") -> "oauth"
+                    else -> ""
+                }
+            } catch (_: Throwable) { "" }
+        }
+
+        fun isProviderAuthUrl(rawUrl: String?): Boolean = authProviderOf(rawUrl).isNotEmpty()
+
+        fun isIdpOnlyHost(rawHost: String?): Boolean {
+            val h = (rawHost ?: "").trim().lowercase().removePrefix("www.")
+            if (h.isEmpty()) return true
+            return h == "accounts.google.com" || h.endsWith(".accounts.google.com") ||
+                h == "accounts.youtube.com" || h == "appleid.apple.com" || h == "idmsa.apple.com" ||
+                h == "login.microsoftonline.com" || h == "login.live.com" || h == "login.windows.net" ||
+                h == "account.live.com" || h.endsWith(".b2clogin.com") ||
+                h == "auth.openai.com" || h == "auth0.openai.com" ||
+                h.endsWith(".auth0.com") || h.endsWith(".okta.com") || h.endsWith(".oktapreview.com") ||
+                h.endsWith(".okta-emea.com") || h.endsWith(".amazoncognito.com") || h == "login.yahoo.com"
+        }
+
+        fun normalizeHost(rawUrlOrHost: String?): String {
+            val s = (rawUrlOrHost ?: "").trim()
+            if (s.isEmpty()) return ""
+            val host = try {
+                if (s.contains("://")) (Uri.parse(s).host ?: "") else s.substringBefore('/').substringBefore(':')
+            } catch (_: Throwable) { "" }.trim().lowercase().removePrefix("www.")
+            if (host.isEmpty() || !host.contains('.') || isIdpOnlyHost(host)) return ""
+            return host
+        }
+
         /** Extract a clean, Chrome-safe http(s) URL (never a rejected or WebView-bound Google challenge URL). */
         fun resolveExternalAuthUrl(rawUrl: String?, fallbackUrl: String?): String {
             val raw = (rawUrl ?: "").trim()
@@ -223,7 +280,6 @@ class WebSurfaces(
         var lastProgress = -1
         var defaultUa = ""
         var readerOn = false
-        var allowEmbeddedAuth = false
         var lastNonAuthUrl = ""
         var lastAutoSsoKey = ""
         var lastAutoSsoAt = 0L
@@ -243,6 +299,14 @@ class WebSurfaces(
     private val permSeq = AtomicInteger(1)
     private val prefs: SharedPreferences by lazy {
         activity.getSharedPreferences(PREF_PERMS, Context.MODE_PRIVATE)
+    }
+    private val authHosts: LinkedHashSet<String> by lazy {
+        val out = LinkedHashSet<String>()
+        try {
+            val saved = prefs.getStringSet("auth_hosts", emptySet()) ?: emptySet()
+            saved.mapNotNull { normalizeHost(it).takeIf { h -> h.isNotEmpty() } }.forEach { out.add(it) }
+        } catch (_: Throwable) {}
+        out
     }
 
     // Current configurable settings synced from page
@@ -311,12 +375,14 @@ class WebSurfaces(
         val wv = build(id, false)
         val s = Surface(id, wv, false)
         s.defaultUa = cleanUa(wv.settings.userAgentString)
-        if (!isGoogleAuthUrl(url) && !isThirdPartyAuthUrl(url)) s.lastNonAuthUrl = url
+        if (!isProviderAuthUrl(url)) s.lastNonAuthUrl = url
         applySettings(s)
         surfaces[id] = s
         wv.visibility = View.INVISIBLE
         parent.addView(wv, FrameLayout.LayoutParams(1, 1))
-        loadWithHeaders(wv, url)
+        if (!maybeHandoffAuth(s, url, stopInPage = false)) {
+            loadWithHeaders(wv, url)
+        }
         return "OK"
     }
 
@@ -350,8 +416,10 @@ class WebSurfaces(
         val s = surfaces[id] ?: return "ERROR: no such tab"
         if (s.isDataDoc) return "ERROR: cannot navigate sandboxed document"
         SurfaceGuard.refusal(url)?.let { return "ERROR: $it" }
-        if (!isGoogleAuthUrl(url) && !isThirdPartyAuthUrl(url)) s.lastNonAuthUrl = url
-        loadWithHeaders(s.view, url)
+        if (!isProviderAuthUrl(url)) s.lastNonAuthUrl = url
+        if (!maybeHandoffAuth(s, url, stopInPage = false)) {
+            loadWithHeaders(s.view, url)
+        }
         return "OK"
     }
 
@@ -413,25 +481,22 @@ class WebSurfaces(
         if (o.has("permFiles")) cfgPermFiles = o.optString("permFiles", "ask")
         if (o.has("permDownloads")) cfgPermDownloads = o.optString("permDownloads", "ask")
         if (o.has("autoExternalSso")) cfgAutoExternalSso = o.optBoolean("autoExternalSso", true)
+        if (o.has("authHosts")) {
+            val arr = o.optJSONArray("authHosts")
+            if (arr != null) {
+                authHosts.clear()
+                for (i in 0 until arr.length()) {
+                    val h = normalizeHost(arr.optString(i, ""))
+                    if (h.isNotEmpty()) authHosts.add(h)
+                }
+                prefs.edit().putStringSet("auth_hosts", HashSet(authHosts)).apply()
+            }
+        }
         surfaces.values.forEach { applySettings(it) }
         if (o.has("readerTabId")) {
             val tid = o.optString("readerTabId")
             val on = o.optBoolean("reader", false)
             surfaces[tid]?.let { toggleReaderCss(it, on) }
-        }
-        if (o.has("stayInWebViewTabId")) {
-            val tid = o.optString("stayInWebViewTabId")
-            val stay = o.optBoolean("stayInWebView", true)
-            surfaces[tid]?.let { s ->
-                s.allowEmbeddedAuth = stay
-                if (!stay) {
-                    s.lastAutoSsoKey = ""
-                    s.lastAutoSsoAt = 0L
-                    s.suppressAutoSsoUntil = 0L
-                } else if (isRejectedGoogleAuthUrl(s.view.url) && s.lastNonAuthUrl.isNotBlank()) {
-                    loadWithHeaders(s.view, s.lastNonAuthUrl)
-                }
-            }
         }
         return "OK"
     }
@@ -568,6 +633,7 @@ class WebSurfaces(
                 }
                 CookieManager.getInstance().apply { removeAllCookies(null); flush() }
                 WebStorage.getInstance().deleteAllData()
+                authHosts.clear()
                 prefs.edit().clear().apply()
             }
             else -> return "ERROR: unknown scope"
@@ -619,46 +685,55 @@ class WebSurfaces(
     private fun cleanUa(raw: String): String =
         raw.replace("; wv", "").replace(Regex("Version/\\d+\\.\\d+ "), "")
 
-    private fun isGoogleAuthUrl(url: String?): Boolean {
-        if (url.isNullOrBlank()) return false
-        return try {
-            val u = Uri.parse(url)
-            val h = (u.host ?: "").lowercase()
-            val p = (u.path ?: "").lowercase()
-            h == "accounts.google.com" || h.endsWith(".accounts.google.com") ||
-                h == "accounts.youtube.com" ||
-                (h.endsWith("google.com") && (p.contains("/o/oauth2") || p.contains("/signin/") || p.contains("/v3/signin") || p.contains("/servicelogin") || p.contains("/accountchooser")))
-        } catch (_: Throwable) { false }
-    }
+    private fun isGoogleAuthUrl(url: String?): Boolean = authProviderOf(url) == "google"
 
     private fun isThirdPartyAuthUrl(url: String?): Boolean {
-        if (url.isNullOrBlank()) return false
-        return try {
-            val u = Uri.parse(url)
-            val h = (u.host ?: "").lowercase()
-            val p = (u.path ?: "").lowercase()
-            h == "appleid.apple.com" || h == "login.microsoftonline.com" ||
-                (h == "github.com" && (p.startsWith("/login") || p.startsWith("/sessions"))) ||
-                p.contains("/oauth/authorize") || p.contains("/oauth2/authorize")
-        } catch (_: Throwable) { false }
+        val p = authProviderOf(url)
+        return p.isNotEmpty() && p != "google"
+    }
+
+    fun isRememberedAuthHost(url: String?): Boolean {
+        val h = normalizeHost(url)
+        return h.isNotEmpty() && authHosts.contains(h)
+    }
+
+    private fun recordAuthHost(rawUrlOrHost: String?): String {
+        val h = normalizeHost(rawUrlOrHost)
+        if (h.isEmpty()) return ""
+        if (authHosts.add(h)) {
+            prefs.edit().putStringSet("auth_hosts", HashSet(authHosts)).apply()
+        }
+        return h
+    }
+
+    private fun providerLabel(provider: String): String = when (provider) {
+        "google" -> "Google"
+        "github" -> "GitHub"
+        "microsoft" -> "Microsoft"
+        "apple" -> "Apple"
+        "openai" -> "OpenAI"
+        "claude" -> "Claude"
+        else -> "Sign-in"
     }
 
     private fun emitAuthHint(
         s: Surface,
         url: String?,
         reason: String,
-        provider: String = "google",
-        handoff: Boolean = false
+        provider: String = "oauth",
+        handoff: Boolean = false,
+        rememberHost: String = ""
     ) {
         if (s.isDataDoc || url.isNullOrBlank()) return
         val handoffUrl = resolveExternalAuthUrl(url, s.lastNonAuthUrl)
         val ah = JSONObject()
-            .put("provider", provider)
+            .put("provider", provider.ifBlank { "oauth" })
             .put("url", url)
             .put("handoffUrl", handoffUrl)
             .put("reason", reason)
             .put("handoff", handoff)
-            .put("stayAllowed", s.allowEmbeddedAuth)
+            .put("stayAllowed", false)
+        if (rememberHost.isNotEmpty()) ah.put("rememberHost", rememberHost)
         push(JSONObject().put("id", s.id).put("authHint", ah))
     }
 
@@ -667,30 +742,50 @@ class WebSurfaces(
         push(JSONObject().put("id", s.id).put("clearAuthHint", true))
     }
 
-    private fun maybeHandoffGoogleSso(s: Surface, url: String?): Boolean {
-        if (s.isDataDoc || !cfgAutoExternalSso || s.allowEmbeddedAuth || !isGoogleAuthUrl(url)) return false
-        val targetUrl = resolveExternalAuthUrl(url, s.lastNonAuthUrl)
-        if (targetUrl.isBlank() || isRejectedGoogleAuthUrl(targetUrl)) {
-            emitAuthHint(s, url, "Google blocks sign-in in embedded WebViews — open site in Custom Tab", "google", false)
-            return false
-        }
+    /**
+     * Never render a provider sign-in form inside an embedded WebView — even during cooldown.
+     * Returns true whenever WebView must abort/block loading this URL (either launched Custom Tab
+     * immediately or paused in cooldown with a Custom Tab banner while cancelling WebView load).
+     */
+    private fun maybeHandoffAuth(s: Surface, url: String?, stopInPage: Boolean = false): Boolean {
+        if (s.isDataDoc || url.isNullOrBlank()) return false
+        val provider = authProviderOf(url)
+        val isAuthUrl = provider.isNotEmpty()
+        val isRemembered = isRememberedAuthHost(url)
+        if (!isAuthUrl && !isRemembered) return false
         val now = System.currentTimeMillis()
-        val key = try { (Uri.parse(targetUrl).host ?: "").lowercase() } catch (_: Throwable) { targetUrl }
-        if (now < s.suppressAutoSsoUntil || (s.lastAutoSsoKey == key && now - s.lastAutoSsoAt < AUTO_SSO_COOLDOWN_MS)) {
-            emitAuthHint(s, url, "Google blocks sign-in in embedded WebViews — tap to open $key in Custom Tab", "google", false)
-            return false
-        }
-        s.lastAutoSsoKey = key
-        s.lastAutoSsoAt = now
-        val launched = try { (activity as? HomekeeperActivity)?.openAuthCustomTab(targetUrl, s.lastNonAuthUrl) == true } catch (_: Throwable) { false }
-        emitAuthHint(
-            s,
-            url,
-            if (launched) "Opened $key in Custom Tab" else "Google blocks sign-in inside embedded WebViews",
-            "google",
-            launched
+        // If user explicitly bounced back from Chrome onto a non-login page of a remembered host, allow during cooldown.
+        if (!isAuthUrl && isRemembered && now < s.suppressAutoSsoUntil) return false
+
+        val targetUrl = resolveExternalAuthUrl(url, s.lastNonAuthUrl)
+        val remHost = recordAuthHost(
+            s.lastNonAuthUrl.ifBlank { targetUrl.ifBlank { url } }
         )
-        return launched
+        val effProvider = provider.ifBlank { "site" }
+        val key = try { (Uri.parse(targetUrl.ifBlank { url }).host ?: "").lowercase() } catch (_: Throwable) { url }
+        val inCooldown = now < s.suppressAutoSsoUntil || (s.lastAutoSsoKey == key && now - s.lastAutoSsoAt < AUTO_SSO_COOLDOWN_MS)
+
+        var launched = false
+        if (cfgAutoExternalSso && !inCooldown && targetUrl.isNotBlank() && !isRejectedGoogleAuthUrl(targetUrl)) {
+            s.lastAutoSsoKey = key
+            s.lastAutoSsoAt = now
+            launched = try { (activity as? HomekeeperActivity)?.openAuthCustomTab(targetUrl, s.lastNonAuthUrl) == true } catch (_: Throwable) { false }
+        }
+        val msg = when {
+            launched -> "Opened ${remHost.ifEmpty { key }} in Custom Tab"
+            inCooldown -> "${providerLabel(effProvider)} sign-in held out of WebView — tap to open in Custom Tab"
+            else -> "${providerLabel(effProvider)} sign-in runs in Custom Tab, never inside WebView"
+        }
+        emitAuthHint(s, url, msg, effProvider, launched, remHost)
+        if (stopInPage) {
+            try { s.view.stopLoading() } catch (_: Throwable) {}
+            if (s.lastNonAuthUrl.isNotBlank() && s.lastNonAuthUrl != url && !isProviderAuthUrl(s.lastNonAuthUrl)) {
+                try { loadWithHeaders(s.view, s.lastNonAuthUrl) } catch (_: Throwable) {}
+            } else {
+                try { s.view.loadUrl("about:blank") } catch (_: Throwable) {}
+            }
+        }
+        return true
     }
 
     private fun applySettings(s: Surface) {
@@ -819,7 +914,7 @@ class WebSurfaces(
                         handToPage(target)
                         return true
                     }
-                    if (request.isForMainFrame && maybeHandoffGoogleSso(s, target)) {
+                    if (request.isForMainFrame && maybeHandoffAuth(s, target, stopInPage = false)) {
                         return true
                     }
                     return false
@@ -852,19 +947,11 @@ class WebSurfaces(
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 surface()?.let { s ->
                     if (!url.isNullOrBlank() && (url.startsWith("https://") || url.startsWith("http://")) &&
-                        !isGoogleAuthUrl(url) && !isThirdPartyAuthUrl(url)) {
+                        !isProviderAuthUrl(url)) {
                         s.lastNonAuthUrl = url
                     }
                     state(s) { it.put("loading", true) }
-                    if (isGoogleAuthUrl(url)) {
-                        if (maybeHandoffGoogleSso(s, url)) {
-                            try { view.stopLoading() } catch (_: Throwable) {}
-                        } else {
-                            emitAuthHint(s, url, "Google blocks sign-in inside embedded WebViews")
-                        }
-                    } else if (isThirdPartyAuthUrl(url)) {
-                        emitAuthHint(s, url, "OAuth sign-in detected — open in Custom Tab if blocked", "oauth", false)
-                    }
+                    maybeHandoffAuth(s, url, stopInPage = true)
                 }
             }
 
@@ -874,9 +961,9 @@ class WebSurfaces(
                     if (s.readerOn) toggleReaderCss(s, true)
                     state(s) { it.put("loading", false); it.put("progress", 100) }
                     val t = (view.title ?: "").lowercase()
-                    if (isGoogleAuthUrl(url) || t.contains("couldn't sign you in") || t.contains("couldn\u2019t sign you in")) {
-                        emitAuthHint(s, url, "Google blocks sign-in inside embedded WebViews")
-                    } else if (!url.isNullOrBlank() && (url.startsWith("https://") || url.startsWith("http://")) && !isThirdPartyAuthUrl(url)) {
+                    if (isProviderAuthUrl(url) || t.contains("couldn't sign you in") || t.contains("couldn\u2019t sign you in")) {
+                        maybeHandoffAuth(s, url ?: s.lastNonAuthUrl, stopInPage = true)
+                    } else if (!url.isNullOrBlank() && (url.startsWith("https://") || url.startsWith("http://"))) {
                         s.lastNonAuthUrl = url
                         clearAuthHint(s)
                     }
@@ -928,14 +1015,9 @@ class WebSurfaces(
                         handed = true
                         val cur = surface()
                         val safeU = WebSurfaces.resolveExternalAuthUrl(u, cur?.lastNonAuthUrl)
-                        val canAuto = cur != null && cfgAutoExternalSso && !cur.allowEmbeddedAuth &&
-                            (isGoogleAuthUrl(u) || isThirdPartyAuthUrl(u)) &&
-                            safeU.isNotBlank() && !WebSurfaces.isRejectedGoogleAuthUrl(safeU) &&
-                            System.currentTimeMillis() >= cur.suppressAutoSsoUntil
-                        val didSso = canAuto && ((activity as? HomekeeperActivity)?.openAuthCustomTab(safeU, cur?.lastNonAuthUrl) == true)
-                        if (didSso && cur != null) {
-                            cur.lastAutoSsoAt = System.currentTimeMillis()
-                            emitAuthHint(cur, u, "Opened sign-in popup in Custom Tab", if (isGoogleAuthUrl(u)) "google" else "oauth", true)
+                        val isAuthPopup = isProviderAuthUrl(u) || isRememberedAuthHost(u)
+                        if (isAuthPopup && cur != null) {
+                            maybeHandoffAuth(cur, safeU.ifBlank { u }, stopInPage = false)
                         } else {
                             handToPage(u)
                         }

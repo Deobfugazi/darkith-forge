@@ -561,10 +561,10 @@
       "sha256": "75433f11ebb650e6a28c91b5a6662b4c67fa1fc67b5a714a9cbb9bd74253acc5"
     },
     {
-      "bytes": 196629,
+      "bytes": 202302,
       "path": "app/src/main/assets/darkith-omega-clinic.html",
       "register": "D-asset",
-      "sha256": "07dfa67384643caec68aa9fd25e52e7d2946a4587b34e4f718ed380e97e53e92"
+      "sha256": "a7ede109ca6bf89781f1cd44a17a6bf8b05f3152ff2fffcc3d82bc1601096d7a"
     },
     {
       "bytes": 18088,
@@ -633,10 +633,10 @@
       "sha256": "0bd8aa2b32e77ef84f339daf6f7b7d2a707f7b513ff04c6697ccbd4d6b61bb57"
     },
     {
-      "bytes": 1747172,
+      "bytes": 1747209,
       "path": "app/src/main/assets/homekeeper.html",
       "register": "D-asset",
-      "sha256": "9eafc3e7b62107a287e18f8e33686ceac76125eb934ebf95fcaf28bf58184f0d"
+      "sha256": "94a3fc1167399c04dc74ef1026b74ccea41987aa38554425066500554062611d"
     },
     {
       "bytes": 96790,

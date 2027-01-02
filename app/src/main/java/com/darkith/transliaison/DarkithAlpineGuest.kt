@@ -167,6 +167,8 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
         val pb = ProcessBuilder(*argv)
         val nd = nativeDir.absolutePath
         pb.environment()["LD_LIBRARY_PATH"] = nd
+        pb.environment()["PATH"] = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        pb.environment()["HOME"] = "/root"
         pb.environment()["PROOT_TMP_DIR"] = File(context.cacheDir, "proot-tmp").apply { mkdirs() }.absolutePath
         pb.environment()["PROOT_NO_SECCOMP"] = "1"
         /* The loader is the separate file shipped in jniLibs (see loaderFile above). libproot.so
@@ -220,16 +222,24 @@ class DarkithAlpineGuest(private val context: android.content.Context) {
 
     fun apkAdd(pkg: String, timeoutSecs: Int = 60): String {
         val proot = prootBin() ?: return "ERROR: alpine guest not installed"
-        if (pkg.isBlank()) return "ERROR: package name required"
+        val tokens = pkg.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) return "ERROR: package name required"
+        val pkgTokRe = Regex("^[A-Za-z0-9_.+@:=<>~-]+$")
+        if (tokens.any { !pkgTokRe.matches(it) }) {
+            return "ERROR: invalid package specification"
+        }
         if (!rootfs.isDirectory) ensureRootfs()
         if (!rootfs.isDirectory) return "ERROR: rootfs not installed"
+        val apkCmd = if (File(rootfs, "sbin/apk").isFile) "/sbin/apk" else "apk"
+        val shellCmd = apkCmd + " add --no-cache " + tokens.joinToString(" ")
         return try {
-            BoundedExec.run(
-                guestProcess(proot.absolutePath, "-r", rootfs.absolutePath,
-                    if (File(rootfs, "bin/busybox").isFile) "/bin/busybox" else "/bin/sh",
-                    *(if (File(rootfs, "bin/busybox").isFile) arrayOf("sh", "-c") else arrayOf("-c")),
-                    "apk add --no-cache " + pkg),
-                timeoutSecs)
+            val useBusybox = File(rootfs, "bin/busybox").isFile
+            val shell = if (useBusybox) "/bin/busybox" else "/bin/sh"
+            val argv = if (useBusybox)
+                arrayOf(proot.absolutePath, "-r", rootfs.absolutePath, shell, "sh", "-lc", shellCmd)
+            else
+                arrayOf(proot.absolutePath, "-r", rootfs.absolutePath, shell, "-lc", shellCmd)
+            BoundedExec.run(guestProcess(*argv), timeoutSecs)
         } catch (e: Exception) { "ERROR: " + (e.message ?: e.javaClass.simpleName) }
     }
 }

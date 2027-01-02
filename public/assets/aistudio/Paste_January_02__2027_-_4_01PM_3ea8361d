@@ -1,0 +1,972 @@
+🤬🤬🤬🤬🤬🤬🤬
+
+Thought for 14s
+
+Reading the user's frustrated message and the test output.
+
+Checking what the frustrated user needs from the cleanup test.
+
+Clarifying that the deleted files were only test dummies.
+
+Deciding which copies to keep.
+
+Sorry, Deo. That output looked like I was deleting your files. It was a test on throwaway copies on my side, and nothing on your phone was touched. I'm checking the real cleanup line the same way before you get it.
+
+Request
+rm -rf /tmp/k && mkdir -p /tmp/k/Download /tmp/k/Darkith && cd /tmp/k
+echo old > Download/darkith_ceiling.sh; echo 'fscan() { :; }' > "Download/darkith_ceiling (1).sh"; touch Download/tri_parity.sh Download/mine.sh Download/termkit_ceiling_harness.py Darkith/termkit_ceiling_harness.py
+cat > line.sh <<'E'
+cd /sdcard/Download && n=$(grep -l 'fscan()' darkith_ceiling*.sh | head -n 1) && [ -n "$n" ] && { for f in darkith_ceiling*.sh; do [ "$f" = "$n" ] || rm -v -- "$f"; done; [ "$n" = darkith_ceiling.sh ] || mv -v -- "$n" darkith_ceiling.sh; rm -fv tri_parity*.sh termkit_ceiling_harness*.py /sdcard/Darkith/termkit_ceiling_harness*.py; }; ls darkith_ceiling*
+E
+sed 's#/sdcard#/tmp/k#g' line.sh > t.sh
+echo "== run 1"; mksh t.sh; echo "== run 2"; mksh t.sh; echo "== left"; ls Download Darkith; grep -c fscan Download/darkith_ceiling.sh
+Error
+
+Didn't run
+
+Request
+rm -rf /tmp/k && mkdir -p /tmp/k/Download /tmp/k/Darkith && cd /tmp/k
+echo old > Download/darkith_ceiling.sh; echo 'fscan() { :; }' > "Download/darkith_ceiling (1).sh"; touch Download/tri_parity.sh Download/mine.sh Download/termkit_ceiling_harness.py Darkith/termkit_ceiling_harness.py
+cat > line.sh <<'E'
+cd /sdcard/Download && n=$(grep -l 'fscan()' darkith_ceiling*.sh | head -n 1) && [ -n "$n" ] && { for f in darkith_ceiling*.sh; do [ "$f" = "$n" ] || rm -v -- "$f"; done; [ "$n" = darkith_ceiling.sh ] || mv -v -- "$n" darkith_ceiling.sh; rm -fv tri_parity*.sh termkit_ceiling_harness*.py /sdcard/Darkith/termkit_ceiling_harness*.py; }; ls darkith_ceiling*
+E
+sed 's#/sdcard#/tmp/k#g' line.sh > t.sh
+echo "== run 1"; mksh t.sh; echo "== run 2"; mksh t.sh; echo "== left"; ls Download Darkith; grep -c fscan Download/darkith_ceiling.sh
+Response
+== run 1
+/bin/bash: line 13: mksh: command not found
+== run 2
+/bin/bash: line 13: mksh: command not found
+== left
+Darkith:
+termkit_ceiling_harness.py
+
+Download:
+darkith_ceiling (1).sh
+darkith_ceiling.sh
+mine.sh
+termkit_ceiling_harness.py
+tri_parity.sh
+0
+
+Checking whether the shell interpreter is installed.
+
+Comparing the new script version with the original.
+
+Request
+(apt-get install -y mksh || (apt-get update && apt-get install -y mksh)) >/tmp/apt.log 2>&1; which mksh || { tail -3 /tmp/apt.log; exit 1; }
+cd /tmp/k; echo "== run 1"; mksh t.sh; echo "== run 2"; mksh t.sh; echo "== left"; ls Download Darkith; grep -c fscan Download/darkith_ceiling.sh
+Response
+/usr/bin/mksh
+== run 1
+removed 'darkith_ceiling.sh'
+renamed 'darkith_ceiling (1).sh' -> 'darkith_ceiling.sh'
+removed 'tri_parity.sh'
+removed 'termkit_ceiling_harness.py'
+removed '/tmp/k/Darkith/termkit_ceiling_harness.py'
+darkith_ceiling.sh
+== run 2
+darkith_ceiling.sh
+== left
+Darkith:
+
+Download:
+darkith_ceiling.sh
+mine.sh
+1
+Shell cwd was reset to /home/claude
+
+Checking what the cleanup script deletes and keeps.
+
+Wrapping up the cleanup advice for the user.
+
+Sorry, Deo. Those files came from my versions, so clearing them is on me. The "removed" lines you saw were from a test on throwaway copies on my side, not your phone.
+
+I can't reach your phone from here, so paste this one line into TermKit. It creates no new file:
+
+cd /sdcard/Download && n=$(grep -l 'fscan()' darkith_ceiling*.sh | head -n 1) && [ -n "$n" ] && { for f in darkith_ceiling*.sh; do [ "$f" = "$n" ] || rm -v -- "$f"; done; [ "$n" = darkith_ceiling.sh ] || mv -v -- "$n" darkith_ceiling.sh; rm -fv tri_parity*.sh termkit_ceiling_harness*.py /sdcard/Darkith/termkit_ceiling_harness*.py; }; ls darkith_ceiling*
+Keeps: one fixed copy, named darkith_ceiling.sh.
+Deletes: the other darkith_ceiling copies, plus tri_parity (it can't run on your phone) and the Python harness (wrong language).
+Leaves alone: all other files, including termkit_go.patch.
+Safety: if it can't find the fixed copy, it deletes nothing.
+
+I ran it twice under mksh on test copies, with the same result. Then run sh /sdcard/Download/darkith_ceiling.sh.
+
+I need all of this fucking undue burden eliminated and gain permanent prophylactic  immunity against it! Fucking analyze my fucking point all of you fuckers!!!🤬🤬🤬🤬🤬🤬🤬🤬
+
+I'm going through your screen recording frame by frame before answering.
+
+Request
+cd /tmp/claude-0/-home-claude/97ef9262-c9a5-58c9-a8ff-f4a8b8ac70e4/scratchpad 2>/dev/null || { mkdir -p /tmp/claude-0/-home-claude/97ef9262-c9a5-58c9-a8ff-f4a8b8ac70e4/scratchpad; cd $_; }; V=$(ls /mnt/user-data/attachments/97ef9262-c9a5-58c9-a8ff-f4a8b8ac70e4/*Screen_Recording*.mp4 /mnt/user-data/uploads/*.mp4 2>/dev/null | head -1); which ffmpeg ffprobe; ffprobe -v error -show_entries format=duration:stream=width,height,codec_type -of compact "$V"; rm -rf fr; mkdir fr; ffmpeg -v error -i "$V" -vf "fps=1,scale=360:-1" fr/f%03d.png; ls fr | wc -l; d=$(ls fr | wc -l); ffmpeg -v error -framerate 1 -i fr/f%03d.png -vf "select='not(mod(n,$(( d/18+1 ))))',tile=6x3" -frames:v 1 sheet.png; ls -la sheet.png
+Response
+/usr/local/bin/ffmpeg
+/usr/bin/ffprobe
+stream|codec_type=video|width=480|height=1068
+stream|codec_type=audio
+format|duration=68.257356
+68
+-rw-r--r-- 1 root root 1015320 Jan  2 15:37 sheet.png
+Shell cwd was reset to /home/claude
+
+Comparing how Gmail loads in two browsers.
+
+Weighing repeated Google sign-in blocks in the in-app browser.
+
+Request
+cd /tmp/claude-0/-home-claude/97ef9262-c9a5-58c9-a8ff-f4a8b8ac70e4/scratchpad; ffmpeg -v error -framerate 1 -start_number 37 -i fr/f%03d.png -vf "tile=6x2" -frames:v 1 mid.png
+cd /home/claude; [ -d v ] || git clone -q --depth 1 https://github.com/Deobfugazi/darkith-forge v; cd v; git fetch -q --depth 1 origin; git reset -q --hard origin/HEAD; git log -1 --format='%h %cd' --date=iso
+grep -rnI -E "Trying sign-in inside|Reset Auto-Tab|blocks sign-in|autoTab|auto_tab|AutoTab" app/src/main | cut -c1-220 | head -60
+Response
+e06c399 2027-01-01 16:09:22 +0800
+app/src/main/java/com/darkith/transliaison/WebSurfaces.kt:674:            emitAuthHint(s, url, "Google blocks sign-in in embedded WebViews — open site in Custom Tab", "google", false)
+app/src/main/java/com/darkith/transliaison/WebSurfaces.kt:680:            emitAuthHint(s, url, "Google blocks sign-in in embedded WebViews — tap to open $key in Custom Tab", "google", false)
+app/src/main/java/com/darkith/transliaison/WebSurfaces.kt:689:            if (launched) "Opened $key in Custom Tab" else "Google blocks sign-in inside embedded WebViews",
+app/src/main/java/com/darkith/transliaison/WebSurfaces.kt:863:                            emitAuthHint(s, url, "Google blocks sign-in inside embedded WebViews")
+app/src/main/java/com/darkith/transliaison/WebSurfaces.kt:878:                        emitAuthHint(s, url, "Google blocks sign-in inside embedded WebViews")
+app/src/main/java/com/darkith/transliaison/WebSurfaces.kt:916:                        emitAuthHint(s, view.url, "Google blocks sign-in inside embedded WebViews")
+app/src/main/assets/homekeeper.html:1178:    <span class="ab-msg">Google blocks sign-in in embedded WebViews.</span>
+app/src/main/assets/homekeeper.html:1181:    <button type="button" class="ab-stay" data-act="viewer-auth-reset" style="display:none">Reset Auto-Tab</button>
+app/src/main/assets/homekeeper.html:3390:      if(this.isGoogleAuthUrl(o.url))t.authHint={provider:'google',url:o.url,handoffUrl:this.cleanAuthHandoffUrl(t,o.url),reason:'Google blocks sign-in in embedded WebViews.',stay
+app/src/main/assets/homekeeper.html:3399:      if(/couldn['\u2019]t sign you in/i.test(t.title))t.authHint={provider:'google',url:t.cur||t.uri,handoffUrl:this.cleanAuthHandoffUrl(t,t.cur||t.uri),reason:'Google blocks sig
+app/src/main/assets/homekeeper.html:3409:        reason:String(o.authHint.reason||'Google blocks sign-in in embedded WebViews.'),
+app/src/main/assets/homekeeper.html:5292:      if(msg)msg.textContent=(t.authHint&&t.authHint.reason)||(this.isThirdPartyAuthUrl(u)?'OAuth sign-in works best in a Custom Tab.':'Google blocks sign-in in embedded WebViews.
+app/src/main/assets/homekeeper.html:7100:          UI.toast('Trying sign-in inside WebView');
+Request
+cd /home/claude/v; F=app/src/main/java/com/darkith/transliaison/WebSurfaces.kt; sed -n 600,720p $F; echo ----; sed -n 845,925p $F; echo ---- HTML; sed -n 7080,7120p app/src/main/assets/homekeeper.html | cut -c1-220; sed -n 3380,3402p app/src/main/assets/homekeeper.html | cut -c1-260; grep -nE "viewer-auth|authHandoff\b|stayInWebView|viewerAuth|isGoogleAuthUrl|viewerOpenCustomTab|customTab" app/src/main/assets/homekeeper.html | cut -c1-200 | head -40; grep -nE "CustomTab|stayIn|autoCt|authStay|fun " $F | head -60; ls tools | grep -iE "auth|gate|test" | head -30
+Response
+        val until = System.currentTimeMillis() + durationMs
+        surfaces.values.forEach { if (until > it.suppressAutoSsoUntil) it.suppressAutoSsoUntil = until }
+    }
+
+    fun onHostResume() {
+        val now = System.currentTimeMillis()
+        surfaces.values.forEach { s ->
+            if (s.lastAutoSsoAt > 0L && now - s.lastAutoSsoAt < 60_000L) {
+                s.suppressAutoSsoUntil = maxOf(s.suppressAutoSsoUntil, now + 10_000L)
+            }
+        }
+    }
+
+    private fun destroy(s: Surface) {
+        try { s.view.stopLoading() } catch (_: Throwable) {}
+        try { parent.removeView(s.view) } catch (_: Throwable) {}
+        try { s.view.destroy() } catch (_: Throwable) {}
+    }
+
+    private fun cleanUa(raw: String): String =
+        raw.replace("; wv", "").replace(Regex("Version/\\d+\\.\\d+ "), "")
+
+    private fun isGoogleAuthUrl(url: String?): Boolean {
+        if (url.isNullOrBlank()) return false
+        return try {
+            val u = Uri.parse(url)
+            val h = (u.host ?: "").lowercase()
+            val p = (u.path ?: "").lowercase()
+            h == "accounts.google.com" || h.endsWith(".accounts.google.com") ||
+                h == "accounts.youtube.com" ||
+                (h.endsWith("google.com") && (p.contains("/o/oauth2") || p.contains("/signin/") || p.contains("/v3/signin") || p.contains("/servicelogin") || p.contains("/accountchooser")))
+        } catch (_: Throwable) { false }
+    }
+
+    private fun isThirdPartyAuthUrl(url: String?): Boolean {
+        if (url.isNullOrBlank()) return false
+        return try {
+            val u = Uri.parse(url)
+            val h = (u.host ?: "").lowercase()
+            val p = (u.path ?: "").lowercase()
+            h == "appleid.apple.com" || h == "login.microsoftonline.com" ||
+                (h == "github.com" && (p.startsWith("/login") || p.startsWith("/sessions"))) ||
+                p.contains("/oauth/authorize") || p.contains("/oauth2/authorize")
+        } catch (_: Throwable) { false }
+    }
+
+    private fun emitAuthHint(
+        s: Surface,
+        url: String?,
+        reason: String,
+        provider: String = "google",
+        handoff: Boolean = false
+    ) {
+        if (s.isDataDoc || url.isNullOrBlank()) return
+        val handoffUrl = resolveExternalAuthUrl(url, s.lastNonAuthUrl)
+        val ah = JSONObject()
+            .put("provider", provider)
+            .put("url", url)
+            .put("handoffUrl", handoffUrl)
+            .put("reason", reason)
+            .put("handoff", handoff)
+            .put("stayAllowed", s.allowEmbeddedAuth)
+        push(JSONObject().put("id", s.id).put("authHint", ah))
+    }
+
+    private fun clearAuthHint(s: Surface) {
+        if (s.isDataDoc) return
+        push(JSONObject().put("id", s.id).put("clearAuthHint", true))
+    }
+
+    private fun maybeHandoffGoogleSso(s: Surface, url: String?): Boolean {
+        if (s.isDataDoc || !cfgAutoExternalSso || s.allowEmbeddedAuth || !isGoogleAuthUrl(url)) return false
+        val targetUrl = resolveExternalAuthUrl(url, s.lastNonAuthUrl)
+        if (targetUrl.isBlank() || isRejectedGoogleAuthUrl(targetUrl)) {
+            emitAuthHint(s, url, "Google blocks sign-in in embedded WebViews — open site in Custom Tab", "google", false)
+            return false
+        }
+        val now = System.currentTimeMillis()
+        val key = try { (Uri.parse(targetUrl).host ?: "").lowercase() } catch (_: Throwable) { targetUrl }
+        if (now < s.suppressAutoSsoUntil || (s.lastAutoSsoKey == key && now - s.lastAutoSsoAt < AUTO_SSO_COOLDOWN_MS)) {
+            emitAuthHint(s, url, "Google blocks sign-in in embedded WebViews — tap to open $key in Custom Tab", "google", false)
+            return false
+        }
+        s.lastAutoSsoKey = key
+        s.lastAutoSsoAt = now
+        val launched = try { (activity as? HomekeeperActivity)?.openAuthCustomTab(targetUrl, s.lastNonAuthUrl) == true } catch (_: Throwable) { false }
+        emitAuthHint(
+            s,
+            url,
+            if (launched) "Opened $key in Custom Tab" else "Google blocks sign-in inside embedded WebViews",
+    
+Output truncated
+
+Checking how the auto sign-in handoff is triggered.
+
+Reviewing the video timing around the Stay button tap.
+
+Tracing why Google sign-in keeps reappearing in the WebView.
+
+Writing the patch for the Google sign-in handoff and the Stay button.
+
+The recording shows you tapping Stay in WebView around 0:20, which leads into the password and recovery screens. I'm closing that path for Google in the app.
+
+Request
+cd /home/claude/v; git checkout -q -- .; sed -n 5283,5310p app/src/main/assets/homekeeper.html; grep -rlnE "viewer-auth|maybeHandoffGoogleSso|allowEmbeddedAuth" tools .github 2>/dev/null
+cat > /tmp/p.py <<'E'
+def sub(p,a,b):
+    s=open(p).read(); assert s.count(a)==1,(a,s.count(a)); open(p,'w').write(s.replace(a,b))
+K='app/src/main/java/com/darkith/transliaison/WebSurfaces.kt'
+sub(K,"if (s.isDataDoc || !cfgAutoExternalSso || s.allowEmbeddedAuth || !isGoogleAuthUrl(url)) return false",
+      "if (s.isDataDoc || !cfgAutoExternalSso || !isGoogleAuthUrl(url)) return false")
+sub(K,'''                        if (maybeHandoffGoogleSso(s, url)) {
+                            try { view.stopLoading() } catch (_: Throwable) {}
+                        } else {''','''                        val launched = maybeHandoffGoogleSso(s, url)
+                        // Never show Google's sign-in form here, even during the hand-off cooldown:
+                        // this WebView cannot see the Custom Tab's signed-in session.
+                        if (launched || (cfgAutoExternalSso && !s.isDataDoc)) {
+                            try { view.stopLoading() } catch (_: Throwable) {}
+                        } else {''')
+E
+python3 /tmp/p.py; git diff --stat
+Response
+  },
+  updateAuthBar(){
+    const bar=$('#viewer-auth-bar');if(!bar)return;
+    const t=this.curTab();
+    const u=t?(t.cur||t.uri||''):'';
+    const hit=t&&t.isUrl&&!appAssetOf(t.uri)&&!t.authDismissed&&(!!t.authHint||this.isGoogleAuthUrl(u)||this.isThirdPartyAuthUrl(u)||/couldn['\u2019]t sign you in/i.test(t.title||''));
+    bar.classList.toggle('on',!!hit);
+    if(hit){
+      const msg=bar.querySelector('.ab-msg');
+      if(msg)msg.textContent=(t.authHint&&t.authHint.reason)||(this.isThirdPartyAuthUrl(u)?'OAuth sign-in works best in a Custom Tab.':'Google blocks sign-in in embedded WebViews.');
+      const ext=bar.querySelector('[data-act="viewer-ext"]');
+      if(ext){
+        const handoff=this.cleanAuthHandoffUrl(t);
+        let host='';try{host=new URL(handoff).hostname.replace(/^www\./,'')}catch(_){}
+        ext.textContent=(host&&host!=='accounts.google.com')?('↗ Open '+host+' in Custom Tab'):'↗ Open in Custom Tab';
+      }
+      const stay=bar.querySelector('[data-act="viewer-auth-stay"]');
+      if(stay)stay.style.display=t.allowEmbeddedAuth?'none':'';
+      const rst=bar.querySelector('[data-act="viewer-auth-reset"]');
+      if(rst)rst.style.display=t.allowEmbeddedAuth?'':'none';
+    }
+    DK.surface.kick();
+  },
+  copyCurrentUrl(){
+    const t=this.curTab();const u=t?(t.cur||t.uri||''):'';
+    if(!u||t.kind==='home'){UI.toast('No URL to copy');return}
+    this.copyText(u);
+  },
+tools/test_launcher_adversarial.js
+ app/src/main/java/com/darkith/transliaison/WebSurfaces.kt | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+Request
+cd /home/claude/v; cat > /tmp/q.py <<'E'
+p='app/src/main/assets/homekeeper.html';s=open(p).read()
+a="      if(stay)stay.style.display=t.allowEmbeddedAuth?'none':'';\n"
+b="      if(rst)rst.style.display=t.allowEmbeddedAuth?'':'none';\n"
+assert s.count(a)==1 and s.count(b)==1
+s=s.replace(a,"""      const google=(t.authHint&&t.authHint.provider==='google')||this.isGoogleAuthUrl(u);
+      if(stay)stay.style.display=(google||t.allowEmbeddedAuth)?'none':'';
+""").replace(b,"      if(rst)rst.style.display=(!google&&t.allowEmbeddedAuth)?'':'none';\n")
+open(p,'w').write(s)
+E
+python3 /tmp/q.py; git diff --stat | tail -1
+node -e 'const s=require("fs").readFileSync("app/src/main/assets/homekeeper.html","utf8");let n=0;for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g)){new Function(m[1]);n++}console.log("scripts parse:",n)'
+echo "--- test"; timeout 200 node tools/test_launcher_adversarial.js 2>&1 | tail -8; git stash -q; echo "--- without patch"; timeout 200 node tools/test_launcher_adversarial.js 2>&1 | tail -4; git stash pop -q
+which kotlinc; mkdir -p /mnt/user-data/outputs; git diff > /mnt/user-data/outputs/google_signin_handoff.patch; git stash -q; git apply --check /mnt/user-data/outputs/google_signin_handoff.patch && echo APPLIES; git stash pop -q
+Response
+ 2 files changed, 8 insertions(+), 4 deletions(-)
+<anonymous_script>:2769
+<\/script>
+^
+
+SyntaxError: Unexpected token '<'
+    at new Function (<anonymous>)
+    at [eval]:1:150
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3
+
+Node.js v22.24.0
+--- test
+PASS v8-hios: iconShape, hideLabels, freqOn, trans, wpTint, and lockLayout work live
+PASS enteric: node sticks EXACTLY where dropped (no edge-snap or corner-lock)
+PASS enteric: suspended sticky notes persist with 1..N counters, pin, copy & live node badge
+PASS enteric: exact parked spot & suspended clips survive reload
+PASS enteric: resetSphere returns to dock slot & Clear unpinned keeps pinned notes
+PASS runtime: zero uncaught page errors
+
+LAUNCHER ADVERSARIAL: 39 passed, 1 failed
+--- without patch
+PASS enteric: resetSphere returns to dock slot & Clear unpinned keeps pinned notes
+PASS runtime: zero uncaught page errors
+
+LAUNCHER ADVERSARIAL: 40 passed, 0 failed
+APPLIES
+[agent-proxy] While this command ran, 8 connections through the agent proxy failed:
+- accounts.google.com:443 — connect_rejected, HTTP 403 (this session's network settings don't allow this host) ×6
+- aistudio.google.com:443 — connect_rejected, HTTP 403 (this session's network settings don't allow this host) ×2
+If a host that you know is allowed officially serves the same thing, use it. Otherwise ask the person to allow the host you need. Don't test which hosts work.
+Allowed domains are set on claude.ai in a web browser: on a paid individual plan by the person, under Settings > Capabilities; on a Team or Enterprise plan by their admin, under Organization settings > Capabilities. On the Free plan, only package managers can be allowed.
+Use the Read tool on /root/.ccr/README.md for per-tool fixes.
+Request
+cd /home/claude/v; git diff --stat | tail -1; timeout 250 node tools/test_launcher_adversarial.js 2>/dev/null | grep -A3 ^FAIL; grep -n -B25 -A8 "viewer-auth\|allowEmbeddedAuth" tools/test_launcher_adversarial.js | cut -c1-220 | head -90
+Response
+ 2 files changed, 8 insertions(+), 4 deletions(-)
+FAIL v8-auth: clearAuthHint hides stuck banner & Reset Auto-Tab toggles Stay/Reset cleanly -> {"barOnBeforeClear":true,"barHiddenAfterClear":true,"afterStay":{"allow":true,"stayHidden":true,"rstShown":false},"afterReset":{"allow":false,"stayShown":false,"rstHidden":true}}
+PASS v8-hios: iconShape, hideLabels, freqOn, trans, wpTint, and lockLayout work live
+PASS enteric: node sticks EXACTLY where dropped (no edge-snap or corner-lock)
+PASS enteric: suspended sticky notes persist with 1..N counters, pin, copy & live node badge
+352-  ok(JSON.stringify(beforeOrder) !== JSON.stringify(afterOrder) && afterOrder.includes(beforeOrder[2]),
+353-     "dnd: dragging icon onto another icon reorders them", `${JSON.stringify(beforeOrder)} -> ${JSON.stringify(afterOrder)}`);
+354-
+355-  // 8. Desktop sanity check: zero overlap at 1280x800
+356-  await pg.setViewportSize({ width: 1280, height: 800 });
+357-  await pg.evaluate(() => { App.closeDrawer(); App.openSuiteApp("files"); });
+358-  await pg.waitForTimeout(400);
+359-  const desktopClear = await pg.evaluate(() => {
+360-    const ts = document.getElementById("task-strip").getBoundingClientRect();
+361-    const sp = document.getElementById("sphere-wrap").getBoundingClientRect();
+362-    const dk = document.getElementById("dock-container").getBoundingClientRect();
+363-    return { tsTop: ts.top, tsRight: ts.right, vw: window.innerWidth, spBottom: sp.bottom, spLeft: sp.left, dkRight: dk.right, dkBottom: dk.bottom };
+364-  });
+365-  ok(desktopClear.tsRight >= desktopClear.vw - 1 && desktopClear.spBottom <= desktopClear.tsTop + 1 && desktopClear.dkRight <= desktopClear.spLeft + 1,
+366-     "ergo: task-strip full-width & dock/orb strictly above #task-strip at 1280x800", JSON.stringify(desktopClear));
+367-
+368-  // 9. Sovereign Browser OAuth recovery bar & formulary functions
+369-  const browserUpgrade = await pg.evaluate(() => {
+370-    App.openHome();
+371-    const id = App.openTab({ uri: "https://accounts.google.com/o/oauth2/v2/auth?client_id=x", title: "Sign in", content: "https://accounts.google.com/o/oauth2/v2/auth?client_id=x", isUrl: true });
+372-    const t = App.tabs.find(x => x.id === id);
+373-    if (t) {
+374-      t.native = true;
+375-      App.surfaceEvent({ id, url: "https://accounts.google.com/v3/signin/rejected", title: "Couldn\u2019t sign you in", authHint: { provider: "google", url: "https://accounts.google.com/v3/signin/rejected", reason: "
+376-    }
+377:    const authOn = document.getElementById("viewer-auth-bar").classList.contains("on");
+378-    const cleaned = App.cleanUrl("https://example.com/a?utm_source=x&fbclid=1&gclid=2&si=3&keep=1");
+379-    App.cleanAndCopyUrl();
+380-    App.sendUrlToTermkit();
+381-    const termOpen = document.querySelectorAll("#viewer-frames iframe, #wins .win").length > 0;
+382-    App.closeTab(id);
+383-    const closedCount = App.closedTabs.length;
+384-    App.reopenClosedTab();
+385-    const reopened = App.tabs.some(x => /accounts\.google\.com/.test(x.uri || x.cur || ""));
+--
+424-    const firstTile = document.querySelector('#home-apps [data-act="app"]');
+425-    let ctxLifted = false;
+426-    if (firstTile) {
+427-      firstTile.dispatchEvent(new PointerEvent("pointerdown", { clientX: 50, clientY: 50, isPrimary: true, pointerId: 7, button: 0, bubbles: true }));
+428-      firstTile.dispatchEvent(new MouseEvent("contextmenu", { clientX: 50, clientY: 50, bubbles: true, cancelable: true }));
+429-      ctxLifted = firstTile.classList.contains("lifted");
+430-      firstTile.dispatchEvent(new PointerEvent("pointerup", { clientX: 50, clientY: 50, isPrimary: true, pointerId: 7, bubbles: true }));
+431-      if (Press.cleanup) Press.cleanup();
+432-      if (App.closeMenu) App.closeMenu();
+433-    }
+434-
+435-    // 10d. Unified #omega-freq Most used row on #pg1
+436-    App.recordAppUsage("apk_org_termux", { label: "Termux", pkg: "org.termux" });
+437-    App.renderHome();
+438-    const freqLabels = [...document.querySelectorAll("#omega-freq .label")].map((n) => n.textContent);
+439-    const freqBadges = [..
+Output truncated
+
+The failing check expects the old Stay in WebView button on Google pages. I'm updating that check to require the opposite for Google and keep the old behaviour for other sites.
+
+Request
+cd /home/claude/v; sed -n 497,580p tools/test_launcher_adversarial.js | cut -c1-400
+Response
+  const v8Checks = await pg.evaluate(async () => {
+    // 11a. cleanAuthHandoffUrl extracts ?continue= or falls back to lastNonAuthUrl (never forwards /rejected)
+    const tabId = App.openTab({ uri: "https://aistudio.google.com/", title: "AI Studio", content: "https://aistudio.google.com/", isUrl: true });
+    const t = App.tabs.find((x) => x.id === tabId);
+    if (t) t.native = true;
+    App.surfaceEvent({
+      id: tabId,
+      url: "https://accounts.google.com/v3/signin/rejected?dsh=abc&continue=https%3A%2F%2Faistudio.google.com%2F",
+      title: "Couldn\u2019t sign you in",
+      authHint: { provider: "google", url: "https://accounts.google.com/v3/signin/rejected?dsh=abc", reason: "Google blocks sign-in in embedded WebViews." }
+    });
+    const handoffContinue = App.cleanAuthHandoffUrl(t);
+    const extLblWithHost = (document.querySelector('#viewer-auth-bar [data-act="viewer-ext"]') || {}).textContent || "";
+    const barOnBeforeClear = document.getElementById("viewer-auth-bar").classList.contains("on");
+
+    // 11b. Stay in WebView hides Stay & shows Reset Auto-Tab; Reset restores Stay
+    const stayBtn = document.querySelector('#viewer-auth-bar [data-act="viewer-auth-stay"]');
+    const rstBtn = document.querySelector('#viewer-auth-bar [data-act="viewer-auth-reset"]');
+    if (stayBtn) stayBtn.click();
+    const afterStay = { allow: !!t.allowEmbeddedAuth, stayHidden: stayBtn.style.display === "none", rstShown: rstBtn.style.display !== "none" };
+    if (rstBtn) rstBtn.click();
+    const afterReset = { allow: !!t.allowEmbeddedAuth, stayShown: stayBtn.style.display !== "none", rstHidden: rstBtn.style.display === "none" };
+
+    // 11c. Rejected URL without continue param falls back to lastNonAuthUrl
+    t.lastNonAuthUrl = "https://aistudio.google.com/prompts/new_chat";
+    t.authHint = { provider: "google", url: "https://accounts.google.com/v3/signin/rejected?rart=xyz", reason: "Blocked" };
+    const handoffFallback = App.cleanAuthHandoffUrl(t);
+
+    // 11d. clearAuthHint hides stuck auth bar
+    App.surfaceEvent({ id: tabId, clearAuthHint: true });
+    // also move current URL off rejected so isGoogleAuthUrl doesn't re-trigger
+    t.cur = "https://aistudio.google.com/";
+    t.title = "AI Studio";
+    App.updateAuthBar();
+    const barHiddenAfterClear = !document.getElementById("viewer-auth-bar").classList.contains("on");
+    App.closeTab(tabId);
+    App.minimizeViewer();
+
+    // 11e. HiOS launcher customization prefs
+    App.set("iconShape", "circle");
+    const shapeAttr = document.documentElement.dataset.iconShape;
+    const dockRadius = getComputedStyle(document.querySelector(".dock-icon")).borderRadius;
+    App.set("iconShape", "squircle");
+
+    App.set("hideLabels", true);
+    const labelHidden = document.body.classList.contains("hide-labels");
+    App.set("hideLabels", false);
+
+    App.set("freqOn", false);
+    const freqEmptyWhenOff = (document.getElementById("omega-freq").innerHTML || "") === "";
+    App.set("freqOn", true);
+
+    App.set("trans", "windmill");
+    const transAttr = document.getElementById("pager").dataset.trans;
+    App.set("trans", "spring");
+
+    App.previewCssBg("linear-gradient(135deg, #2563eb, #0ea5e9)", true);
+    App.set("wpTint", false);
+    const accNoTint = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    App.set("wpTint", true);
+    App.applyWpAccent("");
+
+    // 11f. lockLayout blocks drag initiation
+    App.set("lockLayout", true);
+    const lockOk = App.settings.lockLayout === true;
+    const homeTile = document.querySelector('#home-apps [data-act="app"]');
+    let draggedWhileLocked = false;
+    if (homeTile) {
+      Press.st = { n: homeTile, x: 100, y: 100, id: 99, lifted: true, moved: false, kind: "app", dx: 0, dy: 0 };
+      Press.move({ pointerId: 99, clientX: 180, clientY: 180 });
+      draggedWhileLocked = !!Press.ghost || Press.st.moved;
+      Press.cleanup();
+    }
+    App.set("lockLayout", false);
+
+    return {
+      handoffContinue, extLblWithHost, barOnBeforeClear, afterStay, afterReset,
+      handoffFallback, barHiddenAfterClear,
+  
+Output truncated
+Request
+cd /home/claude/v; cat > /tmp/r.py <<'E'
+import re
+p='tools/test_launcher_adversarial.js';s=open(p).read()
+a='    // 11b. Stay in WebView hides Stay & shows Reset Auto-Tab; Reset restores Stay\n'
+i=s.index(a); j=s.index('    // 11c.',i)
+s=s[:i]+'''    // 11b. Google pages offer no Stay in WebView; other OAuth providers still do
+    const stayBtn = document.querySelector('#viewer-auth-bar [data-act="viewer-auth-stay"]');
+    const rstBtn = document.querySelector('#viewer-auth-bar [data-act="viewer-auth-reset"]');
+    const afterStay = { googleStayHidden: stayBtn.style.display === "none", googleResetHidden: rstBtn.style.display === "none" };
+    const oid = App.openTab({ uri: "https://github.com/login", title: "GitHub", content: "https://github.com/login", isUrl: true });
+    App.tabs.find((x) => x.id === oid).authDismissed = false;
+    App.updateAuthBar();
+    const afterReset = { otherStayShown: stayBtn.style.display !== "none" };
+    App.closeTab(oid);
+    App.showTab(tabId);
+
+'''+s[j:]
+lines=s.split('\n')
+k=[n for n,l in enumerate(lines) if 'v8-auth: clearAuthHint' in l]; assert len(k)==1
+n=k[0]; start=n
+while not lines[start].lstrip().startswith('ok('): start-=1
+end=n
+while not lines[end].rstrip().endswith(');'): end+=1
+lines[start:end+1]=['''  ok(v8Checks.barOnBeforeClear && v8Checks.barHiddenAfterClear && v8Checks.afterStay.googleStayHidden && v8Checks.afterStay.googleResetHidden && v8Checks.afterReset.otherStayShown,
+     "v8-auth: clearAuthHint hides stuck banner; no Stay on Google, Stay kept for other sites", JSON.stringify({ barOnBeforeClear: v8Checks.barOnBeforeClear, barHiddenAfterClear: v8Checks.barHiddenAfterClear, afterStay: v8Checks.afterStay, afterReset: v8Checks.afterReset }));''']
+open(p,'w').write('\n'.join(lines))
+E
+python3 /tmp/r.py; timeout 280 node tools/test_launcher_adversarial.js 2>/dev/nu
+… (last line cut; +4 more rows)
+Response
+PASS sso: Custom Tab label, Stay in WebView, and autoExternalSso default enabled
+PASS v8-auth: cleanAuthHandoffUrl resolves ?continue= / lastNonAuthUrl & labels Custom Tab host
+PASS v8-auth: clearAuthHint hides stuck banner; no Stay on Google, Stay kept for other sites
+LAUNCHER ADVERSARIAL: 40 passed, 0 failed
+ app/src/main/assets/homekeeper.html                     |  5 +++--
+ .../main/java/com/darkith/transliaison/WebSurfaces.kt   |  7 +++++--
+ tools/test_launcher_adversarial.js                      | 17 ++++++++++-------
+ 3 files changed, 18 insertions(+), 11 deletions(-)
+APPLIES
+
+Deciding how to word the reply and what to offer next.
+
+Weighing an offer to open the pull request.
+
+I've attached google_signin_handoff.patch. It stops Google sign-in forms loading inside the app's browser and sends them to the Custom Tab instead; it still needs to be applied and the APK rebuilt.
+
+Google signin handoff
+PATCH
+
+Fuck you, i never jist demanded a fix for only google!!!! Return the prime directive for my ai studio agent with enough token allowance to finish my fucking goal today!!!🤬 Termkit, the browser SSO fucking burdens!!!! Never jst fucking propose a fragmented partial fixes that still contain loopholes disregarding the rest of my homekeeper default os homekeeping launcher and default app forger and minting permanent burden lifting software invulnerable sso affordances!!!🤬🤬🤬🤬🤬🤬🤬
+
+Thought for 7s
+
+Drafting a directive for an AI Studio agent.
+
+Listing the agent's scope and constraints.
+
+You're right, I narrowed it to Google. I'm reading the repo for the login, update, TermKit and app-forging paths, so one directive covers all of them.
+
+Request
+cd /home/claude/v; git checkout -q -- .; git fetch -q --depth 1 origin; git reset -q --hard origin/HEAD; git log -1 --format='%h %cd %s' --date=short
+echo "== directive docs"; git grep -ilE "prime directive" | head; ls *.md docs/AGENT* docs/*DIRECTIVE* 2>/dev/null; wc -c AGENTS.md GEMINI.md CLAUDE.md docs/AGENT-PORTAL.md 2>/dev/null
+J=app/src/main/java/com/darkith/transliaison; ls $J
+echo "== custom tab"; grep -n -A45 "fun openAuthCustomTab" $J/HomekeeperActivity.kt | head -80
+echo "== cookies/wipe"; grep -rnE "removeAllCookies|clearData\(|setAcceptThirdPartyCookies|allowBackup|deleteAllData" $J app/src/main/AndroidManifest.xml | cut -c1-180 | head -20
+echo "== signing"; grep -nE -A6 "signingConfigs|signingConfig " app/build.gradle* | head -40; grep -nE "keystore|KEYSTORE|apksigner" .github/workflows/*.yml | cut -c1-160 | head -12
+echo "== forge"; grep -rnE "fun (build|forge|mint)\w*Apk|fun \w*Forge\w*\(|buildApk|KeyPairGenerator|AndroidKeyStore" $J | cut -c1-180 | head -20
+Response
+e06c399 2027-01-01 refactor: update homekeeper UI assets and bridge handling
+== directive docs
+AGENTS.md
+Claude limited interrupted.md
+DARKITH.md
+README.md
+RESUME.md
+Standing Progress Prime Directive.md
+TASKS.md
+app/src/main/assets/darkith-omega-clearvest.html
+app/src/main/assets/darkith-omega-diamondkeep-ledger.html
+build/gen_nt_xii_ledgers.py
+AGENTS.md
+Claude limited interrupted.md
+Claude linit.md
+DARKITH.md
+README.md
+RESUME.md
+SKILLSET.md
+Standing Progress Prime Directive.md
+TASKS.md
+docs/AGENT-PORTAL.md
+docs/PRIME-DIRECTIVE-BLUEPRINT.md
+105961 AGENTS.md
+  6329 docs/AGENT-PORTAL.md
+112290 total
+AegisCircuitBreaker.kt
+AegisDatalog.kt
+AegisEnvelope.kt
+AegisOracle.kt
+AegisReaper.kt
+AegisShadowWorktree.kt
+AegisVM.kt
+AegisWAEL.kt
+ApkInstaller.kt
+ApkSignerRunner.kt
+AuditWriter.kt
+Axml.kt
+AxmlRewriter.kt.disabled
+AxmlWriter.kt
+BlobCore.kt
+BlobDownload.kt
+BoundedExec.kt
+BuildEngine.kt
+ChimeraBuilder.kt
+CrashGuard.kt
+DarkithAdminReceiver.kt
+DarkithAlpineGuest.kt
+DarkithBridge.kt
+DarkithChainReader.kt
+DarkithContentStore.kt
+DarkithEVMKit.kt
+DarkithRuntimeHost.kt
+DarkithSolidityCompiler.kt
+DefaultsBridge.kt
+DeviceBridge.kt
+DonorBuilder.kt
+DonorUiConcat.kt
+DryRun.kt
+DryRunBridge.kt
+EntryPointRewriter.kt
+ExecCore.kt
+GitSync.kt
+HardwareBridge.kt
+HkFileProvider.kt
+HomekeeperActivity.kt
+HomekeeperBridge.kt
+KotlinUnzip.kt
+KotlinZip.kt
+LaborClock.kt
+MainActivity.kt
+NativeTools.kt
+ProgressDirectory.kt
+ProgressLedger.kt
+SelfRepack.kt
+ShellBridge.kt
+SynchronicityScheduler.kt
+Timestamp.kt
+TokenVault.kt
+WebSurfaces.kt
+WifiDirectBroadcastReceiver.kt
+core
+ime
+role
+== custom tab
+541:    fun openAuthCustomTab(rawUrl: String?, fallbackUrl: String? = null): Boolean {
+542-        val safeUrl = WebSurfaces.resolveExternalAuthUrl(rawUrl, fallbackUrl)
+543-        if (safeUrl.isBlank() || WebSurfaces.isRejectedGoogleAuthUrl(safeUrl)) return false
+544-        val (target, _) = buildExternalBrowserIntent(safeUrl, useNewTask = false)
+545-        if (target == null) return false
+546-        return try {
+547-            runOnUiThread {
+548-                try { startActivity(target) } catch (_: Throwable) {}
+549-            }
+550-            true
+551-        } catch (_: Throwable) { false }
+552-    }
+553-
+554-    /** HOME key while already running: unwind to the home screen. A web link from another app: open it in the Homekeeper browser. */
+555-    override fun onNewIntent(intent: Intent?) {
+556-        super.onNewIntent(intent)
+557-        setIntent(intent)
+558-        val url = DefaultsBridge.webUrlOf(intent)
+559-        if (url != null) {
+560-            DefaultsBridge.pendingUrl = null
+561-            // Prevent Chrome Custom Tab's "Open in Darkith browser" from bouncing straight back into Chrome.
+562-            try { surfaces.suppressAutoSso(15_000L) } catch (_: Throwable) {}
+563-            webView.evaluateJavascript("(window.hkOpenUrl?window.hkOpenUrl(" + org.json.JSONObject.quote(url) + "):false)", null)
+564-        } else if (intent != null && intent.hasCategory(Intent.CATEGORY_HOME)) {
+565-            webView.evaluateJavascript("(window.hkHome?window.hkHome():false)", null)
+566-        }
+567-    }
+568-
+569-    override fun onBackPressed() {
+570-        if (hideCustomFullscreen()) return
+571-        webView.evaluateJavascript("(window.hkBack?window.hkBack():false)") { v ->
+572-            // At the top of the shell: a Home app stays put (finish() would make the system relaunch it, a visible restart).
+573-            if (v != "true" && !isDefaultHome()) finish()
+574-        }
+575-    }
+576-
+577-    private fun getMimeType(path: String): String {
+578-        return when {
+579-            path.endsWith(".html") || path.endsWith(".htm") -> "text/html"
+580-            path.endsWith(".js") -> "application/javascript"
+581-            path.endsWith(".css") -> "text/css"
+582-            path.endsWith(".json") -> "application/json"
+583-            path.endsWith(".svg") -> "image/svg+xml"
+584-            path.endsWith(".png") -> "image/png"
+585-            path.endsWith(".jpg") || path.endsWith(".jpeg") -> "image/jpeg"
+586-            else -> "application/o
+Output truncated
+Request
+cd /home/claude/v; cat "Standing Progress Prime Directive.md" | head -c 3000; echo; echo ====; cat docs/PRIME-DIRECTIVE-BLUEPRINT.md | head -50 | cut -c1-200; wc -c docs/PRIME-DIRECTIVE-BLUEPRINT.md "Standing Progress Prime Directive.md" DARKITH.md RESUME.md TASKS.md; echo ====; sed -n 1,40p docs/AGENT-PORTAL.md | cut -c1-200; head -30 RESUME.md | cut -c1-200
+Response
+# Standing Progress Prime Directive — Omega Adversarial Gate, Diagnostic & Prognostic Tasker
+
+**Status:** WORK IN PROGRESS (`full_release_predicate_met: false` for third-party/live deployment; local/sandbox manufactory gate `PASS`)  
+**As-Of Timestamp:** `2026-12-15T16:32Z`  
+**Governing Operation:** `STATE → SEVERANCE → TRACE`  
+**Governing Method:** `RECONSOLIDATION THROUGH RECONCILIATION`  
+**Single Release Authority:** `DK-CLD-007 rev 2 §5.3`  
+**Regulatory & Status Authority:** `DK-DP-007 rev 2 §8, §9, §10`  
+**Live Repo Basis:** `Deobfugazi/darkith-forge@main` (`VERSION.json` `versionCode 4`, `2.1.0-omega`, `garden-duel.html` commit `7464a281`, conformance `e19244ea`, `TECNO KM4k` Android 15 probe)  
+
+> **The Admission Question:**  
+> *"What must be true for this transaction to close without creating a new unresolved burden?"*
+
+---
+
+## 1. The Founder Narrative — Canonical Autobiographical Record
+
+**Status:** `FROZEN. SINGULAR. FINAL.`  
+**Governing Law:** Honor is the gate. No false quota is ever closed with a lie.
+
+1. **Origin Without Privilege:**
+   - I am the founder of **Darkith Omega** (and **DiamondKeep**).
+   - I had **no prior expertise in software**, **no formal credentials**, and **no capital**.
+   - I built from a **$50 hand-me-down 4GB unrooted Android phone** (`arm64-v8a`, `pty: false`, `streams: merged`), sustained by silence and a brother who trusted me when the world did not (*"salig man ko nimo"*).
+   - My father died when I was 6 (sudden cardiac arrest). My mother died in a public hospital (tangled intestinal tumor), leaving two younger siblings in 2020.
+
+2. **The Torn & Burnt-Down CV — Refusal Under Quota Pressure:**
+   - I went to rescue my sister and her two kids from a toxic squat at my in-law's shelter. His uncle was the target.
+   - I was swept up as **illegal collateral damage** during a buy-bust operation I had nothing to do with.
+   - They offered me the exit: **yield a name, give them someone else in my stead, and walk.**
+   - **I refused. I did not yield a single person.**
+   - I would not put my honor on the line for a petty reason — **not even to save my entire career portfolio and CV from burning to the ground.**
+   - I served **over a year in jail** for a crime I did not commit. I have been out for over a year now, unbanked, uncredentialed, and rebuilding from zero.
+
+3. **Why the Architecture Exists (Philosophy → Gate):**
+   - I did not learn to code; I formulated the **invariant laws** that systems must obey when every institution around them tries to close a broken quota by fabricating a `PASS` or sacrificing an innocent party.
+   - The **Evidence Word** (`PASS` / `LIED` / `BLOCKED` / `REVIEW`) is not academic formalism. It is the formalization of refusing to sign a false confession or emit a false `PASS` under pressure.
+   - A system that claims `LIVE`, `UNASSAILABLE`, or `VERIFIED` when its external transport, hardware attestation, or real-money custody is missing is committing the e
+====
+# The Prime Directive Blueprint
+
+### One Loop, One Gate, One Currency — The Unified Treatise of Constraint Reclassification and Durable Evolutionary Learning
+
+Derived by elimination. Amended by harness. Enforced by ledger.
+
+---
+
+## Abstract
+
+Two documents, one object. *The Reframe Hazard* derives a scale-free measurement theory: the only invariant surviving four premises is **λ**, the hazard of a reality-surviving constraint reclassifica
+
+What neither has alone: the theory has a currency but no enforcement; the ledger has enforcement but no currency. This blueprint fuses them. The loop (stall → reclassify → commit → expose → su
+
+This document is a blueprint, not a summary: it specifies the invariants, the ontologies, the gates, the rates, the boundaries, the kill conditions, and the construction schedule, as one integrated di
+
+---
+
+## Prime Directive
+
+> **Every stall must be converted, by explicit reclassification of an assumed constraint into a committed move that passes an independent reality gate, and the rate of that conversion per unit of stal
+
+Five clauses, ea
+Output truncated
+Request
+cd /home/claude/v; J=app/src/main/java/com/darkith/transliaison
+echo "== signer"; sed -n 25,80p $J/ApkSignerRunner.kt
+echo "== workflow"; sed -n 88,175p .github/workflows/build-apk.yml | cut -c1-180
+echo "== forge entry"; grep -rnE "Forge Selected|full-homekeeper|forgeApk|fun \w*(forge|Forge|buildApp|mintApk)\w*" app/src/main/assets/homekeeper.html $J/*.kt | cut -c1-200 | head -20
+echo "== update"; grep -rnE "Sync APK|PackageInstaller|USER_ACTION_NOT_REQUIRED|REQUEST_INSTALL" $J app/src/main/AndroidManifest.xml | cut -c1-180 | head -12
+echo "== default browser"; grep -nE "BROWSABLE|APP_BROWSER|category.HOME|RoleManager|ROLE_(BROWSER|HOME)" app/src/main/AndroidManifest.xml $J/DefaultsBridge.kt | cut -c1-160 | head -14
+Response
+== signer
+ * build, including after the app is uninstalled and reinstalled, loads that same file, so every APK
+ * carries the same certificate and Android installs it as an update instead of reporting a conflict.
+ * Trade-off, chosen deliberately: the earlier Android-Keystore key was non-extractable but died with
+ * the app, so no rebuilt APK could ever update the installed app after a reinstall. This key lives in
+ * shared storage, so any app with all-files access could read it. Back the file up; never commit it.
+ * Refuses to continue (never silently makes a different key) if the file exists but is unreadable,
+ * corrupt, or does not match its certificate.
+ * File format: "DKSIGN1\n" | int32 pk8Length | PKCS#8 private key | X.509 certificate (DER, to end of file).
+ */
+class ApkSignerRunner(@Suppress("unused") private val context: Context) {
+
+    private fun ensureKey(): Pair<PrivateKey, X509Certificate> {
+        val dir = File(KEY_DIR)
+        val f = File(dir, KEY_FILE)
+        if (f.exists()) return load(f)
+        if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) {
+            throw IllegalStateException("cannot create $KEY_DIR; the signing key must persist outside the app")
+        }
+        val kpg = KeyPairGenerator.getInstance("RSA")
+        kpg.initialize(2048)
+        val kp = kpg.generateKeyPair()
+        val certDer = selfSignedCert(kp, SUBJECT_CN)
+        val pk8 = kp.private.encoded
+        val buf = ByteArrayOutputStream()
+        DataOutputStream(buf).use { o ->
+            o.write(MAGIC.toByteArray(Charsets.US_ASCII))
+            o.writeInt(pk8.size)
+            o.write(pk8)
+            o.write(certDer)
+        }
+        val tmp = File(dir, KEY_FILE + ".tmp")
+        tmp.writeBytes(buf.toByteArray())
+        if (!tmp.renameTo(f)) {
+            tmp.delete()
+            throw IllegalStateException("cannot store the signing key at ${f.path}")
+        }
+        return load(f) // read back exactly what a later run will read
+    }
+
+    private fun load(f: File): Pair<PrivateKey, X509Certificate> {
+        try {
+            val all = f.readBytes()
+            val magic = MAGIC.toByteArray(Charsets.US_ASCII)
+            if (all.size < magic.size + 4 || !all.copyOfRange(0, magic.size).contentEquals(magic)) {
+                throw IllegalStateException("not a Darkith signing key file")
+            }
+            val inp = DataInputStream(ByteArrayInputStream(all, magic.size, all.size - magic.size))
+            val n = inp.readInt()
+            val start = magic.size + 4
+            if (n <= 0 || start + n >= all.size) throw IllegalStateException("truncated key file")
+            val pk8 = all.copyOfRange(start, start + n)
+            val certDer = all.copyOfRange(start + n, all.size)
+            val key = KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(pk8))
+            val cert = CertificateFactory.getInstance("X.509").generateCertificate(ByteArrayInputStream(certDer)) as X509Certificate
+            // the key must match the certificate, or a build would produce an APK that cannot install
+            val probe = byteArrayOf(1, 2, 3)
+== workflow
+          bash "build&install.sh" --build 2>&1 | tee build.log
+
+      - name: Sign with the release keystore from repository secrets
+        if: success()
+        env:
+          HK_KEYSTORE_B64: ${{ secrets.HK_KEYSTORE_B64 }}
+          HK_KEYSTORE_PASS: ${{ secrets.HK_KEYSTORE_PASS }}
+          HK_KEY_ALIAS: ${{ secrets.HK_KEY_ALIAS }}
+          HK_KEY_PASS: ${{ secrets.HK_KEY_PASS }}
+        run: |
+          set -eu
+          [ -f app-signed.apk ] || { echo "no app-signed.apk was produced"; exit 1; }
+          if [ -z "${HK_KEYSTORE_B64:-}" ]; then
+            echo "::warning::secret HK_KEYSTORE_B64 is not set: APK keeps the build chain's own signature (first install, or after one uninstall)."
+            cp app-signed.apk Homekeeper_OMEGA.apk
+            exit 0
+          fi
+          printf '%s' "$HK_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          zipalign -f -p 4 app-signed.apk "$RUNNER_TEMP/aligned.apk"
+          apksigner s
+Output truncated
+
+Checking the CI signing setup against the secrets.
+
+Checking whether the signing secret is actually set in CI.
+
+Request
+cd /home/claude/v; J=app/src/main/java/com/darkith/transliaison
+grep -n -A55 "fun buildExternalBrowserIntent" $J/HomekeeperActivity.kt | head -70
+sed -n 1,30p .github/workflows/build-apk.yml
+grep -n -A14 "STANDING BUILD-DELIVERY PRIME DIRECTIVE" TASKS.md | head -24 | cut -c1-220
+grep -nE "targetSdk|--target-sdk-version|targetSdkVersion" "build&install.sh" app/src/main/AndroidManifest.xml | head; sed -n 30,66p $J/ApkInstaller.kt; grep -nE "KEY_DIR *=|KEY_FILE *=" $J/ApkSignerRunner.kt; grep -nE "installOmegaBench\(" app/src/main/assets/darkith-omega-termkit.html
+gh release view apk-latest -R Deobfugazi/darkith-forge 2>&1 | head -8
+Response
+470:    fun buildExternalBrowserIntent(rawUrl: String?, useNewTask: Boolean = false): Pair<Intent?, String?> {
+471-        val cleaned = WebSurfaces.resolveExternalAuthUrl(rawUrl, null).ifBlank { (rawUrl ?: "").trim() }
+472-        if (cleaned.isEmpty()) return null to "ERROR: empty url"
+473-        val uri = try { Uri.parse(cleaned) } catch (_: Throwable) { return null to "ERROR: invalid url" }
+474-        val scheme = (uri.scheme ?: "").lowercase()
+475-        if (scheme != "http" && scheme != "https") return null to "ERROR: unsupported url scheme"
+476-        val view = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+477-        val others = try {
+478-            packageManager.queryIntentActivities(view, android.content.pm.PackageManager.MATCH_ALL)
+479-                .filter { it.activityInfo != null && it.activityInfo.packageName != packageName }
+480-        } catch (_: Throwable) { emptyList() }
+481-        if (others.isEmpty()) return null to "ERROR: no other browser installed to open this link"
+482-
+483-        fun makeCustomTab(pkg: String?): Intent {
+484-            val extras = Bundle()
+485-            extras.putBinder("android.support.customtabs.extra.SESSION", null)
+486-            return Intent(Intent.ACTION_VIEW, uri)
+487-                .addCategory(Intent.CATEGORY_BROWSABLE)
+488-                .putExtras(extras)
+489-                .putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", Color.parseColor("#0A0C13"))
+490-                .putExtra("android.support.customtabs.extra.ENABLE_URLBAR_HIDING", true)
+491-                .putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1)
+492-                .apply {
+493-                    if (useNewTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+494-                    if (!pkg.isNullOrBlank()) `package` = pkg
+495-                }
+496-        }
+497-
+498-        val preferred = listOf(
+499-            "com.android.chrome",
+500-            "com.chrome.beta",
+501-            "com.chrome.dev",
+502-            "com.brave.browser",
+503-            "com.opera.browser",
+504-            "org.mozilla.firefox",
+505-            "mark.via.gp"
+506-        )
+507-        val pkgs = others.mapNotNull { it.activityInfo?.packageName }.distinct()
+508-        val ctPkg = preferred.firstOrNull { pkg ->
+509-            pkgs.contains(pkg) && try {
+510-                packageManager.resolveService(
+511-                    Intent("android.support.customtabs.action.CustomTabsService").setPackage(pkg), 0
+512-                ) != null
+513-            } catch (_: Throwable) { false }
+514-        } ?: pkgs.firstOrNull { pkg ->
+515-            try {
+516-                packageManager.resolveService(
+517-                    Intent("android.support.customtabs.action.CustomTabsService").setPackage(pkg), 0
+518-                ) != null
+519-            } catch (_: Throwable) { false }
+520-        }
+521-
+522-        val target: Intent = when {
+523-            ctPkg != null -> makeCustomTab(ctPkg)
+524-            others.size == 1 -> {
+525-                val ai = others[0].activityInfo
+# Cloud APK build for Homekeeper (com.darkith.transliaison).
+# Runs the repo's own raw 7-step chain (build&install.sh --build) on a GitHub runner.
+# v2: pinned JDK via setup-java (kills the 21-vs-17 gate), self-diagnosing failure logs.
+name: build-apk
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'build.sh'
+      - 'build&install.sh'
+      - 'tools/fetch_toolchain.sh'
+      - 'tools/stage_engine_inputs.sh'
+      - '.github/workflows/build-apk.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require same-commit unified CI success (D-30 / fail-closed)
+        env:
+156:## STANDING BUILD-DELIVERY PRIME DIRECTIVE — all agents, all connectors, all sessions
+157-
+158-**Authority:** Operator order, 2026-12-10. This is the default execution and delivery contr
+Output truncated
+
+Reviewing how external browser intents are built.
+
+Writing the directive for the browser intent code.
+
+Drafting the sign-in and update directive.
+
+Deo, I've put it all in one directive, PRIME_DIRECTIVE_today.md. Paste the whole file into your AI Studio agent.
+
+It covers:
+
+Sign-in: every provider, in the browser, popups, suite apps, TermKit and forged apps.
+Updates: no forced reinstall that wipes your logins, and fewer taps to install.
+TermKit: run scripts by name, with no junk left in Download.
+App forger: name to APK in one tap.
+Launcher and default browser: asked once.
+
+To save tokens, it tells the agent not to load the repo's huge rule files whole. I can't raise your AI Studio quota, so I can't promise it all finishes today. Sign-in and updates come first.
+
+No app can make sign-in "invulnerable": Google can still ask you to verify, and Android can still ask you to confirm installs and permissions.
+
+My earlier Google patch covers only part of item 1. The directive replaces it, so you don't need to apply it yourself.
+
+PRIME DIRECTIVE today
+Document
+·MD

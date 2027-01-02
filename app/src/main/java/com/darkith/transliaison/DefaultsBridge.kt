@@ -90,8 +90,26 @@ class DefaultsBridge(private val host: Activity) {
                 exempt == false -> "AUTO_REVOKABLE"
                 else -> "UNKNOWN"
             }
+            val versionCode: Long = try {
+                val pi = if (Build.VERSION.SDK_INT >= 33) {
+                    host.packageManager.getPackageInfo(host.packageName, PackageManager.PackageInfoFlags.of(0))
+                } else {
+                    @Suppress("DEPRECATION")
+                    host.packageManager.getPackageInfo(host.packageName, 0)
+                }
+                if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+            } catch (_: Throwable) { 0L }
+            val bootCount: Int = if (Build.VERSION.SDK_INT >= 24) {
+                try { Settings.Global.getInt(host.contentResolver, Settings.Global.BOOT_COUNT, -1) } catch (_: Throwable) { -1 }
+            } else -1
+            val bootId: String = try {
+                java.io.File("/proc/sys/kernel/random/boot_id").takeIf { it.isFile }?.readText()?.trim().orEmpty()
+            } catch (_: Throwable) { "" }
             val roleSig = listOf(home, browser, dialer, sms, asst).joinToString("|")
             JSONObject().put("self", host.packageName).put("sdk", Build.VERSION.SDK_INT)
+                .put("versionCode", versionCode)
+                .put("bootCount", bootCount)
+                .put("bootId", bootId)
                 .put("exempt", exempt ?: JSONObject.NULL)
                 .put("hibernationState", hibernationState)
                 .put("roleSig", roleSig)

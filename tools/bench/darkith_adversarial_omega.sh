@@ -6,8 +6,8 @@
 #   3) POSIX Host Linux/Termux/CI (`bash`, `dash`, `sh`)
 #
 # Usage:
-#   source /sdcard/Download/darkith_adversarial_omega.sh
-#   sh /sdcard/Download/darkith_adversarial_omega.sh
+#   sh /sdcard/Darkith/scripts/darkith_adversarial_omega.sh
+#   source /sdcard/Darkith/scripts/darkith_adversarial_omega.sh
 #   bash tools/bench/darkith_adversarial_omega.sh
 #
 # Honest rules (DK-SG-4.41 / M13):
@@ -60,7 +60,7 @@ fi
 # Self-digest binding (M13 / receipt provenance)
 SCRIPT_PATH="${DARKITH_BENCH_SCRIPT:-}"
 if [ -z "$SCRIPT_PATH" ]; then
-  for cand_s in "$0" "/sdcard/Download/darkith_adversarial_omega.sh" "/sdcard/Download/darkith_adversarial.sh"; do
+  for cand_s in "$0" "/sdcard/Darkith/scripts/darkith_adversarial_omega.sh" "/sdcard/Download/darkith_adversarial_omega.sh" "/sdcard/Download/darkith_adversarial.sh"; do
     if [ -f "$cand_s" ] && grep -q "DARKITH ADVERSARIAL OMEGA" "$cand_s" 2>/dev/null; then
       SCRIPT_PATH="$cand_s"
       break

@@ -34,6 +34,9 @@ function makeBridgeScript(opts = {}) {
     window.__domAlerts = 0;
     window.__existing = ${JSON.stringify(opts.existing || "")};
     window.__written = {};
+    window.__mtimes = {};
+    window.__brokenScripts = {};
+    window.__deleted = [];
     window.__repoExists = ${Boolean(opts.repoExists)};
     window.__shaOnDisk = ${JSON.stringify(opts.shaOnDisk || GOOD_SHA)};
     window.__shaSidecar = ${JSON.stringify(opts.shaSidecar !== undefined ? opts.shaSidecar : GOOD_SHA)};
@@ -47,13 +50,45 @@ function makeBridgeScript(opts = {}) {
       },
       fileWrite: function (p, content) {
         window.__written[p] = String(content);
+        if (!Object.prototype.hasOwnProperty.call(window.__mtimes, p)) {
+          window.__mtimes[p] = Date.now();
+        }
         return "OK";
+      },
+      fileDelete: function (p) {
+        if (Object.prototype.hasOwnProperty.call(window.__written, p)) {
+          delete window.__written[p];
+          window.__deleted.push(p);
+          return "OK";
+        }
+        return "ERROR: missing " + p;
+      },
+      fileDirs: function () { return "OK"; },
+      fileStat: function (p) {
+        if (Object.prototype.hasOwnProperty.call(window.__written, p)) {
+          return JSON.stringify({
+            name: p.split("/").pop(),
+            path: p,
+            type: "file",
+            bytes: String(window.__written[p]).length,
+            mtime: Number(window.__mtimes[p] || 0)
+          });
+        }
+        return "ERROR: not found";
       },
       fileList: function (p) {
         return JSON.stringify(Object.keys(window.__written).filter((k) => k.startsWith(p)).map((k) => ({ name: k.split("/").pop(), type: "file", bytes: window.__written[k].length })));
       },
       shellExecT: function (c) {
         window.__sh.push(c);
+        if (c.indexOf("sh -n ") >= 0) {
+          const mm = /sh -n '([^']+)'/.exec(c);
+          const sp = mm ? mm[1] : "";
+          if (window.__brokenScripts[sp] || /SYNTAX_BROKEN/.test(window.__written[sp] || "")) {
+            return "exit=2\\nsyntax error near unexpected token\\n";
+          }
+          return "exit=0\\n";
+        }
         if (c.indexOf("printf") >= 0 && c.indexOf("$HOME") >= 0) return "exit=0\\n/sdcard/Darkith\\n";
         if (c.indexOf(".darkith-git.json") >= 0) return window.__repoExists ? "exit=0\\n" : "exit=1\\n";
         if (c.indexOf("grep -F") >= 0 && c.indexOf("ls ") >= 0) return "exit=0\\n" + window.__existing;
@@ -221,18 +256,19 @@ function makeBridgeScript(opts = {}) {
     ok(navRes.length === 2 && navRes[0].k === "files" && /path=/.test(navRes[0].q) && navRes[1].k === "clinic",
       "route-files & route-clinic: delegate cleanly to HKNav.go", JSON.stringify(navRes));
 
-    /* 7b. bench install + bench run writes exact darkith_adversarial_omega.sh to Download */
+    /* 7b. bench install + bench run writes exact darkith_adversarial_omega.sh to /sdcard/Darkith/scripts */
     await pg.evaluate(() => { window.__sh.length = 0; });
     await run(pg, "bench run");
     const expectedBench = fs.readFileSync(path.resolve("tools/bench/darkith_adversarial_omega.sh"), "utf8");
     const benchState = await pg.evaluate(() => ({ written: window.__written, sh: window.__sh.slice() }));
-    const wOmega = benchState.written["/sdcard/Download/darkith_adversarial_omega.sh"];
-    const wAlias = benchState.written["/sdcard/Download/darkith_adversarial.sh"];
-    ok(wOmega === expectedBench && wAlias === expectedBench,
-      "bench run: writes byte-identical darkith_adversarial_omega.sh to both Download targets",
-      "omega=" + (wOmega ? wOmega.length : 0) + " alias=" + (wAlias ? wAlias.length : 0) + " expect=" + expectedBench.length);
-    ok(benchState.sh.some((c) => c.indexOf("sh /sdcard/Download/darkith_adversarial_omega.sh") >= 0),
-      "bench run: executes /sdcard/Download/darkith_adversarial_omega.sh via /system/bin/sh",
+    const wOmega = benchState.written["/sdcard/Darkith/scripts/darkith_adversarial_omega.sh"];
+    const wDl = benchState.written["/sdcard/Download/darkith_adversarial_omega.sh"];
+    const wDlAlias = benchState.written["/sdcard/Download/darkith_adversarial.sh"];
+    ok(wOmega === expectedBench && !wDl && !wDlAlias,
+      "bench run: writes byte-identical darkith_adversarial_omega.sh to /sdcard/Darkith/scripts (not Download)",
+      "omega=" + (wOmega ? wOmega.length : 0) + " dl=" + Boolean(wDl) + " expect=" + expectedBench.length);
+    ok(benchState.sh.some((c) => c.indexOf("sh '/sdcard/Darkith/scripts/darkith_adversarial_omega.sh'") >= 0 || c.indexOf("sh /sdcard/Darkith/scripts/darkith_adversarial_omega.sh") >= 0),
+      "bench run: executes /sdcard/Darkith/scripts/darkith_adversarial_omega.sh via sh",
       JSON.stringify(benchState.sh));
 
     ok(errs.length === 0, "termkit live: zero page errors", JSON.stringify(errs));
@@ -508,6 +544,92 @@ function makeBridgeScript(opts = {}) {
     ok(/HTML error page|private without token|sync --check/i.test(out),
       "html 404: explains private repo/missing release clearly", out.slice(-300));
     ok(errs.length === 0, "html 404: zero page errors", JSON.stringify(errs));
+    await ctx.close();
+  }
+
+  /* 21. W3: go <name> picks newest copy, refuses broken sh -n without fallback, and rerun works */
+  {
+    const { ctx, pg, errs } = await openTerm();
+    await pg.evaluate(() => {
+      window.__written["/sdcard/Download/demo.sh"] = "echo old\n";
+      window.__mtimes["/sdcard/Download/demo.sh"] = 1000;
+      window.__written["/sdcard/Darkith/scripts/demo.sh"] = "echo newest\n";
+      window.__mtimes["/sdcard/Darkith/scripts/demo.sh"] = 5000;
+      window.__written["/sdcard/Download/broken.sh"] = "echo valid_older\n";
+      window.__mtimes["/sdcard/Download/broken.sh"] = 1000;
+      window.__written["/sdcard/Darkith/scripts/broken.sh"] = "SYNTAX_BROKEN\n";
+      window.__mtimes["/sdcard/Darkith/scripts/broken.sh"] = 9000;
+      window.__sh.length = 0;
+    });
+    await run(pg, "go demo arg1");
+    let shExecs = await pg.evaluate(() => window.__sh.slice());
+    ok(shExecs.some((c) => c.indexOf("sh '/sdcard/Darkith/scripts/demo.sh' 'arg1'") >= 0)
+       && !shExecs.some((c) => c.indexOf("/sdcard/Download/demo.sh") >= 0 && c.indexOf("sh -n") < 0),
+      "W3 go: picks newest copy by mtime (/sdcard/Darkith/scripts/demo.sh)", JSON.stringify(shExecs));
+
+    await pg.evaluate(() => { window.__sh.length = 0; });
+    await run(pg, "rerun");
+    shExecs = await pg.evaluate(() => window.__sh.slice());
+    ok(shExecs.some((c) => c.indexOf("sh '/sdcard/Darkith/scripts/demo.sh' 'arg1'") >= 0),
+      "W3 rerun: re-executes last valid go script with args", JSON.stringify(shExecs));
+
+    await pg.evaluate(() => { window.__sh.length = 0; });
+    await run(pg, "go broken");
+    const outBroken = await lines(pg);
+    shExecs = await pg.evaluate(() => window.__sh.slice());
+    ok(/\[BLOCKED\].*refused broken script/i.test(outBroken)
+       && !shExecs.some((c) => c.indexOf("sh '/sdcard/Download/broken.sh'") >= 0)
+       && !shExecs.some((c) => c.indexOf("sh '/sdcard/Darkith/scripts/broken.sh'") >= 0),
+      "W3 go: refuses broken newest script (sh -n failed) without falling back to older copy", JSON.stringify(shExecs));
+    ok(errs.length === 0, "W3 go/rerun: zero page errors", JSON.stringify(errs));
+    await ctx.close();
+  }
+
+  /* 22. W3: clean lists only app-written files, asks once, and leaves untracked user files untouched */
+  {
+    const { ctx, pg, errs } = await openTerm();
+    await pg.evaluate(() => {
+      window.__written["/sdcard/Darkith/user_notes.txt"] = "user data do not delete";
+      window.__mtimes["/sdcard/Darkith/user_notes.txt"] = 1234;
+    });
+    await run(pg, "bench install");
+    await run(pg, "savelog");
+    await run(pg, "clean");
+    const previewOut = await lines(pg);
+    const beforeConfirm = await pg.evaluate(() => ({
+      hasBench: Boolean(window.__written["/sdcard/Darkith/scripts/darkith_adversarial_omega.sh"]),
+      hasUser: Boolean(window.__written["/sdcard/Darkith/user_notes.txt"])
+    }));
+    ok(/Ask once/i.test(previewOut)
+       && /\/sdcard\/Darkith\/scripts\/darkith_adversarial_omega\.sh/.test(previewOut)
+       && !/user_notes\.txt/.test(previewOut)
+       && beforeConfirm.hasBench && beforeConfirm.hasUser,
+      "W3 clean: lists tracked app-written files, asks once, deletes nothing before confirmation", JSON.stringify(beforeConfirm));
+
+    await run(pg, "clean --yes");
+    const afterConfirm = await pg.evaluate(() => ({
+      hasBench: Boolean(window.__written["/sdcard/Darkith/scripts/darkith_adversarial_omega.sh"]),
+      hasUser: Boolean(window.__written["/sdcard/Darkith/user_notes.txt"]),
+      deleted: window.__deleted.slice()
+    }));
+    ok(!afterConfirm.hasBench && afterConfirm.hasUser
+       && afterConfirm.deleted.includes("/sdcard/Darkith/scripts/darkith_adversarial_omega.sh")
+       && !afterConfirm.deleted.includes("/sdcard/Darkith/user_notes.txt"),
+      "W3 clean --yes: removes ONLY app-written tracked files and keeps untracked user files", JSON.stringify(afterConfirm));
+
+    const routed = await pg.evaluate(() => {
+      window.__routed = [];
+      window.route = (u) => { window.__routed.push(u); return { ok: true }; };
+      const inp = document.getElementById("term-input");
+      inp.value = "echo visit https://github.com/login";
+      document.getElementById("term-form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      const lnk = [...document.querySelectorAll("a.tk-link")].find((a) => a.dataset.tkUrl === "https://github.com/login");
+      if (lnk) lnk.click();
+      return { found: Boolean(lnk), routed: window.__routed };
+    });
+    ok(routed.found && routed.routed[0] === "https://github.com/login",
+      "W1/W3 linkifyNode: terminal URLs render clickable .tk-link and delegate to window.route", JSON.stringify(routed));
+    ok(errs.length === 0, "W3 clean/link: zero page errors", JSON.stringify(errs));
     await ctx.close();
   }
 

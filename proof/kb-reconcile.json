@@ -6,6 +6,18 @@
       "bytes_on_disk": 26623,
       "delta": 6241,
       "path": "TASKS.md"
+    },
+    {
+      "bytes_declared": 196629,
+      "bytes_on_disk": 202302,
+      "delta": 5673,
+      "path": "app/src/main/assets/darkith-omega-clinic.html"
+    },
+    {
+      "bytes_declared": 1747172,
+      "bytes_on_disk": 1747209,
+      "delta": 37,
+      "path": "app/src/main/assets/homekeeper.html"
     }
   ],
   "entries": 140,
@@ -102,7 +114,6 @@
     "savf.html",
     "app/src/main/assets/darkith-omega-camera.html",
     "app/src/main/assets/darkith-omega-clearvest.html",
-    "app/src/main/assets/darkith-omega-clinic.html",
     "app/src/main/assets/darkith-omega-clock.html",
     "app/src/main/assets/darkith-omega-contacts.html",
     "app/src/main/assets/darkith-omega-diamondkeep-ledger.html",
@@ -114,7 +125,6 @@
     "app/src/main/assets/darkith-omega-termkit.html",
     "app/src/main/assets/darkith_ui.html",
     "app/src/main/assets/games/garden-duel.html",
-    "app/src/main/assets/homekeeper.html",
     "app/src/main/assets/savf_core.html",
     "omega-app/src/main/assets/github_console.html",
     "omega-app/src/main/assets/omega_studio.html",
@@ -152,7 +162,10 @@
   ],
   "missing": [],
   "registers": 9,
-  "undeclared_drift": [],
+  "undeclared_drift": [
+    "app/src/main/assets/darkith-omega-clinic.html",
+    "app/src/main/assets/homekeeper.html"
+  ],
   "undeclared_missing": [],
-  "verdict": "RECONCILED"
+  "verdict": "RECONCILIATION_INCOMPLETE"
 }

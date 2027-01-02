@@ -35,6 +35,9 @@ class ApkInstaller(private val context: Context) {
         var receiver: BroadcastReceiver? = null
         try {
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+            }
             sessionId = pi.createSession(params)
             val session = pi.openSession(sessionId)
             try {

@@ -34,13 +34,16 @@ const FAKE = (withBridge) => withBridge ? `
 (function(){
   window.__defCalls = [];
   window.__homeHeld = false;
+  window.__browserHeld = false;
+  window.__verCode = 8;
+  window.__bootCount = 12;
   let pend = "https://example.org/from-another-app";
   window.darkithDefaults = {
     status: function(){
       window.__defCalls.push("status");
       const rows = [
         {id:"home",title:"Home app",holder:window.__homeHeld?"com.darkith.transliaison":"com.transsion.hilauncher",holderLabel:window.__homeHeld?"Darkith":"HiOS Launcher",ours:window.__homeHeld,requestable:true,note:""},
-        {id:"browser",title:"Browser app",holder:"mark.via",holderLabel:"Via",ours:false,requestable:true,note:""},
+        {id:"browser",title:"Browser app",holder:window.__browserHeld?"com.darkith.transliaison":"mark.via",holderLabel:window.__browserHeld?"Darkith":"Via",ours:window.__browserHeld,requestable:true,note:""},
         {id:"dialer",title:"Phone app",holder:"com.google.android.dialer",holderLabel:"Phone",ours:false,requestable:true,note:"places and answers calls in Homekeeper"},
         {id:"sms",title:"SMS app",holder:"com.google.android.apps.messaging",holderLabel:"Messages",ours:false,requestable:true,note:"texts are stored and notified; picture messages are announced, not downloaded"},
         {id:"assistant",title:"Digital assistant",holder:"x.y",holderLabel:"App Manager",ours:false,requestable:true,note:"the assistant button opens Homekeeper; this is not a speech engine"}
@@ -48,9 +51,12 @@ const FAKE = (withBridge) => withBridge ? `
       return JSON.stringify({
         self:"com.darkith.transliaison",
         sdk:35,
+        versionCode:window.__verCode,
+        bootCount:window.__bootCount,
+        bootId:"boot-test-1",
         exempt:false,
         hibernationState:"AUTO_REVOKABLE",
-        roleSig:[window.__homeHeld?"com.darkith.transliaison":"com.transsion.hilauncher","mark.via","com.google.android.dialer","com.google.android.apps.messaging","x.y"].join("|"),
+        roleSig:[window.__homeHeld?"com.darkith.transliaison":"com.transsion.hilauncher",window.__browserHeld?"com.darkith.transliaison":"mark.via","com.google.android.dialer","com.google.android.apps.messaging","x.y"].join("|"),
         rows:rows
       });
     },
@@ -110,7 +116,11 @@ const FAKE = (withBridge) => withBridge ? `
     "hwPermRequest: probe-independent (no DryRun.on() fork); calls DryRun.hit and returns identical JSON live and dry-run");
   ok(/isAutoRevokeWhitelisted/.test(dfl) && /hibernationState/.test(dfl) && /openAutoRevokeSettings/.test(dfl),
     "defaults bridge: reads API 30+ auto-revoke whitelist state, emits roleSig, and exposes App info launcher");
-  ok(/viewerExt\(\)[\s\S]{0,260}UI\.toast\(r\.err/.test(hkHtml) && /winExt\(id\)[\s\S]{0,280}UI\.toast\(r\.err/.test(hkHtml),
+  ok(/versionCode/.test(dfl) && /BOOT_COUNT/.test(dfl) && /bootCount/.test(dfl),
+    "defaults bridge: emits versionCode and bootCount for per-update/per-reboot role re-checks");
+  ok(/isProviderAuthUrl[\s\S]{0,160}openAuthCustomTab/.test(act) && /buildExternalBrowserIntent[\s\S]{0,900}packageName != packageName/.test(act),
+    "activity: cold and warm auth links route to non-self Custom Tab with zero ROLE_BROWSER self-loop");
+  ok(/viewerExt\(\)[\s\S]{0,600}UI\.toast\(r\.err/.test(hkHtml) && /winExt\(id\)[\s\S]{0,360}UI\.toast\(r\.err/.test(hkHtml),
     "browser UI: viewerExt and winExt toast errors instead of looping back to window.open when openExternal refuses");
 
   // ---- page side, bridge present
@@ -122,6 +132,12 @@ const FAKE = (withBridge) => withBridge ? `
     await pg.goto(PAGE); await pg.waitForTimeout(1500);
     const picked = await pg.evaluate(() => window.__defCalls.indexOf("takePending") >= 0);
     ok(picked, "page: takes the pending web link once at boot");
+    const bootRoleBtns = await pg.evaluate(() => ({
+      on: document.getElementById("role-check-banner").classList.contains("on"),
+      btns: Array.from(document.querySelectorAll("[data-role-ask]")).map((b) => b.getAttribute("data-role-ask"))
+    }));
+    ok(bootRoleBtns.on && JSON.stringify(bootRoleBtns.btns) === JSON.stringify(["home", "browser"]),
+      "W5 role check: asks for missing Home and Browser roles at initial boot", JSON.stringify(bootRoleBtns));
     const tabHas = await pg.evaluate(() => { try { return JSON.stringify(App.tabs.map((t) => t.uri || t.key || "")).indexOf("example.org/from-another-app") >= 0; } catch (e) { return "ERR " + e; } });
     ok(tabHas === true, "page: the pending link opened as a browser tab", String(tabHas));
     const hooks = await pg.evaluate(() => ({
@@ -175,6 +191,43 @@ const FAKE = (withBridge) => withBridge ? `
     }
     const hk = await pg.evaluate(() => { App.resolve("aegis://settings"); const r = window.hkHome(); return { r, view: App.view }; });
     ok(hk.r === true && hk.view === "home", "HOME key: hkHome unwinds Settings back to the home view", JSON.stringify(hk));
+
+    // W5: Role prompt checks (asked once at startup, silent on same version+boot, re-checked on update & reboot, silent when held)
+    const w5 = await pg.evaluate(() => {
+      const firstShown = document.getElementById("role-check-banner").classList.contains("on");
+      const firstBtns = Array.from(document.querySelectorAll("[data-role-ask]")).map((b) => b.getAttribute("data-role-ask"));
+      document.querySelector('[data-role-dismiss]')?.click();
+      const afterDismiss = document.getElementById("role-check-banner").classList.contains("on");
+      // Re-checking on same bootCount & versionCode must stay silent (no nag)
+      const sameBootSecondCheck = App.checkCoreRolesOnce();
+      // Simulated app update (versionCode 8 -> 9) re-checks once
+      window.__verCode = 9;
+      const onUpdate = App.checkCoreRolesOnce();
+      const onUpdateVisible = document.getElementById("role-check-banner").classList.contains("on");
+      document.querySelector('[data-role-dismiss]')?.click();
+      // Simulated device reboot (bootCount 12 -> 13) re-checks once
+      window.__bootCount = 13;
+      const onReboot = App.checkCoreRolesOnce();
+      const onRebootVisible = document.getElementById("role-check-banner").classList.contains("on");
+      // Both Home & Browser held -> banner closes immediately and never prompts even on another reboot/update
+      window.__homeHeld = true;
+      window.__browserHeld = true;
+      window.hkDefaultsChanged();
+      const afterBothHeld = document.getElementById("role-check-banner").classList.contains("on");
+      window.__verCode = 10;
+      window.__bootCount = 14;
+      const nextEpochWhenHeld = App.checkCoreRolesOnce();
+      return { firstShown, firstBtns, afterDismiss, sameBootSecondCheck, onUpdate, onUpdateVisible, onReboot, onRebootVisible, afterBothHeld, nextEpochWhenHeld };
+    });
+    ok(
+      w5.firstShown && JSON.stringify(w5.firstBtns) === JSON.stringify(["browser"])
+      && !w5.afterDismiss && !w5.sameBootSecondCheck
+      && w5.onUpdate && w5.onUpdateVisible
+      && w5.onReboot && w5.onRebootVisible
+      && !w5.afterBothHeld && !w5.nextEpochWhenHeld,
+      "W5 role check: updates remaining missing roles when one is granted, stays silent until versionCode update or bootCount reboot, and stays silent when both roles held",
+      JSON.stringify(w5)
+    );
     ok(errs.length === 0, "page: zero page errors", JSON.stringify(errs));
     await ctx.close();
   }

@@ -318,7 +318,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .dlg h3{font-size:18px;margin-bottom:8px}.dlg p{font-size:14px;color:var(--dim);margin-bottom:14px;white-space:pre-wrap}
 .dlg textarea,.dlg input{width:100%;background:var(--panel-solid);border:1px solid var(--line-bright);border-radius:14px;color:var(--ink);padding:14px;font-family:var(--mono);font-size:14px;outline:none;margin-bottom:14px}
 .dlg textarea{height:150px;resize:none}
-.dlg-btns{display:flex;gap:10px}.dlg-btns button{flex:1;margin:0}
+.dlg-btns{display:flex;gap:10px;flex-wrap:wrap}.dlg-btns button{flex:1 1 110px;margin:0}
+.dlg-meta{background:var(--panel-solid);border:1px solid var(--line-bright);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:12px;line-height:1.45;color:var(--dim)}
+.dlg-meta strong{color:var(--ink)}
+.dlg-meta .ok{color:var(--green,#7ee787);font-weight:700}
+.dlg-meta .warn{color:var(--accent);font-weight:700}
+.role-banner{display:none;margin:14px 0 0;padding:12px 14px;border-radius:18px;border:1px solid rgba(232,194,104,.35);background:var(--panel-solid);gap:8px;flex-direction:column}
+.role-banner.on{display:flex}
+.role-banner-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--ink)}
+.role-banner-sub{font-size:11.5px;line-height:1.4;color:var(--dim)}
+.role-banner-btns{display:flex;flex-wrap:wrap;gap:8px}
+.role-banner-btns button{flex:1 1 auto;min-height:36px;padding:7px 12px}
 #toast{position:fixed;left:50%;bottom:calc(var(--sab) + var(--task-h) + 96px);z-index:95;transform:translate(-50%,30px);opacity:0;padding:12px 18px;border-radius:18px;font-size:13px;max-width:86vw;pointer-events:none;transition:transform .45s var(--sp),opacity .25s}
 #toast.on{transform:translate(-50%,0);opacity:1}
 
@@ -827,7 +837,6 @@ body:not(.light-mode) .app-icon .glyph{background:#121318;box-shadow:none;border
 #az-rail span.on{color:var(--accent);background:var(--accent-dim);transform:scale(1.25)}
 #omega-freq{margin-top:14px}
 #omega-freq-grid{margin-top:6px}
-#viewer-auth-bar button.ab-stay{border-color:rgba(255,255,255,.24);color:var(--ink)}
 [data-icon-shape="square"] .app-icon .glyph,body:not(.light-mode)[data-icon-shape="square"] .app-icon .glyph{border-radius:10%}
 [data-icon-shape="rounded"] .app-icon .glyph,body:not(.light-mode)[data-icon-shape="rounded"] .app-icon .glyph{border-radius:22%}
 [data-icon-shape="squircle"] .app-icon .glyph,body:not(.light-mode)[data-icon-shape="squircle"] .app-icon .glyph{border-radius:30%}
@@ -1175,10 +1184,8 @@ body:not(.light-mode) .dock-icon{background:rgba(255,255,255,.045);border:1px so
   </div>
   <div id="viewer-prog"><i></i></div>
   <div id="viewer-auth-bar" role="status" aria-live="polite">
-    <span class="ab-msg">Google blocks sign-in in embedded WebViews.</span>
+    <span class="ab-msg">Sign in with Custom Tab so your session stays signed in across Homekeeper.</span>
     <button type="button" class="pri" data-act="viewer-ext">↗ Open in Custom Tab</button>
-    <button type="button" class="ab-stay" data-act="viewer-auth-stay">Stay in WebView</button>
-    <button type="button" class="ab-stay" data-act="viewer-auth-reset" style="display:none">Reset Auto-Tab</button>
     <button type="button" data-act="viewer-copy-url">Copy URL</button>
     <button type="button" data-act="viewer-toggle-3p">3P Cookies</button>
     <button type="button" class="x" data-act="viewer-auth-dismiss" aria-label="Dismiss">✕</button>
@@ -2164,10 +2171,12 @@ const App={
         if(this._brRoleSig&&curSig&&curSig!==this._brRoleSig)this._brRoleStale=true;
         if(this.view==='settings'&&this.settingsRefreshTop)changed=this.settingsRefreshTop('defaults');
         if(this.view==='bridge')this.renderBridgeMap();
+        if(this.checkCoreRolesOnce)this.checkCoreRolesOnce({refreshOnly:true});
       }catch(_){}
       return changed;
     };
     try{if(window.darkithDefaults&&typeof window.darkithDefaults.takePendingUrl==='function'){const pu=String(window.darkithDefaults.takePendingUrl()||'');if(pu)setTimeout(()=>window.hkOpenUrl(pu),600)}}catch(_){}
+    try{if(this.checkCoreRolesOnce)setTimeout(()=>this.checkCoreRolesOnce(),250)}catch(_){}
     window.triggerMemoryYield=()=>this.yieldAll();
     addEventListener('resize',()=>this.winList().forEach(w=>this.winLayout(w)));
     window.hkBookmark=(u,title)=>{
@@ -2211,6 +2220,7 @@ const App={
     if(Array.isArray(bh)&&bh.length&&!this.browserHistory.length)this.browserHistory=bh;
     this.mintedApps=(this.mintedApps||[]).filter(a=>a&&a.id!=='app_browser'&&!String(a.action||'').includes('diamondkeep'));
     this.browserCfg={...this.DEFAULT_BROWSER_CFG,...(store.get('darkith_browser_cfg',null)||{})};
+    this.authHosts=[...new Set((store.get('darkith_auth_hosts',[])||[]).map(h=>this.normalizeAuthHost(h)).filter(h=>h&&!this.isIdpOnlyHost(h)))];
     this.sitePerms=store.get('darkith_site_perms',{})||{};
     this.downloads=store.get('darkith_downloads',[])||[];
     this.clips=store.get('darkith_enteric_clips',[])||[];
@@ -2522,6 +2532,7 @@ const App={
     p1.innerHTML=`<div class="wgrid">
       <div class="widget glass" data-act="logs-open"><div class="w-label">Aegis kernel</div><div class="w-value gold" id="w-kernel" style="font-size:22px">ACTIVE</div><div class="w-sub" id="w-kernel-s">—</div></div>
       <div class="widget glass" data-act="vault-open"><div class="w-label">WebView JS heap</div><div class="w-value cyan" id="w-ram" style="font-size:22px">—</div><div class="w-sub">not phone RAM · tabs: <span id="w-live">0</span></div></div></div>
+      <div id="role-check-banner" class="role-banner" role="region" aria-label="Default Home and Browser check"></div>
       <div class="app-grid" id="home-apps"></div>
       <div id="omega-freq"></div>`;
     p2.innerHTML=`<div class="wgrid">
@@ -2532,6 +2543,7 @@ const App={
     const g=$('#home-apps');
     apps.forEach((a,i)=>g.appendChild(this.appTile(a,i+1)));
     this.renderFreqRow();
+    if(this._activeRoleBanner)this.renderRoleCheckBanner(this._activeRoleBanner);
     this.drawHeat();this.tickWidgets();
   },
   appGlyphHtml(a){
@@ -3207,8 +3219,10 @@ if(m==='forgetest'){
   },
   _mkTab(o,show){
     const key=canonUri(o.uri||o.content||'');
-    const initNonAuth=(o.isUrl&&/^https?:\/\//i.test(o.content||'')&&!this.isGoogleAuthUrl(o.content)&&!this.isThirdPartyAuthUrl(o.content))?o.content:'';
-    const t={id:'tab_'+(++this.tabSeq),key,uri:o.uri,title:o.title||'Tab',content:o.content,isUrl:!!o.isUrl,trusted:!!o.trusted,kind:o.kind||'',mime:o.mime||'',rawDoc:o.rawDoc||'',docMode:o.docMode||'render',untrusted:!!o.untrusted,reader:false,frame:null,bin:false,t:Date.now(),snap:null,lastNonAuthUrl:initNonAuth};
+    const isAuth=!!(o.isUrl&&this.isProviderAuthUrl(o.content));
+    const initNonAuth=(o.isUrl&&/^https?:\/\//i.test(o.content||'')&&!isAuth)?o.content:'';
+    const initHint=isAuth?{provider:this.authProviderOf(o.content)||'oauth',url:o.content,handoffUrl:this.cleanAuthHandoffUrl(null,o.content),reason:this.authReasonFor(o.content),stayAllowed:false}:null;
+    const t={id:'tab_'+(++this.tabSeq),key,uri:o.uri,title:o.title||'Tab',content:o.content,isUrl:!!o.isUrl,trusted:!!o.trusted,kind:o.kind||'',mime:o.mime||'',rawDoc:o.rawDoc||'',docMode:o.docMode||'render',untrusted:!!o.untrusted,reader:false,frame:null,bin:false,t:Date.now(),snap:null,lastNonAuthUrl:initNonAuth,authHint:initHint};
     this.tabs.push(t);
     if(show){this.showTab(t.id);this.autoYield()}
     else this.renderViewerTabs();
@@ -3221,10 +3235,17 @@ if(m==='forgetest'){
     store.set('darkith_browser_tabs',urls.slice(-(this.browserCfg.tabLimit||6)));
   },
   /* A web address asked for by anything: returns {id, focused}. focused=true means an existing
-   * tab for the same page was reused. */
+   * tab for the same page was reused. Auth URLs and remembered login hosts route to Custom Tab. */
   openWebUri(url,title){
     const key=canonUri(url);
     if(!/^https?:\/\//i.test(key))return{id:null,focused:false};
+    const hasExt=!!(window.darkith&&typeof window.darkith.openExternal==='function');
+    if(hasExt&&(this.isProviderAuthUrl(key)||this.isRememberedAuthHost(key))){
+      const h=this.normalizeAuthHost(key);
+      if(h&&!this.isIdpOnlyHost(h))this.rememberAuthHost(h);
+      const r=bcall('openExternal',key);
+      if(r.ok){UI.toast('Opened Sign-In in Custom Tab');return{id:null,focused:false,external:true}}
+    }
     const before=this.tabs.find(t=>t.key===key||(t.cur&&canonUri(t.cur)===key));
     let host='web';try{host=new URL(key).hostname}catch(_){}
     const id=this.openTab({uri:key,title:title||host,content:key,isUrl:true});
@@ -3335,6 +3356,13 @@ if(m==='forgetest'){
       if(/refused|not an http|bad tab id/i.test(r.err||'')){t.refused=true;UI.toast('Not opened: '+String(r.err).replace(/^ERROR:\s*/,''));this.log('web surface refused '+url+': '+r.err,'err');return}
       this.log('web surface unavailable ('+r.err+'); using a frame','err');
     }
+    if(web&&this.isProviderAuthUrl(t.cur||t.content)){
+      const handoff=this.cleanAuthHandoffUrl(t,t.cur||t.content);
+      const msg=this.authReasonFor(t.cur||t.content);
+      const card='<!doctype html><meta charset="utf-8"><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0a0b0e;color:#e8ecf1;font:14px/1.5 system-ui,sans-serif"><div style="max-width:360px;background:#12141b;border:1px solid #2b3040;border-radius:14px;padding:18px"><h3 style="margin:0 0 8px;font-size:16px;color:#e8c268">Sign in with Custom Tab</h3><p style="margin:0 0 10px;color:#b8c0cc">'+esc(msg)+'</p><p style="margin:0;font-size:12px;color:#7e8794;word-break:break-all">'+esc(handoff)+'</p></div></body>';
+      t.frame=DK.mountFrame($('#viewer-frames'),{id:t.id,srcdoc:card,untrusted:true,title:t.title});
+      return;
+    }
     const f=DK.mountFrame($('#viewer-frames'),t.isUrl?{id:t.id,src:t.content}:{id:t.id,srcdoc:t.content});
     t.frame=f;
   },
@@ -3387,28 +3415,36 @@ if(m==='forgetest'){
       if(t.cur&&canonUri(t.cur)!==rk){t.authHint=null;t.authDismissed=false}
       t.cur=o.url;t.key=rk;
       this.addBrowserHistory(o.url,t.title||'','page','');
-      if(this.isGoogleAuthUrl(o.url))t.authHint={provider:'google',url:o.url,handoffUrl:this.cleanAuthHandoffUrl(t,o.url),reason:'Google blocks sign-in in embedded WebViews.',stayAllowed:!!t.allowEmbeddedAuth};
-      else if(this.isThirdPartyAuthUrl(o.url))t.authHint={provider:'oauth',url:o.url,handoffUrl:this.cleanAuthHandoffUrl(t,o.url),reason:'OAuth sign-in may prefer Custom Tab.',stayAllowed:true};
-      else{t.lastNonAuthUrl=o.url;if(!o.authHint){t.authHint=null;t.authDismissed=false}}
+      const prov=this.authProviderOf(o.url);
+      if(prov){
+        const rHost=(t.lastNonAuthUrl&&!this.isProviderAuthUrl(t.lastNonAuthUrl))?this.normalizeAuthHost(t.lastNonAuthUrl):this.normalizeAuthHost(o.url);
+        if(rHost&&!this.isIdpOnlyHost(rHost))this.rememberAuthHost(rHost);
+        t.authHint={provider:prov,url:o.url,handoffUrl:this.cleanAuthHandoffUrl(t,o.url),reason:this.authReasonFor(o.url),stayAllowed:false,rememberHost:rHost||''};
+      }else{
+        t.lastNonAuthUrl=o.url;if(!o.authHint){t.authHint=null;t.authDismissed=false}
+      }
       this.saveBrowserTabs();
     }
     if(o.clearAuthHint===true){t.authHint=null;t.authDismissed=false}
     if(typeof o.title==='string'&&o.title){
       t.title=o.title.slice(0,80);
       if(t.cur&&/^https?:\/\//i.test(t.cur))this.addBrowserHistory(t.cur,t.title,'page','');
-      if(/couldn['\u2019]t sign you in/i.test(t.title))t.authHint={provider:'google',url:t.cur||t.uri,handoffUrl:this.cleanAuthHandoffUrl(t,t.cur||t.uri),reason:'Google blocks sign-in in embedded WebViews.',stayAllowed:!!t.allowEmbeddedAuth};
+      if(/couldn['\u2019]t sign you in/i.test(t.title))t.authHint={provider:'google',url:t.cur||t.uri,handoffUrl:this.cleanAuthHandoffUrl(t,t.cur||t.uri),reason:this.authReasonFor(t.cur||t.uri),stayAllowed:false};
     }
     if(o.authHint&&typeof o.authHint==='object'){
       const prevHandoff=!!(t.authHint&&t.authHint.handoff);
       const rawHintUrl=String(o.authHint.url||t.cur||t.uri);
       const cleanHandoff=String(o.authHint.handoffUrl||this.cleanAuthHandoffUrl(t,rawHintUrl));
+      const rHost=this.normalizeAuthHost(o.authHint.rememberHost||(t.lastNonAuthUrl&&!this.isProviderAuthUrl(t.lastNonAuthUrl)?t.lastNonAuthUrl:rawHintUrl));
+      if(rHost&&!this.isIdpOnlyHost(rHost))this.rememberAuthHost(rHost);
       t.authHint={
-        provider:String(o.authHint.provider||'google'),
+        provider:String(o.authHint.provider||this.authProviderOf(rawHintUrl)||'oauth'),
         url:rawHintUrl,
         handoffUrl:cleanHandoff,
-        reason:String(o.authHint.reason||'Google blocks sign-in in embedded WebViews.'),
+        reason:String(o.authHint.reason||this.authReasonFor(rawHintUrl)),
         handoff:!!o.authHint.handoff,
-        stayAllowed:o.authHint.stayAllowed!==undefined?!!o.authHint.stayAllowed:!!t.allowEmbeddedAuth
+        stayAllowed:false,
+        rememberHost:rHost||''
       };
       t.authDismissed=false;
       if(o.authHint.handoff&&!prevHandoff)UI.toast('Opened Sign-In in Custom Tab');
@@ -3455,14 +3491,32 @@ if(m==='forgetest'){
     if(isSearch)this.addSearchHistory(q,n.url);
     else this.addBrowserHistory(n.url,host,'page','');
     const key=canonUri(n.url);
+    const hasExt=!!(window.darkith&&typeof window.darkith.openExternal==='function');
+    const isAuth=this.isProviderAuthUrl(n.url);
+    if(hasExt&&(isAuth||this.isRememberedAuthHost(n.url))){
+      const tCur=this.curTab();
+      const rh=(tCur&&tCur.lastNonAuthUrl&&!this.isProviderAuthUrl(tCur.lastNonAuthUrl))?this.normalizeAuthHost(tCur.lastNonAuthUrl):this.normalizeAuthHost(n.url);
+      if(rh&&!this.isIdpOnlyHost(rh))this.rememberAuthHost(rh);
+      const rx=bcall('openExternal',n.url);
+      if(rx.ok){UI.toast('Opened Sign-In in Custom Tab');return}
+    }
     const t=this.curTab();
     if(!t||!t.isUrl||t.kind==='home'||t.kind==='data'||t.kind==='doc'){this.openWebUri(n.url,isSearch?('Search: '+q.slice(0,40)):host);return}
     const other=this.tabs.find(x=>x!==t&&!x.bin&&x.kind!=='home'&&(x.key===key||(x.cur&&canonUri(x.cur)===key)));
     if(other){this.showTab(other.id);return}
     if(t.native){const r=DK.surface.call('webSurfaceGoto',t.id,n.url);if(!r.ok){UI.toast(String(r.err).replace(/^ERROR:\s*/,''));return}t.loading=true;t.progress=5}
-    else if(t.frame){t.frame.src=n.url}
+    else if(t.frame){
+      if(isAuth){
+        t.authHint={provider:this.authProviderOf(n.url)||'oauth',url:n.url,handoffUrl:this.cleanAuthHandoffUrl(t,n.url),reason:this.authReasonFor(n.url),stayAllowed:false};
+        t.cur=n.url;t.content=n.url;t.key=key;
+        this.renderViewerTabs();this.updateNav();this.updateAuthBar();
+        return;
+      }
+      t.frame.src=n.url;
+    }
     t.cur=n.url;t.content=n.url;t.key=key;
-    if(!this.isGoogleAuthUrl(n.url)&&!this.isThirdPartyAuthUrl(n.url)){t.lastNonAuthUrl=n.url;t.authHint=null;t.authDismissed=false}
+    if(!isAuth){t.lastNonAuthUrl=n.url;t.authHint=null;t.authDismissed=false}
+    else t.authHint={provider:this.authProviderOf(n.url)||'oauth',url:n.url,handoffUrl:this.cleanAuthHandoffUrl(t,n.url),reason:this.authReasonFor(n.url),stayAllowed:false};
     this.saveBrowserTabs();
     this.renderViewerTabs();this.updateNav();this.updateAuthBar();
   },
@@ -5221,7 +5275,10 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
   webNav(act){const t=this.curTab();if(t&&t.native)DK.surface.call('webSurfaceNav',t.id,act)},
   viewerExt(){
     const t=this.curTab();if(!t||!t.isUrl){UI.toast('Only for web tabs');return}
-    const u=this.cleanAuthHandoffUrl(t);const r=bcall('openExternal',u);
+    const u=this.cleanAuthHandoffUrl(t);
+    const rh=(t.authHint&&t.authHint.rememberHost)||(t.lastNonAuthUrl&&!this.isProviderAuthUrl(t.lastNonAuthUrl)?this.normalizeAuthHost(t.lastNonAuthUrl):(!this.isProviderAuthUrl(u)?this.normalizeAuthHost(u):''));
+    if(rh&&!this.isIdpOnlyHost(rh))this.rememberAuthHost(rh);
+    const r=bcall('openExternal',u);
     if(!r.ok){if(window.darkith&&typeof window.darkith.openExternal==='function')UI.toast(r.err||'Could not open in another browser');else window.open(u,'_blank')}
   },
   DEFAULT_BROWSER_CFG:{
@@ -5233,20 +5290,89 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     searchEngine:'marginalia',customSearch:'',homepage:'aegis://browser',
     permCamera:'ask',permMic:'ask',permGeo:'ask',permFiles:'ask',permDownloads:'ask',permNotif:'ask',permClipboard:'ask'
   },
-  browserCfg:null,sitePerms:{},downloads:[],closedTabs:[],_pendingPerm:null,
-  isGoogleAuthUrl(u){
+  browserCfg:null,authHosts:[],sitePerms:{},downloads:[],closedTabs:[],_pendingPerm:null,
+  authProviderOf(u){
     try{
       const p=new URL(String(u||''));
-      const h=p.hostname.toLowerCase(),path=p.pathname.toLowerCase();
-      return h==='accounts.google.com'||h.endsWith('.accounts.google.com')||h==='accounts.youtube.com'||(h.endsWith('google.com')&&(path.includes('/o/oauth2')||path.includes('/signin/')||path.includes('/v3/signin')||path.includes('/servicelogin')||path.includes('/accountchooser')));
-    }catch(_){return false}
+      if(!/^https?:$/i.test(p.protocol))return '';
+      const h=p.hostname.toLowerCase(),path=p.pathname.toLowerCase(),q=p.search.toLowerCase();
+      if(h==='accounts.google.com'||h.endsWith('.accounts.google.com')||h==='accounts.youtube.com'||((h==='google.com'||h.endsWith('.google.com'))&&(path.includes('/o/oauth2')||path.includes('/signin/')||path.includes('/v3/signin')||path.includes('/servicelogin')||path.includes('/accountchooser')||path.startsWith('/gsi/'))))return 'google';
+      if((h==='github.com'||h==='gist.github.com')&&(path.startsWith('/login')||path.startsWith('/sessions')||path.startsWith('/session')||path.includes('/oauth')))return 'github';
+      if(h==='login.live.com'||h==='login.microsoftonline.com'||h==='login.windows.net'||h==='account.live.com'||h.endsWith('.b2clogin.com')||(h.endsWith('.microsoft.com')&&(path.includes('/auth')||path.includes('/login'))))return 'microsoft';
+      if(h==='appleid.apple.com'||h==='idmsa.apple.com'||(h.endsWith('.apple.com')&&path.includes('/auth/authorize')))return 'apple';
+      if(h==='auth.openai.com'||h==='auth0.openai.com'||((h==='chatgpt.com'||h==='chat.openai.com'||h==='platform.openai.com')&&(path.startsWith('/auth')||path.startsWith('/login')||path.includes('/api/auth/'))))return 'openai';
+      if((h==='claude.ai'||h==='console.anthropic.com')&&(path.startsWith('/login')||path.startsWith('/oauth')||path.startsWith('/auth')||path.includes('/magic-link')))return 'claude';
+      if(h.endsWith('.auth0.com'))return 'auth0';
+      if(h.endsWith('.okta.com')||h.endsWith('.oktapreview.com'))return 'okta';
+      if(h.endsWith('.amazoncognito.com'))return 'cognito';
+      if(h==='discord.com'&&(path.startsWith('/oauth2')||path.startsWith('/login')))return 'discord';
+      if((h==='x.com'||h==='twitter.com')&&(path.startsWith('/i/oauth2')||path.startsWith('/oauth')||path.startsWith('/login')))return 'x';
+      if((h==='www.facebook.com'||h==='m.facebook.com'||h==='facebook.com')&&(path.startsWith('/dialog/oauth')||path.startsWith('/login')))return 'facebook';
+      if(/(?:^|\/)(oauth2?|auth|signin|sign-in|login|log-in|sso|saml|magic[-_]?link)(?:\/|$)/i.test(path))return 'oauth';
+      if((q.includes('client_id=')&&q.includes('redirect_uri='))||q.includes('samlrequest='))return 'oauth';
+      return '';
+    }catch(_){return ''}
   },
-  isThirdPartyAuthUrl(u){
+  isProviderAuthUrl(u){return !!this.authProviderOf(u)},
+  isGoogleAuthUrl(u){return this.authProviderOf(u)==='google'},
+  isThirdPartyAuthUrl(u){const p=this.authProviderOf(u);return !!p&&p!=='google'},
+  normalizeAuthHost(raw){
     try{
-      const p=new URL(String(u||''));
-      const h=p.hostname.toLowerCase(),path=p.pathname.toLowerCase();
-      return h==='appleid.apple.com'||h==='login.microsoftonline.com'||(h==='github.com'&&path.startsWith('/login'))||path.includes('/oauth/authorize')||path.includes('/oauth2/authorize');
-    }catch(_){return false}
+      const s=String(raw||'').trim();if(!s)return '';
+      const u=/^https?:\/\//i.test(s)?new URL(s):new URL('https://'+s.replace(/^\/+/,''));
+      return u.hostname.toLowerCase().replace(/^www\./,'');
+    }catch(_){return ''}
+  },
+  isIdpOnlyHost(raw){
+    const h=this.normalizeAuthHost(raw);if(!h)return true;
+    return h==='accounts.google.com'||h.endsWith('.accounts.google.com')||h==='accounts.youtube.com'||
+      h==='appleid.apple.com'||h==='idmsa.apple.com'||h==='login.live.com'||h==='login.microsoftonline.com'||
+      h==='login.windows.net'||h==='account.live.com'||h.endsWith('.b2clogin.com')||
+      h==='auth.openai.com'||h==='auth0.openai.com'||h.endsWith('.auth0.com')||h.endsWith('.okta.com')||
+      h.endsWith('.oktapreview.com')||h.endsWith('.amazoncognito.com');
+  },
+  isRememberedAuthHost(rawUrl){
+    const h=this.normalizeAuthHost(rawUrl);if(!h||!Array.isArray(this.authHosts))return false;
+    return this.authHosts.some(saved=>h===saved||h.endsWith('.'+saved));
+  },
+  rememberAuthHost(raw){
+    const h=this.normalizeAuthHost(raw);
+    if(!h||this.isIdpOnlyHost(h)||isPrivateHost(h))return false;
+    const prev=Array.isArray(this.authHosts)?this.authHosts:[];
+    if(prev[0]===h)return true;
+    this.authHosts=[h,...prev.filter(x=>x!==h)].slice(0,40);
+    store.set('darkith_auth_hosts',this.authHosts);
+    if(DK.surface.on()&&typeof window.darkith.webSurfaceConfig==='function'){
+      DK.surface.call('webSurfaceConfig',JSON.stringify({...(this.browserCfg||this.DEFAULT_BROWSER_CFG),authHosts:this.authHosts}));
+    }
+    return true;
+  },
+  forgetAuthHost(raw){
+    const h=this.normalizeAuthHost(raw);
+    this.authHosts=(this.authHosts||[]).filter(x=>x!==h);
+    store.set('darkith_auth_hosts',this.authHosts);
+    if(DK.surface.on()&&typeof window.darkith.webSurfaceConfig==='function'){
+      DK.surface.call('webSurfaceConfig',JSON.stringify({...(this.browserCfg||this.DEFAULT_BROWSER_CFG),authHosts:this.authHosts}));
+    }
+  },
+  async clearBrowserData(scope){
+    const s=String(scope||'cache');
+    if(s==='cookies'||s==='history'||s==='all'){
+      const lbl=s==='cookies'?'all site cookies (this can sign you out of websites)':(s==='all'?'ALL browser cookies, history, downloads & remembered sign-in sites':'browser history & saved tabs');
+      if(!await UI.confirm('Clear '+lbl+'?','Clear browser data',true))return;
+    }
+    if(s==='history'||s==='all'){this.history=[];this.browserHistory=[];store.set('darkith_browser_history',[]);this.save();store.set('darkith_browser_tabs',[])}
+    if(s==='all'){this.downloads=[];store.set('darkith_downloads',[]);this.authHosts=[];store.set('darkith_auth_hosts',[])}
+    if(DK.surface.on()&&typeof window.darkith.webSurfaceClearData==='function')DK.surface.call('webSurfaceClearData',s);
+    if($('#viewer-history')&&$('#viewer-history').classList.contains('on'))this.renderViewerHistory();
+    if($('#viewer-settings')&&$('#viewer-settings').classList.contains('on'))this.renderBrowserSettings($('#vset-search')?$('#vset-search').value:'');
+    if(this.view==='bookmarks')this.renderBookmarks();
+    UI.toast('Cleared '+s);
+  },
+  authReasonFor(u){
+    const p=this.authProviderOf(u);
+    const lbl={google:'Google',github:'GitHub',microsoft:'Microsoft',apple:'Apple',openai:'OpenAI / ChatGPT',claude:'Claude',auth0:'Auth0',okta:'Okta',cognito:'Cognito',discord:'Discord',x:'X',facebook:'Facebook'}[p]||'OAuth';
+    return lbl+' sign-in opens in Custom Tab so your session stays signed in across Homekeeper.';
   },
   isRejectedGoogleAuthUrl(u){
     try{
@@ -5285,21 +5411,17 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const bar=$('#viewer-auth-bar');if(!bar)return;
     const t=this.curTab();
     const u=t?(t.cur||t.uri||''):'';
-    const hit=t&&t.isUrl&&!appAssetOf(t.uri)&&!t.authDismissed&&(!!t.authHint||this.isGoogleAuthUrl(u)||this.isThirdPartyAuthUrl(u)||/couldn['\u2019]t sign you in/i.test(t.title||''));
+    const hit=t&&t.isUrl&&!appAssetOf(t.uri)&&!t.authDismissed&&(!!t.authHint||this.isProviderAuthUrl(u)||/couldn['\u2019]t sign you in/i.test(t.title||''));
     bar.classList.toggle('on',!!hit);
     if(hit){
       const msg=bar.querySelector('.ab-msg');
-      if(msg)msg.textContent=(t.authHint&&t.authHint.reason)||(this.isThirdPartyAuthUrl(u)?'OAuth sign-in works best in a Custom Tab.':'Google blocks sign-in in embedded WebViews.');
+      if(msg)msg.textContent=(t.authHint&&t.authHint.reason)||this.authReasonFor(u);
       const ext=bar.querySelector('[data-act="viewer-ext"]');
       if(ext){
         const handoff=this.cleanAuthHandoffUrl(t);
         let host='';try{host=new URL(handoff).hostname.replace(/^www\./,'')}catch(_){}
         ext.textContent=(host&&host!=='accounts.google.com')?('↗ Open '+host+' in Custom Tab'):'↗ Open in Custom Tab';
       }
-      const stay=bar.querySelector('[data-act="viewer-auth-stay"]');
-      if(stay)stay.style.display=t.allowEmbeddedAuth?'none':'';
-      const rst=bar.querySelector('[data-act="viewer-auth-reset"]');
-      if(rst)rst.style.display=t.allowEmbeddedAuth?'':'none';
     }
     DK.surface.kick();
   },
@@ -5477,7 +5599,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const ib=$('#viewer-imm-btn');if(ib)ib.textContent=isImm?'⤡':'⛶';
     if(typeof this.renderViewerTabs==='function')this.renderViewerTabs();
     if(DK.surface.on()&&typeof window.darkith.webSurfaceConfig==='function'){
-      DK.surface.call('webSurfaceConfig',JSON.stringify(cfg));
+      DK.surface.call('webSurfaceConfig',JSON.stringify({...cfg,authHosts:this.authHosts||[]}));
     }
     DK.surface.kick();
   },
@@ -5660,7 +5782,8 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       sec('Privacy & Security',
         chk('jsEnabled','JavaScript','Allow scripts on remote web pages')+
         chk('thirdPartyCookies','3rd-party cookies','Off recommended; enable for SSO/GitHub')+
-        chk('autoExternalSso','Auto Custom Tab for Google SSO','Open Google Sign-In in external Custom Tab automatically')+
+        chk('autoExternalSso','Auto Custom Tab for Sign-In','Open Google, GitHub, Microsoft, Apple, OpenAI, Claude & OAuth sign-in in Chrome Custom Tab')+
+        ((this.authHosts||[]).length&&match('sign-in custom tab sites hosts auth')?`<div class="v-row" style="flex-direction:column;align-items:stretch;gap:6px"><label>Sign-in Custom Tab sites<small>Sites remembered to open in Custom Tab so logins stay signed in</small></label><div style="display:flex;flex-wrap:wrap;gap:6px">${(this.authHosts||[]).map(h=>`<button type="button" class="chip" data-act="vset-forget-auth-host" data-host="${esc(h)}">${esc(h)} ✕ Forget</button>`).join('')}</div></div>`:'')+
         chk('privateMode','Private mode','Pause history and tab restore')+
         chk('blockPopups','Block pop-ups','Require user tap for new windows')+
         chk('safeBrowsing','Safe Browsing','Warn on known dangerous sites')+
@@ -5993,6 +6116,81 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       const obj=JSON.parse(raw);
       return String(obj&&obj.roleSig||'');
     }catch(_){return''}
+  },
+  roleCheckDecision(st,prev){
+    if(!st||!Array.isArray(st.rows))return{show:false,reason:'no_bridge',missing:[],epochSig:''};
+    const missing=['home','browser'].map(id=>st.rows.find(r=>r&&r.id===id)).filter(r=>r&&!r.ours&&r.requestable).map(r=>r.id);
+    const vc=st.versionCode!=null?String(st.versionCode):'0';
+    const bc=(typeof st.bootCount==='number'&&st.bootCount>=0)?('b'+st.bootCount):(st.bootId?('i'+String(st.bootId).trim()):'session');
+    const epochSig=vc+'|'+bc;
+    if(!missing.length)return{show:false,reason:'already_held',missing:[],epochSig,versionCode:vc,bootKey:bc};
+    if(prev&&prev.epochSig===epochSig)return{show:false,reason:'already_checked',missing,epochSig,versionCode:vc,bootKey:bc};
+    const reason=!prev?'first_run':(String(prev.versionCode||'')!==vc?'updated':'rebooted');
+    return{show:true,reason,missing,epochSig,versionCode:vc,bootKey:bc};
+  },
+  renderRoleCheckBanner(dec){
+    const host=document.getElementById('role-check-banner');
+    this._activeRoleBanner=(dec&&dec.show&&dec.missing&&dec.missing.length)?dec:null;
+    if(!host)return;
+    if(!this._activeRoleBanner){host.classList.remove('on');host.innerHTML='';return}
+    const labels={home:'Home launcher',browser:'Default browser'};
+    const reasonTxt=dec.reason==='updated'?'Updated app version':(dec.reason==='rebooted'?'After device reboot':'Startup role check');
+    const needTxt=dec.missing.map(id=>labels[id]||id).join(' & ');
+    host.innerHTML='';
+    const hdr=el('div','role-banner-h');
+    const ttl=document.createElement('span');ttl.textContent='Set Homekeeper as '+needTxt;
+    const tag=document.createElement('span');tag.style.cssText='font-size:10.5px;color:var(--accent);font-family:var(--mono);white-space:nowrap';tag.textContent=reasonTxt;
+    hdr.appendChild(ttl);hdr.appendChild(tag);
+    const sub=el('div','role-banner-sub');
+    sub.textContent='Asked once per update/reboot when missing. Auth links still route to Chrome with zero loop when default browser.';
+    const btns=el('div','role-banner-btns');
+    dec.missing.forEach(id=>{
+      const b=el('button','btn-primary btn-sm');
+      b.type='button';b.setAttribute('data-role-ask',id);
+      b.textContent=id==='home'?'Set Home app':'Set Browser app';
+      b.onclick=()=>{
+        const D=window.darkithDefaults;if(!D||typeof D.request!=='function')return;
+        let r='';try{r=String(D.request(id))}catch(e){r='ERROR: '+((e&&e.message)||e)}
+        UI.toast(/^OK/.test(r)?r.replace(/^OK:/,''):r);
+        if(/^OK:already held/.test(r))this.checkCoreRolesOnce({refreshOnly:true});
+      };
+      btns.appendChild(b);
+    });
+    const dis=el('button','btn-secondary btn-sm');dis.type='button';dis.setAttribute('data-role-dismiss','1');dis.textContent='Not now';dis.style.flex='0 0 auto';
+    dis.onclick=()=>{this.renderRoleCheckBanner(null)};
+    btns.appendChild(dis);
+    host.appendChild(hdr);host.appendChild(sub);host.appendChild(btns);
+    host.classList.add('on');
+  },
+  checkCoreRolesOnce(opts){
+    try{
+      const D=window.darkithDefaults;
+      if(!D||typeof D.status!=='function')return false;
+      const raw=String(D.status()||'');
+      if(!raw||/^ERROR/.test(raw))return false;
+      const st=JSON.parse(raw);
+      const prev=store.get('dk_role_check_v1',null);
+      const dec=this.roleCheckDecision(st,prev);
+      if(opts&&opts.refreshOnly){
+        if(!dec.missing.length){
+          store.set('dk_role_check_v1',{epochSig:dec.epochSig,versionCode:dec.versionCode,bootKey:dec.bootKey,heldAll:true,ts:Date.now()});
+          this.renderRoleCheckBanner(null);
+        }else if(this._activeRoleBanner){
+          this.renderRoleCheckBanner(Object.assign({},this._activeRoleBanner,{missing:dec.missing}));
+        }
+        return !dec.missing.length;
+      }
+      if(!dec.show){
+        if(dec.reason==='already_held'&&(!prev||prev.epochSig!==dec.epochSig||!prev.heldAll)){
+          store.set('dk_role_check_v1',{epochSig:dec.epochSig,versionCode:dec.versionCode,bootKey:dec.bootKey,heldAll:true,ts:Date.now()});
+        }
+        this.renderRoleCheckBanner(null);
+        return false;
+      }
+      store.set('dk_role_check_v1',{epochSig:dec.epochSig,versionCode:dec.versionCode,bootKey:dec.bootKey,heldAll:false,ts:Date.now()});
+      this.renderRoleCheckBanner(dec);
+      return true;
+    }catch(_){return false}
   },
   _getUseMap(){
     try{return store.get('omega_use',{})||{}}catch(_){return{}}
@@ -7087,33 +7285,6 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       case'viewer-zoom-reset':this.zoomBrowser(0);return this.openViewerMenu(true);
       case'viewer-view-source':this.openViewerMenu(false);return this.viewTabSource();
       case'viewer-send-termkit':this.openViewerMenu(false);return this.sendUrlToTermkit();
-      case'viewer-auth-stay':{
-        const ct=this.curTab();
-        if(ct){
-          ct.allowEmbeddedAuth=true;
-          ct.authDismissed=false;
-          if(ct.authHint)ct.authHint={...ct.authHint,stayAllowed:true};
-          if(ct.native&&DK.surface.on()){
-            DK.surface.call('webSurfaceConfig',JSON.stringify({...(this.browserCfg||this.DEFAULT_BROWSER_CFG),stayInWebViewTabId:ct.id,stayInWebView:true}));
-            if(!this.isRejectedGoogleAuthUrl(ct.cur||ct.uri))DK.surface.call('webSurfaceNav',ct.id,'reload');
-          }
-          UI.toast('Trying sign-in inside WebView');
-        }
-        return this.updateAuthBar();
-      }
-      case'viewer-auth-reset':{
-        const ct=this.curTab();
-        if(ct){
-          ct.allowEmbeddedAuth=false;
-          ct.authDismissed=false;
-          if(ct.authHint)ct.authHint={...ct.authHint,stayAllowed:false};
-          if(ct.native&&DK.surface.on()){
-            DK.surface.call('webSurfaceConfig',JSON.stringify({...(this.browserCfg||this.DEFAULT_BROWSER_CFG),stayInWebViewTabId:ct.id,stayInWebView:false}));
-          }
-          UI.toast('Auto Custom Tab re-enabled');
-        }
-        return this.updateAuthBar();
-      }
       case'viewer-auth-dismiss':{const ct=this.curTab();if(ct)ct.authDismissed=true;return this.updateAuthBar()}
       case'viewer-switch-tab':this.openViewerMenu(false);return this.showTab(d.id);
       case'doc-view':return this.toggleDocView(d.mode);
@@ -7123,7 +7294,8 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       case'find-prev':return this.runFind(-1);
       case'vperm-reply':return this.replyPermPrompt(d.choice);
       case'vset-clear-origin':delete this.sitePerms[d.origin];store.set('darkith_site_perms',this.sitePerms);return this.renderBrowserSettings($('#vset-search').value);
-      case'vset-clear':if(d.scope==='history'||d.scope==='all'){this.history=[];this.browserHistory=[];store.set('darkith_browser_history',[]);this.save();store.set('darkith_browser_tabs',[])}if(d.scope==='all'){this.downloads=[];store.set('darkith_downloads',[])}if(DK.surface.on()&&typeof window.darkith.webSurfaceClearData==='function')DK.surface.call('webSurfaceClearData',d.scope||'cache');if($('#viewer-history')&&$('#viewer-history').classList.contains('on'))this.renderViewerHistory();if(this.view==='bookmarks')this.renderBookmarks();return UI.toast('Cleared '+d.scope);
+      case'vset-forget-auth-host':this.forgetAuthHost(d.host);UI.toast('Forgot '+d.host);return this.renderBrowserSettings($('#vset-search').value);
+      case'vset-clear':return this.clearBrowserData(d.scope||'cache');
       case'vset-bm-export':return this.exportBookmarks();
       case'vset-bm-import':{const bi=$('#viewer-bm-import');if(bi){bi.value='';bi.click()}return}
       case'vset-reset':this.browserCfg={...this.DEFAULT_BROWSER_CFG};this.saveBrowserCfg();return this.renderBrowserSettings($('#vset-search').value);
@@ -7393,6 +7565,21 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     };
   },
 
+  forgeSlug(name){
+    const s=String(name||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24);
+    return s||'app';
+  },
+  forgeDefaults(code,name){
+    const src=String(code||'');
+    const appName=String(name||'My App').trim().slice(0,40)||'My App';
+    const slug=this.forgeSlug(appName);
+    const pkg='com.darkith.shim.'+slug;
+    const scan=PermKit.scan(src);
+    const perms=PermKit.recommended(scan);
+    const netCount=(src.match(/(?:src|href)\s*=\s*["']https?:\/\/|@import\s+url\(\s*["']?https?:|url\(\s*["']?https?:/gi)||[]).length;
+    return{name:appName,slug,pkg,scan,perms,netCount};
+  },
+
   async cbApk(id){
     const a=this.cbApp(id);
     const ta=document.getElementById('unified-editor-'+id);
@@ -7405,28 +7592,69 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     const localMeta=(window.__dkUpdate&&typeof window.__dkUpdate.probeLocal==='function')?window.__dkUpdate.probeLocal():{versionName:'2.1.0-omega',versionCode:8};
     const canonVer=String(localMeta.versionName||'2.1.0-omega');
     const canonCode=Number(localMeta.versionCode||8);
-    const name0=await UI.dialog({title:'📲 Build APK',msg:'Name for the new app:',input:true,value:String((a&&a.label)||'My App').slice(0,40),ok:'Next'});
-    if(name0==null||!String(name0).trim())return;
-    const name=String(name0).trim().slice(0,40);
-    const slug=name.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24)||'app';
-    const pkg0=await UI.dialog({title:'Package name',msg:'Using the same package name again updates the installed app. Recommended prefix: com.darkith.shim.',input:true,value:'com.darkith.shim.'+slug,ok:'Permissions'});
-    if(pkg0==null)return;
-    const pkg=String(pkg0).trim().toLowerCase();
-    if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg))return UI.alert('Invalid package name. Use lowercase letters, digits, underscores and at least one dot, e.g. com.darkith.shim.myapp');
-    if(pkg.indexOf('com.darkith.transliaison')===0)return UI.alert('That package name belongs to Homekeeper itself. Choose another.');
-    if(pkg.indexOf('com.darkith.shim.')!==0){
-      const keep=await UI.dialog({title:'Custom package prefix',msg:'Package "'+pkg+'" is outside com.darkith.shim.*. Continue only if intentional.',ok:'Use custom package'});
-      if(!keep)return;
-    }
-    const scan=PermKit.scan(code);
-    const perms=await PermKit.sheet(scan,name);
-    if(perms==null)return;
-    const manifestPerms=PermKit.manifestPerms(perms);
-    const net=(code.match(/(?:src|href)\s*=\s*["']https?:\/\/|@import\s+url\(\s*["']?https?:|url\(\s*["']?https?:/gi)||[]).length;
+    const def=this.forgeDefaults(code,(a&&a.label)||'My App');
+    const scan=def.scan;
+    const net=def.netCount;
     const htmlSha=await this.forgeHtmlSha256(code);
-    const effectiveProfile=perms.length===0?'offline-only':(perms.length>=PermKit.CAT.length?'full-homekeeper':(scan.profile==='full-homekeeper'?'adaptive-subset':scan.profile));
-    const admission=this.evaluateForgeAdmission({buildMethod:build,code,pkg,perms,netCount:net,profile:effectiveProfile});
-    const permSummary=manifestPerms.length?perms.join(', '):'none (offline-only)';
+
+    const req=await new Promise(res=>{
+      const d=$('#dialog');d.innerHTML='';
+      const box=el('div','dlg glass');
+      const h=document.createElement('h3');h.textContent='📲 Forge APK (1-Tap)';
+      const p=document.createElement('p');p.textContent='Enter app name and tap Build APK to forge immediately with detected defaults.';
+      const inp=el('input');inp.id='forge-name-inp';inp.value=def.name;inp.placeholder='App name';
+      const meta=el('div','dlg-meta');meta.id='forge-defaults-meta';
+      const paintMeta=()=>{
+        const nm=(inp.value||'').trim().slice(0,40)||'My App';
+        const sl=this.forgeSlug(nm);
+        const pk='com.darkith.shim.'+sl;
+        const permList=def.perms.length?def.perms.join(', '):'none (offline-only)';
+        const adm0=this.evaluateForgeAdmission({buildMethod:build,code,pkg:pk,perms:def.perms,netCount:net,profile:scan.profile});
+        meta.innerHTML='<div><strong>Package:</strong> <code>'+esc(pk)+'</code> · <strong>v'+esc(canonVer)+'</strong></div>'+
+          '<div><strong>Detected permissions ('+def.perms.length+'):</strong> '+esc(permList)+'</div>'+
+          '<div class="'+(adm0.blocked?'warn':'ok')+'">'+esc(adm0.eligibility)+' · SHA '+esc(htmlSha.slice(0,12))+'… · W1 Custom Tab router + stable key</div>'+
+          '<div style="margin-top:4px">Runtime permissions are requested by Android on first use (cannot be pre-granted).</div>';
+      };
+      paintMeta();
+      inp.addEventListener('input',paintMeta);
+      const btns=el('div','dlg-btns');
+      const done=v=>{d.classList.remove('on');UI._res=null;res(v)};
+      const cancelB=el('button','btn-secondary');cancelB.type='button';cancelB.textContent='Cancel';cancelB.onclick=()=>done(null);
+      const editB=el('button','btn-secondary');editB.type='button';editB.id='forge-edit-perms';editB.textContent='Edit permissions';
+      editB.onclick=()=>done({mode:'edit',name:inp.value});
+      const goB=el('button','btn-primary');goB.type='button';goB.id='forge-go-now';goB.textContent='CAN FORGE — Build APK';
+      goB.onclick=()=>done({mode:'quick',name:inp.value});
+      btns.appendChild(cancelB);btns.appendChild(editB);btns.appendChild(goB);
+      box.appendChild(h);box.appendChild(p);box.appendChild(inp);box.appendChild(meta);box.appendChild(btns);
+      d.appendChild(box);UI._res=done;d.classList.add('on');setTimeout(()=>inp.focus(),60);
+    });
+    if(!req||!String(req.name||'').trim())return;
+    const name=String(req.name).trim().slice(0,40);
+    const slug=this.forgeSlug(name);
+    let pkg='com.darkith.shim.'+slug;
+    let selectedPerms=def.perms;
+    let customized=false;
+
+    if(req.mode==='edit'){
+      customized=true;
+      const pkg0=await UI.dialog({title:'Package name (optional)',msg:'Using the same package name updates the installed app. Leave default to stay under com.darkith.shim.*',input:true,value:pkg,ok:'Edit permissions'});
+      if(pkg0==null)return;
+      pkg=String(pkg0).trim().toLowerCase();
+      if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg))return UI.alert('Invalid package name. Use lowercase letters, digits, underscores and at least one dot, e.g. com.darkith.shim.myapp');
+      if(pkg.indexOf('com.darkith.transliaison')===0)return UI.alert('That package name belongs to Homekeeper itself. Choose another.');
+      if(pkg.indexOf('com.darkith.shim.')!==0){
+        const keep=await UI.dialog({title:'Custom package prefix',msg:'Package "'+pkg+'" is outside com.darkith.shim.*. Continue only if intentional.',ok:'Use custom package'});
+        if(!keep)return;
+      }
+      const perms=await PermKit.sheet(scan,name);
+      if(perms==null)return;
+      selectedPerms=perms;
+    }
+
+    const manifestPerms=PermKit.manifestPerms(selectedPerms);
+    const effectiveProfile=selectedPerms.length===0?'offline-only':(selectedPerms.length>=PermKit.CAT.length?'full-homekeeper':(scan.profile==='full-homekeeper'?'adaptive-subset':scan.profile));
+    const admission=this.evaluateForgeAdmission({buildMethod:build,code,pkg,perms:selectedPerms,netCount:net,profile:effectiveProfile});
+    const permSummary=manifestPerms.length?selectedPerms.join(', '):'none (offline-only)';
     const decisionMsg=
       'Eligibility: '+admission.eligibility+'\n'+
       'Profile: '+admission.profile+'\n'+
@@ -7439,18 +7667,21 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
       'Inherited assets: '+admission.inheritedAssets+'\n'+
       'Proven: '+admission.proven.join('; ')+'\n'+
       'Missing/Restricted: '+admission.missing.join('; ')+'\n'+
+      'Note: Android runtime permissions prompt at first use (cannot be pre-granted).\n'+
       'Current state: SOURCE only → COMPILED on build (NOT INSTALLED / NOT DEVICE_RAN)';
     if(admission.blocked)return UI.alert(decisionMsg);
-    const approved=await UI.dialog({title:'Forge Admission Decision',msg:decisionMsg,ok:'CAN FORGE — Build APK'});
-    if(!approved)return;
+    if(customized){
+      const approved=await UI.dialog({title:'Forge Admission Decision',msg:decisionMsg,ok:'CAN FORGE — Build APK'});
+      if(!approved)return;
+    }
     const gate=await Presence.gate();
     if(gate.state==='unusual'){const me=await UI.dialog({title:'Is this you?',msg:'Your taps and typing look different from usual (score '+gate.dist+'). Building an app is a sensitive action. Continue only if this is you.',ok:'It is me, continue'});if(!me){Presence.rec('forge_declined',{pkg:pkg,dist:gate.dist});return}}
-    Presence.rec('forge_request',{pkg:pkg,perms:perms,profile:admission.profile,version:canonVer,htmlSha256:htmlSha,gate:gate.state});
+    Presence.rec('forge_request',{pkg:pkg,perms:selectedPerms,profile:admission.profile,version:canonVer,htmlSha256:htmlSha,gate:gate.state});
     this.toggleLogs(true);UI.toast('Building…');this.log('apk: building '+name+' · '+pkg+' · v'+canonVer+' · '+admission.profile+' · '+code.length+' chars · sha256='+htmlSha.slice(0,12)+' · perms='+manifestPerms.length,'sys');
     await new Promise(r=>setTimeout(r,80));
     const opts=JSON.stringify({
       permissions:manifestPerms,
-      requestedPermissionIds:perms,
+      requestedPermissionIds:selectedPerms,
       permissionProfile:admission.profile,
       includeEngine:admission.includeEngine,
       includeNativeLibs:admission.includeNativeLibs,
@@ -7472,8 +7703,8 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     if(!out.startsWith('OK:')){Presence.rec('forge_fail',{pkg:pkg,err:out.slice(0,120)});this.log('apk: '+out,'err');UI.alert(out.slice(0,600));return}
     const apk=out.slice(3);
     this.log('apk: COMPILED '+apk+' · v'+canonVer+' · perms='+manifestPerms.length+' · sha256='+htmlSha.slice(0,12)+' · lineage='+apk+'.lineage.json','ok');
-    Presence.rec('forge_ok',{pkg:pkg,perms:perms,version:canonVer,htmlSha256:htmlSha,state:'COMPILED'});
-    const go=await UI.dialog({title:'Install '+name+'?',msg:'State: COMPILED (not yet installed)\nBuilt: '+apk+'\nLineage receipt: '+apk+'.lineage.json\nVersion: v'+canonVer+' (code '+canonCode+')\nHTML SHA-256: '+htmlSha.slice(0,16)+'…\n\nPermissions ('+manifestPerms.length+'): '+permSummary+(net&&perms.indexOf('internet')<0?'\n\nRESTRICTED: This page references '+net+' internet resource(s). Without INTERNET permission, those parts will not load.':'')+'\n\nTapping Install sends a confirmation prompt to Android. State becomes INSTALL PROMPT REQUESTED (not INSTALLED or DEVICE_RAN).',ok:'Request Install Prompt'});
+    Presence.rec('forge_ok',{pkg:pkg,perms:selectedPerms,version:canonVer,htmlSha256:htmlSha,state:'COMPILED'});
+    const go=await UI.dialog({title:'Install '+name+'?',msg:'State: COMPILED (not yet installed)\nBuilt: '+apk+'\nLineage receipt: '+apk+'.lineage.json\nVersion: v'+canonVer+' (code '+canonCode+')\nHTML SHA-256: '+htmlSha.slice(0,16)+'…\n\nPermissions ('+manifestPerms.length+'): '+permSummary+(net&&selectedPerms.indexOf('internet')<0?'\n\nRESTRICTED: This page references '+net+' internet resource(s). Without INTERNET permission, those parts will not load.':'')+'\n\nAndroid runtime permissions prompt at first use (cannot be pre-granted). Tapping Install sends a confirmation prompt to Android. State becomes INSTALL PROMPT REQUESTED (not INSTALLED or DEVICE_RAN).',ok:'Request Install Prompt'});
     if(!go)return;
     Presence.rec('install_request',{pkg:pkg,state:'INSTALL PROMPT REQUESTED'});
     const im=this.apkInstall(apk);
@@ -7684,6 +7915,10 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
     if (!nav) { UI.toast('Enter a web address'); return; }
     if (nav.scheme === 'blocked') { UI.toast('Refused (blocked scheme)'); return; }
     if (nav.scheme === 'aegis') { this.resolve(nav.url); return; }
+    if (window.darkith && typeof window.darkith.openExternal === 'function' && (this.isProviderAuthUrl(nav.url) || this.isRememberedAuthHost(nav.url))) {
+      bcall('openExternal', nav.url); UI.toast('Opened Sign-In in Custom Tab'); return;
+    }
+    if (this.isProviderAuthUrl(nav.url)) { this.openWebUri(nav.url, 'Sign in'); return; }
     w.uri = nav.url; w.content = nav.url;
     try { w.title = new URL(nav.url).hostname; } catch (_) {}
     this.log('navigate → ' + nav.url, 'sys');
@@ -18297,7 +18532,8 @@ $('fm-search-web').addEventListener('click', function(){
   if(/atomic|weight|chemical/.test(k)) domain='(site:pubchem.ncbi.nlm.nih.gov OR site:iupac.org OR site:nist.gov)';
   else if(/capital|population|country/.test(k)) domain='(site:cia.gov OR site:un.org OR site:wikipedia.org)';
   else if(/constant|physics|speed/.test(k)) domain='(site:physics.nist.gov OR site:arxiv.org OR site:.edu)';
-  window.open('https://duckduckgo.com/?q='+encodeURIComponent(query+' '+domain),'_blank');
+  var su='https://duckduckgo.com/?q='+encodeURIComponent(query+' '+domain);
+  try{if(window.App&&typeof App.openWebUri==='function')App.openWebUri(su,'Search');else window.parent.postMessage({__hk:'open',url:su},'*');}catch(_){window.open(su,'_blank');}
 });
 $('fm-search-dark').addEventListener('click', function(){
   var cleanKey=_fixCtx.key.replace(":", " ").trim();
@@ -18309,7 +18545,7 @@ $('fm-search-dark').addEventListener('click', function(){
   else if(/leak|password|breach|database/.test(k)){ url='https://intelx.io/?s='+encodeURIComponent(cleanKey); name='Intelligence X'; }
   else if(/tor|onion|dark|hidden/.test(k)){ url='https://ahmia.fi/search/?q='+encodeURIComponent(raw); name='Ahmia.fi'; }
   else { url='https://searx.be/search?q='+encodeURIComponent(raw)+'&categories=general'; name='SearxNG'; }
-  window.open(url,'_blank');
+  try{if(window.App&&typeof App.openWebUri==='function')App.openWebUri(url,name);else window.parent.postMessage({__hk:'open',url:url},'*');}catch(_){window.open(url,'_blank');}
   $('fm-status').textContent='Launched '+name+'.';
 });
 $('fm-save').addEventListener('click', function(){

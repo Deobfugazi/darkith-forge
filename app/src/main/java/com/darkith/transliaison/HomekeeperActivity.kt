@@ -39,6 +39,11 @@ import java.io.FileInputStream
 import java.net.URLDecoder
 
 class HomekeeperActivity : Activity() {
+    companion object {
+        const val ACTION_INSTALL_UPDATE_APK = "com.darkith.transliaison.INSTALL_UPDATE_APK"
+        const val EXTRA_APK_PATH = "apk_path"
+    }
+
     lateinit var webView: WebView
     private lateinit var root: FrameLayout
     /** One WebView per web tab; created on first use, drawn over the shell, owned by the page's tab strip. */
@@ -155,6 +160,33 @@ class HomekeeperActivity : Activity() {
             attachSovereignDownloadHandler(this, this@HomekeeperActivity)
 
             webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): Boolean {
+                    val target = request.url?.toString() ?: return false
+                    if (target.startsWith("file:///android_asset/") ||
+                        target.startsWith("aegis://") ||
+                        target == "about:blank" ||
+                        target.startsWith("data:") ||
+                        target.startsWith("blob:")) {
+                        return false
+                    }
+                    if (target.startsWith("http://", ignoreCase = true) || target.startsWith("https://", ignoreCase = true)) {
+                        if (request.isForMainFrame) {
+                            if (WebSurfaces.isProviderAuthUrl(target) || surfaces.isRememberedAuthHost(target)) {
+                                if (!openAuthCustomTab(target, null)) {
+                                    showBrowser(target)
+                                }
+                            } else {
+                                showBrowser(target)
+                            }
+                        }
+                        return true
+                    }
+                    return false
+                }
+
                 override fun shouldInterceptRequest(
                     view: WebView,
                     request: WebResourceRequest
@@ -210,7 +242,13 @@ class HomekeeperActivity : Activity() {
         )
         setContentView(root)
 
-        DefaultsBridge.webUrlOf(intent)?.let { DefaultsBridge.pendingUrl = it }
+        DefaultsBridge.webUrlOf(intent)?.let { u ->
+            val isAuth = WebSurfaces.isProviderAuthUrl(u) || surfaces.isRememberedAuthHost(u)
+            if (!isAuth || !openAuthCustomTab(u, null)) {
+                DefaultsBridge.pendingUrl = u
+            }
+        }
+        handleInstallUpdateIntent(intent)
         alerts = AlertSurface.attachTo(this)
         Watchdog.start(this)
         // Start the decision timer. Without this, Pending never sweeps and a missed alert
@@ -551,13 +589,37 @@ class HomekeeperActivity : Activity() {
         } catch (_: Throwable) { false }
     }
 
+    private fun handleInstallUpdateIntent(intent: Intent?): Boolean {
+        if (intent == null || intent.action != ACTION_INSTALL_UPDATE_APK) return false
+        val raw = intent.getStringExtra(EXTRA_APK_PATH)?.trim().orEmpty()
+        if (raw.isEmpty() || !raw.endsWith(".apk", ignoreCase = true)) return false
+        val file = try { File(raw).canonicalFile } catch (_: Throwable) { return false }
+        if (!file.isFile) return false
+        val path = file.absolutePath
+        val allowed = path.startsWith("/sdcard/") || path.startsWith("/storage/emulated/") ||
+            path.startsWith(filesDir.canonicalPath) ||
+            (getExternalFilesDir(null)?.canonicalPath?.let { path.startsWith(it) } == true)
+        if (!allowed) return false
+        Thread { ApkInstaller(this@HomekeeperActivity).install(file) }.start()
+        return true
+    }
+
     /** HOME key while already running: unwind to the home screen. A web link from another app: open it in the Homekeeper browser. */
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (handleInstallUpdateIntent(intent)) return
         val url = DefaultsBridge.webUrlOf(intent)
         if (url != null) {
             DefaultsBridge.pendingUrl = null
+            if (WebSurfaces.isProviderAuthUrl(url) || surfaces.isRememberedAuthHost(url)) {
+                if (openAuthCustomTab(url, null)) return
+                if (WebSurfaces.isProviderAuthUrl(url)) {
+                    val errMsg = buildExternalBrowserIntent(url, useNewTask = false).second ?: "ERROR: no other browser installed to open this link"
+                    webView.evaluateJavascript("(window.UI&&UI.toast&&UI.toast(" + org.json.JSONObject.quote(errMsg) + "))", null)
+                    return
+                }
+            }
             // Prevent Chrome Custom Tab's "Open in Darkith browser" from bouncing straight back into Chrome.
             try { surfaces.suppressAutoSso(15_000L) } catch (_: Throwable) {}
             webView.evaluateJavascript("(window.hkOpenUrl?window.hkOpenUrl(" + org.json.JSONObject.quote(url) + "):false)", null)

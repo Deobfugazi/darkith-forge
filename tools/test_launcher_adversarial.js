@@ -379,10 +379,13 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
     App.cleanAndCopyUrl();
     App.sendUrlToTermkit();
     const termOpen = document.querySelectorAll("#viewer-frames iframe, #wins .win").length > 0;
-    App.closeTab(id);
+    const exId = App.openTab({ uri: "https://example.org/reopen-test", title: "Example", content: "https://example.org/reopen-test", isUrl: true });
+    App.closeTab(exId);
     const closedCount = App.closedTabs.length;
     App.reopenClosedTab();
-    const reopened = App.tabs.some(x => /accounts\.google\.com/.test(x.uri || x.cur || ""));
+    const reopened = App.tabs.some(x => /example\.org\/reopen-test/.test(x.uri || x.cur || ""));
+    App.closeTab(id);
+    const reopenedAuth = App.reopenClosedTab();
     App.toggleDesktopUa();
     const desk = App.browserCfg.desktopUa;
     App.toggleDesktopUa();
@@ -444,13 +447,12 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
     App.applyWpAccent("");
     const resetAcc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
 
-    // 10f. SSO Custom Tab button & Stay in WebView action
+    // 10f. SSO Custom Tab button & zero Stay in WebView escape hatch
     const authId = App.openTab({ uri: "https://accounts.google.com/o/oauth2/v2/auth", title: "Sign in", content: "https://accounts.google.com/o/oauth2/v2/auth", isUrl: true });
     const stayBtn = document.querySelector('#viewer-auth-bar [data-act="viewer-auth-stay"]');
+    const rstBtn = document.querySelector('#viewer-auth-bar [data-act="viewer-auth-reset"]');
     const extBtnTxt = (document.querySelector('#viewer-auth-bar [data-act="viewer-ext"]') || {}).textContent || "";
-    if (stayBtn) stayBtn.click();
-    const authTab = App.tabs.find((t) => t.id === authId);
-    const stayOk = !!(authTab && authTab.allowEmbeddedAuth) && /Custom Tab/i.test(extBtnTxt) && App.DEFAULT_BROWSER_CFG.autoExternalSso === true;
+    const stayOk = !stayBtn && !rstBtn && /Custom Tab/i.test(extBtnTxt) && App.DEFAULT_BROWSER_CFG.autoExternalSso === true && App.isProviderAuthUrl("https://auth.openai.com/authorize") && App.isProviderAuthUrl("https://claude.ai/login");
 
     // 10g. #task-strip toggle minimize/restore + _hideViewerForWin
     App.showTab(authId);
@@ -483,7 +485,7 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
      "home: unified #omega-freq Most used row on pg1 with 1..N counters", JSON.stringify({ freqLabels: overhaulChecks.freqLabels, freqBadges: overhaulChecks.freqBadges }));
   ok(overhaulChecks.blueAcc !== overhaulChecks.resetAcc && overhaulChecks.blueAcc.startsWith("rgb("),
      "theme: wallpaper accent tint shifts & clears cleanly", JSON.stringify({ blueAcc: overhaulChecks.blueAcc, resetAcc: overhaulChecks.resetAcc }));
-  ok(overhaulChecks.stayOk, "sso: Custom Tab label, Stay in WebView, and autoExternalSso default enabled");
+  ok(overhaulChecks.stayOk, "sso: Custom Tab enforced, provider classifier expanded, and Stay in WebView removed");
   ok(overhaulChecks.viewerOnBefore && !overhaulChecks.viewerAfterToggle && overhaulChecks.viewerRestored && overhaulChecks.viewerHiddenByWin && overhaulChecks.winMinAfterToggle,
      "tasks: #task-strip toggles active chips & yields #viewer when restoring .win", JSON.stringify({
        viewerOnBefore: overhaulChecks.viewerOnBefore,
@@ -509,13 +511,10 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
     const extLblWithHost = (document.querySelector('#viewer-auth-bar [data-act="viewer-ext"]') || {}).textContent || "";
     const barOnBeforeClear = document.getElementById("viewer-auth-bar").classList.contains("on");
 
-    // 11b. Stay in WebView hides Stay & shows Reset Auto-Tab; Reset restores Stay
-    const stayBtn = document.querySelector('#viewer-auth-bar [data-act="viewer-auth-stay"]');
-    const rstBtn = document.querySelector('#viewer-auth-bar [data-act="viewer-auth-reset"]');
-    if (stayBtn) stayBtn.click();
-    const afterStay = { allow: !!t.allowEmbeddedAuth, stayHidden: stayBtn.style.display === "none", rstShown: rstBtn.style.display !== "none" };
-    if (rstBtn) rstBtn.click();
-    const afterReset = { allow: !!t.allowEmbeddedAuth, stayShown: stayBtn.style.display !== "none", rstHidden: rstBtn.style.display === "none" };
+    // 11b. Remembered auth host recorded cleanly (never IdP-only accounts.google.com) & forgettable
+    const rememberedCheck = App.isRememberedAuthHost("https://aistudio.google.com/app") && !App.isRememberedAuthHost("https://accounts.google.com/");
+    App.forgetAuthHost("aistudio.google.com");
+    const forgottenCheck = !App.isRememberedAuthHost("https://aistudio.google.com/app");
 
     // 11c. Rejected URL without continue param falls back to lastNonAuthUrl
     t.lastNonAuthUrl = "https://aistudio.google.com/prompts/new_chat";
@@ -570,7 +569,7 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
     App.set("lockLayout", false);
 
     return {
-      handoffContinue, extLblWithHost, barOnBeforeClear, afterStay, afterReset,
+      handoffContinue, extLblWithHost, barOnBeforeClear, rememberedCheck, forgottenCheck,
       handoffFallback, barHiddenAfterClear,
       shapeAttr, dockRadius, labelHidden, freqEmptyWhenOff, transAttr, accNoTint, lockOk, draggedWhileLocked
     };
@@ -578,8 +577,8 @@ async function dragFromTo(page, fromSel, toSel, holdMs = 480) {
 
   ok(v8Checks.handoffContinue === "https://aistudio.google.com/" && v8Checks.handoffFallback === "https://aistudio.google.com/prompts/new_chat" && /aistudio\.google\.com/i.test(v8Checks.extLblWithHost),
      "v8-auth: cleanAuthHandoffUrl resolves ?continue= / lastNonAuthUrl & labels Custom Tab host", JSON.stringify({ handoffContinue: v8Checks.handoffContinue, handoffFallback: v8Checks.handoffFallback, extLblWithHost: v8Checks.extLblWithHost }));
-  ok(v8Checks.barOnBeforeClear && v8Checks.barHiddenAfterClear && v8Checks.afterStay.allow && v8Checks.afterStay.stayHidden && v8Checks.afterStay.rstShown && !v8Checks.afterReset.allow && v8Checks.afterReset.stayShown && v8Checks.afterReset.rstHidden,
-     "v8-auth: clearAuthHint hides stuck banner & Reset Auto-Tab toggles Stay/Reset cleanly", JSON.stringify({ barOnBeforeClear: v8Checks.barOnBeforeClear, barHiddenAfterClear: v8Checks.barHiddenAfterClear, afterStay: v8Checks.afterStay, afterReset: v8Checks.afterReset }));
+  ok(v8Checks.barOnBeforeClear && v8Checks.barHiddenAfterClear && v8Checks.rememberedCheck && v8Checks.forgottenCheck,
+     "v8-auth: clearAuthHint hides banner & remembered Custom Tab hosts persist and forget cleanly", JSON.stringify({ barOnBeforeClear: v8Checks.barOnBeforeClear, barHiddenAfterClear: v8Checks.barHiddenAfterClear, rememberedCheck: v8Checks.rememberedCheck, forgottenCheck: v8Checks.forgottenCheck }));
   ok(v8Checks.shapeAttr === "circle" && v8Checks.dockRadius === "50%" && v8Checks.labelHidden && v8Checks.freqEmptyWhenOff && v8Checks.transAttr === "windmill" && v8Checks.accNoTint === "#e8c268" && v8Checks.lockOk && !v8Checks.draggedWhileLocked,
      "v8-hios: iconShape, hideLabels, freqOn, trans, wpTint, and lockLayout work live", JSON.stringify(v8Checks));
 

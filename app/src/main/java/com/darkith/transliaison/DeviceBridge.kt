@@ -527,6 +527,23 @@ class DeviceBridge(private val host: HomekeeperActivity) {
         return id
     }
 
+    private fun resolveUpdateApkForNotification(title: String?, body: String?): File? {
+        val txt = body ?: ""
+        val m = Regex("""(/(?:sdcard|storage/emulated/\d+)/[^\s·,;"]+\.apk)""", RegexOption.IGNORE_CASE).find(txt)
+        if (m != null) {
+            val f = File(m.groupValues[1])
+            if (f.isFile) return f
+        }
+        if ((title ?: "").contains("update downloaded", ignoreCase = true)) {
+            val dl = File("/sdcard/Download")
+            val newest = dl.listFiles { f ->
+                f.isFile && f.name.startsWith("Homekeeper_OMEGA_") && f.name.endsWith(".apk")
+            }?.maxByOrNull { it.lastModified() }
+            if (newest != null && newest.isFile) return newest
+        }
+        return null
+    }
+
     @JavascriptInterface fun notifPost(title: String?, body: String?): String {
         return try {
             if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) {
@@ -536,23 +553,31 @@ class DeviceBridge(private val host: HomekeeperActivity) {
                     return "OK"
                 }
                 val nm = host.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                val n: Notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val notifId = System.currentTimeMillis().toInt()
+                val updateApk = resolveUpdateApkForNotification(title, body)
+                val tapPi: PendingIntent? = if (updateApk != null) {
+                    val launch = Intent(host, HomekeeperActivity::class.java).apply {
+                        action = HomekeeperActivity.ACTION_INSTALL_UPDATE_APK
+                        putExtra(HomekeeperActivity.EXTRA_APK_PATH, updateApk.absolutePath)
+                        addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    }
+                    val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or
+                        (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)
+                    PendingIntent.getActivity(host, notifId, launch, piFlags)
+                } else null
+                val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     Notification.Builder(host, channel())
-                        .setSmallIcon(android.R.drawable.ic_dialog_info)
-                        .setContentTitle(title ?: "Darkith")
-                        .setContentText(body ?: "")
-                        .setAutoCancel(true)
-                        .build()
                 } else {
                     @Suppress("DEPRECATION")
                     Notification.Builder(host)
-                        .setSmallIcon(android.R.drawable.ic_dialog_info)
-                        .setContentTitle(title ?: "Darkith")
-                        .setContentText(body ?: "")
-                        .setAutoCancel(true)
-                        .build()
                 }
-                nm.notify(System.currentTimeMillis().toInt(), n)
+                b.setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setContentTitle(title ?: "Darkith")
+                    .setContentText(body ?: "")
+                    .setAutoCancel(true)
+                if (tapPi != null) b.setContentIntent(tapPi)
+                val n: Notification = b.build()
+                nm.notify(notifId, n)
                 "OK"
             }
         } catch (e: Throwable) { err(e) }

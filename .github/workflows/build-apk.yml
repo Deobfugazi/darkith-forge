@@ -98,9 +98,8 @@ jobs:
           set -eu
           [ -f app-signed.apk ] || { echo "no app-signed.apk was produced"; exit 1; }
           if [ -z "${HK_KEYSTORE_B64:-}" ]; then
-            echo "::warning::secret HK_KEYSTORE_B64 is not set: APK keeps the build chain's own signature (first install, or after one uninstall)."
-            cp app-signed.apk Homekeeper_OMEGA.apk
-            exit 0
+            echo "::error::secret HK_KEYSTORE_B64 is not set; refusing to publish an ephemeral debug-signed APK that breaks updates and wipes sessions."
+            exit 1
           fi
           printf '%s' "$HK_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           zipalign -f -p 4 app-signed.apk "$RUNNER_TEMP/aligned.apk"

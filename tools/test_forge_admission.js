@@ -130,6 +130,97 @@ const HK_URL = pathToFileURL(path.join(ROOT, 'app/src/main/assets/homekeeper.htm
         const expectedSha = crypto.createHash('sha256').update(sample, 'utf8').digest('hex');
         const gotSha = await page.evaluate((s) => App.forgeHtmlSha256(s), sample);
         check('forge_html_sha256_exact', gotSha === expectedSha, `${gotSha.slice(0, 12)} == ${expectedSha.slice(0, 12)}`);
+
+        // W4: 1-tap Name-to-APK with detected defaults & optional permission editing
+        const w4Quick = await page.evaluate(async () => {
+          const forgedCalls = [];
+          const origDarkith = window.darkith;
+          const origPresenceGate = Presence.gate;
+          Presence.gate = async () => ({ state: 'ok', dist: 0 });
+          window.darkith = Object.assign({}, origDarkith || {}, {
+            fileList: () => '[]',
+            forgeChimera: (a, b, c, d) => {
+              forgedCalls.push({ opts: JSON.parse(a), appName: c, pkgName: d });
+              return 'OK:/sdcard/Download/QuickApp_signed.apk';
+            },
+            installApkNative: () => 'OK'
+          });
+          App.mintedApps.push({ id: 'w4_quick_app', label: 'Quick Net App', action: 'aegis://app/w4_quick_app', glyph: '', category: 'Minted' });
+          App.cbBuf['w4_quick_app'] = '<script>fetch("https://example.org");navigator.vibrate(15);</script>';
+          const flowPromise = App.cbApk('w4_quick_app');
+          await new Promise((r) => setTimeout(r, 80));
+          const dlgVisible = document.getElementById('dialog').classList.contains('on');
+          const metaText = (document.getElementById('forge-defaults-meta') || {}).textContent || '';
+          const nameInp = document.getElementById('forge-name-inp');
+          nameInp.value = 'One Tap Sample';
+          nameInp.dispatchEvent(new Event('input'));
+          const updatedMeta = (document.getElementById('forge-defaults-meta') || {}).textContent || '';
+          document.getElementById('forge-go-now').click();
+          await new Promise((r) => setTimeout(r, 150));
+          const installDlgText = (document.getElementById('dialog').querySelector('p') || {}).textContent || '';
+          const btns = Array.from(document.getElementById('dialog').querySelectorAll('button'));
+          const cancelInstall = btns.find((b) => /Cancel/i.test(b.textContent));
+          if (cancelInstall) cancelInstall.click();
+          await flowPromise;
+          App.mintedApps = App.mintedApps.filter((x) => x.id !== 'w4_quick_app');
+          Presence.gate = origPresenceGate;
+          window.darkith = origDarkith;
+          return { dlgVisible, metaText, updatedMeta, forgedCalls, installDlgText };
+        });
+        check(
+          'w4_one_tap_name_to_apk_defaults',
+          w4Quick.dlgVisible
+            && /com\.darkith\.shim\.quicknetapp/.test(w4Quick.metaText)
+            && /com\.darkith\.shim\.onetapsample/.test(w4Quick.updatedMeta)
+            && /Runtime permissions are requested by Android on first use/.test(w4Quick.updatedMeta)
+            && w4Quick.forgedCalls.length === 1
+            && w4Quick.forgedCalls[0].pkgName === 'com.darkith.shim.onetapsample'
+            && JSON.stringify(w4Quick.forgedCalls[0].opts.requestedPermissionIds.sort()) === JSON.stringify(['internet', 'vibrate'])
+            && /cannot be pre-granted/.test(w4Quick.installDlgText),
+          JSON.stringify(w4Quick.forgedCalls[0] && { pkg: w4Quick.forgedCalls[0].pkgName, perms: w4Quick.forgedCalls[0].opts.requestedPermissionIds })
+        );
+
+        const w4Edit = await page.evaluate(async () => {
+          const forgedCalls = [];
+          const origDarkith = window.darkith;
+          const origPresenceGate = Presence.gate;
+          Presence.gate = async () => ({ state: 'ok', dist: 0 });
+          window.darkith = Object.assign({}, origDarkith || {}, {
+            fileList: () => '[]',
+            forgeChimera: (a, b, c, d) => {
+              forgedCalls.push({ opts: JSON.parse(a), pkgName: d });
+              return 'OK:/sdcard/Download/Edited_signed.apk';
+            }
+          });
+          App.mintedApps.push({ id: 'w4_edit_app', label: 'Edit App', action: 'aegis://app/w4_edit_app', glyph: '', category: 'Minted' });
+          App.cbBuf['w4_edit_app'] = '<script>fetch("https://example.org");</script>';
+          const flowPromise = App.cbApk('w4_edit_app');
+          await new Promise((r) => setTimeout(r, 80));
+          document.getElementById('forge-edit-perms').click();
+          await new Promise((r) => setTimeout(r, 80));
+          const okPkg = Array.from(document.getElementById('dialog').querySelectorAll('button')).find((b) => /Edit permissions/i.test(b.textContent));
+          if (okPkg) okPkg.click();
+          await new Promise((r) => setTimeout(r, 80));
+          const permOpen = document.getElementById('perm').classList.contains('on');
+          document.getElementById('pk-none').click();
+          document.getElementById('pk-go').click();
+          await new Promise((r) => setTimeout(r, 80));
+          const admApprove = Array.from(document.getElementById('dialog').querySelectorAll('button')).find((b) => /CAN FORGE/.test(b.textContent));
+          if (admApprove) admApprove.click();
+          await new Promise((r) => setTimeout(r, 150));
+          const cancelInst = Array.from(document.getElementById('dialog').querySelectorAll('button')).find((b) => /Cancel/i.test(b.textContent));
+          if (cancelInst) cancelInst.click();
+          await flowPromise;
+          App.mintedApps = App.mintedApps.filter((x) => x.id !== 'w4_edit_app');
+          Presence.gate = origPresenceGate;
+          window.darkith = origDarkith;
+          return { permOpen, forgedCalls };
+        });
+        check(
+          'w4_optional_permission_edit_path',
+          w4Edit.permOpen === true && w4Edit.forgedCalls.length === 1 && w4Edit.forgedCalls[0].opts.offlineOnly === true,
+          JSON.stringify(w4Edit)
+        );
       }
 
       const clip = await page.evaluate(() => {

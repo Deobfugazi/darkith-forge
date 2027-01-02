@@ -1,0 +1,2875 @@
+{
+ "carriers": {
+  "awk": true,
+  "js": true,
+  "py": true,
+  "ts": true
+ },
+ "ceiling": 156,
+ "ceiling_exceeded": true,
+ "checks": 571,
+ "detail": [
+  {
+   "name": "PARITY-py-receipt-nonempty",
+   "note": "python carrier",
+   "status": "MATCH"
+  },
+  {
+   "name": "PARITY-js-byte-identical",
+   "note": "byte-identical vs py",
+   "status": "MATCH"
+  },
+  {
+   "name": "PARITY-ts-byte-identical",
+   "note": "byte-identical vs py",
+   "status": "MATCH"
+  },
+  {
+   "name": "PARITY-awk-byte-identical",
+   "note": "byte-identical vs py",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-asset-found",
+   "note": "226065 bytes",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-BUILTINS-derivable",
+   "note": "41 builtins",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-surface-unique",
+   "note": "",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-surface-no-promotion-vocab",
+   "note": "[]",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-no-unguarded-sinks",
+   "note": "5 eval/Function/innerHTML sinks",
+   "status": "HOLE"
+  },
+  {
+   "name": "TK-alias-guard-present",
+   "note": "alias cannot shadow a builtin",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-secret-history-guard",
+   "note": "secrets never enter history",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-dedup-present",
+   "note": "idempotent dispatch present",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-help:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clear:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cls:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-history:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alias:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unalias:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-export:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-unset:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-fav:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-session:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-filter:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-savelog:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-tmo:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ansi:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-guest:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-caps:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-services:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-mem:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-stat:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-props:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-evidence:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-shot:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-copy:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-edit:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-calc:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-now:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alpine:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-alp:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-pkg:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-curl:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-wget:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-git:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-selfbuild:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-sync:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-ci-sync:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-apk-sync:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-bench:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-go:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-rerun:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-clean:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:empty-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:null-arg",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:unicode-homoglyph",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:number-overflow",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:proto-pollution-key",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:shell-metachar",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:alias-loop",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:history-poison",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:reentrancy",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:negative-index",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:huge-repeat",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-cleanup:state-promotion-attempt",
+   "note": "static dispatch shape",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-help",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-clear",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-cls",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-history",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-alias",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-unalias",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-export",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-unset",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-fav",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-session",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-filter",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-savelog",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-tmo",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-ansi",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-guest",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-caps",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-services",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-mem",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-stat",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-props",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-evidence",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-shot",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-copy",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-edit",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-calc",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-now",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-alpine",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-alp",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-pkg",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-curl",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-wget",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-git",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-selfbuild",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-sync",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-ci-sync",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-apk-sync",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-bench",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-go",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-rerun",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-clean",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "TK-dispatch-arm-cleanup",
+   "note": "name resolvable",
+   "status": "MATCH"
+  },
+  {
+   "name": "R-dir-deleted",
+   "note": "baseline=True refused=True restored=True",
+   "status": "MATCH"
+  },
+  {
+   "name": "R-receipts-deleted",
+   "note": "baseline=True refused=True restored=True",
+   "status": "MATCH"
+  },
+  {
+   "name": "R-chain-truncated",
+   "note": "baseline=True refused=True restored=True",
+   "status": "MATCH"
+  },
+  {
+   "name": "R-chain-extended",
+   "note": "baseline=True refused=True restored=True",
+   "status": "MATCH"
+  },
+  {
+   "name": "R-lines-swapped",
+   "note": "baseline=True refused=True restored=True",
+   "status": "MATCH"
+  },
+  {
+   "name": "R-body-forged",
+   "note": "baseline=True refused=True restored=True",
+   "status": "MATCH"
+  },
+  {
+   "name": "R-dup-injected",
+   "note": "baseline=True refused=True restored=True",
+   "status": "MATCH"
+  },
+  {
+   "name": "R-empty-line-injected",
+   "note": "baseline=True refused=False restored=True",
+   "status": "HOLE"
+  },
+  {
+   "name": "R-json-mangled",
+   "note": "baseline=True refused=True restored=True",
+   "status": "MATCH"
+  },
+  {
+   "name": "R-bom-prefixed",
+   "note": "baseline=True refused=True restored=True",
+   "status": "MATCH"
+  },
+  {
+   "name": "R-crlf-rewrite",
+   "note": "baseline=True refused=False restored=True",
+   "status": "HOLE"
+  },
+  {
+   "name": "R-lock-deleted",
+   "note": "baseline=True refused=True restored=True",
+   "status": "MATCH"
+  },
+  {
+   "name": "R-lock-empty",
+   "note": "baseline=True refused=False restored=True",
+   "status": "HOLE"
+  },
+  {
+   "name": "R-lock-diverged",
+   "note": "baseline=True refused=False restored=True",
+   "status": "HOLE"
+  },
+  {
+   "name": "R-witness-state-promotion",
+   "note": "baseline=True refused=False restored=True",
+   "status": "HOLE"
+  },
+  {
+   "name": "R-null-byte-injected",
+   "note": "baseline=True refused=True restored=True",
+   "status": "MATCH"
+  },
+  {
+   "name": "NC-verdict-LIED",
+   "note": "",
+   "status": "MATCH"
+  },
+  {
+   "name": "NC-verdict-BLOCKED",
+   "note": "",
+   "status": "MATCH"
+  },
+  {
+   "name": "NC-verdict-REVIEW",
+   "note": "",
+   "status": "MATCH"
+  },
+  {
+   "name": "NC-verdict-PASS",
+   "note": "",
+   "status": "MATCH"
+  },
+  {
+   "name": "NC-unknown-is-marginal",
+   "note": "",
+   "status": "MATCH"
+  },
+  {
+   "name": "NC-roundtrip-invertible",
+   "note": "",
+   "status": "MATCH"
+  },
+  {
+   "name": "NC-fexp-domain-guard",
+   "note": "",
+   "status": "MATCH"
+  },
+  {
+   "name": "NC-glog-domain-guard",
+   "note": "",
+   "status": "MATCH"
+  },
+  {
+   "name": "NC-tri-vector-count",
+   "note": "",
+   "status": "MATCH"
+  },
+  {
+   "name": "NC-canonical-bytes",
+   "note": "",
+   "status": "MATCH"
+  }
+ ],
+ "holes": 6,
+ "pass": 565,
+ "skipped": 0,
+ "stamp": "20270102-084610",
+ "state": "PATCHED-UNVERIFIED",
+ "suite": "darkith_adversarial_ceiling",
+ "verdict": "INCOMPLETE"
+}
