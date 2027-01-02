@@ -147,13 +147,6 @@
     {
       "score": 16,
       "source": "hn",
-      "title": "Disk I/O bottlenecks in GitHub Actions",
-      "url": "https://depot.dev/blog/uncovering-disk-io-bottlenecks-github-actions-ci",
-      "when": "2025-03-28T15:22:36Z"
-    },
-    {
-      "score": 16,
-      "source": "hn",
       "title": "Famous Unsolved Math Problems as Homework",
       "url": "http://blogs.ams.org/matheducation/2015/05/01/famous-unsolved-math-problems-as-homework/",
       "when": "2015-05-13T09:50:30Z"
@@ -178,6 +171,13 @@
       "title": "Gridlock vs. Bottlenecks: A visual explanation",
       "url": "http://setosa.io/blog/2014/09/02/gridlock/index.html",
       "when": "2014-09-02T16:40:04Z"
+    },
+    {
+      "score": 16,
+      "source": "hn",
+      "title": "Harvard researchers find AI coding agents shifted the bottleneck to code review",
+      "url": "https://complexdiscovery.com/harvard-researchers-find-ai-coding-agents-shifted-the-bottleneck-to-code-review/",
+      "when": "2026-11-17T21:16:12Z"
     },
     {
       "score": 16,
@@ -266,13 +266,6 @@
     {
       "score": 16,
       "source": "hn",
-      "title": "PigPaxos: Removing the Scalability Bottlenecks in Paxos",
-      "url": "https://muratbuffalo.blogspot.com/2020/03/pigpaxos-devouring-communication_18.html",
-      "when": "2020-03-18T14:17:22Z"
-    },
-    {
-      "score": 16,
-      "source": "hn",
       "title": "PostgreSQL query performance bottlenecks",
       "url": "https://pawelurbanek.com/postgresql-query-bottleneck",
       "when": "2022-01-18T11:58:13Z"
@@ -290,6 +283,13 @@
       "title": "Student mistook examples of unsolved math problems for homework, solves them",
       "url": "http://www.snopes.com/college/homework/unsolvable.asp",
       "when": "2017-08-21T00:40:59Z"
+    },
+    {
+      "score": 16,
+      "source": "hn",
+      "title": "The Death of Alexander the Great: One of History's Great Unsolved Mysteries",
+      "url": "https://lithub.com/the-death-of-alexander-the-great-one-of-historys-great-unsolved-mysteries/",
+      "when": "2019-08-28T17:17:42Z"
     }
   ]
 }
